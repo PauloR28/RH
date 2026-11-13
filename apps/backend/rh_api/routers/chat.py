@@ -14,16 +14,21 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from ..auth import AuthenticatedUser
 from ..dependencies import audit_action, get_current_user, get_repository, require_permissions, usuario_do_token
 from ..repositories import DatabaseRepository
+from ..repositories.chat import analisar_anexo
 from ..schemas.chat import ChatCanalNovoRequest, ChatCanalRequest, ChatEditarRequest, ChatEnviarRequest, ChatLidoRequest
+from ..services import chat_anexos as anexos
 from ..services import chat_regras as r
 from ..services.chat_hub import Conexao, hub
+from ..task_queue import enfileirar
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +68,58 @@ async def enviar_mensagem(
     mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, payload.texto, payload.responde_a)
     await hub.publicar(mensagem["id_canal"], {"tipo": "mensagem", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     return mensagem
+
+
+# ------------------------------------------------------------------ anexos (Etapa 3)
+async def _analisar_e_avisar(id_anexo: int) -> None:
+    """Depois da resposta: antivírus (via task_queue; sem Redis roda aqui mesmo, fora do pedido) e aviso em tempo real."""
+    try:
+        resultado = await run_in_threadpool(enfileirar, analisar_anexo, id_anexo)
+    except Exception:  # noqa: BLE001 - o anexo continua "em análise"; nada quebra para quem enviou
+        logger.exception("Chat: falha na análise do anexo %s.", id_anexo)
+        return
+    if isinstance(resultado, dict):  # com RQ quem termina é o worker (outro processo): a tela vê na próxima leitura
+        await hub.publicar(resultado["id_canal"], {"tipo": "atualizada", "id_canal": resultado["id_canal"], "mensagem": resultado})
+
+
+@router.post("/canais/{id_canal}/mensagens/anexo", dependencies=[Depends(require_permissions(_USAR))])
+async def enviar_com_anexo(
+    id_canal: int,
+    background: BackgroundTasks,
+    arquivo: UploadFile = File(...),
+    texto: str = Form(""),
+    responde_a: int | None = Form(None),
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    """1 anexo por mensagem (texto opcional). Tipo conferido pelo conteúdo; o anexo nasce "em análise"."""
+    conteudo = await arquivo.read(anexos.LIMITE_DOCUMENTO + 1)
+    if len(conteudo) > anexos.LIMITE_DOCUMENTO:
+        raise HTTPException(status_code=422, detail=f"Arquivo maior que {anexos.LIMITE_DOCUMENTO // anexos.MB} MB.")
+    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, texto, responde_a, (arquivo.filename or "", conteudo))
+    await hub.publicar(mensagem["id_canal"], {"tipo": "mensagem", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
+    if mensagem.get("anexo"):
+        background.add_task(_analisar_e_avisar, mensagem["anexo"]["id"])
+    return mensagem
+
+
+@router.get("/anexos/{id_anexo}", dependencies=[Depends(require_permissions(_USAR))])
+def baixar_anexo(id_anexo: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                 repository: DatabaseRepository = Depends(get_repository)):
+    """Só quem vê o canal (senão 404) e só depois do antivírus. PDF e imagem abrem no navegador; DOC/DOCX sempre baixam."""
+    dados = repository.chat_anexo_para_baixar(user, id_anexo)
+    audit_action(repository, user, modulo="Chat", acao="anexo_baixado", entidade="chat_anexo", entidade_id=str(id_anexo),
+                 valor_novo={"nome": dados["nome"], "id_canal": dados["id_canal"], "tamanho": dados["tamanho"]}, request=request)
+    disposicao = "inline" if dados["inline"] else "attachment"
+    return StreamingResponse(
+        dados["arquivo"],
+        media_type=dados["mime"],
+        headers={
+            "Content-Disposition": f"{disposicao}; filename*=UTF-8''{quote(dados['nome'])}",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 @router.post("/canais/{id_canal}/lido", dependencies=[Depends(require_permissions(_USAR))])

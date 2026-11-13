@@ -16,10 +16,13 @@ from typing import Any
 from fastapi import HTTPException, status
 
 from ..rbac import ACCESS_DENIED_MESSAGE
+from ..services import chamados_storage as storage_base
+from ..services import chat_anexos as anexos
 from ..services import chat_regras as r
 from ..services.helpers import normalize_text, rows_to_dicts
 from .chat_schema import SQL_SEMEAR_GERAL, ensure_chat_schema
 from .chat_schema_v073 import SQL_MARCAR_GERAL, ensure_chat_v073
+from .chat_schema_v074 import ensure_chat_v074
 
 _SEMEAR_A_CADA_SEGUNDOS = 60.0
 _semear_lock = threading.Lock()
@@ -56,14 +59,17 @@ class ChatRepositoryMixin:
             return
         cursor.execute(
             "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
-            "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao')"
+            "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U')"
         )
         linha = cursor.fetchone()
         if any(v is None for v in linha[:3]):
             ensure_chat_schema(cursor)
             cursor.connection.commit()
-        if any(v is None for v in linha[3:]):  # V073 (Etapa 2)
+        if any(v is None for v in linha[3:5]):  # V073 (Etapa 2)
             ensure_chat_v073(cursor)
+            cursor.connection.commit()
+        if linha[5] is None:  # V074 (Etapa 3, anexos)
+            ensure_chat_v074(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
@@ -233,8 +239,10 @@ class ChatRepositoryMixin:
     # ------------------------------------------------------------------ mensagens
     _SQL_MENSAGEM = (
         "SELECT m.id_mensagem, m.id_canal, m.autor_login, m.autor_nome, m.autor_cargo, m.texto, m.responde_a, "
-        "m.criado_em, m.editado_em, m.apagado_em, r.autor_nome AS cita_autor, r.texto AS cita_texto, r.apagado_em AS cita_apagada "
+        "m.criado_em, m.editado_em, m.apagado_em, r.autor_nome AS cita_autor, r.texto AS cita_texto, r.apagado_em AS cita_apagada, "
+        "a.id_anexo, a.nome_original AS anexo_nome, a.mime AS anexo_mime, a.tamanho AS anexo_tamanho, a.situacao AS anexo_situacao "
         "FROM dbo.chat_mensagens m LEFT JOIN dbo.chat_mensagens r ON r.id_mensagem = m.responde_a "
+        "LEFT JOIN dbo.chat_anexos a ON a.id_mensagem = m.id_mensagem "
     )
 
     @staticmethod
@@ -264,6 +272,13 @@ class ChatRepositoryMixin:
             "pode_editar_ate": _utc(linha["criado_em"] + timedelta(minutes=r.PRAZO_EDICAO_MINUTOS))
             if isinstance(linha.get("criado_em"), datetime) else None,
             "responde_a": cita,
+            "anexo": None if apagada or not linha.get("id_anexo") else {
+                "id": int(linha["id_anexo"]),
+                "nome": normalize_text(linha.get("anexo_nome")),
+                "mime": normalize_text(linha.get("anexo_mime")),
+                "tamanho": int(linha.get("anexo_tamanho") or 0),
+                "situacao": normalize_text(linha.get("anexo_situacao")) or anexos.SITUACAO_ANALISE,
+            },
         }
 
     def chat_mensagens(self, user, id_canal: int, antes_de: int | None = None, limite: int | None = None) -> dict:
@@ -287,16 +302,23 @@ class ChatRepositoryMixin:
         finally:
             conn.close()
 
-    def chat_enviar(self, user, id_canal: int, texto: Any, responde_a: int | None = None) -> dict:
+    def chat_enviar(self, user, id_canal: int, texto: Any, responde_a: int | None = None,
+                    anexo: tuple[str, bytes] | None = None) -> dict:
+        """Mensagem com texto e, opcionalmente, 1 anexo (Etapa 3). Com anexo o texto é opcional. O anexo nasce "em análise";
+        a análise (antivírus) roda depois, fora do pedido: `chat_anexo_analisar`."""
+        validado = anexos.validar(*anexo) if anexo else None  # 422 com o motivo, antes de tocar no banco
         try:
-            limpo = r.normalizar_texto(texto)
+            limpo = "" if validado and not str(texto or "").strip() else r.normalizar_texto(texto)
         except r.TextoInvalido as exc:
             raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
         conn, cursor = self._chat_abrir()
+        chave_gravada = None
         try:
             canal = self._chat_canal(cursor, user, id_canal)
             if not r.pode_enviar(user.perfil, canal):
                 raise _http(status.HTTP_403_FORBIDDEN, "Neste canal só alguns perfis podem escrever.")
+            if validado and not canal.get("permite_anexos", True):
+                raise _http(status.HTTP_403_FORBIDDEN, "Este canal não aceita anexos.")
             if responde_a:
                 cursor.execute(
                     "SELECT 1 FROM dbo.chat_mensagens WHERE id_mensagem = ? AND id_canal = ?", (int(responde_a), int(canal["id_canal"]))
@@ -317,15 +339,103 @@ class ChatRepositoryMixin:
                 ),
             )
             novo_id = int(cursor.fetchone()[0])
+            if validado:
+                chave_gravada = self._chat_gravar_anexo(cursor, novo_id, validado)
             self._chat_gravar_leitura(cursor, user.username, int(canal["id_canal"]), novo_id)
             conn.commit()
             cursor.execute(self._SQL_MENSAGEM + "WHERE m.id_mensagem = ?", (novo_id,))
             return self._chat_saida(rows_to_dicts(cursor, cursor.fetchall())[0])
         except Exception:
             conn.rollback()
+            if chave_gravada:  # o banco não gravou: o arquivo não pode ficar órfão na pasta
+                anexos.armazenamento(self.settings).delete(chave_gravada)
             raise
         finally:
             conn.close()
+
+    # ------------------------------------------------------------------ anexos (Etapa 3)
+    def _chat_gravar_anexo(self, cursor, id_mensagem: int, validado) -> str:
+        """Grava o arquivo (sem metadados de imagem) com nome interno UUID e registra os metadados "em análise"."""
+        import hashlib
+
+        conteudo = anexos.sem_metadados(validado.extensao, validado.conteudo)
+        chave = storage_base.nova_chave(validado.extensao)
+        anexos.armazenamento(self.settings).put(chave, conteudo)
+        cursor.execute(
+            "INSERT INTO dbo.chat_anexos (id_mensagem, nome_original, chave, mime, tamanho, sha256, situacao) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (int(id_mensagem), validado.nome_original, chave, validado.mime, len(conteudo), hashlib.sha256(conteudo).hexdigest(),
+             anexos.SITUACAO_ANALISE),
+        )
+        return chave
+
+    def chat_anexo_analisar(self, id_anexo: int, *, analisar=None) -> dict | None:
+        """Roda o antivírus no anexo "em análise" e grava o resultado. Ameaça: arquivo para a quarentena e aviso ao autor.
+        Devolve a mensagem atualizada (para o aviso em tempo real) ou None se não havia nada a analisar."""
+        conn, cursor = self._chat_abrir()
+        try:
+            cursor.execute(
+                "SELECT a.chave, a.situacao, a.nome_original, a.id_mensagem, m.id_canal, m.autor_login "
+                "FROM dbo.chat_anexos a JOIN dbo.chat_mensagens m ON m.id_mensagem = a.id_mensagem WHERE a.id_anexo = ?",
+                (int(id_anexo),),
+            )
+            linha = cursor.fetchone()
+            if not linha or normalize_text(linha[1]) != anexos.SITUACAO_ANALISE:
+                return None
+            chave, _sit, nome, id_mensagem, _canal, autor = linha
+            caminho = anexos.armazenamento(self.settings)._caminho(chave)
+            resultado = (analisar or anexos.analisar_arquivo)(caminho)
+            if resultado.situacao == anexos.SITUACAO_BLOQUEADO:
+                anexos.mover_para_quarentena(self.settings, chave)
+            cursor.execute(
+                "UPDATE dbo.chat_anexos SET situacao = ?, analise_detalhe = ?, analisado_em = SYSUTCDATETIME() "
+                "WHERE id_anexo = ? AND situacao = 'analise'",
+                (resultado.situacao, resultado.detalhe[:400], int(id_anexo)),
+            )
+            if resultado.situacao == anexos.SITUACAO_BLOQUEADO:
+                from .onboarding import OnboardingRepositoryMixin  # helper de notificação reaproveitável (staticmethod)
+
+                OnboardingRepositoryMixin._criar_notificacao(
+                    cursor, destinatario_usuario=normalize_text(autor), titulo="Anexo bloqueado no Chat",
+                    mensagem=f"O arquivo \"{normalize_text(nome)}\" foi bloqueado pelo antivírus e não ficou disponível. {resultado.detalhe}",
+                    categoria="chat", entidade="chat_anexo", entidade_id=str(int(id_anexo)),
+                )
+            conn.commit()
+            cursor.execute(self._SQL_MENSAGEM + "WHERE m.id_mensagem = ?", (int(id_mensagem),))
+            return self._chat_saida(rows_to_dicts(cursor, cursor.fetchall())[0])
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def chat_anexo_para_baixar(self, user, id_anexo: int) -> dict:
+        """Metadados + arquivo aberto, só para quem vê o canal (senão 404) e só depois de liberado pelo antivírus."""
+        conn, cursor = self._chat_abrir()
+        try:
+            cursor.execute(
+                "SELECT a.chave, a.situacao, a.nome_original, a.mime, a.tamanho, m.id_canal, m.apagado_em "
+                "FROM dbo.chat_anexos a JOIN dbo.chat_mensagens m ON m.id_mensagem = a.id_mensagem WHERE a.id_anexo = ?",
+                (int(id_anexo),),
+            )
+            linha = cursor.fetchone()
+            if not linha:
+                raise _http(status.HTTP_404_NOT_FOUND, "Arquivo não encontrado.")
+            chave, situacao, nome, mime, tamanho, id_canal, apagada = linha
+            canal = self._chat_canal(cursor, user, int(id_canal))  # não vê o canal: 404
+            if apagada is not None:
+                raise _http(status.HTTP_404_NOT_FOUND, "Arquivo não encontrado.")
+            situacao = normalize_text(situacao)
+            if situacao == anexos.SITUACAO_BLOQUEADO:
+                raise _http(status.HTTP_403_FORBIDDEN, "Arquivo bloqueado pelo antivírus.")
+            if situacao != anexos.SITUACAO_LIBERADO:
+                raise _http(status.HTTP_409_CONFLICT, "O arquivo ainda está em análise. Tente de novo em instantes.")
+        finally:
+            conn.close()
+        mime = normalize_text(mime)
+        return {
+            "nome": normalize_text(nome), "mime": mime, "tamanho": int(tamanho or 0), "id_canal": int(canal["id_canal"]),
+            "inline": mime in anexos.MIMES_INLINE, "arquivo": anexos.armazenamento(self.settings).open(normalize_text(chave)),
+        }
 
     # ------------------------------------------------------------------ leitura
     @staticmethod
@@ -560,3 +670,11 @@ class ChatRepositoryMixin:
             raise
         finally:
             conn.close()
+
+
+def analisar_anexo(id_anexo: int) -> dict | None:
+    """Tarefa de fundo (task_queue): função de módulo, sem estado, para poder ir para o RQ quando houver Redis."""
+    from ..config import get_settings
+    from .db_repository import DatabaseRepository
+
+    return DatabaseRepository(get_settings()).chat_anexo_analisar(id_anexo)

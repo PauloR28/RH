@@ -7,6 +7,7 @@ import asyncio
 import os
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 os.environ.setdefault("RH_SESSION_SECRET_KEY", "teste")
 
@@ -150,7 +151,7 @@ class _Cursor:
         self._linhas = []
         db = self.db
         if texto.startswith("SELECT OBJECT_ID('dbo.chat_canais'"):
-            self._linhas = [(1, 2, 3, 4, 1)]
+            self._linhas = [(1, 2, 3, 4, 1, 5)]
         elif texto.startswith("SELECT chave, nome FROM dbo.operacoes"):
             self._linhas = [(k, n) for k, n in db["unidades"]]
         elif texto.startswith("SELECT operacao FROM dbo.usuarios_operacoes"):
@@ -185,14 +186,15 @@ class _Cursor:
             self.description = [(c,) for c in _COLUNAS_MSG]
             limite = int(texto.split("TOP (")[1].split(")")[0])
             msgs = [m for m in db["mensagens"] if m[1] == params[0] and (len(params) < 2 or m[0] < params[1])]
-            self._linhas = sorted(msgs, key=lambda m: -m[0])[:limite]
+            self._linhas = [self._com_anexo(m) for m in sorted(msgs, key=lambda m: -m[0])[:limite]]
         elif texto.startswith("SELECT 1 FROM dbo.chat_mensagens WHERE id_mensagem"):
             self._linhas = [(1,)] if any(m[0] == params[0] and m[1] == params[1] for m in db["mensagens"]) else []
         elif texto.startswith("INSERT INTO dbo.chat_mensagens_historico"):
             db["historico"].append(params)
         elif texto.startswith("INSERT INTO dbo.chat_mensagens"):
             novo = max([m[0] for m in db["mensagens"]] + [0]) + 1
-            db["mensagens"].append((novo, params[0], params[2], params[3], params[4], params[5], params[6], AGORA, None, None, None, None, None))
+            db["mensagens"].append((novo, params[0], params[2], params[3], params[4], params[5], params[6], AGORA, None, None, None, None, None,
+                                    None, None, None, None, None))
             self._linhas = [(novo,)]
         elif texto.startswith("SELECT id_canal, autor_login, texto, apagado_em, CASE"):
             prazo, id_msg = params
@@ -206,7 +208,25 @@ class _Cursor:
                     self.rowcount = 1
         elif texto.startswith("SELECT m.id_mensagem"):
             self.description = [(c,) for c in _COLUNAS_MSG]
-            self._linhas = [m for m in db["mensagens"] if m[0] == params[0]]
+            self._linhas = [self._com_anexo(m) for m in db["mensagens"] if m[0] == params[0]]
+        elif texto.startswith("INSERT INTO dbo.chat_anexos"):
+            id_msg, nome, chave, mime, tamanho, sha, situacao = params
+            novo = len(db["anexos"]) + 1
+            db["anexos"][novo] = {"id_mensagem": id_msg, "nome": nome, "chave": chave, "mime": mime, "tamanho": tamanho, "sha": sha, "situacao": situacao}
+        elif texto.startswith("SELECT a.chave, a.situacao, a.nome_original, a.id_mensagem"):
+            a = db["anexos"].get(params[0])
+            m = a and next(x for x in db["mensagens"] if x[0] == a["id_mensagem"])
+            self._linhas = [(a["chave"], a["situacao"], a["nome"], a["id_mensagem"], m[1], m[2])] if a else []
+        elif texto.startswith("SELECT a.chave, a.situacao, a.nome_original, a.mime"):
+            a = db["anexos"].get(params[0])
+            m = a and next(x for x in db["mensagens"] if x[0] == a["id_mensagem"])
+            self._linhas = [(a["chave"], a["situacao"], a["nome"], a["mime"], a["tamanho"], m[1], m[9])] if a else []
+        elif texto.startswith("UPDATE dbo.chat_anexos SET situacao"):
+            situacao, detalhe, id_anexo = params
+            if db["anexos"][id_anexo]["situacao"] == "analise":
+                db["anexos"][id_anexo].update(situacao=situacao, detalhe=detalhe)
+        elif texto.startswith("INSERT INTO notificacoes"):
+            db["notificacoes"].append(params)
         elif texto.startswith("UPDATE dbo.chat_leitura"):
             db["leitura"][(params[1], params[2])] = max(db["leitura"].get((params[1], params[2]), 0), params[0])
         elif texto.startswith("SELECT MAX(id_mensagem)"):
@@ -226,6 +246,14 @@ class _Cursor:
         else:
             raise AssertionError(f"SQL inesperado no teste: {texto[:90]}")
 
+    def _com_anexo(self, m):
+        """Mensagem + colunas do LEFT JOIN com chat_anexos (1 anexo por mensagem)."""
+        achado = next(((i, a) for i, a in self.db["anexos"].items() if a["id_mensagem"] == m[0]), None)
+        if not achado:
+            return tuple(m[:13]) + (None, None, None, None, None)
+        i, a = achado
+        return tuple(m[:13]) + (i, a["nome"], a["mime"], a["tamanho"], a["situacao"])
+
     def fetchall(self):
         return list(self._linhas)
 
@@ -243,7 +271,8 @@ class _Cursor:
 
 
 _COLUNAS_MSG = ("id_mensagem", "id_canal", "autor_login", "autor_nome", "autor_cargo", "texto", "responde_a", "criado_em",
-                "editado_em", "apagado_em", "cita_autor", "cita_texto", "cita_apagada")
+                "editado_em", "apagado_em", "cita_autor", "cita_texto", "cita_apagada",
+                "id_anexo", "anexo_nome", "anexo_mime", "anexo_tamanho", "anexo_situacao")
 
 
 class _Repo(ChatRepositoryMixin):
@@ -252,6 +281,7 @@ class _Repo(ChatRepositoryMixin):
     def __init__(self, db):
         self.db = db
         self.cursor_atual = None
+        self.settings = db.get("settings")
 
     def _connect(self):
         self.cursor_atual = _Cursor(self.db)
@@ -259,11 +289,11 @@ class _Repo(ChatRepositoryMixin):
 
 
 def _msg(i, canal=1, autor="bia", apagada=None, criado=datetime(2026, 11, 13, 12, 0)):
-    return (i, canal, autor, "Bia Souza", "Operadora", f"msg {i}", None, criado, None, apagada, None, None, None)
+    return (i, canal, autor, "Bia Souza", "Operadora", f"msg {i}", None, criado, None, apagada, None, None, None, None, None, None, None, None)
 
 
 @pytest.fixture
-def db(monkeypatch):
+def db(monkeypatch, tmp_path):
     import rh_api.repositories.chat as chat_repo
 
     monkeypatch.setattr(chat_repo, "_semeado_em", 0.0)
@@ -282,6 +312,9 @@ def db(monkeypatch):
         "leitura": {},
         "commits": 0,
         "desligadas": desligadas,
+        "anexos": {},
+        "notificacoes": [],
+        "settings": SimpleNamespace(training_upload_dir=str(tmp_path)),
     }
 
 
@@ -432,6 +465,7 @@ def test_desligar_a_unidade_depois_de_ligada_vale_na_hora(db, motor_real):
 
 def test_mensagem_apagada_nao_devolve_o_texto():
     saida = ChatRepositoryMixin._chat_saida(dict(zip(_COLUNAS_MSG, _msg(7, apagada=datetime(2026, 11, 13)))))
+    assert saida["anexo"] is None
     assert saida["apagada"] and saida["texto"] == ""
 
 
@@ -710,3 +744,228 @@ def test_ws_sync_recalcula_os_canais_na_hora(cliente):
         ws.send_json({"tipo": "sync"})
         ws.send_json({"tipo": "ping"})
         assert ws.receive_json() == {"tipo": "pong"}  # a conexão segue aberta depois de recalcular
+
+
+# ------------------------------------------------------------------ Etapa 3: anexos
+import io as _io
+import struct as _struct
+import zipfile as _zipfile
+
+from rh_api.services import chat_anexos as anx
+
+_APP0 = b"\xff\xe0" + _struct.pack(">H", 16) + b"JFIF\x00" + b"\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+_EXIF = b"Exif\x00\x00GPS -22.9068 -43.1729"
+_JPG = b"\xff\xd8" + _APP0 + b"\xff\xe1" + _struct.pack(">H", 2 + len(_EXIF)) + _EXIF + b"\xff\xda" + _struct.pack(">H", 8) + b"\x01\x01\x00\x00\x3f\x00" + b"\x12\x34\xff\xd9"
+
+
+def _png_chunk(tipo, dados):
+    return _struct.pack(">I", len(dados)) + tipo + dados + b"\x00\x00\x00\x00"
+
+
+_PNG = (b"\x89PNG\r\n\x1a\n" + _png_chunk(b"IHDR", b"\x00" * 13) + _png_chunk(b"tEXt", b"Location\x00Rio de Janeiro")
+        + _png_chunk(b"IDAT", b"\x01\x02") + _png_chunk(b"IEND", b""))
+
+
+def _riff_chunk(tipo, dados):
+    return tipo + _struct.pack("<I", len(dados)) + dados + (b"\x00" if len(dados) % 2 else b"")
+
+
+def _webp():
+    corpo = _riff_chunk(b"VP8X", bytes([0x08]) + b"\x00" * 9) + _riff_chunk(b"VP8 ", b"\x00" * 10) + _riff_chunk(b"EXIF", b"GPS-LOCAL")
+    return b"RIFF" + _struct.pack("<I", 4 + len(corpo)) + b"WEBP" + corpo
+
+
+def _docx(macro=False):
+    buf = _io.BytesIO()
+    with _zipfile.ZipFile(buf, "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("word/document.xml", "<w:document/>")
+        if macro:
+            z.writestr("word/vbaProject.bin", b"\x00macro")
+    return buf.getvalue()
+
+
+_PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\n%%EOF"
+_DOC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\x00" * 64
+
+
+def test_migration_v074_e_gerada_do_mesmo_ddl_e_aditiva():
+    from rh_api.repositories.chat_schema_v074 import render_migration_sql as m74
+    from rh_api.repositories.chat_schema_v074 import render_rollback_sql as rb74
+
+    assert (MIGRATIONS / "V074__chat_anexos.sql").read_text(encoding="utf-8") == m74()
+    assert (MIGRATIONS / "V074__chat_anexos.rollback.sql").read_text(encoding="utf-8") == rb74()
+    sql = m74()
+    assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
+    assert "CREATE TABLE dbo.chat_anexos" in sql and "situacao IN ('analise', 'liberado', 'bloqueado')" in sql
+    assert "SYSUTCDATETIME()" in sql and "THROW 50000" in rb74()
+
+
+def test_tipo_e_conferido_pelo_conteudo_e_limites():
+    assert anx.validar("foto.jpg", _JPG).mime == "image/jpeg"
+    assert anx.validar("doc.docx", _docx()).mime.endswith("wordprocessingml.document")
+    assert anx.validar("antigo.doc", _DOC).mime == "application/msword"
+    for nome, conteudo, trecho in [
+        ("foto.png", _JPG, "conteúdo"),           # extensão falsa
+        ("relatorio.pdf", b"MZ\x90\x00", "conteúdo"),  # executável com nome de PDF
+        ("macro.docm", _docx(macro=True), "não aceito"),
+        ("disfarce.docx", _docx(macro=True), "macro"),  # .docm renomeado
+        ("planilha.xlsx", b"PK\x03\x04", "não aceito"),
+        ("programa.exe", b"MZ", "não aceito"),
+        ("grande.png", b"\x89PNG\r\n\x1a\n" + b"\x00" * (5 * anx.MB), "5 MB"),
+        ("grande.pdf", b"%PDF" + b"\x00" * (10 * anx.MB), "10 MB"),
+    ]:
+        with pytest.raises(HTTPException) as exc:
+            anx.validar(nome, conteudo)
+        assert exc.value.status_code == 422 and trecho in exc.value.detail, (nome, exc.value.detail)
+    assert anx.validar("medio.pdf", _PDF + b"\x00" * (6 * anx.MB)).tamanho > 5 * anx.MB  # documento vai até 10 MB
+
+
+def test_imagens_perdem_os_metadados_de_localizacao():
+    limpo = anx.sem_metadados(".jpg", _JPG)
+    assert b"GPS" not in limpo and limpo.startswith(b"\xff\xd8" + _APP0) and limpo.endswith(b"\x12\x34\xff\xd9")
+    png = anx.sem_metadados(".png", _PNG)
+    assert b"Rio de Janeiro" not in png and b"IDAT" in png and b"IEND" in png
+    webp = anx.sem_metadados(".webp", _webp())
+    assert b"GPS-LOCAL" not in webp and webp[:4] == b"RIFF" and _struct.unpack("<I", webp[4:8])[0] == len(webp) - 8
+    assert anx.sem_metadados(".pdf", _PDF) == _PDF
+
+
+def test_canal_sem_anexos_recusa_403(db):
+    db["canais"][0]["permite_anexos"] = False
+    with pytest.raises(HTTPException) as exc:
+        _Repo(db).chat_enviar(_user(**SUP), 1, "", anexo=("foto.jpg", _JPG))
+    assert exc.value.status_code == 403
+    assert not list(Path(db["settings"].training_upload_dir).rglob("*.jpg"))  # nada gravado
+
+
+def test_enviar_com_anexo_grava_fora_do_banco_e_nasce_em_analise(db):
+    nova = _Repo(db).chat_enviar(_user(**SUP), 1, "", anexo=("Escala Dezembro.pdf", _PDF))
+    assert nova["texto"] == "" and nova["anexo"]["nome"] == "Escala Dezembro.pdf" and nova["anexo"]["situacao"] == "analise"
+    gravado = db["anexos"][1]
+    assert gravado["chave"].endswith(".pdf") and "Escala" not in gravado["chave"]  # nome interno UUID
+    caminho = Path(db["settings"].training_upload_dir) / "chat" / gravado["chave"]
+    assert caminho.read_bytes() == _PDF and len(gravado["sha"]) == 64
+
+
+def test_imagem_e_gravada_sem_metadados(db):
+    _Repo(db).chat_enviar(_user(**SUP), 1, "foto da fila", anexo=("fila.jpg", _JPG))
+    caminho = Path(db["settings"].training_upload_dir) / "chat" / db["anexos"][1]["chave"]
+    assert b"GPS" not in caminho.read_bytes()
+
+
+def test_analise_libera_ou_bloqueia_e_avisa_o_autor(db):
+    repo = _Repo(db)
+    repo.chat_enviar(_user(**SUP), 1, "", anexo=("ok.pdf", _PDF))
+    liberada = repo.chat_anexo_analisar(1, analisar=lambda _c: anx.ResultadoAnalise("liberado", "Nenhuma ameaça encontrada."))
+    assert liberada["anexo"]["situacao"] == "liberado" and not db["notificacoes"]
+    assert repo.chat_anexo_analisar(1) is None  # já analisado: nada a fazer
+
+    repo.chat_enviar(_user(**SUP), 1, "", anexo=("virus.pdf", _PDF))
+    bloqueada = repo.chat_anexo_analisar(2, analisar=lambda _c: anx.ResultadoAnalise("bloqueado", "Ameaça encontrada pelo antivírus."))
+    assert bloqueada["anexo"]["situacao"] == "bloqueado"
+    raiz = Path(db["settings"].training_upload_dir)
+    assert not (raiz / "chat" / db["anexos"][2]["chave"]).exists()
+    assert (raiz / "chat-quarentena" / db["anexos"][2]["chave"]).exists()  # fora da pasta de download
+    assert db["notificacoes"] and db["notificacoes"][0][1] == "ana"  # aviso para o autor
+
+
+def test_antivirus_simulado_e_degradavel(monkeypatch, tmp_path, caplog):
+    arquivo = tmp_path / "a.pdf"
+    arquivo.write_bytes(_PDF)
+
+    def rodou(codigo):
+        return lambda *_a, **_k: SimpleNamespace(returncode=codigo)
+
+    monkeypatch.setenv("RH_CHAT_ANTIVIRUS", "defender")
+    assert anx.analisar_arquivo(arquivo, executar=rodou(0), localizar=lambda: "MpCmdRun.exe").situacao == "liberado"
+    assert anx.analisar_arquivo(arquivo, executar=rodou(2), localizar=lambda: "MpCmdRun.exe").situacao == "bloqueado"
+    assert anx.analisar_arquivo(arquivo, executar=rodou(5), localizar=lambda: "MpCmdRun.exe").situacao == "bloqueado"
+
+    def estoura(*_a, **_k):
+        raise anx.subprocess.TimeoutExpired("MpCmdRun.exe", 120)
+
+    assert anx.analisar_arquivo(arquivo, executar=estoura, localizar=lambda: "MpCmdRun.exe").situacao == "bloqueado"
+    with caplog.at_level("WARNING"):
+        sem = anx.analisar_arquivo(arquivo, executar=rodou(2), localizar=lambda: None)
+    assert sem.situacao == "liberado" and "não encontrado" in caplog.text  # sem Defender: libera e avisa no log
+    monkeypatch.setenv("RH_CHAT_ANTIVIRUS", "desligado")
+    assert anx.analisar_arquivo(arquivo, executar=rodou(2), localizar=lambda: "MpCmdRun.exe").situacao == "liberado"
+
+
+def test_download_so_para_quem_ve_o_canal_e_depois_da_analise(db):
+    repo = _Repo(db)
+    repo.chat_enviar(_user(**SUP), 1, "", anexo=("escala.pdf", _PDF))
+    with pytest.raises(HTTPException) as em_analise:
+        repo.chat_anexo_para_baixar(_user(**SUP), 1)
+    assert em_analise.value.status_code == 409
+    repo.chat_anexo_analisar(1, analisar=lambda _c: anx.ResultadoAnalise("liberado", "ok"))
+    dados = repo.chat_anexo_para_baixar(_user(**SUP), 1)
+    assert dados["inline"] is True and dados["arquivo"].read() == _PDF
+    dados["arquivo"].close()
+    db["vinculos"][30] = ["BRAVA"]
+    with pytest.raises(HTTPException) as fora:
+        repo.chat_anexo_para_baixar(_user("operador", uid=30, login="bia"), 1)
+    assert fora.value.status_code == 404
+    repo.chat_enviar(_user(**SUP), 1, "", anexo=("ata.docx", _docx()))
+    repo.chat_anexo_analisar(2, analisar=lambda _c: anx.ResultadoAnalise("liberado", "ok"))
+    doc = repo.chat_anexo_para_baixar(_user(**SUP), 2)
+    assert doc["inline"] is False
+    doc["arquivo"].close()
+
+
+def test_rota_de_download_doc_sempre_baixa_nosniff_e_auditoria():
+    from rh_api.dependencies import get_current_user, get_repository
+    from rh_api.main import app
+
+    auditoria = []
+
+    class Repo:
+        def chat_anexo_para_baixar(self, _u, id_anexo):
+            mime = "application/msword" if id_anexo == 1 else "application/pdf"
+            return {"nome": "Ata da reunião.doc" if id_anexo == 1 else "escala.pdf", "mime": mime, "tamanho": 3, "id_canal": 1,
+                    "inline": mime in anx.MIMES_INLINE, "arquivo": _io.BytesIO(b"abc")}
+
+        def record_audit_log(self, **k):
+            auditoria.append(k)
+
+    app.dependency_overrides[get_current_user] = lambda: _user(**SUP)
+    app.dependency_overrides[get_repository] = lambda: Repo()
+    try:
+        cli = TestClient(app)
+        doc = cli.get("/chat/anexos/1")
+        pdf = cli.get("/chat/anexos/2")
+    finally:
+        app.dependency_overrides.clear()
+    assert doc.headers["content-disposition"].startswith("attachment;") and "Ata%20da%20reuni%C3%A3o.doc" in doc.headers["content-disposition"]
+    assert pdf.headers["content-disposition"].startswith("inline;")
+    assert doc.headers["x-content-type-options"] == "nosniff"
+    assert [a["acao"] for a in auditoria] == ["anexo_baixado", "anexo_baixado"] and auditoria[0]["modulo"] == "Chat"
+
+
+def test_rota_de_envio_com_anexo_dispara_a_analise_e_avisa(monkeypatch):
+    from rh_api.dependencies import get_current_user, get_repository
+    from rh_api.main import app
+    from rh_api.routers import chat as rota
+
+    eventos = []
+
+    async def publicar(id_canal, evento):
+        eventos.append(evento["tipo"])
+
+    monkeypatch.setattr(rota.hub, "publicar", publicar)
+    monkeypatch.setattr(rota, "analisar_anexo", lambda id_anexo: {"id": 9, "id_canal": 1, "anexo": {"id": id_anexo, "situacao": "liberado"}})
+
+    class Repo:
+        def chat_enviar(self, _u, id_canal, texto, responde_a, anexo):
+            assert anexo[0] == "escala.pdf" and anexo[1] == _PDF and texto == "segue"
+            return {"id": 9, "id_canal": id_canal, "texto": texto, "anexo": {"id": 4, "situacao": "analise"}}
+
+    app.dependency_overrides[get_current_user] = lambda: _user(**SUP)
+    app.dependency_overrides[get_repository] = lambda: Repo()
+    try:
+        resp = TestClient(app).post("/chat/canais/1/mensagens/anexo", data={"texto": "segue"}, files={"arquivo": ("escala.pdf", _PDF, "application/pdf")})
+    finally:
+        app.dependency_overrides.clear()
+    assert resp.status_code == 200 and resp.json()["anexo"]["situacao"] == "analise"
+    assert eventos == ["mensagem", "atualizada"]  # a análise roda depois da resposta e avisa a tela
