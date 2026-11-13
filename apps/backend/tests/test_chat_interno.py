@@ -20,6 +20,7 @@ from rh_api import acesso_catalogo, modulos_catalogo
 from rh_api.auth import AuthenticatedUser
 from rh_api.rbac import PERMISSION_DEFINITIONS, ROLE_CANDIDATE, ROLE_PERMISSIONS
 from rh_api.repositories.chat import ChatRepositoryMixin
+from rh_api.repositories.chat_curtidas import ChatCurtidasRepositoryMixin
 from rh_api.repositories.chat_diretas import ChatDiretasRepositoryMixin
 from rh_api.repositories.chat_schema import render_migration_sql, render_rollback_sql, schema_statements
 from rh_api.services import chat_regras as r
@@ -256,6 +257,40 @@ class _Cursor:
         elif texto.startswith("SELECT MAX(id_mensagem)"):
             ids = [m[0] for m in db["mensagens"] if m[1] == params[0]]
             self._linhas = [(max(ids) if ids else None,)]
+        elif texto.startswith("SELECT m.id_canal, COUNT(*)") and "dbo.chat_curtidas" in texto:  # pendentes (Comunicados)
+            *ids, usuario, _eu = params
+            conta = {}
+            for m in db["mensagens"]:
+                if m[1] in ids and m[9] is None and m[2] != usuario and not db["curtidas"].get((m[0], usuario), {}).get("ativo"):
+                    conta[m[1]] = conta.get(m[1], 0) + 1
+            self._linhas = list(conta.items())
+        elif texto.startswith("SELECT id_mensagem, SUM(CASE WHEN ativo = 1"):
+            usuario, *ids = params
+            agrupado = {}
+            for (i, u), c in db["curtidas"].items():
+                if i in ids:
+                    t, eu = agrupado.get(i, (0, 0))
+                    agrupado[i] = (t + (1 if c["ativo"] else 0), max(eu, 1 if (u == usuario and c["ativo"]) else 0))
+            self._linhas = [(i, t, eu) for i, (t, eu) in agrupado.items()]
+        elif texto.startswith("SELECT id_canal, autor_login, apagado_em FROM dbo.chat_mensagens"):
+            self._linhas = [(m[1], m[2], m[9]) for m in db["mensagens"] if m[0] == params[0]]
+        elif texto.startswith("UPDATE dbo.chat_curtidas SET ativo = 1"):
+            chave = (params[0], params[1])
+            atual = db["curtidas"].get(chave)
+            if atual:
+                atual.update(ativo=True, curtido_em=AGORA)
+            else:
+                db["curtidas"][chave] = {"ativo": True, "primeira": AGORA, "curtido_em": AGORA}
+        elif texto.startswith("UPDATE dbo.chat_curtidas SET ativo = 0"):
+            if (params[0], params[1]) in db["curtidas"]:
+                db["curtidas"][(params[0], params[1])]["ativo"] = False
+        elif texto.startswith("SELECT id_canal, autor_login, autor_nome, texto, criado_em, apagado_em FROM dbo.chat_mensagens"):
+            self._linhas = [(m[1], m[2], m[3], m[5], m[7], m[9]) for m in db["mensagens"] if m[0] == params[0]]
+        elif texto.startswith("SELECT u.id_usuario, u.login, u.email, u.nome, u.sobrenome, u.cargo, u.perfil_id FROM dbo.usuarios_operacoes"):
+            self._linhas = [(i, u[0], u[0] + "@c24h", u[1], u[2], u[3], u[4]) for i, u in db["usuarios"].items() if params[0] in db["vinculos"].get(i, [])]
+        elif texto.startswith("SELECT c.usuario, c.primeira_leitura_em, c.ativo, u.nome, u.sobrenome, u.cargo FROM dbo.chat_curtidas c"):
+            por_login = {u[0]: u for u in db["usuarios"].values()}
+            self._linhas = [(u, c["primeira"], c["ativo"], *(por_login.get(u, (u, u, "", ""))[1:4])) for (i, u), c in db["curtidas"].items() if i == params[0]]
         elif texto.startswith("SELECT m.id_canal, COUNT(*)"):
             usuario, *ids, eu = params
             conta = {}
@@ -299,7 +334,7 @@ _COLUNAS_MSG = ("id_mensagem", "id_canal", "autor_login", "autor_nome", "autor_c
                 "id_anexo", "anexo_nome", "anexo_mime", "anexo_tamanho", "anexo_situacao")
 
 
-class _Repo(ChatRepositoryMixin, ChatDiretasRepositoryMixin):
+class _Repo(ChatRepositoryMixin, ChatDiretasRepositoryMixin, ChatCurtidasRepositoryMixin):
     _chat_v072_ok = True
 
     def __init__(self, db):
@@ -342,6 +377,7 @@ def db(monkeypatch, tmp_path):
         "supervisores": set(),
         "membros": [],
         "regras": {},
+        "curtidas": {},
         "settings": SimpleNamespace(training_upload_dir=str(tmp_path)),
     }
 
@@ -1248,3 +1284,140 @@ def test_hub_avisa_so_as_2_pessoas_da_dm():
     asyncio.run(roteiro())
     assert a.recebidos == b.recebidos == [{"tipo": "mensagem", "id_canal": 50}, {"tipo": "canais"}]
     assert c.recebidos == []
+
+
+# ------------------------------------------------------------------ Etapa 5: curtir = li e relatório de leitura
+def test_migration_v076_e_gerada_do_mesmo_ddl():
+    from rh_api.repositories.chat_schema_v076 import render_migration_sql as m76
+    from rh_api.repositories.chat_schema_v076 import render_rollback_sql as rb76
+
+    assert (MIGRATIONS / "V076__chat_curtidas.sql").read_text(encoding="utf-8") == m76()
+    assert (MIGRATIONS / "V076__chat_curtidas.rollback.sql").read_text(encoding="utf-8") == rb76()
+    sql = m76()
+    assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
+    assert "PRIMARY KEY (id_mensagem, usuario)" in sql and "primeira_leitura_em" in sql and "THROW 50000" in rb76()
+
+
+def test_curtir_e_descurtir_e_contagem_nas_mensagens(db):
+    db["mensagens"] = [_msg(1, autor="bia"), _msg(2, autor="ana")]
+    repo = _Repo(db)
+    ana = _user(**SUP)
+    assert repo.chat_curtir(ana, 1) == {"id_mensagem": 1, "id_canal": 1, "curtidas": 1, "curti": True}
+    msgs = {m["id"]: m for m in repo.chat_mensagens(ana, 1)["mensagens"]}
+    assert (msgs[1]["curtidas"], msgs[1]["curti"]) == (1, True) and (msgs[2]["curtidas"], msgs[2]["curti"]) == (0, False)
+    assert repo.chat_curtir(ana, 1, curtir=False)["curtidas"] == 0
+    assert repo.chat_curtir(ana, 1)["curtidas"] == 1  # curtir de novo volta
+
+
+def test_a_propria_mensagem_nao_se_curte(db):
+    db["mensagens"] = [_msg(1, autor="ana")]
+    with pytest.raises(HTTPException) as exc:
+        _Repo(db).chat_curtir(_user(**SUP), 1)
+    assert exc.value.status_code == 422
+
+
+def test_quem_so_le_curte_comunicado_e_quem_nao_ve_nao_curte(db):
+    db["mensagens"] = [_msg(1, canal=3, autor="gil")]  # Avisos (comunicados): Ana só lê
+    assert _Repo(db).chat_curtir(_user(**SUP), 1)["curti"] is True
+    db["mensagens"].append(_msg(2, canal=2, autor="gil"))  # Brava: fora do escopo da Ana
+    with pytest.raises(HTTPException) as exc:
+        _Repo(db).chat_curtir(_user(**SUP), 2)
+    assert exc.value.status_code == 404
+
+
+def test_pendentes_so_em_comunicados_e_curtir_tira(db):
+    db["mensagens"] = [_msg(1, canal=3, autor="gil"), _msg(2, canal=3, autor="gil"), _msg(3, canal=3, autor="ana"),
+                       _msg(4, canal=1, autor="bia"), _msg(5, canal=3, autor="gil", apagada=datetime(2026, 11, 13))]
+    repo = _Repo(db)
+    ana = _user(**SUP)
+    canais = {c["id"]: c for c in repo.chat_listar_canais(ana)["canais"]}
+    assert canais[3]["pendentes"] == 2  # 1 e 2 (a minha e a apagada não contam)
+    assert canais[1]["pendentes"] == 0  # Conversa: curtir existe, mas não gera pendente
+    repo.chat_curtir(ana, 1)
+    assert {c["id"]: c for c in repo.chat_listar_canais(ana)["canais"]}[3]["pendentes"] == 1
+    repo.chat_curtir(ana, 1, curtir=False)  # descurtiu: volta a ser pendente
+    assert {c["id"]: c for c in repo.chat_listar_canais(ana)["canais"]}[3]["pendentes"] == 2
+
+
+def test_relatorio_quem_leu_e_quem_nao_leu_mesmo_descurtindo(db, equipe):
+    repo = _Repo(db)
+    db["mensagens"] = [_msg(1, canal=1, autor="ana")]
+    repo.chat_curtir(equipe[30], 1)  # Bia leu
+    repo.chat_curtir(equipe[31], 1)  # Caio leu...
+    repo.chat_curtir(equipe[31], 1, curtir=False)  # ...e descurtiu: continua contando como leu
+    rel = repo.chat_relatorio_leitura(equipe[10], 1)
+    assert rel["total_esperado"] == 5  # Geral da CRF: todos menos a autora (Bia, Caio, Dani, Eva, Gil)
+    assert {p["nome"]: p["curtida_ativa"] for p in rel["leram"]} == {"Bia Souza": True, "Caio Reis": False}
+    assert [p["nome"] for p in rel["nao_leram"]] == ["Dani Melo", "Eva Prado", "Gil Rocha"]
+    assert rel["leram"][0]["leu_em"] == "2026-11-13T13:00:00Z"
+
+
+def test_relatorio_respeita_quem_ve_o_canal(db, equipe):
+    db["canais"].append(_canal(9, "CRF", "Liderança", quem_ve='["supervisor", "gestor"]'))
+    db["mensagens"] = [_msg(1, canal=9, autor="ana")]
+    rel = _Repo(db).chat_relatorio_leitura(equipe[10], 1)
+    assert [p["nome"] for p in rel["nao_leram"]] == ["Eva Prado", "Gil Rocha"]  # operadores não veem: não entram
+
+
+def test_relatorio_so_autor_ou_admin(db, equipe):
+    db["mensagens"] = [_msg(1, canal=1, autor="ana")]
+    repo = _Repo(db)
+    with pytest.raises(HTTPException) as outro:
+        repo.chat_relatorio_leitura(equipe[30], 1)
+    assert outro.value.status_code == 403
+    admin = _user("administrador", uid=99, login="adm", perms=("chat.usar", "chat.administrar"))
+    assert repo.chat_relatorio_leitura(admin, 1)["total_esperado"] == 5
+
+
+def test_conversa_direta_nao_tem_relatorio(db, equipe):
+    repo = _Repo(db)
+    dm = repo.chat_dm_abrir(equipe[30], 10)
+    msg = repo.chat_enviar(equipe[30], dm["id"], "Ana, li o comunicado.")
+    with pytest.raises(HTTPException) as autor:
+        repo.chat_relatorio_leitura(equipe[30], msg["id"])
+    assert autor.value.status_code == 422
+    admin = _user("administrador", uid=99, login="adm", perms=("chat.usar", "chat.administrar"))
+    with pytest.raises(HTTPException) as adm:
+        repo.chat_relatorio_leitura(admin, msg["id"])
+    assert adm.value.status_code == 404
+    assert repo.chat_curtir(equipe[10], msg["id"])["curti"] is True  # curtir em DM existe
+
+
+def test_rotas_curtir_ws_csv_e_auditoria(monkeypatch):
+    from rh_api.dependencies import get_current_user, get_repository
+    from rh_api.main import app
+    from rh_api.routers import chat as rota
+
+    eventos, auditoria = [], []
+
+    async def publicar(id_canal, evento):
+        eventos.append((id_canal, evento))
+
+    monkeypatch.setattr(rota.hub, "publicar", publicar)
+
+    class Repo:
+        def chat_curtir(self, _u, id_mensagem, curtir):
+            return {"id_mensagem": id_mensagem, "id_canal": 3, "curtidas": 4 if curtir else 3, "curti": curtir}
+
+        def chat_relatorio_leitura(self, _u, _id):
+            return {"canal": {"id": 3}, "leram": [{"nome": "Bia Souza", "cargo": "Operadora", "leu_em": "2026-11-13T13:00:00Z", "curtida_ativa": True}],
+                    "nao_leram": [{"nome": "=Caio", "cargo": "Operador"}]}
+
+        def record_audit_log(self, **k):
+            auditoria.append(k)
+
+    app.dependency_overrides[get_current_user] = lambda: _user(**SUP)
+    app.dependency_overrides[get_repository] = lambda: Repo()
+    try:
+        cli = TestClient(app)
+        assert cli.post("/chat/mensagens/7/curtir").json()["curtidas"] == 4
+        assert cli.delete("/chat/mensagens/7/curtir").json()["curti"] is False
+        csv = cli.get("/chat/mensagens/7/leitura/exportar")
+    finally:
+        app.dependency_overrides.clear()
+    assert eventos == [(3, {"tipo": "curtida", "id_canal": 3, "id_mensagem": 7, "curtidas": 4}),
+                       (3, {"tipo": "curtida", "id_canal": 3, "id_mensagem": 7, "curtidas": 3})]  # só a contagem, só o canal
+    corpo = csv.content.decode("utf-8-sig")
+    assert csv.headers["content-disposition"].startswith("attachment;") and "chat-leitura-mensagem-7" in csv.headers["content-disposition"]
+    assert "Bia Souza;Operadora;Leu" in corpo and "Não leu" in corpo and ";=Caio" not in corpo  # fórmula neutralizada
+    assert auditoria and auditoria[0]["acao"] == "leitura_exportada" and auditoria[0]["modulo"] == "Chat"

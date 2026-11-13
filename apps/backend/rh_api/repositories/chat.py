@@ -24,6 +24,7 @@ from .chat_schema import SQL_SEMEAR_GERAL, ensure_chat_schema
 from .chat_schema_v073 import SQL_MARCAR_GERAL, ensure_chat_v073
 from .chat_schema_v074 import ensure_chat_v074
 from .chat_schema_v075 import ensure_chat_v075
+from .chat_schema_v076 import ensure_chat_v076
 
 _SEMEAR_A_CADA_SEGUNDOS = 60.0
 _semear_lock = threading.Lock()
@@ -61,7 +62,7 @@ class ChatRepositoryMixin:
         cursor.execute(
             "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
             "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U'), "
-            "OBJECT_ID('dbo.chat_canal_membros', 'U')"
+            "OBJECT_ID('dbo.chat_canal_membros', 'U'), OBJECT_ID('dbo.chat_curtidas', 'U')"
         )
         linha = cursor.fetchone()
         if any(v is None for v in linha[:3]):
@@ -76,8 +77,8 @@ class ChatRepositoryMixin:
         if linha[6] is None:  # V075 (Etapa 4, conversa direta)
             ensure_chat_v075(cursor)
             cursor.connection.commit()
-        if linha[6] is None:  # V075 (Etapa 4, conversa direta)
-            ensure_chat_v075(cursor)
+        if linha[7] is None:  # V076 (Etapa 5, curtir = li)
+            ensure_chat_v076(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
@@ -216,6 +217,7 @@ class ChatRepositoryMixin:
             nao_lidas: dict[int, int] = {}
             pessoas: dict[tuple[str, str], int] = {}
             nomes_perfis = self._chat_nomes_perfis(cursor)
+            pendentes: dict[int, int] = {}
             if canais or dms:
                 ids = [int(c["id_canal"]) for c in canais] + [d["id_canal"] for d in dms]
                 marcadores = ",".join("?" for _ in ids)
@@ -227,6 +229,8 @@ class ChatRepositoryMixin:
                     (user.username, *ids, user.username),
                 )
                 nao_lidas = {int(c): int(n) for c, n in cursor.fetchall()}
+            comunicados = [int(c["id_canal"]) for c in canais if normalize_text(c["tipo"]) == "comunicados"]
+            pendentes = self._chat_pendentes(cursor, user.username, comunicados) if hasattr(self, "_chat_pendentes") else {}
             if canais:
                 unidades = sorted({c["unidade"] for c in canais})
                 marcadores = ",".join("?" for _ in unidades)
@@ -245,6 +249,7 @@ class ChatRepositoryMixin:
                         **self._chat_canal_saida(c, nomes_perfis),
                         "pode_enviar": r.pode_enviar(user.perfil, c),
                         "nao_lidas": nao_lidas.get(int(c["id_canal"]), 0),
+                        "pendentes": pendentes.get(int(c["id_canal"]), 0),  # Comunicados esperando a minha curtida (= li)
                         "pessoas": self._chat_pessoas(c, pessoas),
                     }
                     for c in canais
@@ -292,6 +297,8 @@ class ChatRepositoryMixin:
             "pode_editar_ate": _utc(linha["criado_em"] + timedelta(minutes=r.PRAZO_EDICAO_MINUTOS))
             if isinstance(linha.get("criado_em"), datetime) else None,
             "responde_a": cita,
+            "curtidas": 0,
+            "curti": False,
             "anexo": None if apagada or not linha.get("id_anexo") else {
                 "id": int(linha["id_anexo"]),
                 "nome": normalize_text(linha.get("anexo_nome")),
@@ -318,7 +325,10 @@ class ChatRepositoryMixin:
             linhas = rows_to_dicts(cursor, cursor.fetchall())
             tem_mais = len(linhas) > tamanho
             linhas = list(reversed(linhas[:tamanho]))
-            return {"id_canal": int(canal["id_canal"]), "mensagens": [self._chat_saida(x) for x in linhas], "tem_mais": tem_mais}
+            mensagens = [self._chat_saida(x) for x in linhas]
+            if hasattr(self, "_chat_com_curtidas"):
+                self._chat_com_curtidas(cursor, user, mensagens)  # curtidas (total) e se eu curti
+            return {"id_canal": int(canal["id_canal"]), "mensagens": mensagens, "tem_mais": tem_mais}
         finally:
             conn.close()
 
@@ -531,7 +541,10 @@ class ChatRepositoryMixin:
                     raise _http(status.HTTP_409_CONFLICT, f"O prazo para editar ({r.PRAZO_EDICAO_MINUTOS} minutos) já passou.")
                 conn.commit()
             cursor.execute(self._SQL_MENSAGEM + "WHERE m.id_mensagem = ?", (int(id_mensagem),))
-            return self._chat_saida(rows_to_dicts(cursor, cursor.fetchall())[0])
+            saida = self._chat_saida(rows_to_dicts(cursor, cursor.fetchall())[0])
+            if hasattr(self, "_chat_com_curtidas"):
+                self._chat_com_curtidas(cursor, user, [saida])
+            return saida
         except Exception:
             conn.rollback()
             raise

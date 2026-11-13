@@ -6,7 +6,7 @@ Tempo real: o navegador abre `/chat/ws` e, na PRIMEIRA mensagem, manda `{"tipo":
 10 s, ou sem `chat.usar`, ou com o Chat desligado em todas as Unidades da pessoa, o servidor fecha a conexão (4401 / 4403). A cada 60 s a conexão revalida a sessão (token revogado
 ou vencido = fecha) e recalcula os canais da pessoa (vínculo de Unidade e função ligada mudam sem precisar reconectar).
 Enviar mensagem é sempre pelo HTTP (mesmas checagens das outras rotas); o WebSocket só avisa: `mensagem` (nova),
-`editada` (texto novo) e `canais` (a configuração mudou: a tela relê os canais e manda `sync`, que recalcula na hora).
+`editada` (texto novo), `curtida` (nova contagem) e `canais` (a configuração mudou: a tela relê os canais e manda `sync`).
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import time
 from urllib.parse import quote
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from ..auth import AuthenticatedUser
@@ -35,6 +35,7 @@ from ..schemas.chat import (
 )
 from ..services import chat_anexos as anexos
 from ..services import chat_regras as r
+from ..services import relatorio_exportacao as exportacao
 from ..services.chat_hub import Conexao, hub
 from ..task_queue import enfileirar
 
@@ -151,6 +152,47 @@ async def editar_mensagem(
     mensagem = await run_in_threadpool(repository.chat_editar, user, id_mensagem, payload.texto)
     await hub.publicar(mensagem["id_canal"], {"tipo": "editada", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     return mensagem
+
+
+# ------------------------------------------------------------------ curtir = li e relatório de leitura (Etapa 5)
+async def _curtir(id_mensagem: int, curtir: bool, user, repository) -> dict:
+    resultado = await run_in_threadpool(repository.chat_curtir, user, id_mensagem, curtir)
+    # Tempo real: só a contagem, para quem vê o canal/DM (cada tela sabe se ela mesma curtiu).
+    await hub.publicar(resultado["id_canal"], {"tipo": "curtida", "id_canal": resultado["id_canal"],
+                                               "id_mensagem": resultado["id_mensagem"], "curtidas": resultado["curtidas"]})
+    return resultado
+
+
+@router.post("/mensagens/{id_mensagem}/curtir", dependencies=[Depends(require_permissions(_USAR))])
+async def curtir(id_mensagem: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    """Curtir = "li a mensagem" (confirmação de leitura; em Comunicados tira o pendente)."""
+    return await _curtir(id_mensagem, True, user, repository)
+
+
+@router.delete("/mensagens/{id_mensagem}/curtir", dependencies=[Depends(require_permissions(_USAR))])
+async def descurtir(id_mensagem: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    """Descurtir: a curtida sai do número; a primeira confirmação de leitura continua no relatório."""
+    return await _curtir(id_mensagem, False, user, repository)
+
+
+@router.get("/mensagens/{id_mensagem}/leitura", dependencies=[Depends(require_permissions(_USAR))])
+def relatorio_leitura(id_mensagem: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    """Quem leu e quem ainda não leu. Só o autor da mensagem e quem tem chat.administrar; conversa direta não tem."""
+    return repository.chat_relatorio_leitura(user, id_mensagem)
+
+
+@router.get("/mensagens/{id_mensagem}/leitura/exportar", dependencies=[Depends(require_permissions(_USAR))])
+def exportar_leitura(id_mensagem: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                     repository: DatabaseRepository = Depends(get_repository)):
+    rel = repository.chat_relatorio_leitura(user, id_mensagem)
+    colunas = ["Nome", "Cargo", "Situação", "Leu em (UTC)", "Curtida ativa"]
+    linhas = [[p["nome"], p["cargo"], "Leu", p["leu_em"], p["curtida_ativa"]] for p in rel["leram"]]
+    linhas += [[p["nome"], p["cargo"], "Não leu", "", ""] for p in rel["nao_leram"]]
+    audit_action(repository, user, modulo="Chat", acao="leitura_exportada", entidade="chat_mensagem", entidade_id=str(id_mensagem),
+                 valor_novo={"canal": rel["canal"]["id"], "leram": len(rel["leram"]), "nao_leram": len(rel["nao_leram"])}, request=request)
+    nome = exportacao.nome_arquivo(f"chat-leitura-mensagem-{id_mensagem}", "csv")
+    return Response(content=exportacao.gerar_csv(colunas, linhas), media_type=exportacao.MIME["csv"],
+                    headers={"Content-Disposition": f'attachment; filename="{nome}"', "Access-Control-Expose-Headers": "Content-Disposition"})
 
 
 # ------------------------------------------------------------------ conversa direta (Etapa 4)
