@@ -126,3 +126,7 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-anexo .c-selo--neutro { color: var(--cor-status-neutro-texto); }
 .c-chat-anexo .c-selo--perigo { color: var(--cor-status-perigo-texto); }
 .c-chat-respondendo > .c-ic { color: var(--cor-texto-secundario); }
+/* Celular (decisão do Paulo, 13/11/2026): chip com selo esconde o tipo e o tamanho; o nome do arquivo fica legível. */
+@media (max-width: 599px) {
+  .c-chat-anexo:has(> .c-selo) > span:not(.c-selo):not(.c-ic) { display: none; }
+}

@@ -12,7 +12,7 @@ export {
   SectionCard,
   Tabs,
   TabPanel,
-} from './components/layout.js?v=20261113-chat4';
+} from './components/layout.js?v=20261113-chat5';
 export {
   ModalConfirmacaoAcao,
   ModalDetalhesProva,
