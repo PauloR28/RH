@@ -77,7 +77,7 @@
   .c-chat-item[aria-current='true'] { border-color: var(--cor-acao-fundo); box-shadow: none; }
   .c-chat-cab, .c-chat-lista { padding-inline: var(--espaco-4); }
   .c-chat-cab .c-ajuda { display: none; }
-  .c-chat-escrever, .c-chat-so-le { margin-inline: var(--espaco-4); }
+  .c-chat-escrever, .c-chat-so-le, .c-chat-pendente { margin-inline: var(--espaco-4); }
   .c-chat-escrever-barra .c-ajuda { display: none; }
   /* O botão Voltar fixo do Conecta cobriria o campo de escrever; no celular o topo já leva a qualquer tela. */
   #screen-chat .rh-global-back-btn { display: none; }
@@ -150,3 +150,21 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-cfg-dm .c-marcar input { margin-top: var(--espaco-1); }
 .c-chat-cfg-dm .c-marcar > span { display: flex; flex-direction: column; gap: var(--espaco-1); }
 .c-chat-cfg-dm .c-marcar b { color: var(--cor-texto-padrao); font-weight: var(--fonte-peso-semi); }
+
+/* ── Etapa 5 (curtir = li, amostra v5 aprovada) ── */
+.c-chat-pendente { margin: var(--espaco-4) var(--espaco-5) 0; align-items: center; }
+.c-chat-pendente .c-faixa-txt { flex: 1; }
+.c-chat-curtir { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--espaco-1); height: var(--altura-controle-compacto); padding: 0 var(--espaco-2); border-radius: var(--raio-cheio); border: var(--borda-fina) solid var(--cor-linha-divisoria); background: var(--cor-fundo-painel); color: var(--cor-texto-secundario); font-size: var(--texto-rotulo-tamanho); font-weight: var(--fonte-peso-semi); font-variant-numeric: tabular-nums; cursor: pointer; }
+.c-chat-curtir:hover { color: var(--cor-texto-link); border-color: var(--cor-borda-padrao); }
+.c-chat-curtir:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: var(--borda-foco-afastamento); }
+.c-chat-curtir[aria-pressed='true'] { background: var(--cor-acao-fundo); border-color: var(--cor-acao-fundo); color: var(--cor-acao-texto); }
+.c-chat-curtir--minha { cursor: default; background: transparent; }
+.c-chat-msg--pendente .c-chat-curtir { border-color: var(--cor-status-atencao-texto); color: var(--cor-status-atencao-texto); }
+.c-chat-msg--pendente > div { border-color: var(--cor-status-atencao-texto); }
+
+/* ── "Quem leu" (Quadro 5 da amostra v7): a lista rola dentro da janela; tabela vira cartão no celular (conecta-responsivo) ── */
+.c-chat-leitura { display: flex; flex-direction: column; gap: var(--espaco-3); min-height: 0; }
+.c-chat-leitura > .c-ajuda { margin: 0; }
+.c-chat-leitura-lista { max-height: calc(45vh / var(--c-zoom, 1)); overflow: auto; }
+.c-chat-leitura-pessoa { display: inline-flex; align-items: center; gap: var(--espaco-2); min-width: 0; }
+.c-chat-leitura-pessoa .c-avatar { width: 24px; height: 24px; margin: 0; font-size: var(--texto-rotulo-tamanho); }

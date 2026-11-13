@@ -114,6 +114,10 @@ function aoReceber(evento) {
     ouvintesMensagem.forEach((fn) => fn(dado));
     return;
   }
+  if (dado?.tipo === 'curtida') {
+    ouvintesMensagem.forEach((fn) => fn(dado));
+    return;
+  }
   if ((dado?.tipo === 'editada' || dado?.tipo === 'atualizada') && dado.mensagem) {
     ouvintesMensagem.forEach((fn) => fn(dado));
     return;

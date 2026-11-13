@@ -40,3 +40,11 @@ export const abrirDmChat = (idUsuario, unidade = null) =>
 export const listarUnidadesRegraDmChat = () => requisitar('/chat/admin/unidades', { method: 'GET' });
 export const definirRegraDmChat = (unidade, regra) =>
   requisitar(`/chat/admin/unidades/${q(unidade)}/dm`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ regra }) });
+
+// Curtir = "li a mensagem" (Etapa 5). Em Comunicados confirma a leitura e tira o pendente.
+export const curtirMensagemChat = (idMensagem) => requisitar(`/chat/mensagens/${q(idMensagem)}/curtir`, { method: 'POST' });
+export const descurtirMensagemChat = (idMensagem) => requisitar(`/chat/mensagens/${q(idMensagem)}/curtir`, { method: 'DELETE' });
+
+// Relatório de leitura de um comunicado (só autor e chat.administrar; o servidor confere).
+export const relatorioLeituraChat = (idMensagem) => requisitar(`/chat/mensagens/${q(idMensagem)}/leitura`, { method: 'GET' });
+export const exportarLeituraChat = (idMensagem) => requisitarArquivo(`/chat/mensagens/${q(idMensagem)}/leitura/exportar`, { method: 'GET' });

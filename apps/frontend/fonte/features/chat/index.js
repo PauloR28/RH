@@ -1,11 +1,20 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
 import { Estado, Esqueleto, Faixa, Ic } from '../../ui/components/ds.js?v=20261106-wfm';
-import { editarMensagemChat, enviarAnexoChat, enviarMensagemChat, listarMensagensChat, marcarLidoChat } from '../../services/api/chat.js';
-import { NovaConversa, RegraConversaDireta } from './diretas.js?v=20261113-chat7';
-import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261113-chat7';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat7';
-import { ConfigurarCanal } from './configurar.js?v=20261113-chat7';
+import {
+  curtirMensagemChat,
+  descurtirMensagemChat,
+  editarMensagemChat,
+  enviarAnexoChat,
+  enviarMensagemChat,
+  listarMensagensChat,
+  marcarLidoChat,
+} from '../../services/api/chat.js';
+import { NovaConversa, RegraConversaDireta } from './diretas.js?v=20261113-chat8';
+import { QuemLeu } from './leitura.js?v=20261113-chat8';
+import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261113-chat8';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat8';
+import { ConfigurarCanal } from './configurar.js?v=20261113-chat8';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -42,18 +51,30 @@ function juntar(atuais, novas) {
   return [...porId.values()].sort((a, b) => a.id - b.id);
 }
 
-function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara, aoAbrirAnexo }) {
-  return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}`} data-id=${mensagem.id} tabIndex="-1">
+function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara, aoAbrirAnexo, pendente = false, aoCurtir, aoQuemLeu = null }) {
+  const total = Number(mensagem.curtidas) || 0;
+  // Curtir = li (amostra v5): na mensagem dos outros é botão; na minha, só o número de quem leu.
+  const curtir = mensagem.apagada
+    ? null
+    : minha
+      ? html`<span class="c-chat-curtir c-chat-curtir--minha" title=${`${total} ${total === 1 ? 'pessoa leu' : 'pessoas leram'}`}><${Ic} nome="thumbs-up" />${total}</span>`
+      : html`<button type="button" class="c-chat-curtir" aria-pressed=${mensagem.curti ? 'true' : 'false'} title="Curtir = li a mensagem"
+          aria-label="Curtir: li a mensagem" onClick=${() => aoCurtir(mensagem)}><${Ic} nome="thumbs-up" /><span>${total}</span></button>`;
+  return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}${pendente ? ' c-chat-msg--pendente' : ''}`} data-id=${mensagem.id} tabIndex="-1">
     <span class="c-avatar" aria-hidden="true">${mensagem.autor_iniciais}</span>
     <div>
       <div class="c-chat-meta">
         <span class="c-chat-quem">${minha ? 'Você' : mensagem.autor_nome}</span>
         ${mensagem.autor_cargo ? html`<span class="c-chat-cargo">${mensagem.autor_cargo}</span>` : null}
         <time class="c-chat-hora" dateTime=${mensagem.criado_em} title=${new Date(mensagem.criado_em).toLocaleString('pt-BR')}>${horaLocal(mensagem.criado_em)}</time>
-        ${podeResponder && !mensagem.apagada
+        ${(podeResponder || aoQuemLeu) && !mensagem.apagada
           ? html`<span class="c-chat-meta-acoes">
-              <button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoResponder(mensagem)}
-                aria-label=${`Responder a ${mensagem.autor_nome}`}>Responder</button>
+              ${aoQuemLeu
+                ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoQuemLeu(mensagem)}
+                    aria-label="Quem leu este comunicado"><${Ic} nome="eye" />Quem leu</button>`
+                : null}
+              ${podeResponder ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoResponder(mensagem)}
+                aria-label=${`Responder a ${mensagem.autor_nome}`}>Responder</button>` : null}
               ${podeEditar
                 ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoEditar(mensagem)}
                     aria-label="Editar sua mensagem">Editar</button>`
@@ -74,6 +95,7 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
         : null}
       ${mensagem.anexo ? html`<${AnexoNaMensagem} anexo=${mensagem.anexo} aoAbrir=${aoAbrirAnexo} />` : null}
     </div>
+    ${curtir}
   </article>`;
 }
 
@@ -255,6 +277,7 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
   const [erro, setErro] = useState('');
   const [respondendo, setRespondendo] = useState(null);
   const [editando, setEditando] = useState(null);
+  const [quemLeu, setQuemLeu] = useState(null);
   const [agora, setAgora] = useState(() => Date.now());
   const lista = useRef(null);
   const colarNoFim = useRef(true);
@@ -296,6 +319,8 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
       if (evento.tipo === 'mensagem' && evento.id_canal === canal.id) {
         setMensagens((atuais) => juntar(atuais, [evento.mensagem]));
         marcarLido([evento.mensagem.id]);
+      } else if (evento.tipo === 'curtida' && evento.id_canal === canal.id) {
+        setMensagens((atuais) => atuais.map((m) => (m.id === evento.id_mensagem ? { ...m, curtidas: evento.curtidas } : m)));
       } else if ((evento.tipo === 'editada' || evento.tipo === 'atualizada') && evento.id_canal === canal.id) {
         setMensagens((atuais) => (atuais.some((m) => m.id === evento.mensagem.id) ? juntar(atuais, [evento.mensagem]) : atuais));
       } else if (evento.tipo === 'consulta' || evento.tipo === 'reconectou') {
@@ -367,6 +392,17 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
     }
   };
 
+  const comunicados = canal.tipo === 'comunicados';
+  const alternarCurtida = async (mensagem) => {
+    try {
+      const r = mensagem.curti ? await descurtirMensagemChat(mensagem.id) : await curtirMensagemChat(mensagem.id);
+      setMensagens((atuais) => atuais.map((m) => (m.id === r.id_mensagem ? { ...m, curtidas: r.curtidas, curti: r.curti } : m)));
+      if (comunicados) recarregarCanais(); // contador de pendentes e a faixa
+    } catch (e) {
+      setErro(e?.message || 'Não foi possível registrar a leitura.');
+    }
+  };
+
   const abrir = (anexo) => abrirAnexo(anexo).catch((e) => setErro(e?.message || 'Não foi possível abrir o arquivo.'));
 
   const enviar = async (texto, arquivo = null) => {
@@ -407,6 +443,11 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
             title="Configurar canal" onClick=${() => aoConfigurar(canal)}><${Ic} nome="gear-six" /></button>`
         : null}
     </div>
+    ${comunicados && canal.pendentes > 0
+      ? html`<div class="c-faixa c-faixa--atencao c-chat-pendente" role="status"><${Ic} nome="warning" /><span class="c-faixa-txt">${canal.pendentes === 1
+          ? '1 comunicado esperando sua leitura. Curta a mensagem para confirmar que leu.'
+          : `${canal.pendentes} comunicados esperando sua leitura. Curta as mensagens para confirmar que leu.`}</span></div>`
+      : null}
     <div class="c-chat-lista" ref=${lista} onScroll=${aoRolar} role="log" aria-live="polite" aria-relevant="additions">
       ${carregando
         ? html`<${Esqueleto} linhas=${6} />`
@@ -426,7 +467,9 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
               const minha = Boolean(eu && m.autor_login === eu.login);
               itens.push(html`<${Mensagem} key=${m.id} mensagem=${m} minha=${minha} podeResponder=${canal.pode_enviar}
                 aoResponder=${(alvo) => { setEditando(null); setRespondendo(alvo); }} aoIrPara=${irPara} aoAbrirAnexo=${abrir}
-                podeEditar=${minha && canal.pode_enviar && dentroDoPrazo(m, agora)} aoEditar=${(alvo) => { setRespondendo(null); setEditando(alvo); }} />`);
+                podeEditar=${minha && canal.pode_enviar && dentroDoPrazo(m, agora)} aoEditar=${(alvo) => { setRespondendo(null); setEditando(alvo); }}
+                pendente=${comunicados && !minha && !m.curti && !m.apagada} aoCurtir=${alternarCurtida}
+                aoQuemLeu=${comunicados && (minha || admin) ? setQuemLeu : null} />`);
               return itens;
             })}
           `}
@@ -435,6 +478,7 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
       ? html`<${Escrever} canal=${canal} respondendo=${respondendo} aoCancelarResposta=${() => setRespondendo(null)} aoEnviar=${enviar}
           editando=${editando} aoCancelarEdicao=${() => setEditando(null)} />`
       : html`<div class="c-faixa c-faixa--informacao c-chat-so-le" role="status"><${Ic} nome="info" /><div class="c-faixa-txt"><p>Neste canal você só lê.</p></div></div>`}
+    ${quemLeu ? html`<${QuemLeu} mensagem=${quemLeu} canal=${canal} aoFechar=${() => setQuemLeu(null)} />` : null}
   </section>`;
 }
 
