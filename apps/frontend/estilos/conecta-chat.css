@@ -65,7 +65,7 @@
 .c-chat-escrever textarea { border: 0; outline: 0; resize: none; background: transparent; color: var(--cor-texto-padrao); font: inherit; line-height: var(--texto-grande-altura-linha); min-height: 48px; padding: 0 var(--espaco-1); }
 .c-chat-escrever-barra { display: flex; align-items: center; gap: var(--espaco-2); }
 .c-chat-escrever-barra .c-ajuda { flex: 1; min-width: 0; }
-.c-chat-escrever-barra .c-botao { margin-left: auto; } /* no celular a dica some; o Enviar continua à direita */
+.c-chat-escrever-barra .c-botao[type='submit'] { margin-left: auto; } /* no celular a dica some; o Enviar continua à direita */
 .c-chat-so-le { margin: 0 var(--espaco-5) var(--espaco-4); max-width: 880px; align-items: center; }
 @media (max-width: 599px) {
   .c-chat { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -114,4 +114,18 @@
 @media (max-width: 599px) {
   .c-chat-novo { flex: none; margin: 0; }
   .c-chat-cfg-unidade { flex: 1 1 100%; }
+}
+
+/* ── Etapa 3 (anexos, desenho aprovado em 13/11/2026): chip do arquivo na mensagem ── */
+.c-chat-anexo { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--espaco-2); max-width: 100%; margin-top: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); background: var(--cor-fundo-pagina); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-medio); color: var(--cor-texto-padrao); cursor: pointer; }
+.c-chat-anexo:hover { border-color: var(--cor-borda-padrao); }
+.c-chat-anexo:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: 2px; }
+.c-chat-anexo[aria-disabled='true'] { cursor: default; }
+.c-chat-anexo > .c-ic { color: var(--cor-texto-secundario); }
+.c-chat-anexo-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fonte-peso-semi); }
+.c-chat-anexo .c-ajuda { flex: none; white-space: nowrap; }
+.c-chat-msg > div > .c-chat-anexo:first-of-type { display: flex; width: fit-content; }
+.c-chat-respondendo > .c-ic { color: var(--cor-texto-secundario); }
+@media (max-width: 599px) {
+  .c-chat-anexo { flex-wrap: wrap; min-height: var(--altura-toque); }
 }

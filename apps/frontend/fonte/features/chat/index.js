@@ -1,9 +1,10 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
 import { Estado, Esqueleto, Faixa, Ic } from '../../ui/components/ds.js?v=20261106-wfm';
-import { editarMensagemChat, enviarMensagemChat, listarMensagensChat, marcarLidoChat } from '../../services/api/chat.js';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat2';
-import { ConfigurarCanal } from './configurar.js?v=20261113-chat2';
+import { editarMensagemChat, enviarAnexoChat, enviarMensagemChat, listarMensagensChat, marcarLidoChat } from '../../services/api/chat.js';
+import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261113-chat3';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat3';
+import { ConfigurarCanal } from './configurar.js?v=20261113-chat3';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -40,7 +41,7 @@ function juntar(atuais, novas) {
   return [...porId.values()].sort((a, b) => a.id - b.id);
 }
 
-function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara }) {
+function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara, aoAbrirAnexo }) {
   return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}`} data-id=${mensagem.id} tabIndex="-1">
     <span class="c-avatar" aria-hidden="true">${mensagem.autor_iniciais}</span>
     <div>
@@ -65,9 +66,12 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
             onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aoIrPara(mensagem.responde_a.id); } }}>
             <b>${mensagem.responde_a.autor}:</b> ${mensagem.responde_a.apagada ? 'mensagem apagada' : mensagem.responde_a.trecho}</div>`
         : null}
-      <p class="c-chat-texto">${mensagem.apagada ? html`<span class="c-chat-editado">Mensagem apagada</span>` : mensagem.texto}${mensagem.editada && !mensagem.apagada
-        ? html` <span class="c-chat-editado">(Editado)</span>`
-        : null}</p>
+      ${mensagem.apagada || mensagem.texto || !mensagem.anexo
+        ? html`<p class="c-chat-texto">${mensagem.apagada ? html`<span class="c-chat-editado">Mensagem apagada</span>` : mensagem.texto}${mensagem.editada && !mensagem.apagada
+            ? html` <span class="c-chat-editado">(Editado)</span>`
+            : null}</p>`
+        : null}
+      ${mensagem.anexo ? html`<${AnexoNaMensagem} anexo=${mensagem.anexo} aoAbrir=${aoAbrirAnexo} />` : null}
     </div>
   </article>`;
 }
@@ -114,6 +118,9 @@ function Lado({ canais, atual, aoEscolher, admin = false, aoConfigurar, aoNovo }
 
 function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando = null, aoCancelarEdicao }) {
   const [texto, setTexto] = useState('');
+  const [arquivo, setArquivo] = useState(null);
+  const seletor = useRef(null);
+  const podeAnexar = canal.permite_anexos !== false && !editando;
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const campo = useRef(null);
@@ -121,7 +128,23 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando =
   useEffect(() => {
     setTexto('');
     setErro('');
+    setArquivo(null);
   }, [canal.id]);
+
+  // Anexo: confere tipo e tamanho aqui (mensagem clara antes de enviar); o servidor confere de novo pelo conteúdo.
+  const escolher = (lista) => {
+    const escolhido = lista?.[0];
+    if (!escolhido || !podeAnexar) return;
+    const problema = erroDoArquivo(escolhido);
+    setErro(problema);
+    setArquivo(problema ? null : escolhido);
+    campo.current?.focus();
+  };
+  const aoSoltar = (evento) => {
+    if (!evento.dataTransfer?.files?.length) return;
+    evento.preventDefault();
+    escolher(evento.dataTransfer.files);
+  };
   useEffect(() => {
     if (respondendo) campo.current?.focus();
   }, [respondendo?.id]);
@@ -139,7 +162,7 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando =
   const enviar = async (evento) => {
     evento?.preventDefault();
     const limpo = texto.trim();
-    if (!limpo || enviando) return;
+    if ((!limpo && !arquivo) || enviando) return;
     if (limpo.length > LIMITE) {
       setErro(`A mensagem passou de ${LIMITE} caracteres.`);
       return;
@@ -147,8 +170,9 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando =
     setEnviando(true);
     setErro('');
     try {
-      await aoEnviar(limpo);
+      await aoEnviar(limpo, arquivo);
       setTexto('');
+      setArquivo(null);
       campo.current?.focus();
     } catch (e) {
       setErro(e?.message || 'Não foi possível enviar. Tente de novo.');
@@ -162,7 +186,8 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando =
   };
   const tamanho = texto.trim().length;
 
-  return html`<form class="c-chat-escrever" onSubmit=${enviar}>
+  return html`<form class="c-chat-escrever" onSubmit=${enviar} onDragOver=${(e) => { if (podeAnexar && e.dataTransfer?.types?.includes('Files')) e.preventDefault(); }}
+    onDrop=${aoSoltar}>
     ${editando
       ? html`<div class="c-chat-respondendo">Editando <b>sua mensagem</b>
           <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Cancelar edição" title="Cancelar edição"
@@ -175,12 +200,24 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando =
             onClick=${aoCancelarResposta}><${Ic} nome="x" /></button>
         </div>`
       : null}
+    ${arquivo
+      ? html`<div class="c-chat-respondendo"><${Ic} nome="paperclip" /><b>${arquivo.name}</b> · ${tamanhoLegivel(arquivo.size)}
+          <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Tirar o anexo" title="Tirar o anexo"
+            onClick=${() => setArquivo(null)}><${Ic} nome="x" /></button>
+        </div>`
+      : null}
     ${erro ? html`<${Faixa} tom="perigo" icone="warning">${erro}</${Faixa}>` : null}
     <textarea ref=${campo} rows="2" placeholder=${`Escreva para ${canal.nome}`} aria-label=${`Mensagem para ${canal.nome}`}
       value=${texto} maxLength=${LIMITE} onInput=${(e) => setTexto(e.target.value)} onKeyDown=${aoTeclar}></textarea>
     <div class="c-chat-escrever-barra">
+      ${podeAnexar
+        ? html`<button type="button" class="c-botao c-botao--secundario c-botao--compacto" onClick=${() => seletor.current?.click()}>
+              <${Ic} nome="paperclip" />Anexar</button>
+            <input type="file" hidden accept=${ACEITA} ref=${seletor} aria-label="Escolher arquivo para anexar"
+              onChange=${(e) => { escolher(e.target.files); e.target.value = ''; }} />`
+        : null}
       <span class="c-ajuda">${tamanho >= AVISO_LIMITE ? `${tamanho} de ${LIMITE} caracteres` : editando ? 'Enter salva · Esc desiste' : 'Enter envia · Shift+Enter quebra a linha'}</span>
-      <button type="submit" class="c-botao c-botao--principal c-botao--compacto" disabled=${!tamanho || enviando || null}>
+      <button type="submit" class="c-botao c-botao--principal c-botao--compacto" disabled=${(!tamanho && !arquivo) || enviando || null}>
         ${editando
           ? html`<${Ic} nome="check" />${enviando ? 'Salvando…' : 'Salvar'}`
           : html`<${Ic} nome="paper-plane-tilt" />${enviando ? 'Enviando…' : 'Enviar'}`}
@@ -238,7 +275,7 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
       if (evento.tipo === 'mensagem' && evento.id_canal === canal.id) {
         setMensagens((atuais) => juntar(atuais, [evento.mensagem]));
         marcarLido([evento.mensagem.id]);
-      } else if (evento.tipo === 'editada' && evento.id_canal === canal.id) {
+      } else if ((evento.tipo === 'editada' || evento.tipo === 'atualizada') && evento.id_canal === canal.id) {
         setMensagens((atuais) => (atuais.some((m) => m.id === evento.mensagem.id) ? juntar(atuais, [evento.mensagem]) : atuais));
       } else if (evento.tipo === 'consulta' || evento.tipo === 'reconectou') {
         carregar(); // sem tempo real (ou voltando dele): busca as últimas e junta sem duplicar
@@ -276,6 +313,15 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
     if (caixa && colarNoFim.current) caixa.scrollTop = caixa.scrollHeight;
   }, [mensagens.length, carregando]);
 
+  // O campo de escrever cresceu (anexo escolhido, resposta, erro): a lista encolhe; quem estava no fim continua no fim.
+  useEffect(() => {
+    const caixa = lista.current;
+    if (!caixa || typeof ResizeObserver === 'undefined') return undefined;
+    const observador = new ResizeObserver(() => { if (colarNoFim.current) caixa.scrollTop = caixa.scrollHeight; });
+    observador.observe(caixa);
+    return () => observador.disconnect();
+  }, [carregando]);
+
   const aoRolar = () => {
     const caixa = lista.current;
     if (caixa) colarNoFim.current = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < PERTO_DO_FIM_PX;
@@ -300,7 +346,17 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
     }
   };
 
-  const enviar = async (texto) => {
+  const abrir = (anexo) => abrirAnexo(anexo).catch((e) => setErro(e?.message || 'Não foi possível abrir o arquivo.'));
+
+  const enviar = async (texto, arquivo = null) => {
+    if (arquivo) {
+      const nova = await enviarAnexoChat(canal.id, arquivo, texto, respondendo?.id || null);
+      colarNoFim.current = true;
+      setMensagens((atuais) => juntar(atuais, [nova]));
+      ultimaMarcada.current = Math.max(ultimaMarcada.current, nova.id);
+      setRespondendo(null);
+      return;
+    }
     if (editando) {
       const editada = await editarMensagemChat(editando.id, texto);
       setMensagens((atuais) => juntar(atuais, [editada]));
@@ -347,7 +403,7 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
               diaAnterior = dia;
               const minha = Boolean(eu && m.autor_login === eu.login);
               itens.push(html`<${Mensagem} key=${m.id} mensagem=${m} minha=${minha} podeResponder=${canal.pode_enviar}
-                aoResponder=${(alvo) => { setEditando(null); setRespondendo(alvo); }} aoIrPara=${irPara}
+                aoResponder=${(alvo) => { setEditando(null); setRespondendo(alvo); }} aoIrPara=${irPara} aoAbrirAnexo=${abrir}
                 podeEditar=${minha && canal.pode_enviar && dentroDoPrazo(m, agora)} aoEditar=${(alvo) => { setRespondendo(null); setEditando(alvo); }} />`);
               return itens;
             })}

@@ -1,4 +1,4 @@
-import { requisitar } from './core.js';
+import { requisitar, requisitarArquivo } from './core.js';
 
 // Chat interno (Etapa 1, 13/11/2026). Regras, escopo de Unidade e quem envia ficam no servidor (/chat/*).
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -21,3 +21,13 @@ export const criarCanalChat = (corpo) => requisitar('/chat/admin/canais', { meth
 export const editarCanalChat = (idCanal, corpo) =>
   requisitar(`/chat/admin/canais/${q(idCanal)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(corpo) });
 export const arquivarCanalChat = (idCanal) => requisitar(`/chat/admin/canais/${q(idCanal)}/arquivar`, { method: 'POST' });
+
+// Anexos (Etapa 3): 1 arquivo por mensagem, texto opcional. O servidor confere tipo pelo conteúdo, tamanho e o canal.
+export const enviarAnexoChat = (idCanal, arquivo, texto = '', respondeA = null) => {
+  const corpo = new FormData();
+  corpo.append('arquivo', arquivo, arquivo.name);
+  corpo.append('texto', texto || '');
+  if (respondeA) corpo.append('responde_a', String(respondeA));
+  return requisitar(`/chat/canais/${q(idCanal)}/mensagens/anexo`, { method: 'POST', body: corpo });
+};
+export const baixarAnexoChat = (idAnexo) => requisitarArquivo(`/chat/anexos/${q(idAnexo)}`, { method: 'GET' });
