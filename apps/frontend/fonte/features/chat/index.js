@@ -306,7 +306,7 @@ export function TelaChat() {
       <div class="c-chat-centro">
         ${chat.erro
           ? html`<${Estado} icone="warning" titulo="Não foi possível abrir o Chat" texto=${chat.erro} />`
-          : html`<${Estado} icone="chat-circle" titulo="Nenhum canal por aqui" texto="O Chat mostra os canais das Unidades a que você está vinculado. Peça o vínculo ao seu gestor ou à Tecnologia." />`}
+          : html`<${Estado} icone="chat-circle" titulo="Nenhum canal por aqui" texto="O Chat aparece quando está ligado numa Unidade a que você está vinculado. Quem administra liga a função Chat em Acessos." />`}
       </div>
     </div>`;
   }

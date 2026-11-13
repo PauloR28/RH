@@ -11,6 +11,8 @@ const PING_MS = 25000;
 const ESPERA_MAXIMA_MS = 30000;
 const FECHA_SEM_SESSAO = 4401;
 const FECHA_SEM_PERMISSAO = 4403;
+// Chat desligado em todas as Unidades da pessoa: sem conexão; confere de novo de tempos em tempos (a Unidade pode ligar).
+const RECHECAR_DESLIGADO_MS = 5 * 60000;
 
 const estado = { canais: [], eu: null, carregado: false, conectado: false, erro: '' };
 const ouvintes = new Set();
@@ -22,6 +24,7 @@ let timerReconectar = null;
 let timerConsulta = null;
 let timerPing = null;
 let canalAberto = null;
+let timerRechecar = null;
 let tituloBase = '';
 
 function avisar() {
@@ -128,8 +131,13 @@ function conectar() {
     avisar();
     if (!iniciado) return;
     // Sem sessão ou sem acesso: não insiste na conexão; a consulta continua (e o login novo reinicia tudo).
-    if (evento.code === FECHA_SEM_SESSAO || evento.code === FECHA_SEM_PERMISSAO) {
+    if (evento.code === FECHA_SEM_SESSAO) {
       iniciarConsulta();
+      return;
+    }
+    if (evento.code === FECHA_SEM_PERMISSAO) {
+      // Sem acesso ou Chat desligado na(s) Unidade(s): some o ícone e volta a conferir mais tarde.
+      verificarELigar();
       return;
     }
     agendarReconexao();
@@ -146,19 +154,34 @@ function agendarReconexao() {
   clearTimeout(timerReconectar);
   const espera = Math.min(ESPERA_MAXIMA_MS, 1000 * 2 ** tentativas);
   tentativas += 1;
-  timerReconectar = setTimeout(conectar, espera);
+  timerReconectar = setTimeout(() => {
+    timerReconectar = null;
+    conectar();
+  }, espera);
 }
 
 export function iniciarChat() {
   if (iniciado) return;
   iniciado = true;
-  recarregarCanais();
-  conectar();
+  verificarELigar();
+}
+
+// Só abre a conexão em tempo real se a pessoa tem algum canal (a função Chat está ligada em alguma Unidade dela).
+async function verificarELigar() {
+  clearTimeout(timerRechecar);
+  await recarregarCanais();
+  if (!iniciado || socket || timerReconectar) return;
+  if (estado.canais.length) {
+    conectar();
+  } else if (!semSessao()) {
+    timerRechecar = setTimeout(verificarELigar, RECHECAR_DESLIGADO_MS);
+  }
 }
 
 export function pararChat() {
   iniciado = false;
   clearTimeout(timerReconectar);
+  clearTimeout(timerRechecar);
   clearInterval(timerPing);
   pararConsulta();
   if (socket) {
