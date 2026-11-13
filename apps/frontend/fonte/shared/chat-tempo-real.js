@@ -98,6 +98,17 @@ function aoReceber(evento) {
     ouvintesMensagem.forEach((fn) => fn({ tipo: 'reconectou' }));
     return;
   }
+  if (dado?.tipo === 'canais') {
+    // A configuração de algum canal mudou: relê a lista e pede ao servidor para recalcular os canais desta conexão.
+    recarregarCanais();
+    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ tipo: 'sync' }));
+    ouvintesMensagem.forEach((fn) => fn(dado));
+    return;
+  }
+  if (dado?.tipo === 'editada' && dado.mensagem) {
+    ouvintesMensagem.forEach((fn) => fn(dado));
+    return;
+  }
   if (dado?.tipo !== 'mensagem' || !dado.mensagem) return;
   const minha = estado.eu && dado.mensagem.autor_login === estado.eu.login;
   const vendo = dado.id_canal === canalAberto && document.visibilityState === 'visible';

@@ -1,12 +1,13 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
 import { Estado, Esqueleto, Faixa, Ic } from '../../ui/components/ds.js?v=20261106-wfm';
-import { enviarMensagemChat, listarMensagensChat, marcarLidoChat } from '../../services/api/chat.js';
-import { aoEventoChat, definirCanalAberto, iniciarChat, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat';
+import { editarMensagemChat, enviarMensagemChat, listarMensagensChat, marcarLidoChat } from '../../services/api/chat.js';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat2';
+import { ConfigurarCanal } from './configurar.js?v=20261113-chat2';
 
-// Chat interno, Etapa 1 (amostra aprovada pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a
-// conversa à direita. Só o canal "Geral" de cada Unidade nesta etapa (sem anexos, curtir, mensagens diretas ou janela
-// flutuante). Quem vê e quem escreve é decidido no servidor; aqui só desenhamos.
+// Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
+// direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
+// citação e editar a própria mensagem por 15 minutos. Quem vê e quem escreve é decidido no servidor; aqui só desenhamos.
 
 const LIMITE = 4000;
 const AVISO_LIMITE = 3500;
@@ -25,14 +26,22 @@ function rotuloDia(iso) {
   return data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', ...(data.getFullYear() !== hoje.getFullYear() ? { year: 'numeric' } : {}) });
 }
 
+// "Só Supervisor e Gestor enviam" / "Só Supervisor, Gestor e Qualidade enviam".
+function frase(nomes) {
+  if (nomes.length <= 1) return nomes.join('');
+  return `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`;
+}
+
+const dentroDoPrazo = (mensagem, agora) => Boolean(mensagem.pode_editar_ate) && agora < Date.parse(mensagem.pode_editar_ate);
+
 function juntar(atuais, novas) {
   const porId = new Map(atuais.map((m) => [m.id, m]));
   novas.forEach((m) => porId.set(m.id, m));
   return [...porId.values()].sort((a, b) => a.id - b.id);
 }
 
-function Mensagem({ mensagem, minha, aoResponder, podeResponder }) {
-  return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}`} data-id=${mensagem.id}>
+function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara }) {
+  return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}`} data-id=${mensagem.id} tabIndex="-1">
     <span class="c-avatar" aria-hidden="true">${mensagem.autor_iniciais}</span>
     <div>
       <div class="c-chat-meta">
@@ -43,11 +52,18 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder }) {
           ? html`<span class="c-chat-meta-acoes">
               <button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoResponder(mensagem)}
                 aria-label=${`Responder a ${mensagem.autor_nome}`}>Responder</button>
+              ${podeEditar
+                ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoEditar(mensagem)}
+                    aria-label="Editar sua mensagem">Editar</button>`
+                : null}
             </span>`
           : null}
       </div>
       ${mensagem.responde_a
-        ? html`<div class="c-chat-cita"><b>${mensagem.responde_a.autor}:</b> ${mensagem.responde_a.apagada ? 'mensagem apagada' : mensagem.responde_a.trecho}</div>`
+        ? html`<div class="c-chat-cita" role="button" tabIndex="0" title="Ir para a mensagem original"
+            onClick=${() => aoIrPara(mensagem.responde_a.id)}
+            onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aoIrPara(mensagem.responde_a.id); } }}>
+            <b>${mensagem.responde_a.autor}:</b> ${mensagem.responde_a.apagada ? 'mensagem apagada' : mensagem.responde_a.trecho}</div>`
         : null}
       <p class="c-chat-texto">${mensagem.apagada ? html`<span class="c-chat-editado">Mensagem apagada</span>` : mensagem.texto}${mensagem.editada && !mensagem.apagada
         ? html` <span class="c-chat-editado">(Editado)</span>`
@@ -56,7 +72,7 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder }) {
   </article>`;
 }
 
-function Lado({ canais, atual, aoEscolher }) {
+function Lado({ canais, atual, aoEscolher, admin = false, aoConfigurar, aoNovo }) {
   const [busca, setBusca] = useState('');
   const termo = busca.trim().toLowerCase();
   const visiveis = termo ? canais.filter((c) => `${c.nome} ${c.unidade_nome}`.toLowerCase().includes(termo)) : canais;
@@ -81,15 +97,22 @@ function Lado({ canais, atual, aoEscolher }) {
                 onClick=${() => aoEscolher(c.id)} title=${varias ? `${c.nome} · ${g.nome}` : c.nome}>
                 <${Ic} nome=${c.tipo === 'comunicados' ? 'megaphone' : 'chat-text'} />
                 <span class="c-chat-item-nome">${c.nome}${varias ? html`<span class="c-chat-item-unidade"> · ${g.nome}</span>` : null}</span>
+                ${admin
+                  ? html`<span class="c-chat-cfg-engr" title="Configurar canal" aria-hidden="true"
+                      onClick=${(e) => { e.stopPropagation(); aoConfigurar(c); }}><${Ic} nome="gear-six" /></span>`
+                  : null}
                 ${c.nao_lidas ? html`<span class="c-chat-nao-lidas" aria-label=${`${c.nao_lidas} não lidas`}>${c.nao_lidas > 99 ? '99+' : c.nao_lidas}</span>` : null}
               </button>`),
           ])
         : html`<p class="c-chat-grupo">Nenhum canal encontrado.</p>`}
+      ${admin
+        ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto c-chat-novo" onClick=${aoNovo}><${Ic} nome="plus" />Novo canal</button>`
+        : null}
     </div>
   </aside>`;
 }
 
-function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar }) {
+function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando = null, aoCancelarEdicao }) {
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
@@ -102,6 +125,16 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar }) {
   useEffect(() => {
     if (respondendo) campo.current?.focus();
   }, [respondendo?.id]);
+  // Editar: o texto da mensagem vem para o campo; Enter salva, o x desiste.
+  useEffect(() => {
+    setErro('');
+    if (editando) {
+      setTexto(editando.texto);
+      campo.current?.focus();
+    } else {
+      setTexto('');
+    }
+  }, [editando?.id]);
 
   const enviar = async (evento) => {
     evento?.preventDefault();
@@ -124,12 +157,19 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar }) {
     }
   };
   const aoTeclar = (evento) => {
+    if (evento.key === 'Escape' && editando) { evento.preventDefault(); aoCancelarEdicao?.(); return; }
     if (evento.key === 'Enter' && !evento.shiftKey && !evento.isComposing) enviar(evento);
   };
   const tamanho = texto.trim().length;
 
   return html`<form class="c-chat-escrever" onSubmit=${enviar}>
-    ${respondendo
+    ${editando
+      ? html`<div class="c-chat-respondendo">Editando <b>sua mensagem</b>
+          <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Cancelar edição" title="Cancelar edição"
+            onClick=${aoCancelarEdicao}><${Ic} nome="x" /></button>
+        </div>`
+      : null}
+    ${respondendo && !editando
       ? html`<div class="c-chat-respondendo">Respondendo a <b>${respondendo.autor_nome}</b>
           <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Cancelar resposta" title="Cancelar resposta"
             onClick=${aoCancelarResposta}><${Ic} nome="x" /></button>
@@ -139,21 +179,25 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar }) {
     <textarea ref=${campo} rows="2" placeholder=${`Escreva para ${canal.nome}`} aria-label=${`Mensagem para ${canal.nome}`}
       value=${texto} maxLength=${LIMITE} onInput=${(e) => setTexto(e.target.value)} onKeyDown=${aoTeclar}></textarea>
     <div class="c-chat-escrever-barra">
-      <span class="c-ajuda">${tamanho >= AVISO_LIMITE ? `${tamanho} de ${LIMITE} caracteres` : 'Enter envia · Shift+Enter quebra a linha'}</span>
+      <span class="c-ajuda">${tamanho >= AVISO_LIMITE ? `${tamanho} de ${LIMITE} caracteres` : editando ? 'Enter salva · Esc desiste' : 'Enter envia · Shift+Enter quebra a linha'}</span>
       <button type="submit" class="c-botao c-botao--principal c-botao--compacto" disabled=${!tamanho || enviando || null}>
-        <${Ic} nome="paper-plane-tilt" />${enviando ? 'Enviando…' : 'Enviar'}
+        ${editando
+          ? html`<${Ic} nome="check" />${enviando ? 'Salvando…' : 'Salvar'}`
+          : html`<${Ic} nome="paper-plane-tilt" />${enviando ? 'Enviando…' : 'Enviar'}`}
       </button>
     </div>
   </form>`;
 }
 
-function Conversa({ canal, eu }) {
+function Conversa({ canal, eu, admin = false, aoConfigurar }) {
   const [mensagens, setMensagens] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [temMais, setTemMais] = useState(false);
   const [carregandoAntigas, setCarregandoAntigas] = useState(false);
   const [erro, setErro] = useState('');
   const [respondendo, setRespondendo] = useState(null);
+  const [editando, setEditando] = useState(null);
+  const [agora, setAgora] = useState(() => Date.now());
   const lista = useRef(null);
   const colarNoFim = useRef(true);
   const ultimaMarcada = useRef(0);
@@ -185,6 +229,7 @@ function Conversa({ canal, eu }) {
     setTemMais(false);
     setCarregando(true);
     setRespondendo(null);
+    setEditando(null);
     colarNoFim.current = true;
     ultimaMarcada.current = 0;
     definirCanalAberto(canal.id);
@@ -193,6 +238,8 @@ function Conversa({ canal, eu }) {
       if (evento.tipo === 'mensagem' && evento.id_canal === canal.id) {
         setMensagens((atuais) => juntar(atuais, [evento.mensagem]));
         marcarLido([evento.mensagem.id]);
+      } else if (evento.tipo === 'editada' && evento.id_canal === canal.id) {
+        setMensagens((atuais) => (atuais.some((m) => m.id === evento.mensagem.id) ? juntar(atuais, [evento.mensagem]) : atuais));
       } else if (evento.tipo === 'consulta' || evento.tipo === 'reconectou') {
         carregar(); // sem tempo real (ou voltando dele): busca as últimas e junta sem duplicar
       }
@@ -207,6 +254,21 @@ function Conversa({ canal, eu }) {
       definirCanalAberto(null);
     };
   }, [canal.id]);
+
+  // O botão Editar some quando o prazo de 15 minutos passa (o servidor recusa depois disso de qualquer jeito).
+  useEffect(() => {
+    const t = setInterval(() => setAgora(Date.now()), 30000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Clicar na citação leva até a mensagem original, se ela já está carregada na tela.
+  const irPara = (id) => {
+    const alvo = lista.current?.querySelector(`[data-id="${id}"]`);
+    if (!alvo) return;
+    colarNoFim.current = false;
+    alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    alvo.focus({ preventScroll: true });
+  };
 
   // Mensagem nova: desce até o fim só se a pessoa já estava lá embaixo (não arranca quem está lendo as antigas).
   useEffect(() => {
@@ -239,6 +301,12 @@ function Conversa({ canal, eu }) {
   };
 
   const enviar = async (texto) => {
+    if (editando) {
+      const editada = await editarMensagemChat(editando.id, texto);
+      setMensagens((atuais) => juntar(atuais, [editada]));
+      setEditando(null);
+      return;
+    }
     const nova = await enviarMensagemChat(canal.id, texto, respondendo?.id || null);
     colarNoFim.current = true;
     setMensagens((atuais) => juntar(atuais, [nova]));
@@ -246,7 +314,8 @@ function Conversa({ canal, eu }) {
     setRespondendo(null);
   };
 
-  const quem = canal.todos_enviam ? 'Todos enviam' : 'Só alguns perfis enviam';
+  const nomesQueEnviam = (canal.quem_envia || []).map((p) => p.nome);
+  const quem = canal.todos_enviam || !nomesQueEnviam.length ? 'Todos enviam' : `Só ${frase(nomesQueEnviam)} ${nomesQueEnviam.length === 1 ? 'envia' : 'enviam'}`;
   const pessoas = canal.pessoas === 1 ? '1 pessoa' : `${canal.pessoas} pessoas`;
 
   let diaAnterior = '';
@@ -255,6 +324,10 @@ function Conversa({ canal, eu }) {
       <${Ic} nome=${canal.tipo === 'comunicados' ? 'megaphone' : 'chat-text'} />
       <h1>${canal.nome}</h1>
       <span class="c-ajuda">${canal.unidade_nome} · ${quem} · ${pessoas}</span>
+      ${admin
+        ? html`<button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto c-chat-cab-cfg" aria-label=${`Configurar o canal ${canal.nome}`}
+            title="Configurar canal" onClick=${() => aoConfigurar(canal)}><${Ic} nome="gear-six" /></button>`
+        : null}
     </div>
     <div class="c-chat-lista" ref=${lista} onScroll=${aoRolar} role="log" aria-live="polite" aria-relevant="additions">
       ${carregando
@@ -272,21 +345,25 @@ function Conversa({ canal, eu }) {
               const dia = diaLocal(m.criado_em);
               const itens = dia !== diaAnterior ? [html`<span key=${`d-${dia}`} class="c-chat-dia">${rotuloDia(m.criado_em)}</span>`] : [];
               diaAnterior = dia;
-              itens.push(html`<${Mensagem} key=${m.id} mensagem=${m} minha=${Boolean(eu && m.autor_login === eu.login)}
-                podeResponder=${canal.pode_enviar} aoResponder=${setRespondendo} />`);
+              const minha = Boolean(eu && m.autor_login === eu.login);
+              itens.push(html`<${Mensagem} key=${m.id} mensagem=${m} minha=${minha} podeResponder=${canal.pode_enviar}
+                aoResponder=${(alvo) => { setEditando(null); setRespondendo(alvo); }} aoIrPara=${irPara}
+                podeEditar=${minha && canal.pode_enviar && dentroDoPrazo(m, agora)} aoEditar=${(alvo) => { setRespondendo(null); setEditando(alvo); }} />`);
               return itens;
             })}
           `}
     </div>
     ${canal.pode_enviar
-      ? html`<${Escrever} canal=${canal} respondendo=${respondendo} aoCancelarResposta=${() => setRespondendo(null)} aoEnviar=${enviar} />`
-      : html`<div class="c-faixa c-faixa--informacao c-chat-so-le" role="status"><${Ic} nome="info" /><div class="c-faixa-txt"><p>Neste canal só alguns perfis escrevem. Você acompanha as mensagens.</p></div></div>`}
+      ? html`<${Escrever} canal=${canal} respondendo=${respondendo} aoCancelarResposta=${() => setRespondendo(null)} aoEnviar=${enviar}
+          editando=${editando} aoCancelarEdicao=${() => setEditando(null)} />`
+      : html`<div class="c-faixa c-faixa--informacao c-chat-so-le" role="status"><${Ic} nome="info" /><div class="c-faixa-txt"><p>Neste canal você só lê.</p></div></div>`}
   </section>`;
 }
 
-export function TelaChat() {
+export function TelaChat({ admin = false }) {
   const chat = useChatEstado();
   const [atual, setAtual] = useState(null);
+  const [config, setConfig] = useState(null); // { canal } para editar, { canal: null } para novo
 
   useEffect(() => {
     iniciarChat();
@@ -310,15 +387,24 @@ export function TelaChat() {
       </div>
     </div>`;
   }
+  const aoSalvarCanal = async (salvo) => {
+    setConfig(null);
+    await recarregarCanais();
+    if (salvo && !salvo.arquivado) setAtual(salvo.id);
+  };
   return html`<div class="c-chat">
-    <${Lado} canais=${chat.canais} atual=${atual} aoEscolher=${setAtual} />
-    ${canal ? html`<${Conversa} key=${canal.id} canal=${canal} eu=${chat.eu} />` : null}
+    <${Lado} canais=${chat.canais} atual=${atual} aoEscolher=${setAtual} admin=${admin}
+      aoConfigurar=${(c) => setConfig({ canal: c })} aoNovo=${() => setConfig({ canal: null })} />
+    ${canal ? html`<${Conversa} key=${canal.id} canal=${canal} eu=${chat.eu} admin=${admin} aoConfigurar=${(c) => setConfig({ canal: c })} />` : null}
+    ${config
+      ? html`<${ConfigurarCanal} canal=${config.canal} unidadeInicial=${canal?.unidade || ''} aoFechar=${() => setConfig(null)} aoSalvar=${aoSalvarCanal} />`
+      : null}
   </div>`;
 }
 
 // Tela "Chat" dentro da moldura do Conecta (mesmo topo das outras telas).
 export function TelaChatPagina({ controlador }) {
   return html`<${PainelRh} screenId="screen-chat" navAtiva="screen-chat" subtituloMarca="Chat" placeholderBusca="Buscar no Conecta" controlador=${controlador}>
-    <${TelaChat} />
+    <${TelaChat} admin=${Boolean(controlador?.possuiPermissao?.('chat.administrar'))} />
   </${PainelRh}>`;
 }

@@ -11,3 +11,13 @@ export const enviarMensagemChat = (idCanal, texto, respondeA = null) =>
   requisitar(`/chat/canais/${q(idCanal)}/mensagens`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ texto, responde_a: respondeA }) });
 export const marcarLidoChat = (idCanal, ateId = null) =>
   requisitar(`/chat/canais/${q(idCanal)}/lido`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ ate_id: ateId }) });
+export const editarMensagemChat = (idMensagem, texto) =>
+  requisitar(`/chat/mensagens/${q(idMensagem)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ texto }) });
+
+// Configurar canais (Etapa 2): só com chat.administrar; o servidor confere a Unidade e as regras do Geral.
+export const listarUnidadesAdminChat = () => requisitar('/chat/admin/unidades', { method: 'GET' });
+export const listarCanaisAdminChat = (unidade) => requisitar(`/chat/admin/canais?unidade=${q(unidade)}`, { method: 'GET' });
+export const criarCanalChat = (corpo) => requisitar('/chat/admin/canais', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(corpo) });
+export const editarCanalChat = (idCanal, corpo) =>
+  requisitar(`/chat/admin/canais/${q(idCanal)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(corpo) });
+export const arquivarCanalChat = (idCanal) => requisitar(`/chat/admin/canais/${q(idCanal)}/arquivar`, { method: 'POST' });

@@ -10,6 +10,9 @@
 .rh-modern-shell:has(.c-chat) > .rh-modern-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .rh-modern-page:has(> .c-chat) { flex: 1 1 auto; min-height: 0; padding: 0; gap: 0; overflow: hidden; }
 .c-chat, .c-chat * { box-sizing: border-box; }
+/* A linha do grid não cresce com o conteúdo (texto longo no campo empurrava e espremia o topo). */
+.c-chat { grid-template-rows: minmax(0, 1fr); }
+.rh-modern-shell:has(.c-chat) > :not(.rh-modern-main) { flex-shrink: 0; }
 .c-chat { font-family: var(--fonte-familia-texto); font-size: var(--texto-padrao-tamanho); line-height: var(--texto-padrao-altura-linha); color: var(--cor-texto-padrao); }
 .c-chat .c-ic { display: inline-block; width: var(--icone-pequeno); height: var(--icone-pequeno); flex: none; }
 .c-chat .c-ic > svg { display: block; width: 100%; height: 100%; }
@@ -86,3 +89,29 @@
 /* Ícone do Chat no topo: mesmo desenho da engrenagem (traço ouro quando a tela do chat está aberta), mas fica visível no celular. */
 .c-topo-chat { text-decoration: none; }
 .c-topo-chat[aria-current='page'] { color: var(--cor-texto-topo-atual); box-shadow: inset 0 -3px 0 var(--cor-marca-traco-menu); border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; }
+
+/* ── Etapa 2 (aprovada em 13/11/2026): configurar canais ── */
+.c-chat-novo { margin: var(--espaco-1) var(--espaco-3); }
+.c-chat-cfg-engr { display: inline-grid; place-items: center; color: var(--cor-texto-secundario); }
+.c-chat-cfg { display: flex; flex-direction: column; gap: var(--espaco-4); }
+.c-chat-cfg-linha { display: flex; gap: var(--espaco-4); flex-wrap: wrap; }
+.c-chat-cfg-opcoes { display: flex; gap: var(--espaco-4); flex-wrap: wrap; }
+.c-chat-cfg-perfis { display: flex; flex-wrap: wrap; gap: var(--espaco-1) var(--espaco-4); padding: var(--espaco-2) var(--espaco-3); background: var(--cor-fundo-sutil); border-radius: var(--raio-pequeno); }
+/* Encaixe: Nome cresce, Unidade com 200 px; a engrenagem aparece no hover/foco do canal e sempre no toque. */
+.c-chat-cfg-linha .c-cheio { flex: 1 1 200px; }
+.c-chat-cfg-unidade { flex: 0 0 200px; max-width: 100%; }
+.c-chat-cfg-engr { cursor: pointer; opacity: 0; }
+.c-chat-item:hover .c-chat-cfg-engr, .c-chat-item:focus-visible .c-chat-cfg-engr, .c-chat-item[aria-current='true'] .c-chat-cfg-engr { opacity: 1; }
+@media (hover: none) { .c-chat-cfg-engr { opacity: 1; } }
+.c-chat-cfg-engr:hover { color: var(--cor-texto-padrao); }
+/* Cabeçalho: engrenagem do canal aberto (caminho pelo teclado) no canto direito. */
+.c-chat-cab-cfg { margin-left: auto; }
+/* Citação clicável leva à mensagem original. */
+.c-chat-cita[role='button'] { cursor: pointer; }
+.c-chat-cita[role='button']:hover b { text-decoration: underline; }
+.c-chat-cita[role='button']:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: 2px; }
+.c-chat-msg[data-id]:focus { outline: none; }
+@media (max-width: 599px) {
+  .c-chat-novo { flex: none; margin: 0; }
+  .c-chat-cfg-unidade { flex: 1 1 100%; }
+}
