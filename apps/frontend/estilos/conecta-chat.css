@@ -16,6 +16,7 @@
 .c-chat-lado-cab .c-busca { display: flex; }
 .c-chat-lado-cab .c-busca .c-entrada { width: 100%; }
 .c-chat-antigas { align-self: center; }
+.c-chat-lista > * { flex-shrink: 0; } /* a lista rola; os itens não podem ser espremidos */
 /* Com mais de uma Unidade, a lateral agrupa por Unidade; no celular (sem os títulos de grupo) o nome da Unidade vai no botão. */
 .c-chat-item-unidade { display: none; }
 .c-chat-centro > .c-estado, .c-chat-centro > .c-esqueleto-lista { margin: var(--espaco-4) var(--espaco-5); }
@@ -77,6 +78,9 @@
   .c-chat-escrever-barra .c-ajuda { display: none; }
   /* O botão Voltar fixo do Conecta cobriria o campo de escrever; no celular o topo já leva a qualquer tela. */
   #screen-chat .rh-global-back-btn { display: none; }
+  /* Toque de 44 px no celular (DEC da Fase 13) sem mudar o desenho: a área cresce, a linha continua com 24 px. */
+  .c-chat-meta-acoes .c-botao { height: var(--altura-toque); margin-block: calc((24px - var(--altura-toque)) / 2); }
+  .c-chat-antigas { height: var(--altura-toque); }
 }
 
 /* Ícone do Chat no topo: mesmo desenho da engrenagem (traço ouro quando a tela do chat está aberta), mas fica visível no celular. */
