@@ -834,9 +834,9 @@ def test_imagens_perdem_os_metadados_de_localizacao():
 def test_canal_sem_anexos_recusa_403(db):
     db["canais"][0]["permite_anexos"] = False
     with pytest.raises(HTTPException) as exc:
-        _Repo(db).chat_enviar(_user(**SUP), 1, "", anexo=("foto.jpg", _JPG))
+        _Repo(db).chat_enviar(_user(**SUP), 1, "", anexo=("escala.pdf", _PDF))
     assert exc.value.status_code == 403
-    assert not list(Path(db["settings"].training_upload_dir).rglob("*.jpg"))  # nada gravado
+    assert not list(Path(db["settings"].training_upload_dir).rglob("*.pdf"))  # nada gravado
 
 
 def test_enviar_com_anexo_grava_fora_do_banco_e_nasce_em_analise(db):
@@ -848,10 +848,17 @@ def test_enviar_com_anexo_grava_fora_do_banco_e_nasce_em_analise(db):
     assert caminho.read_bytes() == _PDF and len(gravado["sha"]) == 64
 
 
-def test_imagem_e_gravada_sem_metadados(db):
-    _Repo(db).chat_enviar(_user(**SUP), 1, "foto da fila", anexo=("fila.jpg", _JPG))
-    caminho = Path(db["settings"].training_upload_dir) / "chat" / db["anexos"][1]["chave"]
-    assert b"GPS" not in caminho.read_bytes()
+def test_imagem_e_gravada_reduzida_sem_metadados_e_com_sha_do_arquivo_final(db):
+    import hashlib
+
+    original = _foto("JPEG", 3000, 2000, exif_gps=True)
+    _Repo(db).chat_enviar(_user(**SUP), 1, "foto da fila", anexo=("fila.jpg", original))
+    gravado = db["anexos"][1]
+    final = (Path(db["settings"].training_upload_dir) / "chat" / gravado["chave"]).read_bytes()
+    with Image.open(_io.BytesIO(final)) as img:
+        assert img.size == (1600, 1067) and img.format == "JPEG" and not img.getexif()
+    assert b"Rio de Janeiro" not in final
+    assert gravado["tamanho"] == len(final) < len(original) and gravado["sha"] == hashlib.sha256(final).hexdigest()
 
 
 def test_analise_libera_ou_bloqueia_e_avisa_o_autor(db):
@@ -969,3 +976,83 @@ def test_rota_de_envio_com_anexo_dispara_a_analise_e_avisa(monkeypatch):
         app.dependency_overrides.clear()
     assert resp.status_code == 200 and resp.json()["anexo"]["situacao"] == "analise"
     assert eventos == ["mensagem", "atualizada"]  # a análise roda depois da resposta e avisa a tela
+
+
+# ------------------------------------------------------------------ Etapa 3: imagens com Pillow (aprovado em 13/11/2026)
+from PIL import Image  # noqa: E402  (dependência do projeto desde a Etapa 3)
+
+
+def _foto(formato, largura, altura, *, exif_gps=False, orientacao=None, modo="RGB"):
+    img = Image.new(modo, (largura, altura), (200, 120, 40) if modo == "RGB" else (200, 120, 40, 128))
+    exif = Image.Exif()
+    if exif_gps:
+        exif[0x010E] = "GPS -22.9068 -43.1729 Rio de Janeiro"  # ImageDescription
+    if orientacao:
+        exif[0x0112] = orientacao
+    buf = _io.BytesIO()
+    extra = {"exif": exif.tobytes()} if (exif_gps or orientacao) and formato != "PNG" else {}
+    img.save(buf, formato, **extra)
+    return buf.getvalue()
+
+
+def _abrir(conteudo):
+    img = Image.open(_io.BytesIO(conteudo))
+    img.load()
+    return img
+
+
+@pytest.mark.parametrize("ext,formato,tamanho,esperado", [
+    (".jpg", "JPEG", (4000, 3000), (1600, 1200)),
+    (".webp", "WEBP", (2000, 1000), (1600, 800)),
+    (".png", "PNG", (1000, 3200), (500, 1600)),
+])
+def test_imagem_grande_e_reduzida_mantendo_proporcao_e_formato(ext, formato, tamanho, esperado):
+    final = _abrir(anx.preparar_imagem(ext, _foto(formato, *tamanho)))
+    assert final.size == esperado and final.format == formato
+
+
+def test_imagem_pequena_nao_e_ampliada():
+    for ext, formato in ((".jpg", "JPEG"), (".png", "PNG"), (".webp", "WEBP")):
+        assert _abrir(anx.preparar_imagem(ext, _foto(formato, 800, 600))).size == (800, 600)
+
+
+def test_imagem_sai_sem_exif_e_girada_pela_camera():
+    final = _abrir(anx.preparar_imagem(".jpg", _foto("JPEG", 300, 200, exif_gps=True, orientacao=6)))
+    assert not final.getexif()  # sem EXIF (nem GPS, nem orientação)
+    assert final.size == (200, 300)  # a orientação 6 (girar 90°) foi aplicada antes de jogar o EXIF fora
+    webp = _abrir(anx.preparar_imagem(".webp", _foto("WEBP", 300, 200, exif_gps=True)))
+    assert not webp.getexif()
+
+
+def test_png_com_transparencia_continua_png():
+    final = _abrir(anx.preparar_imagem(".png", _foto("PNG", 2400, 1200, modo="RGBA")))
+    assert final.format == "PNG" and final.mode == "RGBA" and final.size == (1600, 800)
+
+
+def _png_declarando(largura, altura):
+    """PNG válido (CRC certo) que DIZ ter largura × altura: o Pillow lê o cabeçalho sem decodificar."""
+    import zlib
+
+    base = _foto("PNG", 10, 10)
+    ihdr = b"IHDR" + _struct.pack(">II", largura, altura) + base[24:29]
+    return base[:12] + ihdr + _struct.pack(">I", zlib.crc32(ihdr) & 0xFFFFFFFF) + base[33:]
+
+
+def test_imagem_bomba_e_recusada_sem_decodificar():
+    with pytest.raises(HTTPException) as exc:
+        anx.preparar_imagem(".png", _png_declarando(10_000, 10_000))  # 100 MP
+    assert exc.value.status_code == 422 and "megapixels" in exc.value.detail
+
+
+def test_imagem_que_o_pillow_nao_abre_e_recusada(db):
+    falsa = b"\xff\xd8\xff" + b"isto nao e uma foto" * 10  # passa na assinatura, mas não é JPEG de verdade
+    with pytest.raises(HTTPException) as exc:
+        anx.preparar_imagem(".jpg", falsa)
+    assert exc.value.status_code == 422 and "inválida" in exc.value.detail
+    with pytest.raises(HTTPException):
+        _Repo(db).chat_enviar(_user(**SUP), 1, "", anexo=("fila.jpg", falsa))
+    assert not db["mensagens"] and not list(Path(db["settings"].training_upload_dir).rglob("*.jpg"))  # nada gravado
+
+
+def test_documento_nao_passa_pelo_pillow():
+    assert anx.preparar_imagem(".pdf", _PDF) == _PDF

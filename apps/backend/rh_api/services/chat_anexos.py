@@ -6,8 +6,10 @@ rotina de backup copia). Download só pela API, que confere se a pessoa vê o ca
 
   * Tipos: JPG, PNG, WEBP, PDF, DOC e DOCX. `.docm` e DOCX com macro (vbaProject.bin) são recusados.
   * Limites: imagem 5 MB, documento 10 MB.
-  * Imagens: os blocos de metadados (EXIF, XMP, localização do celular) são removidos do arquivo sem biblioteca nova. Reduzir
-    para 1600 px exigiria o Pillow, que não é dependência do projeto: fica para quando ele for aprovado.
+  * Imagens (Pillow, aprovado em 13/nov/2026): giradas pela orientação da câmera, reduzidas para no máximo 1600 px no maior
+    lado (só reduz, mantém proporção e formato, qualidade 85 em JPG/WEBP) e regravadas SEM metadados (EXIF, XMP, GPS). Imagem
+    que o Pillow não abre é recusada; acima de 40 megapixels também (proteção contra imagem-bomba). Sem o Pillow instalado,
+    os blocos de metadados são removidos direto no arquivo (sem reduzir).
   * Antivírus (RH_CHAT_ANTIVIRUS = defender | desligado; padrão defender): Windows Defender `MpCmdRun.exe -Scan -ScanType 3
     -File <arquivo> -DisableRemediation`. Achou ameaça = anexo bloqueado e arquivo movido para a quarentena (pasta separada,
     fora do download). Sem o Defender no servidor, registra aviso no log e libera depois da validação de conteúdo.
@@ -21,6 +23,7 @@ import os
 import shutil
 import struct
 import subprocess
+import warnings
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,6 +51,11 @@ SITUACAO_LIBERADO = "liberado"
 SITUACAO_BLOQUEADO = "bloqueado"
 
 TEMPO_ANALISE_SEGUNDOS = 120
+
+LADO_MAXIMO = 1600
+LIMITE_PIXELS = 40_000_000  # 40 MP: acima disso a imagem nem é decodificada (imagem-bomba)
+QUALIDADE = 85
+_FORMATO = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
 
 
 def _erro(detalhe: str) -> HTTPException:
@@ -154,6 +162,45 @@ def _webp_sem_metadados(c: bytes) -> bytes:
             blocos += bloco
         i = fim
     return b"RIFF" + struct.pack("<I", 4 + len(blocos)) + b"WEBP" + bytes(blocos)
+
+
+def preparar_imagem(extensao: str, conteudo: bytes) -> bytes:
+    """Imagem pronta para gravar: orientação aplicada, no máximo 1600 px, sem metadados, mesmo formato. Documento volta igual."""
+    if extensao not in _FORMATO:
+        return conteudo
+    try:
+        from PIL import Image, ImageOps, UnidentifiedImageError
+    except ImportError:
+        logger.warning("Chat: Pillow não instalado; imagem gravada sem reduzir (só sem os blocos de metadados).")
+        return sem_metadados(extensao, conteudo)
+    invalida = _erro("Imagem inválida ou corrompida. Envie outra foto ou um PDF.")
+    try:
+        with warnings.catch_warnings():  # o limite de 40 MP abaixo é mais rígido que o aviso do Pillow (89 MP)
+            warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+            original = Image.open(io.BytesIO(conteudo))
+        with original:
+            largura, altura = original.size  # lido do cabeçalho, sem decodificar a imagem
+            if largura * altura > LIMITE_PIXELS:
+                raise _erro(f"Imagem grande demais ({largura} × {altura}). O limite é {LIMITE_PIXELS // 1_000_000} megapixels.")
+            original.load()
+            imagem = ImageOps.exif_transpose(original)  # gira como a câmera mandou ANTES de jogar o EXIF fora
+            if max(imagem.size) > LADO_MAXIMO:
+                imagem.thumbnail((LADO_MAXIMO, LADO_MAXIMO), Image.Resampling.LANCZOS)
+            formato = _FORMATO[extensao]
+            saida = io.BytesIO()
+            if formato == "JPEG":
+                if imagem.mode not in ("RGB", "L"):
+                    imagem = imagem.convert("RGB")
+                imagem.save(saida, "JPEG", quality=QUALIDADE, optimize=True)
+            elif formato == "WEBP":
+                imagem.save(saida, "WEBP", quality=QUALIDADE)
+            else:
+                imagem.save(saida, "PNG", optimize=True)
+            return saida.getvalue()  # nenhum `exif=`/`pnginfo=` é repassado: os metadados não vão para o arquivo novo
+    except HTTPException:
+        raise
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError, SyntaxError) as exc:
+        raise invalida from exc
 
 
 def sem_metadados(extensao: str, conteudo: bytes) -> bytes:

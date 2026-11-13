@@ -307,6 +307,8 @@ class ChatRepositoryMixin:
         """Mensagem com texto e, opcionalmente, 1 anexo (Etapa 3). Com anexo o texto é opcional. O anexo nasce "em análise";
         a análise (antivírus) roda depois, fora do pedido: `chat_anexo_analisar`."""
         validado = anexos.validar(*anexo) if anexo else None  # 422 com o motivo, antes de tocar no banco
+        # Imagem: girada, no máximo 1600 px e sem metadados — também antes do banco (imagem inválida ou bomba = 422).
+        conteudo_anexo = anexos.preparar_imagem(validado.extensao, validado.conteudo) if validado else None
         try:
             limpo = "" if validado and not str(texto or "").strip() else r.normalizar_texto(texto)
         except r.TextoInvalido as exc:
@@ -340,7 +342,7 @@ class ChatRepositoryMixin:
             )
             novo_id = int(cursor.fetchone()[0])
             if validado:
-                chave_gravada = self._chat_gravar_anexo(cursor, novo_id, validado)
+                chave_gravada = self._chat_gravar_anexo(cursor, novo_id, validado, conteudo_anexo)
             self._chat_gravar_leitura(cursor, user.username, int(canal["id_canal"]), novo_id)
             conn.commit()
             cursor.execute(self._SQL_MENSAGEM + "WHERE m.id_mensagem = ?", (novo_id,))
@@ -354,11 +356,11 @@ class ChatRepositoryMixin:
             conn.close()
 
     # ------------------------------------------------------------------ anexos (Etapa 3)
-    def _chat_gravar_anexo(self, cursor, id_mensagem: int, validado) -> str:
-        """Grava o arquivo (sem metadados de imagem) com nome interno UUID e registra os metadados "em análise"."""
+    def _chat_gravar_anexo(self, cursor, id_mensagem: int, validado, conteudo: bytes) -> str:
+        """Grava o arquivo (imagem já reduzida e sem metadados) com nome interno UUID e registra "em análise". SHA-256 e tamanho
+        são os do arquivo final gravado."""
         import hashlib
 
-        conteudo = anexos.sem_metadados(validado.extensao, validado.conteudo)
         chave = storage_base.nova_chave(validado.extensao)
         anexos.armazenamento(self.settings).put(chave, conteudo)
         cursor.execute(
