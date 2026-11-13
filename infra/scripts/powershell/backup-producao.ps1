@@ -129,7 +129,7 @@ try {
             Add-Type -AssemblyName System.IO.Compression
             Add-Type -AssemblyName System.IO.Compression.FileSystem
             $arquivoZip = Join-Path $BackupDir "ConectaArquivos_$dataHora.zip"
-            Escrever-Log "Compactando '$DataDir' em '$arquivoZip' (sem a subpasta logs)..."
+            Escrever-Log "Compactando '$DataDir' em '$arquivoZip' (sem as subpastas logs e chat-quarentena)..."
             $raiz = (Resolve-Path $DataDir).Path.TrimEnd('\') + '\'
             $pastaLogs = $raiz + 'logs\'
             $total = 0; $pulados = 0
@@ -137,6 +137,8 @@ try {
             try {
                 foreach ($f in Get-ChildItem -Path $raiz -Recurse -File) {
                     if ($f.FullName.StartsWith($pastaLogs, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+                    # Quarentena do Chat (arquivos bloqueados pelo antivirus): nunca vai para o backup.
+                    if ($f.FullName.IndexOf('\chat-quarentena\', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { continue }
                     $relativo = $f.FullName.Substring($raiz.Length).Replace('\', '/')
                     try {
                         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $relativo, [System.IO.Compression.CompressionLevel]::Optimal)
