@@ -61,6 +61,7 @@
 .c-chat-escrever textarea { border: 0; outline: 0; resize: none; background: transparent; color: var(--cor-texto-padrao); font: inherit; line-height: var(--texto-grande-altura-linha); min-height: 48px; padding: 0 var(--espaco-1); }
 .c-chat-escrever-barra { display: flex; align-items: center; gap: var(--espaco-2); }
 .c-chat-escrever-barra .c-ajuda { flex: 1; min-width: 0; }
+.c-chat-escrever-barra .c-botao { margin-left: auto; } /* no celular a dica some; o Enviar continua à direita */
 .c-chat-so-le { margin: 0 var(--espaco-5) var(--espaco-4); max-width: 880px; align-items: center; }
 @media (max-width: 599px) {
   .c-chat { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
