@@ -23,6 +23,7 @@ from ..services.helpers import normalize_text, rows_to_dicts
 from .chat_schema import SQL_SEMEAR_GERAL, ensure_chat_schema
 from .chat_schema_v073 import SQL_MARCAR_GERAL, ensure_chat_v073
 from .chat_schema_v074 import ensure_chat_v074
+from .chat_schema_v075 import ensure_chat_v075
 
 _SEMEAR_A_CADA_SEGUNDOS = 60.0
 _semear_lock = threading.Lock()
@@ -59,7 +60,8 @@ class ChatRepositoryMixin:
             return
         cursor.execute(
             "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
-            "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U')"
+            "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U'), "
+            "OBJECT_ID('dbo.chat_canal_membros', 'U')"
         )
         linha = cursor.fetchone()
         if any(v is None for v in linha[:3]):
@@ -70,6 +72,12 @@ class ChatRepositoryMixin:
             cursor.connection.commit()
         if linha[5] is None:  # V074 (Etapa 3, anexos)
             ensure_chat_v074(cursor)
+            cursor.connection.commit()
+        if linha[6] is None:  # V075 (Etapa 4, conversa direta)
+            ensure_chat_v075(cursor)
+            cursor.connection.commit()
+        if linha[6] is None:  # V075 (Etapa 4, conversa direta)
+            ensure_chat_v075(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
@@ -126,7 +134,7 @@ class ChatRepositoryMixin:
         self._chat_semear_geral(cursor)
         marcadores = ",".join("?" for _ in unidades)
         cursor.execute(
-            f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE ativo = 1 AND arquivado_em IS NULL AND unidade IN ({marcadores}) "
+            f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE ativo = 1 AND arquivado_em IS NULL AND tipo <> 'direta' AND unidade IN ({marcadores}) "
             "ORDER BY unidade, padrao DESC, nome",
             tuple(unidades),
         )
@@ -144,6 +152,9 @@ class ChatRepositoryMixin:
         for canal in self._chat_canais_visiveis(cursor, user):
             if int(canal["id_canal"]) == int(id_canal):
                 return canal
+        dm = self._chat_dm_do_usuario(cursor, user, id_canal) if hasattr(self, "_chat_dm_do_usuario") else None
+        if dm:
+            return dm  # conversa direta: só as 2 pessoas chegam aqui
         raise _http(status.HTTP_404_NOT_FOUND, "Canal não encontrado.")
 
     @staticmethod
@@ -187,7 +198,10 @@ class ChatRepositoryMixin:
             return []
         conn, cursor = self._chat_abrir()
         try:
-            return [int(c["id_canal"]) for c in self._chat_canais_visiveis(cursor, user)]
+            ids = [int(c["id_canal"]) for c in self._chat_canais_visiveis(cursor, user)]
+            if hasattr(self, "_chat_dms"):
+                ids += [d["id_canal"] for d in self._chat_dms(cursor, user)]
+            return ids
         finally:
             conn.close()
 
@@ -197,11 +211,13 @@ class ChatRepositoryMixin:
         conn, cursor = self._chat_abrir()
         try:
             canais = self._chat_canais_visiveis(cursor, user)
+            dms = self._chat_dms(cursor, user) if hasattr(self, "_chat_dms") else []
+            dm_disponivel = bool(self._chat_unidades_dm(cursor, user)) if hasattr(self, "_chat_unidades_dm") else False
             nao_lidas: dict[int, int] = {}
             pessoas: dict[tuple[str, str], int] = {}
             nomes_perfis = self._chat_nomes_perfis(cursor)
-            if canais:
-                ids = [int(c["id_canal"]) for c in canais]
+            if canais or dms:
+                ids = [int(c["id_canal"]) for c in canais] + [d["id_canal"] for d in dms]
                 marcadores = ",".join("?" for _ in ids)
                 cursor.execute(
                     "SELECT m.id_canal, COUNT(*) FROM dbo.chat_mensagens m "
@@ -211,6 +227,7 @@ class ChatRepositoryMixin:
                     (user.username, *ids, user.username),
                 )
                 nao_lidas = {int(c): int(n) for c, n in cursor.fetchall()}
+            if canais:
                 unidades = sorted({c["unidade"] for c in canais})
                 marcadores = ",".join("?" for _ in unidades)
                 cursor.execute(
@@ -232,6 +249,9 @@ class ChatRepositoryMixin:
                     }
                     for c in canais
                 ],
+                # Conversas diretas (Etapa 4): a seção some quando nenhuma Unidade da pessoa permite DM.
+                "dm_disponivel": dm_disponivel,
+                "diretas": [{**self._chat_dm_saida(d), "nao_lidas": nao_lidas.get(d["id_canal"], 0)} for d in dms],
             }
         finally:
             conn.close()
@@ -533,7 +553,7 @@ class ChatRepositoryMixin:
         return chave, unidades[chave]
 
     def _chat_canal_admin(self, cursor, user, id_canal: int) -> dict:
-        cursor.execute(f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE id_canal = ?", (int(id_canal),))
+        cursor.execute(f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE id_canal = ? AND tipo <> 'direta'", (int(id_canal),))
         linhas = rows_to_dicts(cursor, cursor.fetchall())
         if not linhas:
             raise _http(status.HTTP_404_NOT_FOUND, "Canal não encontrado.")
@@ -571,8 +591,10 @@ class ChatRepositoryMixin:
         self._chat_exigir_admin(user)
         conn, cursor = self._chat_abrir()
         try:
-            return {"unidades": [{"chave": u, "nome": n, "chat_ligado": self._chat_funcao_ligada(u)}
-                                 for u, n in self._chat_unidades(cursor, user).items()]}
+            unidades = self._chat_unidades(cursor, user)
+            regras = self._chat_regras_dm(cursor, list(unidades)) if hasattr(self, "_chat_regras_dm") else {}
+            return {"unidades": [{"chave": u, "nome": n, "chat_ligado": self._chat_funcao_ligada(u), "regra_dm": regras.get(u, r.REGRA_DM_PADRAO)}
+                                 for u, n in unidades.items()]}
         finally:
             conn.close()
 
@@ -584,7 +606,7 @@ class ChatRepositoryMixin:
             chave, nome_unidade = self._chat_unidade_admin(cursor, user, unidade)
             self._chat_semear_geral(cursor)
             nomes = self._chat_nomes_perfis(cursor)
-            cursor.execute(f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE unidade = ? ORDER BY padrao DESC, nome", (chave,))
+            cursor.execute(f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE unidade = ? AND tipo <> 'direta' ORDER BY padrao DESC, nome", (chave,))
             canais = rows_to_dicts(cursor, cursor.fetchall())
             for c in canais:
                 c["unidade"], c["unidade_nome"] = chave, nome_unidade

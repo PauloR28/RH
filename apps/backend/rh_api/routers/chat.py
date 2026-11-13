@@ -24,7 +24,15 @@ from ..auth import AuthenticatedUser
 from ..dependencies import audit_action, get_current_user, get_repository, require_permissions, usuario_do_token
 from ..repositories import DatabaseRepository
 from ..repositories.chat import analisar_anexo
-from ..schemas.chat import ChatCanalNovoRequest, ChatCanalRequest, ChatEditarRequest, ChatEnviarRequest, ChatLidoRequest
+from ..schemas.chat import (
+    ChatCanalNovoRequest,
+    ChatCanalRequest,
+    ChatDmAbrirRequest,
+    ChatEditarRequest,
+    ChatEnviarRequest,
+    ChatLidoRequest,
+    ChatRegraDmRequest,
+)
 from ..services import chat_anexos as anexos
 from ..services import chat_regras as r
 from ..services.chat_hub import Conexao, hub
@@ -143,6 +151,33 @@ async def editar_mensagem(
     mensagem = await run_in_threadpool(repository.chat_editar, user, id_mensagem, payload.texto)
     await hub.publicar(mensagem["id_canal"], {"tipo": "editada", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     return mensagem
+
+
+# ------------------------------------------------------------------ conversa direta (Etapa 4)
+@router.get("/diretas/pessoas", dependencies=[Depends(require_permissions(_USAR))])
+def dm_pessoas(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    """Com quem a pessoa pode abrir conversa direta (regra da Unidade: so_supervisor, livre ou desligada)."""
+    return repository.chat_dm_pessoas(user)
+
+
+@router.post("/diretas", dependencies=[Depends(require_permissions(_USAR))])
+async def dm_abrir(payload: ChatDmAbrirRequest, user: AuthenticatedUser = Depends(get_current_user),
+                   repository: DatabaseRepository = Depends(get_repository)):
+    """Abre (ou devolve) a DM. Só as 2 pessoas são avisadas para reler a lista e assinar a DM no tempo real."""
+    dm = await run_in_threadpool(repository.chat_dm_abrir, user, payload.id_usuario, payload.unidade)
+    logins = dm.pop("logins", [])
+    await hub.publicar_usuarios(logins, {"tipo": "canais"})
+    return dm
+
+
+@router.put("/admin/unidades/{unidade}/dm", dependencies=[Depends(require_permissions(_ADMIN))])
+async def admin_regra_dm(unidade: str, payload: ChatRegraDmRequest, request: Request,
+                         user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    resultado = await run_in_threadpool(repository.chat_admin_definir_regra_dm, user, unidade, payload.regra)
+    audit_action(repository, user, modulo="Chat", acao="regra_dm_alterada", entidade="chat_unidade", entidade_id=resultado["unidade"],
+                 valor_anterior={"regra_dm": resultado["regra_anterior"]}, valor_novo={"regra_dm": resultado["regra_dm"]}, request=request)
+    await _avisar_canais_mudaram()
+    return resultado
 
 
 # ------------------------------------------------------------------ administrar canais (Etapa 2; a tela vem depois)

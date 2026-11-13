@@ -13,6 +13,7 @@ from .celebratory_dates import CelebratoryDateRepositoryMixin
 from .chamados import ChamadosRepositoryMixin
 from .chamados_admin import ChamadosAdminRepositoryMixin
 from .chat import ChatRepositoryMixin
+from .chat_diretas import ChatDiretasRepositoryMixin
 from .communications import CommunicationRepositoryMixin
 from .cv_analysis import CvAnalysisRepositoryMixin
 from .diario import DiarioRepositoryMixin
@@ -93,6 +94,7 @@ class DatabaseRepository(
     EquipesControleRepositoryMixin,
     DiarioRepositoryMixin,
     ChatRepositoryMixin,
+    ChatDiretasRepositoryMixin,
     TelaInicialRepositoryMixin,
     LgpdRetencaoRepositoryMixin,
     ChamadosRepositoryMixin,

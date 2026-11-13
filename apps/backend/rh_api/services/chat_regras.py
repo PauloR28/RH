@@ -70,7 +70,7 @@ def pode_enviar(perfil: str | None, canal: dict) -> bool:
         return False
     perfis = perfis_que_enviam(canal.get("quem_envia"))
     if perfis is None:
-        return str(canal.get("tipo") or "conversa") == "conversa"
+        return str(canal.get("tipo") or "conversa") in ("conversa", "direta")
     return str(perfil or "") in perfis
 
 
@@ -172,3 +172,41 @@ def validar_canal(dados: dict, *, perfis_validos: Iterable[str], padrao: bool = 
     if quem_ve is not None and quem_envia is not None and not quem_envia <= quem_ve:
         raise ConfigInvalida("Quem envia precisa estar entre quem vê o canal.")
     return {"nome": nome, "tipo": tipo, "quem_ve": quem_ve, "quem_envia": quem_envia, "permite_anexos": permite_anexos}
+
+
+# ------------------------------------------------------------------ Etapa 4: conversa direta (DM)
+REGRA_DM_PADRAO = "so_supervisor"
+REGRAS_DM = ("so_supervisor", "livre", "desligada")
+# "Supervisor e coordenação" da Unidade na regra so_supervisor: conversam entre si e com a própria equipe.
+PERFIS_LIDERANCA = frozenset({"supervisor", "gestor", "control_desk"})
+
+
+def regra_dm_valida(regra: Any) -> str:
+    valor = str(regra or "").strip()
+    if valor not in REGRAS_DM:
+        raise ConfigInvalida("Regra de conversa direta inválida (so_supervisor, livre ou desligada).")
+    return valor
+
+
+def dm_permitida(regra: str, a: dict, b: dict, supervisores_de: dict[int, set[int]]) -> bool:
+    """A pessoa `a` pode conversar em DM com `b` nesta Unidade? `a`/`b` = {id, perfil}. `supervisores_de` = operador ->
+    supervisores (dbo.usuarios_supervisores). A regra é simétrica: se `a` pode com `b`, `b` pode com `a`.
+
+      * livre: quaisquer 2 pessoas da Unidade;
+      * desligada: ninguém;
+      * so_supervisor (padrão): operador (e demais perfis) só com o(s) supervisor(es) dele; supervisor/coordenação
+        (PERFIS_LIDERANCA) com a própria equipe e entre si."""
+    if int(a["id"]) == int(b["id"]) or regra == "desligada":
+        return False
+    if regra == "livre":
+        return True
+    if str(a.get("perfil") or "") in PERFIS_LIDERANCA and str(b.get("perfil") or "") in PERFIS_LIDERANCA:
+        return True
+    ia, ib = int(a["id"]), int(b["id"])
+    return ib in supervisores_de.get(ia, set()) or ia in supervisores_de.get(ib, set())
+
+
+def nome_dm(id_a: int, id_b: int) -> str:
+    """Nome interno da DM (único por par e Unidade pela UQ de chat_canais); a tela mostra o nome da outra pessoa."""
+    menor, maior = sorted((int(id_a), int(id_b)))
+    return f"dm:{menor}:{maior}"

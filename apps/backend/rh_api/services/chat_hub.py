@@ -58,6 +58,20 @@ class ChatHub:
                 await self.sair(conexao)
         return enviados
 
+    async def publicar_usuarios(self, logins, evento: dict) -> int:
+        """Aviso só para as conexões destas pessoas (ex.: DM nova: as 2 relêem a lista)."""
+        alvo_logins = {str(x) for x in logins}
+        with self._lock:
+            alvos = [c for c in self._conexoes if c.usuario in alvo_logins]
+        enviados = 0
+        for conexao in alvos:
+            try:
+                await conexao.socket.send_json(evento)
+                enviados += 1
+            except Exception:  # noqa: BLE001
+                await self.sair(conexao)
+        return enviados
+
     async def publicar(self, id_canal: int, evento: dict) -> int:
         """Manda o evento a todas as conexões que podem ver o canal. Devolve quantas receberam."""
         with self._lock:

@@ -20,6 +20,7 @@ from rh_api import acesso_catalogo, modulos_catalogo
 from rh_api.auth import AuthenticatedUser
 from rh_api.rbac import PERMISSION_DEFINITIONS, ROLE_CANDIDATE, ROLE_PERMISSIONS
 from rh_api.repositories.chat import ChatRepositoryMixin
+from rh_api.repositories.chat_diretas import ChatDiretasRepositoryMixin
 from rh_api.repositories.chat_schema import render_migration_sql, render_rollback_sql, schema_statements
 from rh_api.services import chat_regras as r
 from rh_api.services.chat_hub import ChatHub, Conexao
@@ -151,7 +152,7 @@ class _Cursor:
         self._linhas = []
         db = self.db
         if texto.startswith("SELECT OBJECT_ID('dbo.chat_canais'"):
-            self._linhas = [(1, 2, 3, 4, 1, 5)]
+            self._linhas = [(1, 2, 3, 4, 1, 5, 6)]
         elif texto.startswith("SELECT chave, nome FROM dbo.operacoes"):
             self._linhas = [(k, n) for k, n in db["unidades"]]
         elif texto.startswith("SELECT operacao FROM dbo.usuarios_operacoes"):
@@ -160,6 +161,29 @@ class _Cursor:
             self._linhas = list(db["perfis"].items())
         elif texto.startswith("INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, ativo, criado_por) SELECT"):
             pass  # semente do Geral: os canais do teste já existem
+        elif texto.startswith("INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, ativo, criado_por) OUTPUT"):
+            novo = max(c["id_canal"] for c in db["canais"]) + 1
+            db["canais"].append(_canal(novo, params[0], params[1], "direta"))
+            self._linhas = [(novo,)]
+        elif texto.startswith("INSERT INTO dbo.chat_canal_membros"):
+            db["membros"].append(params)
+        elif texto.startswith("SELECT o.chave, o.nome FROM dbo.usuarios_operacoes uo JOIN dbo.operacoes o"):
+            nomes = dict(db["unidades"])
+            self._linhas = [(u, nomes[u]) for u in db["vinculos"].get(params[0], []) if u in nomes]
+        elif texto.startswith("SELECT unidade, regra_dm FROM dbo.chat_unidade_config"):
+            self._linhas = [(u, g) for u, g in db["regras"].items() if u in params]
+        elif texto.startswith("SELECT u.id_usuario, u.login, u.nome, u.sobrenome, u.cargo, u.perfil_id FROM dbo.usuarios_operacoes"):
+            self._linhas = [(i, *db["usuarios"][i]) for i, us in db["vinculos"].items() if params[0] in us and i in db["usuarios"]]
+        elif texto.startswith("SELECT id_operador, id_supervisor FROM dbo.usuarios_supervisores"):
+            self._linhas = [(o, sp) for o, sp in db["supervisores"] if o in params or sp in params]
+        elif texto.startswith("SELECT id_canal FROM dbo.chat_canais WHERE unidade = ? AND nome = ? AND tipo = 'direta'"):
+            self._linhas = [(c["id_canal"],) for c in db["canais"] if c["unidade"] == params[0] and c["nome"] == params[1] and c["tipo"] == "direta"]
+        elif texto.startswith("SELECT c.id_canal, c.unidade, c.nome, o.id_usuario FROM dbo.chat_canal_membros eu"):
+            meus = {c for c, u, _l in db["membros"] if u == params[0]}
+            canais = {c["id_canal"]: c for c in db["canais"] if c["tipo"] == "direta" and c["ativo"]}
+            self._linhas = [(c, canais[c]["unidade"], canais[c]["nome"], u) for c, u, _l in db["membros"] if c in meus and c in canais and u != params[0]]
+        elif texto.startswith("UPDATE dbo.chat_unidade_config SET regra_dm"):
+            db["regras"][params[2]] = params[0]
         elif texto.startswith("UPDATE dbo.chat_canais SET padrao = 1"):
             pass
         elif texto.startswith("INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, quem_ve, permite_anexos"):
@@ -167,12 +191,12 @@ class _Cursor:
             unidade, nome, tipo, qe, qv, anexos, _por = params
             db["canais"].append(_canal(novo, unidade, nome, tipo, qe, qv, anexos=bool(anexos)))
             self._linhas = [(novo,)]
-        elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE ativo = 1 AND arquivado_em IS NULL AND unidade IN" in texto:
-            self._canais(lambda c: c["ativo"] and c["arquivado_em"] is None and c["unidade"] in params)
-        elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE id_canal = ?" in texto:
-            self._canais(lambda c: c["id_canal"] == params[0])
-        elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE unidade = ?" in texto:
-            self._canais(lambda c: c["unidade"] == params[0])
+        elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE ativo = 1 AND arquivado_em IS NULL AND tipo <> 'direta' AND unidade IN" in texto:
+            self._canais(lambda c: c["ativo"] and c["arquivado_em"] is None and c["tipo"] != "direta" and c["unidade"] in params)
+        elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE id_canal = ? AND tipo <> 'direta'" in texto:
+            self._canais(lambda c: c["id_canal"] == params[0] and c["tipo"] != "direta")
+        elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE unidade = ? AND tipo <> 'direta'" in texto:
+            self._canais(lambda c: c["unidade"] == params[0] and c["tipo"] != "direta")
         elif texto.startswith("SELECT id_canal FROM dbo.chat_canais WHERE unidade = ? AND nome = ?"):
             self._linhas = [(c["id_canal"],) for c in db["canais"] if c["unidade"] == params[0] and c["nome"] == params[1] and c["id_canal"] != params[2]]
         elif texto.startswith("UPDATE dbo.chat_canais SET nome = ?"):
@@ -275,7 +299,7 @@ _COLUNAS_MSG = ("id_mensagem", "id_canal", "autor_login", "autor_nome", "autor_c
                 "id_anexo", "anexo_nome", "anexo_mime", "anexo_tamanho", "anexo_situacao")
 
 
-class _Repo(ChatRepositoryMixin):
+class _Repo(ChatRepositoryMixin, ChatDiretasRepositoryMixin):
     _chat_v072_ok = True
 
     def __init__(self, db):
@@ -314,6 +338,10 @@ def db(monkeypatch, tmp_path):
         "desligadas": desligadas,
         "anexos": {},
         "notificacoes": [],
+        "usuarios": {},
+        "supervisores": set(),
+        "membros": [],
+        "regras": {},
         "settings": SimpleNamespace(training_upload_dir=str(tmp_path)),
     }
 
@@ -1056,3 +1084,167 @@ def test_imagem_que_o_pillow_nao_abre_e_recusada(db):
 
 def test_documento_nao_passa_pelo_pillow():
     assert anx.preparar_imagem(".pdf", _PDF) == _PDF
+
+
+# ------------------------------------------------------------------ Etapa 4: conversa direta (DM)
+@pytest.fixture
+def equipe(db):
+    """CRF: Ana (supervisora) com Bia e Caio na equipe; Eva (supervisora) com Dani; Gil (gestor). Brava: Fábio."""
+    usuarios = {
+        10: ("ana", "Ana", "Lima", "Supervisora", "supervisor"),
+        30: ("bia", "Bia", "Souza", "Operadora", "operador"),
+        31: ("caio", "Caio", "Reis", "Operador", "operador"),
+        32: ("dani", "Dani", "Melo", "Operadora", "operador"),
+        33: ("eva", "Eva", "Prado", "Supervisora", "supervisor"),
+        41: ("gil", "Gil", "Rocha", "Gestor", "gestor"),
+        40: ("fabio", "Fábio", "Luz", "Operador", "operador"),
+    }
+    db["usuarios"].update(usuarios)
+    db["vinculos"].update({10: ["CRF"], 30: ["CRF"], 31: ["CRF"], 32: ["CRF"], 33: ["CRF"], 41: ["CRF"], 40: ["BRAVA"]})
+    db["supervisores"].update({(30, 10), (31, 10), (32, 33)})
+    return {i: _user(perfil, uid=i, login=login, nome=nome, sobrenome=sob, cargo=cargo) for i, (login, nome, sob, cargo, perfil) in usuarios.items()}
+
+
+def _ids(pessoas):
+    return sorted(p["id"] for p in pessoas["pessoas"])
+
+
+def test_migration_v075_e_gerada_do_mesmo_ddl():
+    from rh_api.repositories.chat_schema_v075 import render_migration_sql as m75
+    from rh_api.repositories.chat_schema_v075 import render_rollback_sql as rb75
+
+    assert (MIGRATIONS / "V075__chat_conversa_direta.sql").read_text(encoding="utf-8") == m75()
+    assert (MIGRATIONS / "V075__chat_conversa_direta.rollback.sql").read_text(encoding="utf-8") == rb75()
+    sql = m75()
+    assert all(ord(c) < 128 for c in sql) and "DELETE " not in sql.upper() and "DROP TABLE" not in sql.upper()
+    assert "DEFAULT 'so_supervisor'" in sql and "'conversa', 'comunicados', 'direta'" in sql
+    assert "THROW 50000" in rb75()
+
+
+def test_regra_de_dm_pura():
+    sup = {10: {30}}
+    ana, bia, caio, eva = ({"id": 10, "perfil": "supervisor"}, {"id": 30, "perfil": "operador"},
+                           {"id": 31, "perfil": "operador"}, {"id": 33, "perfil": "supervisor"})
+    assert not r.dm_permitida("so_supervisor", bia, caio, {30: {10}, 31: {10}})  # colega com colega
+    assert r.dm_permitida("so_supervisor", bia, ana, {30: {10}}) and r.dm_permitida("so_supervisor", ana, bia, {30: {10}})
+    assert r.dm_permitida("so_supervisor", ana, eva, sup)  # liderança entre si
+    assert r.dm_permitida("livre", bia, caio, {}) and not r.dm_permitida("desligada", bia, ana, {30: {10}})
+    assert not r.dm_permitida("livre", bia, bia, {})
+    assert r.nome_dm(30, 10) == r.nome_dm(10, 30) == "dm:10:30"
+
+
+def test_so_supervisor_operador_so_fala_com_o_supervisor(db, equipe):
+    repo = _Repo(db)
+    assert _ids(repo.chat_dm_pessoas(equipe[30])) == [10]  # Bia: só a Ana
+    with pytest.raises(HTTPException) as colega:
+        repo.chat_dm_abrir(equipe[30], 31)
+    assert colega.value.status_code == 403
+    dm = repo.chat_dm_abrir(equipe[30], 10)
+    assert dm["tipo"] == "direta" and dm["pessoa"]["nome"] == "Ana Lima" and dm["pode_enviar"] and sorted(dm["logins"]) == ["ana", "bia"]
+    assert repo.chat_dm_abrir(equipe[30], 10)["id"] == dm["id"]  # abrir de novo devolve a mesma DM
+
+
+def test_supervisor_fala_com_a_equipe_e_com_a_lideranca(db, equipe):
+    assert _ids(_Repo(db).chat_dm_pessoas(equipe[10])) == [30, 31, 33, 41]  # Bia, Caio, Eva, Gil — não a Dani (outra equipe)
+
+
+def test_livre_permite_qualquer_pessoa_da_unidade(db, equipe):
+    db["regras"]["CRF"] = "livre"
+    repo = _Repo(db)
+    assert _ids(repo.chat_dm_pessoas(equipe[30])) == [10, 31, 32, 33, 41]
+    assert repo.chat_dm_abrir(equipe[30], 31)["pessoa"]["id"] == 31
+
+
+def test_desligada_recusa_e_esconde_dm_existente(db, equipe):
+    repo = _Repo(db)
+    dm = repo.chat_dm_abrir(equipe[30], 10)
+    db["regras"]["CRF"] = "desligada"
+    assert repo.chat_dm_pessoas(equipe[30])["pessoas"] == []
+    with pytest.raises(HTTPException) as exc:
+        repo.chat_dm_abrir(equipe[30], 10)
+    assert exc.value.status_code == 403
+    lista = repo.chat_listar_canais(equipe[30])
+    assert lista["dm_disponivel"] is False and lista["diretas"] == []
+    with pytest.raises(HTTPException) as some:
+        repo.chat_mensagens(equipe[30], dm["id"])
+    assert some.value.status_code == 404
+
+
+def test_outra_unidade_recusa_mesmo_livre(db, equipe):
+    db["regras"].update({"CRF": "livre", "BRAVA": "livre"})
+    with pytest.raises(HTTPException) as exc:
+        _Repo(db).chat_dm_abrir(equipe[30], 40)  # Bia (CRF) com Fábio (Brava)
+    assert exc.value.status_code == 403
+
+
+def test_chat_da_unidade_desligado_recusa_dm(db, equipe):
+    db["desligadas"].add("CRF")
+    repo = _Repo(db)
+    assert repo.chat_dm_pessoas(equipe[30])["pessoas"] == []
+    with pytest.raises(HTTPException) as exc:
+        repo.chat_dm_abrir(equipe[30], 10)
+    assert exc.value.status_code == 403
+
+
+def test_terceiro_nao_le_nem_recebe_dm_nem_quem_administra(db, equipe):
+    repo = _Repo(db)
+    dm = repo.chat_dm_abrir(equipe[30], 10)
+    nova = repo.chat_enviar(equipe[30], dm["id"], "Ana, posso sair 10 min antes hoje?")
+    assert nova["id_canal"] == dm["id"]
+    assert dm["id"] in repo.chat_ids_canais(equipe[10]) and dm["id"] in repo.chat_ids_canais(equipe[30])
+    admin = _user("administrador", uid=99, login="adm", perms=("chat.usar", "chat.administrar"))
+    db["vinculos"][99] = ["CRF"]
+    for intruso in (equipe[31], equipe[41], admin):
+        assert dm["id"] not in repo.chat_ids_canais(intruso)  # não recebe pelo tempo real
+        with pytest.raises(HTTPException) as exc:
+            repo.chat_mensagens(intruso, dm["id"])
+        assert exc.value.status_code == 404
+        with pytest.raises(HTTPException):
+            repo.chat_enviar(intruso, dm["id"], "oi")
+    with pytest.raises(HTTPException) as adm:
+        repo.chat_admin_editar(admin, dm["id"], {"nome": "x"})  # nem pela configuração de canais
+    assert adm.value.status_code == 404
+    assert dm["id"] not in {c["id"] for c in repo.chat_admin_canais(admin, "CRF")["canais"]}
+
+
+def test_dm_reaproveita_mensagens_leitura_edicao_e_anexos(db, equipe):
+    repo = _Repo(db)
+    dm = repo.chat_dm_abrir(equipe[30], 10)
+    msg = repo.chat_enviar(equipe[30], dm["id"], "", anexo=("atestado.pdf", _PDF))
+    assert msg["anexo"]["situacao"] == "analise"
+    listagem = repo.chat_listar_canais(equipe[10])
+    direta = listagem["diretas"][0]
+    assert listagem["dm_disponivel"] and direta["pessoa"]["nome"] == "Bia Souza" and direta["nao_lidas"] == 1
+    assert direta["id"] not in {c["id"] for c in listagem["canais"]}  # DM não aparece entre os canais
+    repo.chat_marcar_lido(equipe[10], dm["id"])
+    assert repo.chat_listar_canais(equipe[10])["diretas"][0]["nao_lidas"] == 0
+
+
+def test_admin_define_regra_de_dm(db, equipe):
+    admin = _user("administrador", uid=99, login="adm", perms=("chat.usar", "chat.administrar"))
+    repo = _Repo(db)
+    assert repo.chat_admin_definir_regra_dm(admin, "CRF", "livre")["regra_anterior"] == "so_supervisor"
+    assert db["regras"]["CRF"] == "livre"
+    assert {u["chave"]: u["regra_dm"] for u in repo.chat_admin_unidades(admin)["unidades"]}["CRF"] == "livre"
+    with pytest.raises(HTTPException) as invalida:
+        repo.chat_admin_definir_regra_dm(admin, "CRF", "todos")
+    assert invalida.value.status_code == 422
+    with pytest.raises(HTTPException) as sem:
+        repo.chat_admin_definir_regra_dm(equipe[10], "CRF", "livre")
+    assert sem.value.status_code == 403
+
+
+def test_hub_avisa_so_as_2_pessoas_da_dm():
+    hub = ChatHub()
+    a, b, c = _Socket(), _Socket(), _Socket()
+
+    async def roteiro():
+        await hub.entrar(Conexao(a, "ana", frozenset({1, 50})))
+        await hub.entrar(Conexao(b, "bia", frozenset({1, 50})))
+        await hub.entrar(Conexao(c, "caio", frozenset({1})))
+        await hub.publicar(50, {"tipo": "mensagem", "id_canal": 50})
+        await hub.publicar_usuarios(["ana", "bia"], {"tipo": "canais"})
+
+    asyncio.run(roteiro())
+    assert a.recebidos == b.recebidos == [{"tipo": "mensagem", "id_canal": 50}, {"tipo": "canais"}]
+    assert c.recebidos == []

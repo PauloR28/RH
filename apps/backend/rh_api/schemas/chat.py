@@ -31,3 +31,12 @@ class ChatCanalRequest(BaseSchema):
 
 class ChatCanalNovoRequest(ChatCanalRequest):
     unidade: str
+
+
+class ChatDmAbrirRequest(BaseSchema):
+    id_usuario: int
+    unidade: str | None = None
+
+
+class ChatRegraDmRequest(BaseSchema):
+    regra: str
