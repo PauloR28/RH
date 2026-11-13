@@ -27,7 +27,7 @@ ROLE_ANALISTA_TI = "analista_ti"  # Gestor de TI: monta, aprova, publica e admin
 # Versão do catálogo de permissões embutido nos tokens. Muda quando perfis/permissões
 # são reorganizados (ex.: vertente Monitoria, 20/set/2026): tokens emitidos antes
 # são recusados (401) e a pessoa entra de novo já com as permissões atuais.
-PERMISSIONS_VERSION = "2026-11-08-diario-de-bordo"
+PERMISSIONS_VERSION = "2026-11-13-chat-interno"
 
 ACCESS_DENIED_MESSAGE = "Você não possui permissão para acessar esta área ou executar esta ação."
 
@@ -170,6 +170,7 @@ def _permission(
 # perfil já tem hoje (ver o fim do arquivo). Supervisor/Operador nunca recebem os logs: a base (logs.*) não é deles.
 GRUPO_RELHUB = "Relatórios e Históricos"
 GRUPO_DIARIO = "Diário de bordo"
+GRUPO_CHAT = "Chat"
 RELATORIOS_HUB: tuple[tuple[str, str, str, bool], ...] = (
     ("relhub.wfm.painel", "Painel de indicadores e gráficos de Turnos e Plantões.", "wfm.relatorios", False),
     ("relhub.wfm.resumo", "Relatório Resumo por operador (horas, presença e faltas) de Turnos e Plantões.", "wfm.relatorios", False),
@@ -458,6 +459,9 @@ PERMISSION_DEFINITIONS: dict[str, PermissionDefinition] = {
         _permission("diario.exportar", GRUPO_DIARIO, "Exportar o histórico do Diário de bordo e as alterações de um dia.", critical=True),
         _permission("diario.administrar", GRUPO_DIARIO, "Cadastros do Diário de bordo (tipos de demanda, canais, ferramentas) e importação dos registros antigos.", critical=True),
         _permission("diario.intercorrencias", GRUPO_DIARIO, "Consultar só as intercorrências do Diário de bordo (sem demandas, nível de serviço nem ABS)."),
+        # Chat interno (13/nov/2026, Etapa 1): canais por Unidade. Valores iniciais editáveis em Perfis e Permissões.
+        _permission("chat.usar", GRUPO_CHAT, "Usar o Chat: ler e escrever nos canais das Unidades a que a pessoa está vinculada."),
+        _permission("chat.administrar", GRUPO_CHAT, "Administrar os canais do Chat (criar, renomear, desativar e definir quem envia).", critical=True),
         # Relatórios e Históricos: a sessão (abre a página) e uma permissão por relatório.
         _permission("sessao.relatorios.acessar", "Sessões", "Acessar a sessão Relatórios e Históricos."),
         *(_permission(chave, GRUPO_RELHUB, descricao, critical=critica) for chave, descricao, _base, critica in RELATORIOS_HUB),
@@ -867,6 +871,12 @@ ROLE_PERMISSIONS.setdefault(ROLE_QUALIDADE, set()).update({"diario.intercorrenci
 for _papel, _perms in ROLE_PERMISSIONS.items():
     if any(p.startswith("diario.") for p in _perms):
         _perms.add("sessao.diario.acessar")
+
+# Chat interno (13/nov/2026): todo perfil interno conversa nos canais das suas Unidades; Candidato fica de fora.
+# Administrador recebe o catálogo inteiro (inclui `chat.administrar`).
+for _papel, _perms in ROLE_PERMISSIONS.items():
+    if _papel != ROLE_CANDIDATE:
+        _perms.add("chat.usar")
 
 # Relatórios e Históricos: cada perfil recebe a chave do relatório SE já tem a permissão de base (nada some, nada novo aparece);
 # quem recebe ao menos um relatório recebe também a sessão. Roda por último de propósito: não entra na administração herdada da TI.

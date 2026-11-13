@@ -38,6 +38,7 @@ from ..services.process_flow import (
 from .acesso_excecoes_schema import ensure_acesso_excecoes
 from .chamados_schema import ensure_chamados_schema
 from .chamados_schema_v060 import ensure_chamados_v060
+from .chat_schema import ensure_chat_schema
 from .diario_schema import ensure_diario_schema
 from .exam_analytics_schema import ensure_exam_analytics_tables
 from .modulos_funcoes_schema import ensure_modulos_funcoes
@@ -3764,6 +3765,7 @@ def bootstrap_runtime_schema(settings: Settings, *, force: bool = False) -> bool
             ensure_chamados_v060(cursor)
             ensure_acesso_excecoes(cursor)  # V071: exceções de acesso (copia V060; depende de modulos_acesso_*)
             ensure_diario_schema(cursor)
+            ensure_chat_schema(cursor)  # V072: Chat interno (depende de operacoes e permissoes)
             ensure_modulos_funcoes(cursor)
             from .monitoria_org import ensure_monitoria_seeds
 
