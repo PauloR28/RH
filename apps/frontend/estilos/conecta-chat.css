@@ -139,3 +139,14 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 @media (max-width: 599px) {
   .c-chat-pessoas .c-chat-item { width: 100%; }
 }
+
+/* ── Regra da conversa direta (Quadro 4 da amostra v6, aprovado em 13/11/2026) ── */
+.c-chat-grupo--acao { display: flex; align-items: center; gap: var(--espaco-2); }
+.c-chat-grupo--acao .c-chat-cfg-engr { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; margin-left: auto; opacity: 1; cursor: pointer; color: var(--cor-texto-secundario); border-radius: var(--raio-pequeno); }
+.c-chat-grupo--acao .c-chat-cfg-engr:hover { color: var(--cor-texto-padrao); }
+.c-chat-grupo--acao .c-chat-cfg-engr:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: 2px; }
+.c-chat-cfg-dm-opcoes { display: flex; flex-direction: column; gap: var(--espaco-3); }
+.c-chat-cfg-dm .c-marcar { align-items: flex-start; }
+.c-chat-cfg-dm .c-marcar input { margin-top: var(--espaco-1); }
+.c-chat-cfg-dm .c-marcar > span { display: flex; flex-direction: column; gap: var(--espaco-1); }
+.c-chat-cfg-dm .c-marcar b { color: var(--cor-texto-padrao); font-weight: var(--fonte-peso-semi); }

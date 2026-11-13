@@ -2,10 +2,10 @@ import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
 import { Estado, Esqueleto, Faixa, Ic } from '../../ui/components/ds.js?v=20261106-wfm';
 import { editarMensagemChat, enviarAnexoChat, enviarMensagemChat, listarMensagensChat, marcarLidoChat } from '../../services/api/chat.js';
-import { NovaConversa } from './diretas.js?v=20261113-chat6';
-import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261113-chat6';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat6';
-import { ConfigurarCanal } from './configurar.js?v=20261113-chat6';
+import { NovaConversa, RegraConversaDireta } from './diretas.js?v=20261113-chat7';
+import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261113-chat7';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat7';
+import { ConfigurarCanal } from './configurar.js?v=20261113-chat7';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -77,7 +77,7 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
   </article>`;
 }
 
-function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, admin = false, aoConfigurar, aoNovo, aoNovaConversa }) {
+function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, admin = false, aoConfigurar, aoNovo, aoNovaConversa, aoRegraDm }) {
   const [busca, setBusca] = useState('');
   const termo = busca.trim().toLowerCase();
   const visiveis = termo ? canais.filter((c) => `${c.nome} ${c.unidade_nome}`.toLowerCase().includes(termo)) : canais;
@@ -114,17 +114,23 @@ function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, a
       ${admin
         ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto c-chat-novo" onClick=${aoNovo}><${Ic} nome="plus" />Novo canal</button>`
         : null}
-      ${dmDisponivel
+      ${dmDisponivel || admin
         ? [
-            html`<p key="g-dm" class="c-chat-grupo">Mensagens diretas</p>`,
-            ...diretasVisiveis.map((d) => html`<button key=${`dm-${d.id}`} type="button" class="c-chat-item" aria-current=${d.id === atual ? 'true' : null}
+            // Quem administra sempre vê o título com a engrenagem (mesmo com a regra "desligada"), para poder religar.
+            html`<p key="g-dm" class=${`c-chat-grupo${admin ? ' c-chat-grupo--acao' : ''}`}>Mensagens diretas${admin
+              ? html`<button type="button" class="c-chat-cfg-engr" aria-label="Regra da conversa direta" title="Regra da conversa direta"
+                  onClick=${aoRegraDm}><${Ic} nome="gear-six" /></button>`
+              : null}</p>`,
+            ...(dmDisponivel ? diretasVisiveis : []).map((d) => html`<button key=${`dm-${d.id}`} type="button" class="c-chat-item" aria-current=${d.id === atual ? 'true' : null}
                 onClick=${() => aoEscolher(d.id)} title=${`${d.nome} · ${d.unidade_nome}`}>
                 <span class="c-avatar" aria-hidden="true">${d.pessoa?.iniciais}</span>
                 <span class="c-chat-item-nome">${d.nome}</span>
                 ${d.nao_lidas ? html`<span class="c-chat-nao-lidas" aria-label=${`${d.nao_lidas} não lidas`}>${d.nao_lidas > 99 ? '99+' : d.nao_lidas}</span>` : null}
               </button>`),
-            html`<button key="dm-nova" type="button" class="c-botao c-botao--texto c-botao--compacto c-chat-novo" onClick=${aoNovaConversa}>
-                <${Ic} nome="plus" />Nova conversa</button>`,
+            dmDisponivel
+              ? html`<button key="dm-nova" type="button" class="c-botao c-botao--texto c-botao--compacto c-chat-novo" onClick=${aoNovaConversa}>
+                  <${Ic} nome="plus" />Nova conversa</button>`
+              : null,
           ]
         : null}
     </div>
@@ -437,6 +443,7 @@ export function TelaChat({ admin = false }) {
   const [atual, setAtual] = useState(null);
   const [config, setConfig] = useState(null); // { canal } para editar, { canal: null } para novo
   const [novaConversa, setNovaConversa] = useState(false);
+  const [regraDm, setRegraDm] = useState(false);
   const conversas = [...chat.canais, ...chat.diretas];
 
   useEffect(() => {
@@ -473,9 +480,14 @@ export function TelaChat({ admin = false }) {
   };
   return html`<div class="c-chat">
     <${Lado} canais=${chat.canais} diretas=${chat.diretas} dmDisponivel=${chat.dmDisponivel} atual=${atual} aoEscolher=${setAtual} admin=${admin}
-      aoConfigurar=${(c) => setConfig({ canal: c })} aoNovo=${() => setConfig({ canal: null })} aoNovaConversa=${() => setNovaConversa(true)} />
+      aoConfigurar=${(c) => setConfig({ canal: c })} aoNovo=${() => setConfig({ canal: null })} aoNovaConversa=${() => setNovaConversa(true)}
+      aoRegraDm=${() => setRegraDm(true)} />
     ${canal ? html`<${Conversa} key=${canal.id} canal=${canal} eu=${chat.eu} admin=${admin} aoConfigurar=${(c) => setConfig({ canal: c })} />` : null}
     ${novaConversa ? html`<${NovaConversa} aoFechar=${() => setNovaConversa(false)} aoAbrir=${aoAbrirConversa} />` : null}
+    ${regraDm
+      ? html`<${RegraConversaDireta} unidadeInicial=${canal?.unidade || ''} aoFechar=${() => setRegraDm(false)}
+          aoSalvar=${async () => { setRegraDm(false); await recarregarCanais(); }} />`
+      : null}
     ${config
       ? html`<${ConfigurarCanal} canal=${config.canal} unidadeInicial=${canal?.unidade || ''} aoFechar=${() => setConfig(null)} aoSalvar=${aoSalvarCanal} />`
       : null}

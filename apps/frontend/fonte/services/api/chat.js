@@ -36,3 +36,7 @@ export const baixarAnexoChat = (idAnexo) => requisitarArquivo(`/chat/anexos/${q(
 export const listarPessoasDmChat = () => requisitar('/chat/diretas/pessoas', { method: 'GET' });
 export const abrirDmChat = (idUsuario, unidade = null) =>
   requisitar('/chat/diretas', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ id_usuario: idUsuario, unidade }) });
+// Regra da conversa direta por Unidade (só chat.administrar): so_supervisor | livre | desligada.
+export const listarUnidadesRegraDmChat = () => requisitar('/chat/admin/unidades', { method: 'GET' });
+export const definirRegraDmChat = (unidade, regra) =>
+  requisitar(`/chat/admin/unidades/${q(unidade)}/dm`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ regra }) });
