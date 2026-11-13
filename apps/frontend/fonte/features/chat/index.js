@@ -2,9 +2,9 @@ import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
 import { Estado, Esqueleto, Faixa, Ic } from '../../ui/components/ds.js?v=20261106-wfm';
 import { editarMensagemChat, enviarAnexoChat, enviarMensagemChat, listarMensagensChat, marcarLidoChat } from '../../services/api/chat.js';
-import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261113-chat3';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat3';
-import { ConfigurarCanal } from './configurar.js?v=20261113-chat3';
+import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261113-chat4';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat4';
+import { ConfigurarCanal } from './configurar.js?v=20261113-chat4';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com

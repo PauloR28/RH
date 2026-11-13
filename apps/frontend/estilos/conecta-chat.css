@@ -116,16 +116,13 @@
   .c-chat-cfg-unidade { flex: 1 1 100%; }
 }
 
-/* ── Etapa 3 (anexos, desenho aprovado em 13/11/2026): chip do arquivo na mensagem ── */
-.c-chat-anexo { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--espaco-2); max-width: 100%; margin-top: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); background: var(--cor-fundo-pagina); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-medio); color: var(--cor-texto-padrao); cursor: pointer; }
-.c-chat-anexo:hover { border-color: var(--cor-borda-padrao); }
-.c-chat-anexo:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: 2px; }
-.c-chat-anexo[aria-disabled='true'] { cursor: default; }
-.c-chat-anexo > .c-ic { color: var(--cor-texto-secundario); }
-.c-chat-anexo-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fonte-peso-semi); }
-.c-chat-anexo .c-ajuda { flex: none; white-space: nowrap; }
-.c-chat-msg > div > .c-chat-anexo:first-of-type { display: flex; width: fit-content; }
+/* ── Etapa 3 (anexos): chip do arquivo, regras da amostra aprovada ── */
+.c-chat-anexo { display: inline-flex; align-items: center; gap: var(--espaco-2); margin-top: var(--espaco-2); height: var(--altura-controle); padding: 0 var(--espaco-3); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-pequeno); background: var(--cor-fundo-painel); color: var(--cor-texto-link); font-weight: var(--fonte-peso-semi); text-decoration: none; max-width: 100%; }
+.c-chat-anexo span { color: var(--cor-texto-secundario); font-weight: var(--fonte-peso-normal); font-size: var(--texto-rotulo-tamanho); white-space: nowrap; }
+/* Encaixe no app: o chip liberado é um <button> (herda a letra); o nome longo corta com reticências; os selos mantêm as cores deles. */
+button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer; }
+.c-chat-anexo-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
+.c-chat-anexo .c-selo { font-weight: var(--fonte-peso-semi); }
+.c-chat-anexo .c-selo--neutro { color: var(--cor-status-neutro-texto); }
+.c-chat-anexo .c-selo--perigo { color: var(--cor-status-perigo-texto); }
 .c-chat-respondendo > .c-ic { color: var(--cor-texto-secundario); }
-@media (max-width: 599px) {
-  .c-chat-anexo { flex-wrap: wrap; min-height: var(--altura-toque); }
-}

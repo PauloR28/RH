@@ -65,8 +65,8 @@ export function AnexoNaMensagem({ anexo, aoAbrir }) {
   const liberado = anexo.situacao === 'liberado';
   const conteudo = html`
     <${Ic} nome=${ehImagem(anexo.nome) ? 'image' : 'file-text'} />
-    <span class="c-chat-anexo-nome">${anexo.nome}</span>
-    <span class="c-ajuda">${tipoLegivel(anexo.nome)} · ${tamanhoLegivel(anexo.tamanho)}</span>
+    <b class="c-chat-anexo-nome">${anexo.nome}</b>
+    <span>${tipoLegivel(anexo.nome)} · ${tamanhoLegivel(anexo.tamanho)}</span>
     ${anexo.situacao === 'analise' ? html`<${Selo} tom="neutro">Em análise</${Selo}>` : null}
     ${anexo.situacao === 'bloqueado' ? html`<${Selo} tom="perigo">Arquivo bloqueado</${Selo}>` : null}`;
   return liberado
