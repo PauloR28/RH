@@ -68,7 +68,17 @@ def get_current_user(
             detail="Autenticação obrigatória.",
         )
 
-    user = validate_access_token(credentials.credentials)
+    return _resolver_usuario(credentials.credentials, request)
+
+
+def usuario_do_token(token: str) -> AuthenticatedUser:
+    """Mesmo usuário que `get_current_user` montaria para este token, fora de um pedido HTTP (ex.: WebSocket do Chat).
+    Permissões atuais do perfil, módulos desativados e regra única aplicados; levanta 401 para token inválido/revogado."""
+    return _resolver_usuario(token, None)
+
+
+def _resolver_usuario(token: str, request: Request | None) -> AuthenticatedUser:
+    user = validate_access_token(token)
     user = _refresh_monitoria_scope(user, request)
     # Central de Acessos, Etapa 2: permissões atuais do perfil (cache em memória), não as congeladas no token.
     # Mudou o perfil em Perfis e Permissões, vale no próximo pedido, sem sair e entrar. Sem cache = token, como antes.
