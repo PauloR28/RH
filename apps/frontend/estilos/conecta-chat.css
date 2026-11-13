@@ -130,3 +130,12 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 @media (max-width: 599px) {
   .c-chat-anexo:has(> .c-selo) > span:not(.c-selo):not(.c-ic) { display: none; }
 }
+
+/* ── Etapa 4 (conversa direta): lista de pessoas da janela "Nova conversa" (itens = c-chat-item aprovados) ── */
+/* Iniciais no avatar de 24 px: 10 px da amostra fica abaixo do mínimo de 12 px do revisar; vai para o token de rótulo. */
+.c-chat-item .c-avatar { font-size: var(--texto-rotulo-tamanho); }
+.c-chat-pessoas { display: flex; flex-direction: column; max-height: calc(60vh / var(--c-zoom, 1)); overflow: auto; margin-inline: calc(var(--espaco-4) * -1); }
+.c-chat-pessoas .c-chat-item .c-ajuda { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 599px) {
+  .c-chat-pessoas .c-chat-item { width: 100%; }
+}

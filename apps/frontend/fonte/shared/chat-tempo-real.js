@@ -14,7 +14,7 @@ const FECHA_SEM_PERMISSAO = 4403;
 // Chat desligado em todas as Unidades da pessoa: sem conexão; confere de novo de tempos em tempos (a Unidade pode ligar).
 const RECHECAR_DESLIGADO_MS = 5 * 60000;
 
-const estado = { canais: [], eu: null, carregado: false, conectado: false, erro: '' };
+const estado = { canais: [], diretas: [], dmDisponivel: false, eu: null, carregado: false, conectado: false, erro: '' };
 const ouvintes = new Set();
 const ouvintesMensagem = new Set();
 let iniciado = false;
@@ -28,13 +28,19 @@ let timerRechecar = null;
 let tituloBase = '';
 
 function avisar() {
-  const copia = { ...estado, canais: [...estado.canais] };
+  const copia = { ...estado, canais: [...estado.canais], diretas: [...estado.diretas] };
   ouvintes.forEach((fn) => fn(copia));
   atualizarTitulo();
 }
 
 export function totalNaoLidas() {
-  return estado.canais.reduce((soma, canal) => soma + (Number(canal.nao_lidas) || 0), 0);
+  return [...estado.canais, ...estado.diretas].reduce((soma, canal) => soma + (Number(canal.nao_lidas) || 0), 0);
+}
+
+// Atualiza um canal OU uma conversa direta pelo id (as duas listas usam o mesmo id de chat_canais).
+function mudarConversa(id, mudar) {
+  estado.canais = estado.canais.map((c) => (c.id === id ? mudar(c) : c));
+  estado.diretas = estado.diretas.map((c) => (c.id === id ? mudar(c) : c));
 }
 
 // Contador de não lidas no título da aba: "(3) Conecta".
@@ -50,10 +56,13 @@ function atualizarTitulo() {
 export async function recarregarCanais() {
   try {
     const resposta = await listarCanaisChat();
-    estado.canais = (resposta?.canais || []).map((canal) => ({
+    const ajustar = (canal) => ({
       ...canal,
       nao_lidas: canal.id === canalAberto && document.visibilityState === 'visible' ? 0 : canal.nao_lidas,
-    }));
+    });
+    estado.canais = (resposta?.canais || []).map(ajustar);
+    estado.diretas = (resposta?.diretas || []).map(ajustar);
+    estado.dmDisponivel = Boolean(resposta?.dm_disponivel);
     estado.eu = resposta?.eu || null;
     estado.erro = '';
   } catch (erro) {
@@ -113,7 +122,7 @@ function aoReceber(evento) {
   const minha = estado.eu && dado.mensagem.autor_login === estado.eu.login;
   const vendo = dado.id_canal === canalAberto && document.visibilityState === 'visible';
   if (!minha && !vendo) {
-    estado.canais = estado.canais.map((canal) => (canal.id === dado.id_canal ? { ...canal, nao_lidas: (Number(canal.nao_lidas) || 0) + 1 } : canal));
+    mudarConversa(dado.id_canal, (canal) => ({ ...canal, nao_lidas: (Number(canal.nao_lidas) || 0) + 1 }));
     avisar();
   }
   ouvintesMensagem.forEach((fn) => fn(dado));
@@ -200,7 +209,7 @@ export function pararChat() {
     socket = null;
     antigo.close();
   }
-  Object.assign(estado, { canais: [], eu: null, carregado: false, conectado: false, erro: '' });
+  Object.assign(estado, { canais: [], diretas: [], dmDisponivel: false, eu: null, carregado: false, conectado: false, erro: '' });
   avisar();
 }
 
@@ -211,8 +220,8 @@ export function definirCanalAberto(idCanal) {
 }
 
 export function zerarNaoLidas(idCanal) {
-  if (!estado.canais.some((canal) => canal.id === idCanal && canal.nao_lidas)) return;
-  estado.canais = estado.canais.map((canal) => (canal.id === idCanal ? { ...canal, nao_lidas: 0 } : canal));
+  if (![...estado.canais, ...estado.diretas].some((canal) => canal.id === idCanal && canal.nao_lidas)) return;
+  mudarConversa(idCanal, (canal) => ({ ...canal, nao_lidas: 0 }));
   avisar();
 }
 
@@ -222,10 +231,10 @@ export function aoEventoChat(fn) {
 }
 
 export function useChatEstado() {
-  const [valor, setValor] = useState(() => ({ ...estado, canais: [...estado.canais] }));
+  const [valor, setValor] = useState(() => ({ ...estado, canais: [...estado.canais], diretas: [...estado.diretas] }));
   useEffect(() => {
     ouvintes.add(setValor);
-    setValor({ ...estado, canais: [...estado.canais] });
+    setValor({ ...estado, canais: [...estado.canais], diretas: [...estado.diretas] });
     return () => ouvintes.delete(setValor);
   }, []);
   return valor;

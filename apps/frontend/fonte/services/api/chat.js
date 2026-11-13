@@ -31,3 +31,8 @@ export const enviarAnexoChat = (idCanal, arquivo, texto = '', respondeA = null) 
   return requisitar(`/chat/canais/${q(idCanal)}/mensagens/anexo`, { method: 'POST', body: corpo });
 };
 export const baixarAnexoChat = (idAnexo) => requisitarArquivo(`/chat/anexos/${q(idAnexo)}`, { method: 'GET' });
+
+// Conversa direta (Etapa 4): só pessoas da mesma Unidade, pela regra da Unidade (o servidor decide quem aparece).
+export const listarPessoasDmChat = () => requisitar('/chat/diretas/pessoas', { method: 'GET' });
+export const abrirDmChat = (idUsuario, unidade = null) =>
+  requisitar('/chat/diretas', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ id_usuario: idUsuario, unidade }) });
