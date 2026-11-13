@@ -193,6 +193,12 @@ export function montarChaveCacheApi(prefixo, params = {}) {
   return parametros ? `${prefixo}:${parametros}` : prefixo;
 }
 
+// Endereço ws:// ou wss:// de uma rota em tempo real da API (Chat interno). Mesma origem da API: http -> ws, https -> wss.
+export function urlTempoReal(caminho) {
+  const base = URL_API_BASE || window.location.origin;
+  return `${base.replace(/^http/i, 'ws').replace(/\/$/, '')}${caminho}`;
+}
+
 export function lerSessaoAutenticacao() {
   let payload = {};
   try {

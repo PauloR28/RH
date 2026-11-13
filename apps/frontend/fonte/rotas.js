@@ -84,6 +84,7 @@ export const ROTAS_POR_TELA = {
   'screen-wfm-trocas': 'turnos-plantoes/trocas',
   'screen-wfm-dia': 'turnos-plantoes/dia',
   'screen-diario': 'diario-de-bordo',
+  'screen-chat': 'chat',
   'screen-diario-historico': 'diario-de-bordo/historico',
   'screen-diario-cadastros': 'diario-de-bordo/cadastros',
   'screen-chamados': 'suporte-ti',

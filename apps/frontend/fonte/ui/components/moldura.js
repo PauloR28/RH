@@ -42,6 +42,7 @@ export function MolduraConecta({
   sair,
   seletorModulo = null,
   busca = null,
+  chat = null,
   usuario = null,
 }) {
   const [qtdMais, setQtdMais] = useState(0);
@@ -245,6 +246,7 @@ export function MolduraConecta({
               ><${Ic} nome="gear-six" /></a>
             `
           : null}
+        ${chat}
         ${usuario}
       </div>
     </header>

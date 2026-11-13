@@ -240,6 +240,8 @@ export const PERMISSOES_TELAS = {
   'screen-wfm-dia': 'wfm.presenca.lancar',
   // Diário de bordo (08/11/2026): Hoje abre também para quem só lê as intercorrências (Qualidade).
   'screen-diario': ['diario.visualizar', 'diario.intercorrencias'],
+  // Chat interno (13/11/2026): a tela abre com chat.usar; quais canais aparecem o servidor decide (Unidade e função).
+  'screen-chat': 'chat.usar',
   'screen-diario-historico': 'diario.visualizar',
   'screen-diario-cadastros': 'diario.administrar',
   // Suporte TI (Chamados): lista = basta uma. O detalhe não tem entrada: o servidor decide (quem abriu nunca fica órfão).

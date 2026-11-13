@@ -1,0 +1,83 @@
+/* ═══════════════════════════════════════════════════════════════════════
+ * CONECTA — Chat interno (Etapa 1, aprovado pelo Paulo em 13/11/2026) · conecta-chat.css
+ * Base: CSS aprovado da amostra (prefixo c-chat-), só tokens de tokens.css. Faixas 600 e 1180 (DEC-075).
+ * Etapa 1 usa só a tela cheia; janela flutuante e curtir entram nas próximas etapas.
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+/* Encaixe na moldura: o topo fica em cima e o chat ocupa o resto da altura, sem rolar a página inteira. */
+/* --c-zoom: em 1920+ o html tem zoom, que também multiplica o vh (redesign-telas.css). */
+.rh-modern-shell:has(.c-chat) { height: calc(100vh / var(--c-zoom, 1)); height: calc(100dvh / var(--c-zoom, 1)); min-height: 0; overflow: hidden; }
+.rh-modern-shell:has(.c-chat) > .rh-modern-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.rh-modern-page:has(> .c-chat) { flex: 1 1 auto; min-height: 0; padding: 0; gap: 0; overflow: hidden; }
+.c-chat, .c-chat * { box-sizing: border-box; }
+.c-chat { font-family: var(--fonte-familia-texto); font-size: var(--texto-padrao-tamanho); line-height: var(--texto-padrao-altura-linha); color: var(--cor-texto-padrao); }
+.c-chat .c-ic { display: inline-block; width: var(--icone-pequeno); height: var(--icone-pequeno); flex: none; }
+.c-chat .c-ic > svg { display: block; width: 100%; height: 100%; }
+.c-chat-lado-cab .c-busca { display: flex; }
+.c-chat-lado-cab .c-busca .c-entrada { width: 100%; }
+.c-chat-antigas { align-self: center; }
+/* Com mais de uma Unidade, a lateral agrupa por Unidade; no celular (sem os títulos de grupo) o nome da Unidade vai no botão. */
+.c-chat-item-unidade { display: none; }
+.c-chat-centro > .c-estado, .c-chat-centro > .c-esqueleto-lista { margin: var(--espaco-4) var(--espaco-5); }
+
+/* ── CSS aprovado (tela cheia) ── */
+.c-chat { display: grid; grid-template-columns: 264px minmax(0, 1fr); flex: 1; min-height: 0; }
+.c-chat-lado { display: flex; flex-direction: column; min-height: 0; background: var(--cor-fundo-painel); border-right: var(--borda-fina) solid var(--cor-linha-divisoria); }
+.c-chat-lado-cab { padding: var(--espaco-4); border-bottom: var(--borda-fina) solid var(--cor-linha-divisoria); }
+.c-chat-lado-corpo { flex: 1; overflow: auto; padding-block: var(--espaco-2); }
+.c-chat-grupo { margin: var(--espaco-2) var(--espaco-4) var(--espaco-1); font-size: var(--texto-rotulo-tamanho); line-height: var(--texto-rotulo-altura-linha); font-weight: var(--fonte-peso-semi); color: var(--cor-texto-secundario); }
+.c-chat-item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--espaco-2); width: 100%; height: var(--altura-linha); padding: 0 var(--espaco-4); cursor: pointer; color: var(--cor-texto-padrao); box-shadow: inset 3px 0 0 transparent; }
+.c-chat-item:hover { background: var(--cor-fundo-sutil); }
+.c-chat-item:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: calc(var(--borda-foco) * -1); }
+.c-chat-item[aria-current='true'] { background: var(--cor-fundo-selecionado); box-shadow: inset 3px 0 0 var(--cor-marca-traco-menu); font-weight: var(--fonte-peso-semi); }
+.c-chat-item .c-ic { color: var(--cor-texto-secundario); }
+.c-chat-item-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-chat-nao-lidas { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--raio-cheio); background: var(--cor-acao-fundo); color: var(--cor-acao-texto); font-size: var(--texto-rotulo-tamanho); font-weight: var(--fonte-peso-negrito); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+.c-chat-item .c-avatar { width: 24px; height: 24px; margin: 0; font-size: 10px; }
+.c-chat-centro { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--cor-fundo-pagina); }
+.c-chat-cab { display: flex; align-items: center; gap: var(--espaco-2); padding: var(--espaco-4) var(--espaco-5); background: var(--cor-fundo-painel); border-bottom: var(--borda-fina) solid var(--cor-linha-divisoria); }
+.c-chat-cab h1 { margin: 0; font-size: var(--texto-titulo-secao-tamanho); line-height: var(--texto-titulo-secao-altura-linha); font-weight: var(--fonte-peso-negrito); }
+.c-chat-cab .c-ajuda { margin-left: var(--espaco-2); }
+.c-chat-lista { flex: 1; overflow: auto; padding: var(--espaco-4) var(--espaco-5); display: flex; flex-direction: column; gap: var(--espaco-4); }
+.c-chat-dia { align-self: center; font-size: var(--texto-rotulo-tamanho); font-weight: var(--fonte-peso-semi); color: var(--cor-texto-secundario); }
+.c-chat-msg { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: var(--espaco-2); align-items: start; max-width: 920px; }
+.c-chat-msg > div { padding: var(--espaco-2) var(--espaco-3); background: var(--cor-fundo-painel); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-medio); min-width: 0; }
+.c-chat-msg--minha > div { background: var(--cor-fundo-selecionado); border-color: var(--cor-fundo-selecionado); }
+.c-chat-msg .c-avatar { margin: 0; }
+.c-chat-meta { display: flex; align-items: baseline; gap: var(--espaco-2); flex-wrap: wrap; }
+.c-chat-quem { font-weight: var(--fonte-peso-negrito); }
+.c-chat-cargo, .c-chat-hora { font-size: var(--texto-rotulo-tamanho); color: var(--cor-texto-secundario); font-variant-numeric: tabular-nums; }
+.c-chat-texto { margin: var(--espaco-1) 0 0; line-height: var(--texto-grande-altura-linha); max-width: 70ch; overflow-wrap: anywhere; white-space: pre-wrap; }
+.c-chat-editado { font-size: var(--texto-rotulo-tamanho); color: var(--cor-texto-secundario); }
+.c-chat-cita { margin-top: var(--espaco-1); padding: var(--espaco-1) var(--espaco-2); border-left: var(--borda-traco-menu) solid var(--cor-borda-padrao); font-size: var(--texto-rotulo-tamanho); color: var(--cor-texto-secundario); max-width: 60ch; }
+.c-chat-cita b { color: var(--cor-texto-subtitulo); }
+.c-chat-meta-acoes { display: flex; gap: var(--espaco-1); }
+.c-chat-meta-acoes .c-botao { height: 24px; padding: 0 var(--espaco-1); font-size: var(--texto-rotulo-tamanho); }
+.c-chat-escrever { margin: 0 var(--espaco-5) var(--espaco-4); padding: var(--espaco-2); display: flex; flex-direction: column; gap: var(--espaco-2); background: var(--cor-fundo-painel); border: var(--borda-fina) solid var(--cor-borda-campo); border-radius: var(--raio-medio); max-width: 880px; }
+.c-chat-escrever:focus-within { border-color: var(--cor-foco-anel); }
+.c-chat-respondendo { display: flex; align-items: center; gap: var(--espaco-2); font-size: var(--texto-rotulo-tamanho); color: var(--cor-texto-secundario); }
+.c-chat-respondendo b { color: var(--cor-texto-padrao); }
+.c-chat-respondendo .c-botao { margin-left: auto; }
+.c-chat-escrever textarea { border: 0; outline: 0; resize: none; background: transparent; color: var(--cor-texto-padrao); font: inherit; line-height: var(--texto-grande-altura-linha); min-height: 48px; padding: 0 var(--espaco-1); }
+.c-chat-escrever-barra { display: flex; align-items: center; gap: var(--espaco-2); }
+.c-chat-escrever-barra .c-ajuda { flex: 1; min-width: 0; }
+.c-chat-so-le { margin: 0 var(--espaco-5) var(--espaco-4); max-width: 880px; align-items: center; }
+@media (max-width: 599px) {
+  .c-chat { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .c-chat-lado { border-right: 0; border-bottom: var(--borda-fina) solid var(--cor-linha-divisoria); }
+  .c-chat-lado-cab, .c-chat-grupo { display: none; }
+  .c-chat-item-unidade { display: inline; }
+  .c-chat-lado-corpo { display: flex; gap: var(--espaco-1); overflow-x: auto; padding: var(--espaco-2) var(--espaco-4); }
+  .c-chat-item { width: auto; flex: none; height: var(--altura-controle-compacto); padding: 0 var(--espaco-3); border-radius: var(--raio-cheio); border: var(--borda-fina) solid var(--cor-linha-divisoria); box-shadow: none; }
+  .c-chat-item[aria-current='true'] { border-color: var(--cor-acao-fundo); box-shadow: none; }
+  .c-chat-cab, .c-chat-lista { padding-inline: var(--espaco-4); }
+  .c-chat-cab .c-ajuda { display: none; }
+  .c-chat-escrever, .c-chat-so-le { margin-inline: var(--espaco-4); }
+  .c-chat-escrever-barra .c-ajuda { display: none; }
+  /* O botão Voltar fixo do Conecta cobriria o campo de escrever; no celular o topo já leva a qualquer tela. */
+  #screen-chat .rh-global-back-btn { display: none; }
+}
+
+/* Ícone do Chat no topo: mesmo desenho da engrenagem (traço ouro quando a tela do chat está aberta), mas fica visível no celular. */
+.c-topo-chat { text-decoration: none; }
+.c-topo-chat[aria-current='page'] { color: var(--cor-texto-topo-atual); box-shadow: inset 0 -3px 0 var(--cor-marca-traco-menu); border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; }

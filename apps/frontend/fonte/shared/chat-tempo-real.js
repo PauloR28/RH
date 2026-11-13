@@ -1,0 +1,198 @@
+import { useEffect, useState } from '../infraestrutura-react.js';
+import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
+import { listarCanaisChat } from '../services/api/chat.js';
+
+// Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
+// O servidor decide tudo (quem vê cada canal, quem envia); aqui só guardamos a lista de canais e as não lidas.
+// Se a conexão cai: tenta de novo com espera crescente (1, 2, 4… até 30 s) e, enquanto isso, consulta a cada 15 s.
+
+const CONSULTA_SEM_CONEXAO_MS = 15000;
+const PING_MS = 25000;
+const ESPERA_MAXIMA_MS = 30000;
+const FECHA_SEM_SESSAO = 4401;
+const FECHA_SEM_PERMISSAO = 4403;
+
+const estado = { canais: [], eu: null, carregado: false, conectado: false, erro: '' };
+const ouvintes = new Set();
+const ouvintesMensagem = new Set();
+let iniciado = false;
+let socket = null;
+let tentativas = 0;
+let timerReconectar = null;
+let timerConsulta = null;
+let timerPing = null;
+let canalAberto = null;
+let tituloBase = '';
+
+function avisar() {
+  const copia = { ...estado, canais: [...estado.canais] };
+  ouvintes.forEach((fn) => fn(copia));
+  atualizarTitulo();
+}
+
+export function totalNaoLidas() {
+  return estado.canais.reduce((soma, canal) => soma + (Number(canal.nao_lidas) || 0), 0);
+}
+
+// Contador de não lidas no título da aba: "(3) Conecta".
+function atualizarTitulo() {
+  if (typeof document === 'undefined') return;
+  const atual = document.title.replace(/^\(\d+\+?\)\s*/, '');
+  if (!tituloBase || atual !== tituloBase) tituloBase = atual;
+  const total = totalNaoLidas();
+  const novo = total > 0 ? `(${total > 99 ? '99+' : total}) ${tituloBase}` : tituloBase;
+  if (document.title !== novo) document.title = novo;
+}
+
+export async function recarregarCanais() {
+  try {
+    const resposta = await listarCanaisChat();
+    estado.canais = (resposta?.canais || []).map((canal) => ({
+      ...canal,
+      nao_lidas: canal.id === canalAberto && document.visibilityState === 'visible' ? 0 : canal.nao_lidas,
+    }));
+    estado.eu = resposta?.eu || null;
+    estado.erro = '';
+  } catch (erro) {
+    estado.erro = erro?.message || 'Não foi possível carregar o Chat.';
+  }
+  estado.carregado = true;
+  avisar();
+}
+
+function pararConsulta() {
+  clearInterval(timerConsulta);
+  timerConsulta = null;
+}
+
+function iniciarConsulta() {
+  if (timerConsulta) return;
+  timerConsulta = setInterval(() => {
+    if (!semSessao()) recarregarCanais();
+    ouvintesMensagem.forEach((fn) => fn({ tipo: 'consulta' }));
+  }, CONSULTA_SEM_CONEXAO_MS);
+}
+
+// Saiu do Conecta (logout ou sessão expirada): desliga a conexão e limpa o contador.
+function semSessao() {
+  if (lerSessaoAutenticacao().token) return false;
+  pararChat();
+  return true;
+}
+
+function aoReceber(evento) {
+  let dado = null;
+  try {
+    dado = JSON.parse(evento.data);
+  } catch {
+    return;
+  }
+  if (dado?.tipo === 'pronto') {
+    tentativas = 0;
+    estado.conectado = true;
+    pararConsulta();
+    recarregarCanais();
+    ouvintesMensagem.forEach((fn) => fn({ tipo: 'reconectou' }));
+    return;
+  }
+  if (dado?.tipo !== 'mensagem' || !dado.mensagem) return;
+  const minha = estado.eu && dado.mensagem.autor_login === estado.eu.login;
+  const vendo = dado.id_canal === canalAberto && document.visibilityState === 'visible';
+  if (!minha && !vendo) {
+    estado.canais = estado.canais.map((canal) => (canal.id === dado.id_canal ? { ...canal, nao_lidas: (Number(canal.nao_lidas) || 0) + 1 } : canal));
+    avisar();
+  }
+  ouvintesMensagem.forEach((fn) => fn(dado));
+}
+
+function conectar() {
+  const { token } = lerSessaoAutenticacao();
+  if (!token || typeof WebSocket === 'undefined') {
+    iniciarConsulta();
+    return;
+  }
+  try {
+    socket = new WebSocket(urlTempoReal('/chat/ws'));
+  } catch {
+    agendarReconexao();
+    return;
+  }
+  const atual = socket;
+  atual.onopen = () => atual.send(JSON.stringify({ tipo: 'auth', token }));
+  atual.onmessage = aoReceber;
+  atual.onclose = (evento) => {
+    if (socket !== atual) return;
+    socket = null;
+    clearInterval(timerPing);
+    estado.conectado = false;
+    avisar();
+    if (!iniciado) return;
+    // Sem sessão ou sem acesso: não insiste na conexão; a consulta continua (e o login novo reinicia tudo).
+    if (evento.code === FECHA_SEM_SESSAO || evento.code === FECHA_SEM_PERMISSAO) {
+      iniciarConsulta();
+      return;
+    }
+    agendarReconexao();
+  };
+  clearInterval(timerPing);
+  timerPing = setInterval(() => {
+    if (semSessao()) return;
+    if (atual.readyState === WebSocket.OPEN) atual.send(JSON.stringify({ tipo: 'ping' }));
+  }, PING_MS);
+}
+
+function agendarReconexao() {
+  iniciarConsulta();
+  clearTimeout(timerReconectar);
+  const espera = Math.min(ESPERA_MAXIMA_MS, 1000 * 2 ** tentativas);
+  tentativas += 1;
+  timerReconectar = setTimeout(conectar, espera);
+}
+
+export function iniciarChat() {
+  if (iniciado) return;
+  iniciado = true;
+  recarregarCanais();
+  conectar();
+}
+
+export function pararChat() {
+  iniciado = false;
+  clearTimeout(timerReconectar);
+  clearInterval(timerPing);
+  pararConsulta();
+  if (socket) {
+    const antigo = socket;
+    socket = null;
+    antigo.close();
+  }
+  Object.assign(estado, { canais: [], eu: null, carregado: false, conectado: false, erro: '' });
+  avisar();
+}
+
+// A tela do chat avisa qual canal está aberto (as mensagens dele não contam como não lidas enquanto a aba está à vista).
+export function definirCanalAberto(idCanal) {
+  canalAberto = idCanal || null;
+  if (canalAberto) zerarNaoLidas(canalAberto);
+}
+
+export function zerarNaoLidas(idCanal) {
+  if (!estado.canais.some((canal) => canal.id === idCanal && canal.nao_lidas)) return;
+  estado.canais = estado.canais.map((canal) => (canal.id === idCanal ? { ...canal, nao_lidas: 0 } : canal));
+  avisar();
+}
+
+export function aoEventoChat(fn) {
+  ouvintesMensagem.add(fn);
+  return () => ouvintesMensagem.delete(fn);
+}
+
+export function useChatEstado() {
+  const [valor, setValor] = useState(() => ({ ...estado, canais: [...estado.canais] }));
+  useEffect(() => {
+    ouvintes.add(setValor);
+    setValor({ ...estado, canais: [...estado.canais] });
+    return () => ouvintes.delete(setValor);
+  }, []);
+  return valor;
+}

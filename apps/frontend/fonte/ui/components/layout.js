@@ -11,7 +11,8 @@ import { useModulos } from '../../modulos/estado.js?v=20261112-modulo-unico2';
 import { telaEmAreaInativa } from '../../shared/areas.js';
 import { TELA_INICIO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia } from '../../modulos/registro.js?v=20261112-modulo-unico2';
 import { NavTecnologia, SeletorModulo, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261112-modulo-unico2';
-import { MolduraConecta } from './moldura.js?v=20261108-admin';
+import { MolduraConecta } from './moldura.js?v=20261113-chat';
+import { BotaoChatTopo } from './chat-topo.js?v=20261113-chat';
 
 const TEMA_ROTULO = { claro: 'Claro', escuro: 'Escuro' };
 const TEMA_ICONE = { claro: 'light_mode', escuro: 'dark_mode' };
@@ -522,6 +523,7 @@ export function BarraLateral({
         sair=${() => controlador.sair()}
         seletorModulo=${html`<${SeletorModulo} controlador=${controlador} modulos=${modulos} />`}
         busca=${html`<${BuscaGlobalTopbar} placeholderBusca='Buscar no Conecta' controlador=${controlador} />`}
+        chat=${html`<${BotaoChatTopo} controlador=${controlador} ativo=${navAtiva === 'screen-chat'} />`}
         usuario=${html`<${CartaoUsuarioTopo} controlador=${controlador} onOpenHelp=${onOpenHelp} mostrarAjuda=${mostrarAjuda} />`}
       />
     `;
@@ -604,6 +606,7 @@ export function BarraLateral({
         sair=${() => controlador.sair()}
         seletorModulo=${html`<${SeletorModulo} controlador=${controlador} modulos=${modulos} />`}
         busca=${html`<${BuscaGlobalTopbar} placeholderBusca='Buscar no Conecta' controlador=${controlador} />`}
+        chat=${html`<${BotaoChatTopo} controlador=${controlador} ativo=${navAtiva === 'screen-chat'} />`}
         usuario=${html`<${CartaoUsuarioTopo} controlador=${controlador} onOpenHelp=${onOpenHelp} mostrarAjuda=${mostrarAjuda} />`}
       />
     `;

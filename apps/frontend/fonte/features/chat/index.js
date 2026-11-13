@@ -1,0 +1,324 @@
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
+import { PainelRh } from '../../ui/componentes-compartilhados.js';
+import { Estado, Esqueleto, Faixa, Ic } from '../../ui/components/ds.js?v=20261106-wfm';
+import { enviarMensagemChat, listarMensagensChat, marcarLidoChat } from '../../services/api/chat.js';
+import { aoEventoChat, definirCanalAberto, iniciarChat, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat';
+
+// Chat interno, Etapa 1 (amostra aprovada pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a
+// conversa à direita. Só o canal "Geral" de cada Unidade nesta etapa (sem anexos, curtir, mensagens diretas ou janela
+// flutuante). Quem vê e quem escreve é decidido no servidor; aqui só desenhamos.
+
+const LIMITE = 4000;
+const AVISO_LIMITE = 3500;
+const PERTO_DO_FIM_PX = 120;
+
+const horaLocal = (iso) => (iso ? new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
+const diaLocal = (iso) => (iso ? new Date(iso).toDateString() : '');
+
+function rotuloDia(iso) {
+  const data = new Date(iso);
+  const hoje = new Date();
+  const ontem = new Date();
+  ontem.setDate(hoje.getDate() - 1);
+  if (data.toDateString() === hoje.toDateString()) return 'Hoje';
+  if (data.toDateString() === ontem.toDateString()) return 'Ontem';
+  return data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', ...(data.getFullYear() !== hoje.getFullYear() ? { year: 'numeric' } : {}) });
+}
+
+function juntar(atuais, novas) {
+  const porId = new Map(atuais.map((m) => [m.id, m]));
+  novas.forEach((m) => porId.set(m.id, m));
+  return [...porId.values()].sort((a, b) => a.id - b.id);
+}
+
+function Mensagem({ mensagem, minha, aoResponder, podeResponder }) {
+  return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}`} data-id=${mensagem.id}>
+    <span class="c-avatar" aria-hidden="true">${mensagem.autor_iniciais}</span>
+    <div>
+      <div class="c-chat-meta">
+        <span class="c-chat-quem">${minha ? 'Você' : mensagem.autor_nome}</span>
+        ${mensagem.autor_cargo ? html`<span class="c-chat-cargo">${mensagem.autor_cargo}</span>` : null}
+        <time class="c-chat-hora" dateTime=${mensagem.criado_em} title=${new Date(mensagem.criado_em).toLocaleString('pt-BR')}>${horaLocal(mensagem.criado_em)}</time>
+        ${podeResponder && !mensagem.apagada
+          ? html`<span class="c-chat-meta-acoes">
+              <button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoResponder(mensagem)}
+                aria-label=${`Responder a ${mensagem.autor_nome}`}>Responder</button>
+            </span>`
+          : null}
+      </div>
+      ${mensagem.responde_a
+        ? html`<div class="c-chat-cita"><b>${mensagem.responde_a.autor}:</b> ${mensagem.responde_a.apagada ? 'mensagem apagada' : mensagem.responde_a.trecho}</div>`
+        : null}
+      <p class="c-chat-texto">${mensagem.apagada ? html`<span class="c-chat-editado">Mensagem apagada</span>` : mensagem.texto}${mensagem.editada && !mensagem.apagada
+        ? html` <span class="c-chat-editado">(Editado)</span>`
+        : null}</p>
+    </div>
+  </article>`;
+}
+
+function Lado({ canais, atual, aoEscolher }) {
+  const [busca, setBusca] = useState('');
+  const termo = busca.trim().toLowerCase();
+  const visiveis = termo ? canais.filter((c) => `${c.nome} ${c.unidade_nome}`.toLowerCase().includes(termo)) : canais;
+  const unidades = [...new Set(canais.map((c) => c.unidade))];
+  const varias = unidades.length > 1;
+  const grupos = unidades
+    .map((unidade) => ({ unidade, nome: canais.find((c) => c.unidade === unidade)?.unidade_nome || unidade, itens: visiveis.filter((c) => c.unidade === unidade) }))
+    .filter((g) => g.itens.length);
+  return html`<aside class="c-chat-lado" aria-label="Canais">
+    <div class="c-chat-lado-cab">
+      <label class="c-busca c-com-icone">
+        <${Ic} nome="magnifying-glass" />
+        <input type="search" class="c-entrada c-entrada--compacta" placeholder="Buscar canal" aria-label="Buscar canal"
+          value=${busca} onInput=${(e) => setBusca(e.target.value)} />
+      </label>
+    </div>
+    <div class="c-chat-lado-corpo">
+      ${grupos.length
+        ? grupos.flatMap((g) => [
+            html`<p key=${`g-${g.unidade}`} class="c-chat-grupo">${varias ? g.nome : 'Canais'}</p>`,
+            ...g.itens.map((c) => html`<button key=${c.id} type="button" class="c-chat-item" aria-current=${c.id === atual ? 'true' : null}
+                onClick=${() => aoEscolher(c.id)} title=${varias ? `${c.nome} · ${g.nome}` : c.nome}>
+                <${Ic} nome=${c.tipo === 'comunicados' ? 'megaphone' : 'chat-text'} />
+                <span class="c-chat-item-nome">${c.nome}${varias ? html`<span class="c-chat-item-unidade"> · ${g.nome}</span>` : null}</span>
+                ${c.nao_lidas ? html`<span class="c-chat-nao-lidas" aria-label=${`${c.nao_lidas} não lidas`}>${c.nao_lidas > 99 ? '99+' : c.nao_lidas}</span>` : null}
+              </button>`),
+          ])
+        : html`<p class="c-chat-grupo">Nenhum canal encontrado.</p>`}
+    </div>
+  </aside>`;
+}
+
+function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar }) {
+  const [texto, setTexto] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState('');
+  const campo = useRef(null);
+
+  useEffect(() => {
+    setTexto('');
+    setErro('');
+  }, [canal.id]);
+  useEffect(() => {
+    if (respondendo) campo.current?.focus();
+  }, [respondendo?.id]);
+
+  const enviar = async (evento) => {
+    evento?.preventDefault();
+    const limpo = texto.trim();
+    if (!limpo || enviando) return;
+    if (limpo.length > LIMITE) {
+      setErro(`A mensagem passou de ${LIMITE} caracteres.`);
+      return;
+    }
+    setEnviando(true);
+    setErro('');
+    try {
+      await aoEnviar(limpo);
+      setTexto('');
+      campo.current?.focus();
+    } catch (e) {
+      setErro(e?.message || 'Não foi possível enviar. Tente de novo.');
+    } finally {
+      setEnviando(false);
+    }
+  };
+  const aoTeclar = (evento) => {
+    if (evento.key === 'Enter' && !evento.shiftKey && !evento.isComposing) enviar(evento);
+  };
+  const tamanho = texto.trim().length;
+
+  return html`<form class="c-chat-escrever" onSubmit=${enviar}>
+    ${respondendo
+      ? html`<div class="c-chat-respondendo">Respondendo a <b>${respondendo.autor_nome}</b>
+          <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Cancelar resposta" title="Cancelar resposta"
+            onClick=${aoCancelarResposta}><${Ic} nome="x" /></button>
+        </div>`
+      : null}
+    ${erro ? html`<${Faixa} tom="perigo" icone="warning">${erro}</${Faixa}>` : null}
+    <textarea ref=${campo} rows="2" placeholder=${`Escreva para ${canal.nome}`} aria-label=${`Mensagem para ${canal.nome}`}
+      value=${texto} maxLength=${LIMITE} onInput=${(e) => setTexto(e.target.value)} onKeyDown=${aoTeclar}></textarea>
+    <div class="c-chat-escrever-barra">
+      <span class="c-ajuda">${tamanho >= AVISO_LIMITE ? `${tamanho} de ${LIMITE} caracteres` : 'Enter envia · Shift+Enter quebra a linha'}</span>
+      <button type="submit" class="c-botao c-botao--principal c-botao--compacto" disabled=${!tamanho || enviando || null}>
+        <${Ic} nome="paper-plane-tilt" />${enviando ? 'Enviando…' : 'Enviar'}
+      </button>
+    </div>
+  </form>`;
+}
+
+function Conversa({ canal, eu }) {
+  const [mensagens, setMensagens] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [temMais, setTemMais] = useState(false);
+  const [carregandoAntigas, setCarregandoAntigas] = useState(false);
+  const [erro, setErro] = useState('');
+  const [respondendo, setRespondendo] = useState(null);
+  const lista = useRef(null);
+  const colarNoFim = useRef(true);
+  const ultimaMarcada = useRef(0);
+
+  const marcarLido = (ids) => {
+    const maior = Math.max(0, ...ids);
+    if (!maior || maior <= ultimaMarcada.current || document.visibilityState !== 'visible') return;
+    ultimaMarcada.current = maior;
+    zerarNaoLidas(canal.id);
+    marcarLidoChat(canal.id, maior).catch(() => {});
+  };
+
+  const carregar = async () => {
+    try {
+      const resposta = await listarMensagensChat(canal.id);
+      setMensagens((atuais) => juntar(atuais, resposta.mensagens || []));
+      setTemMais((atual) => atual || Boolean(resposta.tem_mais));
+      setErro('');
+      marcarLido((resposta.mensagens || []).map((m) => m.id));
+    } catch (e) {
+      setErro(e?.message || 'Não foi possível carregar as mensagens.');
+    } finally {
+      setCarregando(false);
+    }
+  };
+
+  useEffect(() => {
+    setMensagens([]);
+    setTemMais(false);
+    setCarregando(true);
+    setRespondendo(null);
+    colarNoFim.current = true;
+    ultimaMarcada.current = 0;
+    definirCanalAberto(canal.id);
+    carregar();
+    const desligar = aoEventoChat((evento) => {
+      if (evento.tipo === 'mensagem' && evento.id_canal === canal.id) {
+        setMensagens((atuais) => juntar(atuais, [evento.mensagem]));
+        marcarLido([evento.mensagem.id]);
+      } else if (evento.tipo === 'consulta' || evento.tipo === 'reconectou') {
+        carregar(); // sem tempo real (ou voltando dele): busca as últimas e junta sem duplicar
+      }
+    });
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') setMensagens((atuais) => (marcarLido(atuais.map((m) => m.id)), atuais));
+    };
+    document.addEventListener('visibilitychange', aoVoltar);
+    return () => {
+      desligar();
+      document.removeEventListener('visibilitychange', aoVoltar);
+      definirCanalAberto(null);
+    };
+  }, [canal.id]);
+
+  // Mensagem nova: desce até o fim só se a pessoa já estava lá embaixo (não arranca quem está lendo as antigas).
+  useEffect(() => {
+    const caixa = lista.current;
+    if (caixa && colarNoFim.current) caixa.scrollTop = caixa.scrollHeight;
+  }, [mensagens.length, carregando]);
+
+  const aoRolar = () => {
+    const caixa = lista.current;
+    if (caixa) colarNoFim.current = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < PERTO_DO_FIM_PX;
+  };
+
+  const carregarAntigas = async () => {
+    const caixa = lista.current;
+    const alturaAntes = caixa?.scrollHeight || 0;
+    setCarregandoAntigas(true);
+    try {
+      const resposta = await listarMensagensChat(canal.id, mensagens[0]?.id);
+      colarNoFim.current = false;
+      setMensagens((atuais) => juntar(atuais, resposta.mensagens || []));
+      setTemMais(Boolean(resposta.tem_mais));
+      requestAnimationFrame(() => {
+        if (caixa) caixa.scrollTop += caixa.scrollHeight - alturaAntes;
+      });
+    } catch (e) {
+      setErro(e?.message || 'Não foi possível carregar as mensagens anteriores.');
+    } finally {
+      setCarregandoAntigas(false);
+    }
+  };
+
+  const enviar = async (texto) => {
+    const nova = await enviarMensagemChat(canal.id, texto, respondendo?.id || null);
+    colarNoFim.current = true;
+    setMensagens((atuais) => juntar(atuais, [nova]));
+    ultimaMarcada.current = Math.max(ultimaMarcada.current, nova.id);
+    setRespondendo(null);
+  };
+
+  const quem = canal.todos_enviam ? 'Todos enviam' : 'Só alguns perfis enviam';
+  const pessoas = canal.pessoas === 1 ? '1 pessoa' : `${canal.pessoas} pessoas`;
+
+  let diaAnterior = '';
+  return html`<section class="c-chat-centro" aria-label=${`Conversa ${canal.nome}`}>
+    <div class="c-chat-cab">
+      <${Ic} nome=${canal.tipo === 'comunicados' ? 'megaphone' : 'chat-text'} />
+      <h1>${canal.nome}</h1>
+      <span class="c-ajuda">${canal.unidade_nome} · ${quem} · ${pessoas}</span>
+    </div>
+    <div class="c-chat-lista" ref=${lista} onScroll=${aoRolar} role="log" aria-live="polite" aria-relevant="additions">
+      ${carregando
+        ? html`<${Esqueleto} linhas=${6} />`
+        : html`
+            ${temMais
+              ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto c-chat-antigas"
+                  disabled=${carregandoAntigas || null} onClick=${carregarAntigas}>${carregandoAntigas ? 'Carregando…' : 'Carregar mensagens anteriores'}</button>`
+              : null}
+            ${erro ? html`<${Faixa} tom="perigo" icone="warning">${erro}</${Faixa}>` : null}
+            ${!mensagens.length && !erro
+              ? html`<${Estado} icone="chat-circle" titulo="Nenhuma mensagem ainda" texto=${canal.pode_enviar ? `Comece a conversa em ${canal.nome}.` : 'As mensagens deste canal aparecem aqui.'} />`
+              : null}
+            ${mensagens.flatMap((m) => {
+              const dia = diaLocal(m.criado_em);
+              const itens = dia !== diaAnterior ? [html`<span key=${`d-${dia}`} class="c-chat-dia">${rotuloDia(m.criado_em)}</span>`] : [];
+              diaAnterior = dia;
+              itens.push(html`<${Mensagem} key=${m.id} mensagem=${m} minha=${Boolean(eu && m.autor_login === eu.login)}
+                podeResponder=${canal.pode_enviar} aoResponder=${setRespondendo} />`);
+              return itens;
+            })}
+          `}
+    </div>
+    ${canal.pode_enviar
+      ? html`<${Escrever} canal=${canal} respondendo=${respondendo} aoCancelarResposta=${() => setRespondendo(null)} aoEnviar=${enviar} />`
+      : html`<div class="c-faixa c-faixa--informacao c-chat-so-le" role="status"><${Ic} nome="info" /><div class="c-faixa-txt"><p>Neste canal só alguns perfis escrevem. Você acompanha as mensagens.</p></div></div>`}
+  </section>`;
+}
+
+export function TelaChat() {
+  const chat = useChatEstado();
+  const [atual, setAtual] = useState(null);
+
+  useEffect(() => {
+    iniciarChat();
+  }, []);
+  useEffect(() => {
+    if (!chat.canais.length) return;
+    if (!chat.canais.some((c) => c.id === atual)) setAtual(chat.canais[0].id);
+  }, [chat.canais.map((c) => c.id).join(',')]);
+
+  const canal = useMemo(() => chat.canais.find((c) => c.id === atual) || null, [chat.canais, atual]);
+
+  if (!chat.carregado) {
+    return html`<div class="c-chat"><div class="c-chat-centro"><${Esqueleto} linhas=${8} /></div></div>`;
+  }
+  if (!chat.canais.length) {
+    return html`<div class="c-chat">
+      <div class="c-chat-centro">
+        ${chat.erro
+          ? html`<${Estado} icone="warning" titulo="Não foi possível abrir o Chat" texto=${chat.erro} />`
+          : html`<${Estado} icone="chat-circle" titulo="Nenhum canal por aqui" texto="O Chat mostra os canais das Unidades a que você está vinculado. Peça o vínculo ao seu gestor ou à Tecnologia." />`}
+      </div>
+    </div>`;
+  }
+  return html`<div class="c-chat">
+    <${Lado} canais=${chat.canais} atual=${atual} aoEscolher=${setAtual} />
+    ${canal ? html`<${Conversa} key=${canal.id} canal=${canal} eu=${chat.eu} />` : null}
+  </div>`;
+}
+
+// Tela "Chat" dentro da moldura do Conecta (mesmo topo das outras telas).
+export function TelaChatPagina({ controlador }) {
+  return html`<${PainelRh} screenId="screen-chat" navAtiva="screen-chat" subtituloMarca="Chat" placeholderBusca="Buscar no Conecta" controlador=${controlador}>
+    <${TelaChat} />
+  </${PainelRh}>`;
+}
