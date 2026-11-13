@@ -846,6 +846,7 @@ PERMISSOES_ADMINISTRACAO_TI = frozenset(
     if modulo_dono_padrao(chave, PERMISSION_DEFINITIONS[chave].module) in (MODULO_CORE, MODULO_TECNOLOGIA)
     and not chave.startswith("chamados.")  # Chamados tem seed próprio (abaixo); a V057 já aplicada não pode mudar
     and not chave.startswith("relhub.") and chave != "sessao.relatorios.acessar"  # Relatórios: só pelo que o perfil já tem (semente no fim)
+    and not chave.startswith("chat.")  # Chat (core): chat.usar vem da semente própria (abaixo); chat.administrar fica só com o Administrador
 )
 for _papel in PERFIS_TI:
     ROLE_PERMISSIONS.setdefault(_papel, set()).update(PERMISSOES_ADMINISTRACAO_TI)
@@ -872,11 +873,11 @@ for _papel, _perms in ROLE_PERMISSIONS.items():
     if any(p.startswith("diario.") for p in _perms):
         _perms.add("sessao.diario.acessar")
 
-# Chat interno (13/nov/2026): todo perfil interno conversa nos canais das suas Unidades; Candidato fica de fora.
-# Administrador recebe o catálogo inteiro (inclui `chat.administrar`). Os perfis de TI também ficam de fora no valor inicial
-# (D-10: a TI não recebe permissões da Operação, dona do Chat); quem decidir liga em Perfis e Permissões.
+# Chat interno (13/nov/2026): o Chat é do core (todos os módulos). Todo perfil interno, TI incluída, recebe `chat.usar`;
+# Candidato fica de fora. Quem decide se aparece é a Unidade: a função "chat" começa DESLIGADA em todas e cada uma liga.
+# Administrador recebe o catálogo inteiro (inclui `chat.administrar`).
 for _papel, _perms in ROLE_PERMISSIONS.items():
-    if _papel != ROLE_CANDIDATE and _papel not in PERFIS_TI:
+    if _papel != ROLE_CANDIDATE:
         _perms.add("chat.usar")
 
 # Relatórios e Históricos: cada perfil recebe a chave do relatório SE já tem a permissão de base (nada some, nada novo aparece);

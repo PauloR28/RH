@@ -20,7 +20,14 @@ from fastapi import HTTPException, status
 from ..acesso_catalogo import FUNCOES_CATALOGO, POR_ID, Funcao, permissoes_da_funcao
 from ..config import get_settings
 from ..db import get_connection
-from ..modulos_catalogo import FUNCOES_POR_MODULO, FUNCOES_POR_OPERACAO, MODULO_CORE, MODULO_TECNOLOGIA, MODULOS_VALIDOS
+from ..modulos_catalogo import (
+    FUNCOES_POR_MODULO,
+    FUNCOES_POR_OPERACAO,
+    MODULO_CORE,
+    MODULO_TECNOLOGIA,
+    MODULOS_VALIDOS,
+    funcao_ligada_por_padrao_na_unidade,
+)
 from . import acesso, acesso_cache
 
 
@@ -139,7 +146,8 @@ def matriz(modulo: str, escopo: str = "padrao") -> dict:
     funcoes = []
     for f in FUNCOES_CATALOGO:
         ligada_modulo = no_modulo[f.id]
-        ligada = ligada_modulo and (por_unidade.get((alvo, f.id), True) if tipo == "unidade" else True)
+        padrao_unidade = funcao_ligada_por_padrao_na_unidade(f.motor)  # chat começa desligado em cada Unidade
+        ligada = ligada_modulo and (por_unidade.get((alvo, f.id), padrao_unidade) if tipo == "unidade" else True)
         acoes = []
         for chave in permissoes_da_funcao(f):
             padrao = {p["id"]: chave in foto.permissoes.get(p["id"], frozenset()) for p in perfis}

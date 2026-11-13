@@ -3,7 +3,7 @@ services/chat_regras.py; hub em services/chat_hub.py.
 
 Tempo real: o navegador abre `/chat/ws` e, na PRIMEIRA mensagem, manda `{"tipo": "auth", "token": "<o mesmo token da sessão>"}`
 (navegador não põe cabeçalho Authorization em WebSocket, e token na URL vazaria para logs de proxy). Sem sessão válida em
-10 s, ou sem `chat.usar`, o servidor fecha a conexão (4401 / 4403). A cada 60 s a conexão revalida a sessão (token revogado
+10 s, ou sem `chat.usar`, ou com o Chat desligado em todas as Unidades da pessoa, o servidor fecha a conexão (4401 / 4403). A cada 60 s a conexão revalida a sessão (token revogado
 ou vencido = fecha) e recalcula os canais da pessoa (vínculo de Unidade e função ligada mudam sem precisar reconectar).
 Enviar mensagem é sempre pelo HTTP (mesmas checagens das outras rotas); o WebSocket só avisa.
 """
@@ -103,6 +103,9 @@ async def tempo_real(websocket: WebSocket):
 
     repository = get_repository()
     canais = frozenset(await run_in_threadpool(repository.chat_ids_canais, user))
+    if not canais:  # Chat desligado em todas as Unidades da pessoa: nada a receber
+        await _fechar(websocket, FECHA_SEM_PERMISSAO, "Chat desligado nas suas Unidades.")
+        return
     conexao = Conexao(socket=websocket, usuario=user.username, canais=canais)
     await hub.entrar(conexao)
     validado_em = time.monotonic()
@@ -120,7 +123,11 @@ async def tempo_real(websocket: WebSocket):
                 if user is None:
                     await _fechar(websocket, codigo, "Sessão encerrada.")
                     return
-                await hub.atualizar_canais(conexao, frozenset(await run_in_threadpool(repository.chat_ids_canais, user)))
+                canais = frozenset(await run_in_threadpool(repository.chat_ids_canais, user))
+                if not canais:
+                    await _fechar(websocket, FECHA_SEM_PERMISSAO, "Chat desligado nas suas Unidades.")
+                    return
+                await hub.atualizar_canais(conexao, canais)
                 validado_em = time.monotonic()
             if isinstance(evento, dict) and evento.get("tipo") == "ping":
                 await websocket.send_json({"tipo": "pong"})

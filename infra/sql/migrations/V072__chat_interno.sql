@@ -68,7 +68,7 @@ BEGIN
 END;
 
 IF COL_LENGTH('dbo.permissoes', 'modulo_dono') IS NOT NULL
-    EXEC(N'UPDATE dbo.permissoes SET modulo_dono = ''operacao'', abre_modulo = 0 WHERE chave = ''chat.usar'' AND modulo_dono IS NULL;');
+    EXEC(N'UPDATE dbo.permissoes SET modulo_dono = ''core'', abre_modulo = 0 WHERE chave = ''chat.usar'' AND modulo_dono IS NULL;');
 
 IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL
 BEGIN
@@ -78,7 +78,7 @@ BEGIN
 END;
 
 IF COL_LENGTH('dbo.permissoes', 'modulo_dono') IS NOT NULL
-    EXEC(N'UPDATE dbo.permissoes SET modulo_dono = ''operacao'', abre_modulo = 0 WHERE chave = ''chat.administrar'' AND modulo_dono IS NULL;');
+    EXEC(N'UPDATE dbo.permissoes SET modulo_dono = ''core'', abre_modulo = 0 WHERE chave = ''chat.administrar'' AND modulo_dono IS NULL;');
 
 IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL
 BEGIN
@@ -96,6 +96,15 @@ BEGIN
        AND NOT EXISTS (SELECT 1 FROM dbo.perfil_permissoes WHERE id_perfil = 'administrador' AND chave_permissao = 'chat.usar')
         INSERT INTO dbo.perfil_permissoes (id_perfil, chave_permissao, permitido, criado_em, atualizado_em)
         VALUES ('administrador', 'chat.usar', 1, GETDATE(), GETDATE());
+END;
+
+IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL
+BEGIN
+    IF EXISTS (SELECT 1 FROM dbo.perfis WHERE id_perfil = 'analista_ti')
+       AND EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = 'chat.usar')
+       AND NOT EXISTS (SELECT 1 FROM dbo.perfil_permissoes WHERE id_perfil = 'analista_ti' AND chave_permissao = 'chat.usar')
+        INSERT INTO dbo.perfil_permissoes (id_perfil, chave_permissao, permitido, criado_em, atualizado_em)
+        VALUES ('analista_ti', 'chat.usar', 1, GETDATE(), GETDATE());
 END;
 
 IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL
@@ -177,4 +186,31 @@ BEGIN
        AND NOT EXISTS (SELECT 1 FROM dbo.perfil_permissoes WHERE id_perfil = 'supervisor' AND chave_permissao = 'chat.usar')
         INSERT INTO dbo.perfil_permissoes (id_perfil, chave_permissao, permitido, criado_em, atualizado_em)
         VALUES ('supervisor', 'chat.usar', 1, GETDATE(), GETDATE());
+END;
+
+IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL
+BEGIN
+    IF EXISTS (SELECT 1 FROM dbo.perfis WHERE id_perfil = 'tecnico_junior')
+       AND EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = 'chat.usar')
+       AND NOT EXISTS (SELECT 1 FROM dbo.perfil_permissoes WHERE id_perfil = 'tecnico_junior' AND chave_permissao = 'chat.usar')
+        INSERT INTO dbo.perfil_permissoes (id_perfil, chave_permissao, permitido, criado_em, atualizado_em)
+        VALUES ('tecnico_junior', 'chat.usar', 1, GETDATE(), GETDATE());
+END;
+
+IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL
+BEGIN
+    IF EXISTS (SELECT 1 FROM dbo.perfis WHERE id_perfil = 'tecnico_pleno')
+       AND EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = 'chat.usar')
+       AND NOT EXISTS (SELECT 1 FROM dbo.perfil_permissoes WHERE id_perfil = 'tecnico_pleno' AND chave_permissao = 'chat.usar')
+        INSERT INTO dbo.perfil_permissoes (id_perfil, chave_permissao, permitido, criado_em, atualizado_em)
+        VALUES ('tecnico_pleno', 'chat.usar', 1, GETDATE(), GETDATE());
+END;
+
+IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL
+BEGIN
+    IF EXISTS (SELECT 1 FROM dbo.perfis WHERE id_perfil = 'tecnico_senior')
+       AND EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = 'chat.usar')
+       AND NOT EXISTS (SELECT 1 FROM dbo.perfil_permissoes WHERE id_perfil = 'tecnico_senior' AND chave_permissao = 'chat.usar')
+        INSERT INTO dbo.perfil_permissoes (id_perfil, chave_permissao, permitido, criado_em, atualizado_em)
+        VALUES ('tecnico_senior', 'chat.usar', 1, GETDATE(), GETDATE());
 END;

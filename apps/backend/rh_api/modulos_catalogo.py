@@ -50,7 +50,7 @@ _DONO_POR_GRUPO = {
     "WFM": MODULO_OPERACAO,
     "Equipes": MODULO_OPERACAO,
     "Diário de bordo": MODULO_OPERACAO,  # 08/nov/2026: registro do dia da operação (TI não vê o conteúdo)
-    "Chat": MODULO_OPERACAO,  # 13/nov/2026: Chat interno por Unidade (função "chat", desligável por Unidade)
+    "Chat": MODULO_CORE,  # 13/nov/2026: Chat interno é de todos os módulos; cada Unidade liga quando precisar
     "Configurações": MODULO_TECNOLOGIA,
     "Usuários": MODULO_TECNOLOGIA,
     "Logs": MODULO_TECNOLOGIA,
@@ -134,17 +134,20 @@ FUNCOES: dict[str, tuple[str, str]] = {
 }
 _FUNCOES_MENU_LEGADO = ("cx-curriculos", "processos", "provas", "gestao", "drive", "monitoria", "wfm")
 FUNCOES_POR_MODULO: dict[str, tuple[str, ...]] = {
-    MODULO_RH: _FUNCOES_MENU_LEGADO,
+    MODULO_RH: _FUNCOES_MENU_LEGADO + ("chat",),
     MODULO_OPERACAO: _FUNCOES_MENU_LEGADO + ("diario", "treinamentos", "chat"),
-    MODULO_TECNOLOGIA: ("suporte", "wfm"),
+    MODULO_TECNOLOGIA: ("suporte", "wfm", "chat"),
 }
 # Funções da Operação que cada operação pode desligar só para si (lista 10/11, item 16; tabela operacoes_modulos, V069).
 FUNCOES_POR_OPERACAO: tuple[str, ...] = ("monitoria", "wfm", "diario", "treinamentos", "chat")
+# Funções que começam DESLIGADAS em cada Unidade: sem linha em operacoes_modulos = desligada (as demais: sem linha = ligada).
+# Chat (13/nov/2026, decisão do Paulo): de todos os módulos, mas cada operação/setor liga quando precisar.
+FUNCOES_DESLIGADAS_POR_PADRAO_NA_UNIDADE: frozenset[str] = frozenset({"chat"})
 # Padrão = o menu de hoje (nada muda até alguém mexer): RH mostra as funções de RH; Operação, Monitoria e WFM; Tecnologia, Suporte e Escalas.
 FUNCOES_PADRAO_ATIVAS: dict[str, frozenset[str]] = {
-    MODULO_RH: frozenset({"cx-curriculos", "processos", "provas", "gestao", "drive"}),
+    MODULO_RH: frozenset({"cx-curriculos", "processos", "provas", "gestao", "drive", "chat"}),
     MODULO_OPERACAO: frozenset({"monitoria", "wfm", "diario", "treinamentos", "chat"}),
-    MODULO_TECNOLOGIA: frozenset({"suporte", "wfm"}),
+    MODULO_TECNOLOGIA: frozenset({"suporte", "wfm", "chat"}),
 }
 
 
@@ -160,7 +163,6 @@ MODULO_DONO_DA_FUNCAO: dict[str, str] = {
     "monitoria": MODULO_OPERACAO,
     "wfm": MODULO_OPERACAO,
     "suporte": MODULO_TECNOLOGIA,
-    "chat": MODULO_OPERACAO,
 }
 # Chave de sessão que abre cada função (algumas são do `core` por padrão, por isso precisam ser ligadas ao dono aqui).
 SESSAO_DA_FUNCAO: dict[str, str] = {
@@ -176,6 +178,11 @@ SESSAO_DA_FUNCAO: dict[str, str] = {
 
 def funcao_padrao_ativa(modulo: str, funcao: str) -> bool:
     return funcao in FUNCOES_PADRAO_ATIVAS.get(modulo, frozenset())
+
+
+def funcao_ligada_por_padrao_na_unidade(funcao: str | None) -> bool:
+    """Valor de uma função numa Unidade que ainda não tem linha em operacoes_modulos."""
+    return funcao not in FUNCOES_DESLIGADAS_POR_PADRAO_NA_UNIDADE
 
 
 # Central de Acessos, Etapa 4: função de cada permissão (camada "função" da regra única). Só prefixos exclusivos de uma

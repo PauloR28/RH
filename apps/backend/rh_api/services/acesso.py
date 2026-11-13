@@ -23,6 +23,7 @@ from typing import Callable, Iterable
 from ..areas import CURRICULOS, PROCESSOS, PROVAS, SUPORTE_TI, area_ativa, areas_inativas, funcao_disponivel
 from ..modulos_catalogo import (
     ABRE_MODULO_PADRAO,
+    FUNCOES_DESLIGADAS_POR_PADRAO_NA_UNIDADE,
     FUNCOES_PADRAO_ATIVAS,
     FUNCOES_POR_MODULO,
     FUNCOES_POR_OPERACAO,
@@ -56,6 +57,8 @@ class EstadoModulos:
     funcoes: dict[str, frozenset[str]] = field(default_factory=lambda: dict(FUNCOES_PADRAO_ATIVAS))
     # operação -> funções da Operação desligadas só nela (V069, item 16). Sem linha = segue `funcoes`.
     desligadas_operacao: dict[str, frozenset[str]] = field(default_factory=dict)
+    # operação -> funções que começam desligadas (FUNCOES_DESLIGADAS_POR_PADRAO_NA_UNIDADE, ex.: chat) e foram LIGADAS nela.
+    ligadas_operacao: dict[str, frozenset[str]] = field(default_factory=dict)
     de_banco: bool = False
 
 
@@ -89,12 +92,14 @@ def _carregar_do_banco() -> EstadoModulos:
             ativos.discard(chave)
     donos = {str(c): str(d) for c, d, _a in permissoes if str(d) in MODULOS_VALIDOS}
     abre = {str(c): bool(a) for c, d, a in permissoes if str(d) in MODULOS_VALIDOS}
+    desligadas, ligadas = _carregar_funcoes_por_operacao()
     return EstadoModulos(ativos=frozenset(ativos | MODULOS_PROTEGIDOS), nomes=nomes, ordem=ordem, donos=donos, abre=abre,
-                         funcoes=_carregar_funcoes(), desligadas_operacao=_carregar_desligadas_operacao(), de_banco=True)
+                         funcoes=_carregar_funcoes(), desligadas_operacao=desligadas, ligadas_operacao=ligadas, de_banco=True)
 
 
-def _carregar_desligadas_operacao() -> dict[str, frozenset[str]]:
-    """Funções desligadas por operação (V069). Tabela ausente/ilegível = nenhuma (todas seguem a tela Módulos)."""
+def _carregar_funcoes_por_operacao() -> tuple[dict[str, frozenset[str]], dict[str, frozenset[str]]]:
+    """(desligadas, ligadas) por operação (V069). As ligadas só importam para as funções que começam desligadas (chat).
+    Tabela ausente/ilegível = nenhuma linha: as funções comuns seguem a tela Módulos e as que começam desligadas ficam desligadas."""
     from ..config import get_settings
     from ..db import get_connection
 
@@ -102,18 +107,24 @@ def _carregar_desligadas_operacao() -> dict[str, frozenset[str]]:
         conn = get_connection(get_settings(), autocommit=True)
         try:
             cursor = conn.cursor()
-            cursor.execute("SELECT operacao, funcao FROM dbo.operacoes_modulos WHERE ativo = 0")
+            cursor.execute("SELECT operacao, funcao, ativo FROM dbo.operacoes_modulos")
             linhas = cursor.fetchall()
         finally:
             conn.close()
     except Exception as exc:  # noqa: BLE001 - V069 ainda não aplicada
         logger.info("Módulos por operação indisponíveis (%s); todas as operações seguem a tela Módulos.", exc)
-        return {}
+        return {}, {}
     desligadas: dict[str, set[str]] = {}
-    for operacao, funcao in linhas:
-        if str(funcao) in FUNCOES_POR_OPERACAO:
-            desligadas.setdefault(str(operacao).strip(), set()).add(str(funcao))
-    return {op: frozenset(f) for op, f in desligadas.items()}
+    ligadas: dict[str, set[str]] = {}
+    for operacao, funcao, ativo in linhas:
+        funcao = str(funcao)
+        if funcao not in FUNCOES_POR_OPERACAO:
+            continue
+        if not ativo:
+            desligadas.setdefault(str(operacao).strip(), set()).add(funcao)
+        elif funcao in FUNCOES_DESLIGADAS_POR_PADRAO_NA_UNIDADE:
+            ligadas.setdefault(str(operacao).strip(), set()).add(funcao)
+    return ({op: frozenset(f) for op, f in desligadas.items()}, {op: frozenset(f) for op, f in ligadas.items()})
 
 
 def _carregar_funcoes() -> dict[str, frozenset[str]]:
@@ -192,12 +203,16 @@ def funcao_ligada_na_unidade(funcao: str, unidade: str, modulo_da_unidade: str |
     """Camada "função" (Etapa 4): a função está ligada no módulo da unidade E na própria unidade?
 
     * Módulo: só fecha se a função é do catálogo daquele módulo e está desligada lá (`modulos_funcoes`, V062).
-    * Unidade: desligada só nela em `operacoes_modulos` (V069, item 16). Sem linha = ligada.
+    * Unidade: desligada só nela em `operacoes_modulos` (V069, item 16). Sem linha = ligada, exceto as funções que começam
+      desligadas (FUNCOES_DESLIGADAS_POR_PADRAO_NA_UNIDADE, ex.: chat): essas só valem na Unidade que as ligou.
     Função fora do catálogo do módulo não é "desligada": a camada simplesmente não se aplica a ela."""
     est = estado()
     if modulo_da_unidade and funcao in FUNCOES_POR_MODULO.get(modulo_da_unidade, ()) and funcao not in est.funcoes.get(modulo_da_unidade, frozenset()):
         return False
-    return funcao not in est.desligadas_operacao.get(str(unidade or "").strip(), frozenset())
+    chave = str(unidade or "").strip()
+    if funcao in FUNCOES_DESLIGADAS_POR_PADRAO_NA_UNIDADE:
+        return funcao in est.ligadas_operacao.get(chave, frozenset())
+    return funcao not in est.desligadas_operacao.get(chave, frozenset())
 
 
 def _dono_da_funcao_ativo(funcao: str) -> bool:
@@ -212,8 +227,14 @@ def funcoes_do_usuario(modulo: str, operacoes: Iterable[str] = ()) -> list[str]:
     ops = {str(o).strip() for o in operacoes if str(o).strip()}
     if modulo != MODULO_OPERACAO or not ops:
         return globais
-    desligadas = estado().desligadas_operacao
-    return [f for f in globais if f not in FUNCOES_POR_OPERACAO or any(f not in desligadas.get(op, frozenset()) for op in ops)]
+    est = estado()
+
+    def ligada_em(f: str, op: str) -> bool:
+        if f in FUNCOES_DESLIGADAS_POR_PADRAO_NA_UNIDADE:
+            return f in est.ligadas_operacao.get(op, frozenset())
+        return f not in est.desligadas_operacao.get(op, frozenset())
+
+    return [f for f in globais if f not in FUNCOES_POR_OPERACAO or any(ligada_em(f, op) for op in ops)]
 
 
 def modulo_da_permissao(chave: str, grupo: str = "") -> str:

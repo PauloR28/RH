@@ -26,7 +26,7 @@ _CREATE = (
 
 # Funções que entraram depois da V062 (item 16, nov/2026): o bootstrap as semeia, mas a V062 já aplicada não muda.
 # Sem a linha no banco, o padrão do catálogo vale (ligadas), então nenhuma migration nova precisa semeá-las.
-_DEPOIS_DA_V062 = frozenset({("operacao", "diario"), ("operacao", "treinamentos"), ("operacao", "chat")})
+_DEPOIS_DA_V062 = frozenset({("operacao", "diario"), ("operacao", "treinamentos"), ("rh", "chat"), ("operacao", "chat"), ("tecnologia", "chat")})
 
 
 def schema_statements(*, so_v062: bool = False) -> list[str]:

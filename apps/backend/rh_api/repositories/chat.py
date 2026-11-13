@@ -97,8 +97,8 @@ class ChatRepositoryMixin:
 
         try:
             return acesso.funcao_ligada_na_unidade(r.FUNCAO_CHAT, unidade, acesso_cache.modulo_da_unidade(unidade))
-        except Exception:  # noqa: BLE001 - estado de módulos ilegível: a camada de módulos já "falha aberta" com os padrões
-            return True
+        except Exception:  # noqa: BLE001 - na dúvida o Chat fica desligado (começa desligado em toda Unidade)
+            return False
 
     def _chat_canais_visiveis(self, cursor, user) -> list[dict]:
         unidades = self._chat_unidades(cursor, user)

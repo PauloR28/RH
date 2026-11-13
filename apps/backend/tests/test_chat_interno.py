@@ -17,7 +17,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from rh_api import acesso_catalogo, modulos_catalogo
 from rh_api.auth import AuthenticatedUser
-from rh_api.rbac import PERFIS_TI, PERMISSION_DEFINITIONS, ROLE_CANDIDATE, ROLE_PERMISSIONS
+from rh_api.rbac import PERMISSION_DEFINITIONS, ROLE_CANDIDATE, ROLE_PERMISSIONS
 from rh_api.repositories.chat import ChatRepositoryMixin
 from rh_api.repositories.chat_schema import render_migration_sql, render_rollback_sql, schema_statements
 from rh_api.services import chat_regras as r
@@ -62,14 +62,19 @@ def test_permissoes_iniciais_do_chat():
     assert {"chat.usar", "chat.administrar"} <= set(PERMISSION_DEFINITIONS)
     assert PERMISSION_DEFINITIONS["chat.administrar"].critical
     for perfil, chaves in ROLE_PERMISSIONS.items():
-        # Candidato fora; TI fora no valor inicial (D-10: TI não recebe permissão da Operação, dona do Chat).
-        assert ("chat.usar" in chaves) is (perfil != ROLE_CANDIDATE and perfil not in PERFIS_TI), perfil
+        # Chat é do core (decisão do Paulo, 13/11): todo perfil interno recebe chat.usar, TI incluída; Candidato fica de fora.
+        assert ("chat.usar" in chaves) is (perfil != ROLE_CANDIDATE), perfil
     assert [p for p, chaves in ROLE_PERMISSIONS.items() if "chat.administrar" in chaves] == ["administrador"]
 
 
-def test_chat_e_funcao_da_operacao_desligavel_por_unidade():
-    assert modulos_catalogo.modulo_dono_padrao("chat.usar", "Chat") == modulos_catalogo.MODULO_OPERACAO
+def test_chat_e_do_core_em_todos_os_modulos_e_comeca_desligado_na_unidade():
+    assert modulos_catalogo.modulo_dono_padrao("chat.usar", "Chat") == modulos_catalogo.MODULO_CORE
+    assert modulos_catalogo.modulo_dono_padrao("chat.administrar", "Chat") == modulos_catalogo.MODULO_CORE
+    for modulo in (modulos_catalogo.MODULO_RH, modulos_catalogo.MODULO_OPERACAO, modulos_catalogo.MODULO_TECNOLOGIA):
+        assert "chat" in modulos_catalogo.FUNCOES_POR_MODULO[modulo] and modulos_catalogo.funcao_padrao_ativa(modulo, "chat")
     assert "chat" in modulos_catalogo.FUNCOES_POR_OPERACAO
+    assert not modulos_catalogo.funcao_ligada_por_padrao_na_unidade("chat")
+    assert modulos_catalogo.funcao_ligada_por_padrao_na_unidade("diario")  # as demais continuam "sem linha = ligada"
     assert modulos_catalogo.funcao_da_permissao("chat.usar") == "chat"
     funcao = acesso_catalogo.funcao_de("chat.administrar")
     assert funcao.id == "chat" and funcao.motor == "chat" and not funcao.futura
@@ -309,6 +314,70 @@ def test_nao_lidas_contam_dos_outros_depois_da_ultima_lida(db):
     assert {c["id"]: c["nao_lidas"] for c in repo.chat_listar_canais(eu)["canais"]}[1] == 0
 
 
+# ------------------------------------------------------------------ função Chat por Unidade (motor de acesso de verdade)
+@pytest.fixture
+def motor_real(db, monkeypatch):
+    """Usa a camada função real (services/acesso): só a Unidade com linha ativo=1 em operacoes_modulos tem o Chat."""
+    from rh_api.services import acesso, acesso_cache
+
+    monkeypatch.setattr(ChatRepositoryMixin, "_chat_funcao_ligada", staticmethod(_funcao_real))
+    acesso_cache.definir_carregador(lambda: acesso_cache.FotoAcessos(ok=True, unidades={
+        "CRF": acesso_cache.Unidade("CRF", "CRF / Flamengo", "operacao", "operacao", True),
+        "BRAVA": acesso_cache.Unidade("BRAVA", "Brava", "operacao", "operacao", True),
+        "TI": acesso_cache.Unidade("TI", "Tecnologia", "setor", "tecnologia", True),
+    }))
+
+    def ligar(*unidades):
+        acesso.definir_carregador(lambda: acesso.EstadoModulos(ligadas_operacao={u: frozenset({"chat"}) for u in unidades}, de_banco=True))
+
+    ligar()
+    yield ligar
+    acesso.definir_carregador(None)
+    acesso_cache.definir_carregador(None)
+
+
+def _funcao_real(unidade):
+    from rh_api.services import acesso, acesso_cache
+
+    return acesso.funcao_ligada_na_unidade("chat", unidade, acesso_cache.modulo_da_unidade(unidade))
+
+
+def test_chat_comeca_desligado_em_todas_as_unidades(db, motor_real):
+    repo = _Repo(db)
+    assert repo.chat_listar_canais(_user("administrador", uid=1, perms=("chat.usar", "chat.administrar")))["canais"] == []
+    assert repo.chat_ids_canais(_user("supervisor", uid=10)) == []
+
+
+def test_ti_com_chat_usar_e_unidade_ligada_ve_o_chat(db, motor_real):
+    db["vinculos"][20] = ["TI"]
+    tecnico = _user("tecnico_pleno", uid=20, login="caio", cargo="Técnico de TI")
+    motor_real("TI")
+    assert [(c["unidade"], c["nome"]) for c in _Repo(db).chat_listar_canais(tecnico)["canais"]] == [("TI", "Geral")]
+    assert _Repo(db).chat_enviar(tecnico, 4, "Servidor de arquivos volta às 13h.")["autor_cargo"] == "Técnico de TI"
+
+
+def test_unidade_desligada_nao_ve_mesmo_com_permissao(db, motor_real):
+    motor_real("BRAVA")  # só a Brava ligou; a CRF (unidade da Ana) não
+    repo = _Repo(db)
+    ana = _user("supervisor", uid=10)
+    assert repo.chat_listar_canais(ana)["canais"] == []
+    for acao in (lambda: repo.chat_mensagens(ana, 1), lambda: repo.chat_enviar(ana, 1, "oi"), lambda: repo.chat_marcar_lido(ana, 1)):
+        with pytest.raises(HTTPException) as exc:
+            acao()
+        assert exc.value.status_code == 404
+    gestor = _user("gestor", uid=99)
+    assert {c["id"] for c in repo.chat_listar_canais(gestor)["canais"]} == {2}  # global vê só onde está ligado
+
+
+def test_desligar_a_unidade_depois_de_ligada_vale_na_hora(db, motor_real):
+    from rh_api.services import acesso
+
+    motor_real("CRF")
+    assert _Repo(db).chat_ids_canais(_user("supervisor", uid=10)) == [1, 3]
+    acesso.definir_carregador(lambda: acesso.EstadoModulos(desligadas_operacao={"CRF": frozenset({"chat"})}, de_banco=True))
+    assert _Repo(db).chat_ids_canais(_user("supervisor", uid=10)) == []
+
+
 def test_mensagem_apagada_nao_devolve_o_texto():
     saida = ChatRepositoryMixin._chat_saida(dict(zip(_COLUNAS_MSG, _msg(7, apagada=datetime(2026, 11, 13)))))
     assert saida["apagada"] and saida["texto"] == ""
@@ -351,10 +420,13 @@ def cliente(monkeypatch):
             return _user("supervisor", uid=10)
         if token == "candidato":
             return _user("candidato", uid=12, perms=())
+        if token == "desligado":
+            return _user("operador", uid=13, login="dani")
         raise HTTPException(status_code=401, detail="Token inválido.")
 
     monkeypatch.setattr(rota, "usuario_do_token", falso)
-    monkeypatch.setattr(rota, "get_repository", lambda: type("R", (), {"chat_ids_canais": staticmethod(lambda u: [1, 3])})())
+    canais_por_login = {"ana": [1, 3], "dani": []}  # dani: Chat desligado nas Unidades dela
+    monkeypatch.setattr(rota, "get_repository", lambda: type("R", (), {"chat_ids_canais": staticmethod(lambda u: canais_por_login.get(u.username, []))})())
     return TestClient(app)
 
 
@@ -373,8 +445,9 @@ def test_ws_recusa_sem_sessao(cliente):
     assert _codigo_de_fechamento(cliente, {"tipo": "ping"}) == 4401
 
 
-def test_ws_recusa_quem_nao_tem_chat_usar(cliente):
+def test_ws_recusa_quem_nao_tem_chat_usar_ou_tem_o_chat_desligado(cliente):
     assert _codigo_de_fechamento(cliente, {"tipo": "auth", "token": "candidato"}) == 4403
+    assert _codigo_de_fechamento(cliente, {"tipo": "auth", "token": "desligado"}) == 4403
 
 
 def test_ws_com_sessao_recebe_os_canais_e_responde_ping(cliente):

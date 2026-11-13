@@ -54,7 +54,7 @@ FUNCOES_CATALOGO: tuple[Funcao, ...] = (
     _f(17, "indicadores", "Indicadores de Gestão", T, (), ("sessao.gestao.acessar", "dashboard.visualizar"), motor="gestao"),
     _f(18, "fit_cultural", "Fit Cultural", H, ("fit_cultural.",)),
     _f(19, "emails", "Emails", T, ("emails.",)),
-    _f(20, "chat", "Chat", O, ("chat.",), motor="chat"),  # Etapa 1 do Chat interno (13/nov/2026): dono Operação, desligável por Unidade
+    _f(20, "chat", "Chat", T, ("chat.",), motor="chat"),  # Chat interno (13/nov/2026): permissões do core, ligado por Unidade (começa desligado)
     _f(21, "administracao", "Área administrativa", T, ("configuracoes.",), ("sessao.configuracoes.acessar",)),
     _f(22, "unidades", "Operações e Setores (Unidades)", T, ("operacoes.",)),
     _f(23, "usuarios", "Usuários", T, ("usuarios.",), base=True),
