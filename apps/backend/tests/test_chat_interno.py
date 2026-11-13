@@ -661,8 +661,8 @@ def test_admin_fora_do_escopo_da_unidade(db):
 
 def test_eventos_ws_de_nova_editada_e_canais(monkeypatch):
     """As rotas avisam o hub: mensagem nova e editada só para quem vê o canal; mudança de canal para todos."""
-    from rh_api.main import app
     from rh_api.dependencies import get_current_user, get_repository
+    from rh_api.main import app
     from rh_api.routers import chat as rota
 
     avisos = []
