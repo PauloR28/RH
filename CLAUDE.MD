@@ -89,3 +89,13 @@ O Paulo autorizou explicitamente o redesign da **Onda 1** (Fases 07–14 do rebr
 - Regras de negócio, permissões, escopo por operação, auditoria, autenticação e imutabilidade da monitoria **não mudam**. Históricos continuam completos.
 - Trabalho na branch `redesign-2026`, uma área por vez, um PR por fatia para essa branch. Nada vai para a `main` sem o Paulo, que decide o deploy (DEC-097).
 - 4 portões por fatia: testes existentes verdes · `revisar.mjs` com 0 falhas no localhost · capturas amostra × tela real · roteiro de teste do Paulo.
+
+### Exceção estendida: Chat interno (aprovado pelo Paulo em 13/11/2026)
+
+O Paulo autorizou explicitamente o **Chat interno** (amostra aprovada em 13/11/2026), em etapas. A Etapa 1 inclui alterações full-stack: migration V072 (tabelas `chat_canais`, `chat_mensagens` e `chat_leitura`, canal "Geral" para cada Unidade ativa, permissões `chat.usar` e `chat.administrar`), rotas `/chat/*` com tempo real por WebSocket em `/chat/ws` (hub em memória, 1 processo; dependência `wsproto` no `requirements.txt`), função "chat" no catálogo de módulos (dono Operação, desligável por Unidade) e o ícone do Chat no topo de todas as telas. Condições:
+
+- Aditivo, sem quebrar rotas/dados/fluxos existentes; padrões `routers/services/repositories/schemas`, SQL puro via `pyodbc`, migration gerada do mesmo DDL do bootstrap (com rollback).
+- Toda checagem de permissão e de Unidade é feita no backend: só vê canal quem tem `chat.usar`, está vinculado à Unidade (Administrador e Gestor veem todas) e com a função "chat" ligada no módulo e na Unidade (desligado vence permissão pessoal). Quem envia também é conferido no servidor. O WebSocket só avisa; enviar é sempre pelo HTTP. Canal fora do escopo responde 404.
+- Datas do módulo em UTC (`SYSUTCDATETIME`); a tela converte para a hora local. O token da sessão vai na primeira mensagem do WebSocket (nunca na URL).
+- Visual pelo rebranding aprovado: só tokens e peças `c-` (`conecta-chat.css`, prefixo `c-chat-`), Nunito Sans, régua 4·8·16·24, claro e escuro, faixas 600 e 1180 px.
+- Branch própria `feat/chat-interno`, empilhada sobre `feat/acessos-rebranding`: nunca entra nas branches do rebranding nem do Diário de bordo; sobe depois delas, quando o Paulo decidir. Anexos, curtir, mensagens diretas e janela flutuante ficam para as próximas etapas. Os apps móveis continuam fora do escopo.
