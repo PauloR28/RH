@@ -17,7 +17,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from rh_api import acesso_catalogo, modulos_catalogo
 from rh_api.auth import AuthenticatedUser
-from rh_api.rbac import PERMISSION_DEFINITIONS, ROLE_CANDIDATE, ROLE_PERMISSIONS
+from rh_api.rbac import PERFIS_TI, PERMISSION_DEFINITIONS, ROLE_CANDIDATE, ROLE_PERMISSIONS
 from rh_api.repositories.chat import ChatRepositoryMixin
 from rh_api.repositories.chat_schema import render_migration_sql, render_rollback_sql, schema_statements
 from rh_api.services import chat_regras as r
@@ -62,7 +62,8 @@ def test_permissoes_iniciais_do_chat():
     assert {"chat.usar", "chat.administrar"} <= set(PERMISSION_DEFINITIONS)
     assert PERMISSION_DEFINITIONS["chat.administrar"].critical
     for perfil, chaves in ROLE_PERMISSIONS.items():
-        assert ("chat.usar" in chaves) is (perfil != ROLE_CANDIDATE), perfil
+        # Candidato fora; TI fora no valor inicial (D-10: TI não recebe permissão da Operação, dona do Chat).
+        assert ("chat.usar" in chaves) is (perfil != ROLE_CANDIDATE and perfil not in PERFIS_TI), perfil
     assert [p for p, chaves in ROLE_PERMISSIONS.items() if "chat.administrar" in chaves] == ["administrador"]
 
 

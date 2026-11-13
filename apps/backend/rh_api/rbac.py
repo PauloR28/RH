@@ -873,9 +873,10 @@ for _papel, _perms in ROLE_PERMISSIONS.items():
         _perms.add("sessao.diario.acessar")
 
 # Chat interno (13/nov/2026): todo perfil interno conversa nos canais das suas Unidades; Candidato fica de fora.
-# Administrador recebe o catálogo inteiro (inclui `chat.administrar`).
+# Administrador recebe o catálogo inteiro (inclui `chat.administrar`). Os perfis de TI também ficam de fora no valor inicial
+# (D-10: a TI não recebe permissões da Operação, dona do Chat); quem decidir liga em Perfis e Permissões.
 for _papel, _perms in ROLE_PERMISSIONS.items():
-    if _papel != ROLE_CANDIDATE:
+    if _papel != ROLE_CANDIDATE and _papel not in PERFIS_TI:
         _perms.add("chat.usar")
 
 # Relatórios e Históricos: cada perfil recebe a chave do relatório SE já tem a permissão de base (nada some, nada novo aparece);
