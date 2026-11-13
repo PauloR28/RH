@@ -5,7 +5,8 @@ Tempo real: o navegador abre `/chat/ws` e, na PRIMEIRA mensagem, manda `{"tipo":
 (navegador não põe cabeçalho Authorization em WebSocket, e token na URL vazaria para logs de proxy). Sem sessão válida em
 10 s, ou sem `chat.usar`, ou com o Chat desligado em todas as Unidades da pessoa, o servidor fecha a conexão (4401 / 4403). A cada 60 s a conexão revalida a sessão (token revogado
 ou vencido = fecha) e recalcula os canais da pessoa (vínculo de Unidade e função ligada mudam sem precisar reconectar).
-Enviar mensagem é sempre pelo HTTP (mesmas checagens das outras rotas); o WebSocket só avisa.
+Enviar mensagem é sempre pelo HTTP (mesmas checagens das outras rotas); o WebSocket só avisa: `mensagem` (nova),
+`editada` (texto novo) e `canais` (a configuração mudou: a tela relê os canais e manda `sync`, que recalcula na hora).
 """
 
 from __future__ import annotations
@@ -14,13 +15,13 @@ import asyncio
 import logging
 import time
 
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
 from starlette.concurrency import run_in_threadpool
 
 from ..auth import AuthenticatedUser
-from ..dependencies import get_current_user, get_repository, require_permissions, usuario_do_token
+from ..dependencies import audit_action, get_current_user, get_repository, require_permissions, usuario_do_token
 from ..repositories import DatabaseRepository
-from ..schemas.chat import ChatEnviarRequest, ChatLidoRequest
+from ..schemas.chat import ChatCanalNovoRequest, ChatCanalRequest, ChatEditarRequest, ChatEnviarRequest, ChatLidoRequest
 from ..services import chat_regras as r
 from ..services.chat_hub import Conexao, hub
 
@@ -29,6 +30,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 _USAR = r.PERMISSAO_USAR
+_ADMIN = r.PERMISSAO_ADMINISTRAR
 PRAZO_AUTENTICAR_SEGUNDOS = 10.0
 REVALIDAR_A_CADA_SEGUNDOS = 60.0
 FECHA_SEM_SESSAO = 4401
@@ -71,6 +73,83 @@ def marcar_lido(
     repository: DatabaseRepository = Depends(get_repository),
 ):
     return repository.chat_marcar_lido(user, id_canal, payload.ate_id)
+
+
+@router.put("/mensagens/{id_mensagem}", dependencies=[Depends(require_permissions(_USAR))])
+async def editar_mensagem(
+    id_mensagem: int,
+    payload: ChatEditarRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    """Só o autor, até 15 minutos depois de enviar. A versão anterior vai para chat_mensagens_historico."""
+    mensagem = await run_in_threadpool(repository.chat_editar, user, id_mensagem, payload.texto)
+    await hub.publicar(mensagem["id_canal"], {"tipo": "editada", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
+    return mensagem
+
+
+# ------------------------------------------------------------------ administrar canais (Etapa 2; a tela vem depois)
+@router.get("/admin/unidades", dependencies=[Depends(require_permissions(_ADMIN))])
+def admin_unidades(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.chat_admin_unidades(user)
+
+
+@router.get("/admin/canais", dependencies=[Depends(require_permissions(_ADMIN))])
+def admin_listar_canais(unidade: str, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.chat_admin_canais(user, unidade)
+
+
+async def _avisar_canais_mudaram() -> None:
+    await hub.publicar_todos({"tipo": "canais"})
+
+
+@router.post("/admin/canais", dependencies=[Depends(require_permissions(_ADMIN))])
+async def admin_criar_canal(
+    payload: ChatCanalNovoRequest,
+    request: Request,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    canal = await run_in_threadpool(repository.chat_admin_criar, user, payload.unidade, payload.model_dump())
+    audit_action(repository, user, modulo="Chat", acao="canal_criado", entidade="chat_canal", entidade_id=str(canal["id"]),
+                 valor_novo=canal, request=request)
+    await _avisar_canais_mudaram()
+    return canal
+
+
+@router.put("/admin/canais/{id_canal}", dependencies=[Depends(require_permissions(_ADMIN))])
+async def admin_editar_canal(
+    id_canal: int,
+    payload: ChatCanalRequest,
+    request: Request,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    antes, depois = await run_in_threadpool(repository.chat_admin_editar, user, id_canal, payload.model_dump())
+    audit_action(repository, user, modulo="Chat", acao="canal_editado", entidade="chat_canal", entidade_id=str(id_canal),
+                 valor_anterior=antes, valor_novo=depois, request=request)
+    await _avisar_canais_mudaram()
+    return depois
+
+
+async def _arquivar(id_canal: int, arquivar: bool, request: Request, user, repository) -> dict:
+    canal = await run_in_threadpool(repository.chat_admin_arquivar, user, id_canal, arquivar)
+    audit_action(repository, user, modulo="Chat", acao="canal_arquivado" if arquivar else "canal_desarquivado",
+                 entidade="chat_canal", entidade_id=str(id_canal), valor_novo=canal, request=request)
+    await _avisar_canais_mudaram()
+    return canal
+
+
+@router.post("/admin/canais/{id_canal}/arquivar", dependencies=[Depends(require_permissions(_ADMIN))])
+async def admin_arquivar_canal(id_canal: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                               repository: DatabaseRepository = Depends(get_repository)):
+    return await _arquivar(id_canal, True, request, user, repository)
+
+
+@router.post("/admin/canais/{id_canal}/desarquivar", dependencies=[Depends(require_permissions(_ADMIN))])
+async def admin_desarquivar_canal(id_canal: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                                  repository: DatabaseRepository = Depends(get_repository)):
+    return await _arquivar(id_canal, False, request, user, repository)
 
 
 # ------------------------------------------------------------------ tempo real
@@ -118,7 +197,8 @@ async def tempo_real(websocket: WebSocket):
                 evento = None
             except ValueError:
                 evento = None  # texto que não é JSON: ignora
-            if time.monotonic() - validado_em >= REVALIDAR_A_CADA_SEGUNDOS:
+            sincronizar = isinstance(evento, dict) and evento.get("tipo") == "sync"
+            if sincronizar or time.monotonic() - validado_em >= REVALIDAR_A_CADA_SEGUNDOS:
                 user, codigo = await run_in_threadpool(_autorizar, token)
                 if user is None:
                     await _fechar(websocket, codigo, "Sessão encerrada.")

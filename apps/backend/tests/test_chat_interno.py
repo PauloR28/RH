@@ -120,61 +120,109 @@ def test_iniciais_e_citacao():
 
 
 # ------------------------------------------------------------------ repositório (banco falso)
+_COLUNAS_CANAL = ("id_canal", "unidade", "nome", "tipo", "quem_envia", "quem_ve", "permite_anexos", "padrao", "ativo", "arquivado_em")
+AGORA = datetime(2026, 11, 13, 13, 0)
+
+
+def _canal(id_canal, unidade, nome, tipo="conversa", quem_envia=None, quem_ve=None, padrao=False, anexos=True, ativo=True, arquivado=None):
+    return {"id_canal": id_canal, "unidade": unidade, "nome": nome, "tipo": tipo, "quem_envia": quem_envia, "quem_ve": quem_ve,
+            "permite_anexos": anexos, "padrao": padrao, "ativo": ativo, "arquivado_em": arquivado}
+
+
 class _Cursor:
     """Cursor falso: responde pelas primeiras palavras do SQL. Guarda o que foi executado."""
 
     def __init__(self, db):
-        self.db, self.executados, self._linhas, self.description = db, [], [], None
+        self.db, self.executados, self._linhas, self.description, self.rowcount = db, [], [], None, -1
         self.connection = self
 
     def commit(self):
         self.db["commits"] += 1
 
+    def _canais(self, filtro):
+        self.description = [(c,) for c in _COLUNAS_CANAL]
+        self._linhas = [tuple(c[k] for k in _COLUNAS_CANAL) for c in self.db["canais"] if filtro(c)]
+
     def execute(self, sql, params=()):
         self.executados.append((sql, params))
         texto = " ".join(sql.split())
         self.description = None
+        self._linhas = []
+        db = self.db
         if texto.startswith("SELECT OBJECT_ID('dbo.chat_canais'"):
-            self._linhas = [(1, 2, 3)]
+            self._linhas = [(1, 2, 3, 4, 1)]
         elif texto.startswith("SELECT chave, nome FROM dbo.operacoes"):
-            self._linhas = [(k, n) for k, n in self.db["unidades"]]
+            self._linhas = [(k, n) for k, n in db["unidades"]]
         elif texto.startswith("SELECT operacao FROM dbo.usuarios_operacoes"):
-            self._linhas = [(u,) for u in self.db["vinculos"].get(params[0], [])]
-        elif texto.startswith("INSERT INTO dbo.chat_canais"):
-            self._linhas = []
-        elif texto.startswith("SELECT id_canal, unidade, nome, tipo, quem_envia, ativo FROM dbo.chat_canais"):
-            self.description = [("id_canal",), ("unidade",), ("nome",), ("tipo",), ("quem_envia",), ("ativo",)]
-            self._linhas = [c for c in self.db["canais"] if c[1] in params]
+            self._linhas = [(u,) for u in db["vinculos"].get(params[0], [])]
+        elif texto.startswith("SELECT id_perfil, nome FROM dbo.perfis"):
+            self._linhas = list(db["perfis"].items())
+        elif texto.startswith("INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, ativo, criado_por) SELECT"):
+            pass  # semente do Geral: os canais do teste já existem
+        elif texto.startswith("UPDATE dbo.chat_canais SET padrao = 1"):
+            pass
+        elif texto.startswith("INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, quem_ve, permite_anexos"):
+            novo = max(c["id_canal"] for c in db["canais"]) + 1
+            unidade, nome, tipo, qe, qv, anexos, _por = params
+            db["canais"].append(_canal(novo, unidade, nome, tipo, qe, qv, anexos=bool(anexos)))
+            self._linhas = [(novo,)]
+        elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE ativo = 1 AND arquivado_em IS NULL AND unidade IN" in texto:
+            self._canais(lambda c: c["ativo"] and c["arquivado_em"] is None and c["unidade"] in params)
+        elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE id_canal = ?" in texto:
+            self._canais(lambda c: c["id_canal"] == params[0])
+        elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE unidade = ?" in texto:
+            self._canais(lambda c: c["unidade"] == params[0])
+        elif texto.startswith("SELECT id_canal FROM dbo.chat_canais WHERE unidade = ? AND nome = ?"):
+            self._linhas = [(c["id_canal"],) for c in db["canais"] if c["unidade"] == params[0] and c["nome"] == params[1] and c["id_canal"] != params[2]]
+        elif texto.startswith("UPDATE dbo.chat_canais SET nome = ?"):
+            nome, tipo, qe, qv, anexos, _por, id_canal = params
+            next(c for c in db["canais"] if c["id_canal"] == id_canal).update(nome=nome, tipo=tipo, quem_envia=qe, quem_ve=qv, permite_anexos=bool(anexos))
+        elif texto.startswith("UPDATE dbo.chat_canais SET ativo = 0"):
+            next(c for c in db["canais"] if c["id_canal"] == params[2]).update(ativo=False, arquivado_em=AGORA)
+        elif texto.startswith("UPDATE dbo.chat_canais SET ativo = 1"):
+            next(c for c in db["canais"] if c["id_canal"] == params[1]).update(ativo=True, arquivado_em=None)
         elif texto.startswith("SELECT TOP ("):
             self.description = [(c,) for c in _COLUNAS_MSG]
             limite = int(texto.split("TOP (")[1].split(")")[0])
-            msgs = [m for m in self.db["mensagens"] if m[1] == params[0] and (len(params) < 2 or m[0] < params[1])]
+            msgs = [m for m in db["mensagens"] if m[1] == params[0] and (len(params) < 2 or m[0] < params[1])]
             self._linhas = sorted(msgs, key=lambda m: -m[0])[:limite]
         elif texto.startswith("SELECT 1 FROM dbo.chat_mensagens WHERE id_mensagem"):
-            self._linhas = [(1,)] if any(m[0] == params[0] and m[1] == params[1] for m in self.db["mensagens"]) else []
+            self._linhas = [(1,)] if any(m[0] == params[0] and m[1] == params[1] for m in db["mensagens"]) else []
+        elif texto.startswith("INSERT INTO dbo.chat_mensagens_historico"):
+            db["historico"].append(params)
         elif texto.startswith("INSERT INTO dbo.chat_mensagens"):
-            novo = max([m[0] for m in self.db["mensagens"]] + [0]) + 1
-            self.db["mensagens"].append((novo, params[0], params[2], params[3], params[4], params[5], params[6],
-                                         datetime(2026, 11, 13, 13, 0), None, None, None, None, None))
+            novo = max([m[0] for m in db["mensagens"]] + [0]) + 1
+            db["mensagens"].append((novo, params[0], params[2], params[3], params[4], params[5], params[6], AGORA, None, None, None, None, None))
             self._linhas = [(novo,)]
+        elif texto.startswith("SELECT id_canal, autor_login, texto, apagado_em, CASE"):
+            prazo, id_msg = params
+            self._linhas = [(m[1], m[2], m[5], m[9], 1 if (AGORA - m[7]).total_seconds() <= prazo * 60 else 0) for m in db["mensagens"] if m[0] == id_msg]
+        elif texto.startswith("UPDATE dbo.chat_mensagens SET texto = ?"):
+            novo_texto, id_msg, autor, prazo = params
+            self.rowcount = 0
+            for i, m in enumerate(db["mensagens"]):
+                if m[0] == id_msg and m[2] == autor and m[9] is None and (AGORA - m[7]).total_seconds() <= prazo * 60:
+                    db["mensagens"][i] = (*m[:5], novo_texto, m[6], m[7], AGORA, *m[9:])
+                    self.rowcount = 1
         elif texto.startswith("SELECT m.id_mensagem"):
             self.description = [(c,) for c in _COLUNAS_MSG]
-            self._linhas = [m for m in self.db["mensagens"] if m[0] == params[0]]
+            self._linhas = [m for m in db["mensagens"] if m[0] == params[0]]
         elif texto.startswith("UPDATE dbo.chat_leitura"):
-            self.db["leitura"][(params[1], params[2])] = max(self.db["leitura"].get((params[1], params[2]), 0), params[0])
-            self._linhas = []
+            db["leitura"][(params[1], params[2])] = max(db["leitura"].get((params[1], params[2]), 0), params[0])
         elif texto.startswith("SELECT MAX(id_mensagem)"):
-            ids = [m[0] for m in self.db["mensagens"] if m[1] == params[0]]
+            ids = [m[0] for m in db["mensagens"] if m[1] == params[0]]
             self._linhas = [(max(ids) if ids else None,)]
         elif texto.startswith("SELECT m.id_canal, COUNT(*)"):
             usuario, *ids, eu = params
             conta = {}
-            for m in self.db["mensagens"]:
-                if m[1] in ids and m[2] != eu and m[0] > self.db["leitura"].get((usuario, m[1]), 0) and m[9] is None:
+            for m in db["mensagens"]:
+                if m[1] in ids and m[2] != eu and m[0] > db["leitura"].get((usuario, m[1]), 0) and m[9] is None:
                     conta[m[1]] = conta.get(m[1], 0) + 1
             self._linhas = list(conta.items())
-        elif texto.startswith("SELECT uo.operacao, COUNT"):
-            self._linhas = [("CRF", 12)]
+        elif texto.startswith("SELECT uo.operacao, u.perfil_id, COUNT"):
+            self._linhas = [(u, p, n) for (u, p), n in db["pessoas"].items() if u in params]
+        elif texto.startswith("SELECT u.perfil_id, COUNT"):
+            self._linhas = [(p, n) for (u, p), n in db["pessoas"].items() if u == params[0]]
         else:
             raise AssertionError(f"SQL inesperado no teste: {texto[:90]}")
 
@@ -210,8 +258,8 @@ class _Repo(ChatRepositoryMixin):
         return self.cursor_atual
 
 
-def _msg(i, canal=1, autor="bia", apagada=None):
-    return (i, canal, autor, "Bia Souza", "Operadora", f"msg {i}", None, datetime(2026, 11, 13, 12, 0), None, apagada, None, None, None)
+def _msg(i, canal=1, autor="bia", apagada=None, criado=datetime(2026, 11, 13, 12, 0)):
+    return (i, canal, autor, "Bia Souza", "Operadora", f"msg {i}", None, criado, None, apagada, None, None, None)
 
 
 @pytest.fixture
@@ -224,9 +272,13 @@ def db(monkeypatch):
     return {
         "unidades": [("BRAVA", "Brava"), ("CRF", "CRF / Flamengo"), ("TI", "Tecnologia")],
         "vinculos": {10: ["CRF"], 11: []},
-        "canais": [(1, "CRF", "Geral", "conversa", None, True), (2, "BRAVA", "Geral", "conversa", None, True),
-                   (3, "CRF", "Avisos", "comunicados", '["gestor"]', True), (4, "TI", "Geral", "conversa", None, True)],
+        "canais": [_canal(1, "CRF", "Geral", padrao=True), _canal(2, "BRAVA", "Geral", padrao=True),
+                   _canal(3, "CRF", "Avisos", "comunicados", '["gestor"]'), _canal(4, "TI", "Geral", padrao=True)],
+        "perfis": {"supervisor": "Supervisor", "gestor": "Gestor", "operador": "Operador", "qualidade": "Qualidade",
+                   "administrador": "Administrador", "tecnico_pleno": "Técnico Pleno"},
+        "pessoas": {("CRF", "supervisor"): 2, ("CRF", "operador"): 10, ("CRF", "gestor"): 1, ("BRAVA", "operador"): 5},
         "mensagens": [],
+        "historico": [],
         "leitura": {},
         "commits": 0,
         "desligadas": desligadas,
@@ -464,3 +516,197 @@ def test_usuario_do_token_recusa_token_falso():
     with pytest.raises(HTTPException) as exc:
         usuario_do_token("nao-e-um-token")
     assert exc.value.status_code == 401
+
+
+# ------------------------------------------------------------------ Etapa 2: canais configuráveis, só leitura, editar
+SUP = dict(perfil="supervisor", uid=10)
+ADMIN = _user("administrador", uid=1, login="adm", perms=("chat.usar", "chat.administrar"))
+
+
+def test_migration_v073_e_gerada_do_mesmo_ddl_e_aditiva():
+    from rh_api.repositories.chat_schema_v073 import render_migration_sql as m73
+    from rh_api.repositories.chat_schema_v073 import render_rollback_sql as rb73
+    from rh_api.repositories.chat_schema_v073 import schema_statements as st73
+
+    assert (MIGRATIONS / "V073__chat_canais_edicao.sql").read_text(encoding="utf-8") == m73()
+    assert (MIGRATIONS / "V073__chat_canais_edicao.rollback.sql").read_text(encoding="utf-8") == rb73()
+    sql = m73()
+    assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
+    assert all(s.lstrip().startswith("IF ") for s in st73())
+    for coluna in ("quem_ve", "permite_anexos", "padrao", "arquivado_em"):
+        assert f"ADD {coluna} " in sql
+    assert "DF_chat_canais_permite_anexos DEFAULT 1" in sql  # anexos começam permitidos
+    assert "CREATE TABLE dbo.chat_mensagens_historico" in sql
+
+
+def test_validar_canal_regras_de_configuracao():
+    validos = {"supervisor", "gestor", "operador"}
+    ok = r.validar_canal({"nome": "  Avisos  da  escala ", "tipo": "comunicados", "quem_envia": ["gestor"]}, perfis_validos=validos)
+    assert ok == {"nome": "Avisos da escala", "tipo": "comunicados", "quem_ve": None, "quem_envia": frozenset({"gestor"}), "permite_anexos": True}
+    casos = [
+        ({"nome": ""}, "nome"), ({"nome": "geral"}, "Geral"), ({"nome": "x" * 81}, "80"),
+        ({"nome": "A", "tipo": "forum"}, "Tipo"), ({"nome": "A", "tipo": "comunicados"}, "quem envia"),
+        ({"nome": "A", "quem_ve": []}, "ao menos um"), ({"nome": "A", "quem_ve": ["diretor"]}, "desconhecido"),
+        ({"nome": "A", "quem_ve": ["operador"], "quem_envia": ["gestor"]}, "entre quem vê"),
+        ({"nome": "A", "permite_anexos": "sim"}, "anexos"),
+    ]
+    for dados, trecho in casos:
+        with pytest.raises(r.ConfigInvalida) as exc:
+            r.validar_canal(dados, perfis_validos=validos)
+        assert trecho.lower() in str(exc.value).lower(), (dados, str(exc.value))
+
+
+def test_geral_so_pode_mudar_anexos():
+    validos = {"supervisor"}
+    assert r.validar_canal({"nome": "Geral", "permite_anexos": False}, perfis_validos=validos, padrao=True)["permite_anexos"] is False
+    for dados in ({"nome": "Geral", "quem_envia": ["supervisor"]}, {"nome": "Geral", "tipo": "comunicados", "quem_envia": ["supervisor"]},
+                  {"nome": "Geral", "quem_ve": ["supervisor"]}, {"nome": "Outro"}):
+        with pytest.raises(r.ConfigInvalida):
+            r.validar_canal(dados, perfis_validos=validos, padrao=True)
+
+
+def test_quem_ve_por_perfil_esconde_o_canal(db):
+    db["canais"].append(_canal(5, "CRF", "Liderança", quem_ve='["gestor", "supervisor"]'))
+    repo = _Repo(db)
+    meus = {c["nome"]: c for c in repo.chat_listar_canais(_user(**SUP))["canais"]}
+    assert set(meus) == {"Geral", "Avisos", "Liderança"}
+    assert meus["Liderança"]["pessoas"] == 3 and meus["Geral"]["pessoas"] == 13  # supervisores + gestor; todos da CRF
+    assert [x["id"] for x in meus["Liderança"]["quem_ve"]] == ["gestor", "supervisor"]
+    db["vinculos"][30] = ["CRF"]
+    operador = _user("operador", uid=30, login="bia")
+    assert {c["nome"] for c in repo.chat_listar_canais(operador)["canais"]} == {"Geral", "Avisos"}
+    with pytest.raises(HTTPException) as exc:
+        repo.chat_mensagens(operador, 5)
+    assert exc.value.status_code == 404  # quem não vê o canal nem sabe que ele existe
+
+
+def test_quem_so_le_nao_envia_e_a_api_diz_quem_envia(db):
+    repo = _Repo(db)
+    avisos = next(c for c in repo.chat_listar_canais(_user(**SUP))["canais"] if c["id"] == 3)
+    assert avisos["pode_enviar"] is False and avisos["quem_envia"] == [{"id": "gestor", "nome": "Gestor"}]
+    assert avisos["todos_enviam"] is False and avisos["permite_anexos"] is True and avisos["padrao"] is False
+    with pytest.raises(HTTPException) as exc:
+        repo.chat_enviar(_user(**SUP), 3, "posso?")
+    assert exc.value.status_code == 403
+
+
+def test_editar_so_o_autor_no_prazo_e_grava_historico(db):
+    from datetime import timedelta
+
+    db["mensagens"] = [_msg(1, autor="ana", criado=AGORA - timedelta(minutes=5)), _msg(2, autor="ana", criado=AGORA - timedelta(minutes=16)),
+                       _msg(3, autor="bia", criado=AGORA - timedelta(minutes=1))]
+    repo = _Repo(db)
+    editada = repo.chat_editar(_user(**SUP), 1, "  msg 1 corrigida ")
+    assert editada["texto"] == "msg 1 corrigida" and editada["editada"] is True
+    assert db["historico"] == [(1, "msg 1", "ana")]
+    assert editada["pode_editar_ate"] == "2026-11-13T13:10:00Z"
+    with pytest.raises(HTTPException) as fora_do_prazo:
+        repo.chat_editar(_user(**SUP), 2, "tarde demais")
+    assert fora_do_prazo.value.status_code == 409 and "15 minutos" in fora_do_prazo.value.detail
+    with pytest.raises(HTTPException) as de_outro:
+        repo.chat_editar(_user(**SUP), 3, "não é minha")
+    assert de_outro.value.status_code == 403
+    repo.chat_editar(_user(**SUP), 1, "msg 1 corrigida")  # mesmo texto: não grava histórico de novo
+    assert len(db["historico"]) == 1
+
+
+def test_citacao_de_mensagem_de_outro_canal_e_recusada(db):
+    db["mensagens"] = [_msg(1, canal=3)]
+    with pytest.raises(HTTPException) as exc:
+        _Repo(db).chat_enviar(_user(**SUP), 1, "respondendo", responde_a=1)
+    assert exc.value.status_code == 422
+
+
+def test_admin_cria_edita_arquiva_e_desarquiva_sem_apagar_mensagens(db):
+    repo = _Repo(db)
+    with pytest.raises(HTTPException) as sem:
+        repo.chat_admin_criar(_user(**SUP), "CRF", {"nome": "Escala"})
+    assert sem.value.status_code == 403
+    novo = repo.chat_admin_criar(ADMIN, "CRF", {"nome": "Escala", "tipo": "comunicados", "quem_envia": ["supervisor"], "permite_anexos": False})
+    assert novo["nome"] == "Escala" and novo["permite_anexos"] is False and novo["quem_envia"] == [{"id": "supervisor", "nome": "Supervisor"}]
+    with pytest.raises(HTTPException) as repetido:
+        repo.chat_admin_criar(ADMIN, "CRF", {"nome": "Escala"})
+    assert repetido.value.status_code == 409
+    antes, depois = repo.chat_admin_editar(ADMIN, novo["id"], {"nome": "Escala do mês", "quem_ve": ["supervisor", "operador"]})
+    assert antes["nome"] == "Escala" and depois["nome"] == "Escala do mês" and depois["permite_anexos"] is True
+    db["mensagens"] = [_msg(1, canal=novo["id"])]
+    assert repo.chat_admin_arquivar(ADMIN, novo["id"], True)["arquivado"] is True
+    assert novo["id"] not in {c["id"] for c in repo.chat_listar_canais(_user(**SUP))["canais"]}
+    assert len(db["mensagens"]) == 1  # arquivar não apaga mensagens
+    assert repo.chat_admin_arquivar(ADMIN, novo["id"], False)["arquivado"] is False
+    listagem = repo.chat_admin_canais(ADMIN, "CRF")
+    assert [c["nome"] for c in listagem["canais"]][0] == "Geral" and listagem["pessoas_por_perfil"]["operador"] == 10
+    assert {"id": "gestor", "nome": "Gestor"} in listagem["perfis"]
+
+
+def test_geral_protegido_na_api(db):
+    repo = _Repo(db)
+    with pytest.raises(HTTPException) as arquivar:
+        repo.chat_admin_arquivar(ADMIN, 1, True)
+    assert arquivar.value.status_code == 409
+    with pytest.raises(HTTPException) as so_le:
+        repo.chat_admin_editar(ADMIN, 1, {"nome": "Geral", "quem_envia": ["gestor"]})
+    assert so_le.value.status_code == 422
+    _antes, depois = repo.chat_admin_editar(ADMIN, 1, {"nome": "Geral", "permite_anexos": False})
+    assert depois["permite_anexos"] is False and depois["todos_enviam"] is True
+
+
+def test_admin_fora_do_escopo_da_unidade(db):
+    gestor_local = _user("supervisor", uid=10, perms=("chat.usar", "chat.administrar"))  # administra, mas só a CRF
+    with pytest.raises(HTTPException) as exc:
+        _Repo(db).chat_admin_criar(gestor_local, "BRAVA", {"nome": "Teste"})
+    assert exc.value.status_code == 404
+    assert [u["chave"] for u in _Repo(db).chat_admin_unidades(gestor_local)["unidades"]] == ["CRF"]
+
+
+def test_eventos_ws_de_nova_editada_e_canais(monkeypatch):
+    """As rotas avisam o hub: mensagem nova e editada só para quem vê o canal; mudança de canal para todos."""
+    from rh_api.main import app
+    from rh_api.dependencies import get_current_user, get_repository
+    from rh_api.routers import chat as rota
+
+    avisos = []
+
+    async def publicar(id_canal, evento):
+        avisos.append(("canal", id_canal, evento["tipo"]))
+
+    async def publicar_todos(evento):
+        avisos.append(("todos", None, evento["tipo"]))
+
+    monkeypatch.setattr(rota.hub, "publicar", publicar)
+    monkeypatch.setattr(rota.hub, "publicar_todos", publicar_todos)
+    msg = {"id": 9, "id_canal": 1, "texto": "oi"}
+    canal = {"id": 7, "nome": "Escala"}
+
+    class Repo:
+        chat_enviar = staticmethod(lambda *a: msg)
+        chat_editar = staticmethod(lambda *a: {**msg, "texto": "oi!"})
+        chat_admin_criar = staticmethod(lambda *a: canal)
+        chat_admin_editar = staticmethod(lambda *a: (canal, canal))
+        chat_admin_arquivar = staticmethod(lambda *a: canal)
+
+        def record_audit_log(self, **_k):
+            avisos.append(("auditoria", None, _k["acao"]))
+
+    app.dependency_overrides[get_current_user] = lambda: ADMIN
+    app.dependency_overrides[get_repository] = lambda: Repo()
+    try:
+        cli = TestClient(app)
+        assert cli.post("/chat/canais/1/mensagens", json={"texto": "oi"}).status_code == 200
+        assert cli.put("/chat/mensagens/9", json={"texto": "oi!"}).json()["texto"] == "oi!"
+        assert cli.post("/chat/admin/canais", json={"unidade": "CRF", "nome": "Escala"}).status_code == 200
+        assert cli.post("/chat/admin/canais/7/arquivar").status_code == 200
+    finally:
+        app.dependency_overrides.clear()
+    assert ("canal", 1, "mensagem") in avisos and ("canal", 1, "editada") in avisos
+    assert avisos.count(("todos", None, "canais")) == 2
+    assert ("auditoria", None, "canal_criado") in avisos and ("auditoria", None, "canal_arquivado") in avisos
+
+
+def test_ws_sync_recalcula_os_canais_na_hora(cliente):
+    with cliente.websocket_connect("/chat/ws") as ws:
+        ws.send_json({"tipo": "auth", "token": "valido"})
+        assert ws.receive_json()["tipo"] == "pronto"
+        ws.send_json({"tipo": "sync"})
+        ws.send_json({"tipo": "ping"})
+        assert ws.receive_json() == {"tipo": "pong"}  # a conexão segue aberta depois de recalcular

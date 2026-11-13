@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from fastapi import HTTPException, status
@@ -19,6 +19,7 @@ from ..rbac import ACCESS_DENIED_MESSAGE
 from ..services import chat_regras as r
 from ..services.helpers import normalize_text, rows_to_dicts
 from .chat_schema import SQL_SEMEAR_GERAL, ensure_chat_schema
+from .chat_schema_v073 import SQL_MARCAR_GERAL, ensure_chat_v073
 
 _SEMEAR_A_CADA_SEGUNDOS = 60.0
 _semear_lock = threading.Lock()
@@ -44,15 +45,25 @@ def _http(codigo: int, detalhe: str) -> HTTPException:
     return HTTPException(status_code=codigo, detail=detalhe)
 
 
+_COLUNAS_CANAL = "id_canal, unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, arquivado_em"
+
+
 class ChatRepositoryMixin:
     # ------------------------------------------------------------------ infraestrutura
     def _chat_garantir_schema(self, cursor) -> None:
         """Se a V072 ainda não rodou neste ambiente (servidor ligado antes do deploy), aplica na primeira necessidade."""
         if getattr(type(self), "_chat_v072_ok", False):
             return
-        cursor.execute("SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U')")
-        if any(v is None for v in cursor.fetchone()):
+        cursor.execute(
+            "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
+            "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao')"
+        )
+        linha = cursor.fetchone()
+        if any(v is None for v in linha[:3]):
             ensure_chat_schema(cursor)
+            cursor.connection.commit()
+        if any(v is None for v in linha[3:]):  # V073 (Etapa 2)
+            ensure_chat_v073(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
@@ -73,6 +84,7 @@ class ChatRepositoryMixin:
             if agora - _semeado_em < _SEMEAR_A_CADA_SEGUNDOS:
                 return
             cursor.execute(SQL_SEMEAR_GERAL)
+            cursor.execute(SQL_MARCAR_GERAL)  # o "Geral" novo já nasce protegido (padrao = 1)
             cursor.connection.commit()
             _semeado_em = agora
 
@@ -108,16 +120,17 @@ class ChatRepositoryMixin:
         self._chat_semear_geral(cursor)
         marcadores = ",".join("?" for _ in unidades)
         cursor.execute(
-            f"SELECT id_canal, unidade, nome, tipo, quem_envia, ativo FROM dbo.chat_canais WHERE ativo = 1 AND unidade IN ({marcadores}) "
-            "ORDER BY unidade, CASE WHEN nome = N'Geral' THEN 0 ELSE 1 END, nome",
+            f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE ativo = 1 AND arquivado_em IS NULL AND unidade IN ({marcadores}) "
+            "ORDER BY unidade, padrao DESC, nome",
             tuple(unidades),
         )
-        canais = rows_to_dicts(cursor, cursor.fetchall())
+        # Vê o canal quem é de um dos perfis escolhidos (ou todos da Unidade, sem escolha). Vale para todos os perfis.
+        canais = [c for c in rows_to_dicts(cursor, cursor.fetchall()) if r.ve_o_canal(user.perfil, c)]
         for c in canais:
             c["unidade"] = normalize_text(c["unidade"])
             c["unidade_nome"] = unidades.get(c["unidade"], c["unidade"])
         ordem = list(unidades)
-        canais.sort(key=lambda c: (ordem.index(c["unidade"]) if c["unidade"] in ordem else 999, 0 if c["nome"] == r.CANAL_PADRAO else 1, c["nome"]))
+        canais.sort(key=lambda c: (ordem.index(c["unidade"]) if c["unidade"] in ordem else 999, 0 if c.get("padrao") else 1, c["nome"]))
         return canais
 
     def _chat_canal(self, cursor, user, id_canal: int) -> dict:
@@ -126,6 +139,41 @@ class ChatRepositoryMixin:
             if int(canal["id_canal"]) == int(id_canal):
                 return canal
         raise _http(status.HTTP_404_NOT_FOUND, "Canal não encontrado.")
+
+    @staticmethod
+    def _chat_nomes_perfis(cursor) -> dict[str, str]:
+        """{id_perfil: nome} dos perfis ativos (para "Só Supervisor e Gestor enviam")."""
+        cursor.execute("SELECT id_perfil, nome FROM dbo.perfis WHERE ativo = 1")
+        return {normalize_text(i): normalize_text(n) or normalize_text(i) for i, n in cursor.fetchall() if normalize_text(i)}
+
+    @staticmethod
+    def _chat_canal_saida(c: dict, nomes_perfis: dict[str, str]) -> dict:
+        def lista(perfis):
+            if perfis is None:
+                return None
+            return [{"id": p, "nome": nomes_perfis.get(p, p)} for p in sorted(perfis, key=lambda x: nomes_perfis.get(x, x))]
+
+        tipo = normalize_text(c["tipo"]) or "conversa"
+        quem_envia = r.perfis_que_enviam(c.get("quem_envia"))
+        return {
+            "id": int(c["id_canal"]),
+            "nome": normalize_text(c["nome"]),
+            "unidade": c["unidade"],
+            "unidade_nome": c.get("unidade_nome") or c["unidade"],
+            "tipo": tipo,
+            "padrao": bool(c.get("padrao")),
+            "quem_ve": lista(r.perfis_que_veem(c.get("quem_ve"))),
+            "quem_envia": lista(quem_envia),
+            "todos_enviam": quem_envia is None and tipo == "conversa",
+            "permite_anexos": bool(c.get("permite_anexos", True)),
+            "arquivado": c.get("arquivado_em") is not None or not c.get("ativo", True),
+        }
+
+    @staticmethod
+    def _chat_pessoas(c: dict, pessoas: dict[tuple[str, str], int]) -> int:
+        """Pessoas ativas da Unidade que veem o canal (todas, ou só as dos perfis escolhidos)."""
+        perfis = r.perfis_que_veem(c.get("quem_ve"))
+        return sum(n for (u, perfil), n in pessoas.items() if u == c["unidade"] and (perfis is None or perfil in perfis))
 
     def chat_ids_canais(self, user) -> list[int]:
         """Canais que a conexão em tempo real desta pessoa pode receber (recalculado periodicamente pelo /chat/ws)."""
@@ -144,7 +192,8 @@ class ChatRepositoryMixin:
         try:
             canais = self._chat_canais_visiveis(cursor, user)
             nao_lidas: dict[int, int] = {}
-            pessoas: dict[str, int] = {}
+            pessoas: dict[tuple[str, str], int] = {}
+            nomes_perfis = self._chat_nomes_perfis(cursor)
             if canais:
                 ids = [int(c["id_canal"]) for c in canais]
                 marcadores = ",".join("?" for _ in ids)
@@ -159,25 +208,21 @@ class ChatRepositoryMixin:
                 unidades = sorted({c["unidade"] for c in canais})
                 marcadores = ",".join("?" for _ in unidades)
                 cursor.execute(
-                    "SELECT uo.operacao, COUNT(DISTINCT uo.id_usuario) FROM dbo.usuarios_operacoes uo "
+                    "SELECT uo.operacao, u.perfil_id, COUNT(DISTINCT uo.id_usuario) FROM dbo.usuarios_operacoes uo "
                     "JOIN dbo.usuarios u ON u.id_usuario = uo.id_usuario "
-                    f"WHERE uo.operacao IN ({marcadores}) AND u.status = 'Ativo' GROUP BY uo.operacao",
+                    f"WHERE uo.operacao IN ({marcadores}) AND u.status = 'Ativo' GROUP BY uo.operacao, u.perfil_id",
                     tuple(unidades),
                 )
-                pessoas = {normalize_text(u): int(n) for u, n in cursor.fetchall()}
+                pessoas = {(normalize_text(u), normalize_text(pf)): int(n) for u, pf, n in cursor.fetchall()}
             return {
                 "eu": {"login": user.username, "nome": _nome(user), "cargo": _cargo(user), "iniciais": r.iniciais(_nome(user))},
+                "prazo_edicao_minutos": r.PRAZO_EDICAO_MINUTOS,
                 "canais": [
                     {
-                        "id": int(c["id_canal"]),
-                        "nome": normalize_text(c["nome"]),
-                        "unidade": c["unidade"],
-                        "unidade_nome": c["unidade_nome"],
-                        "tipo": normalize_text(c["tipo"]) or "conversa",
+                        **self._chat_canal_saida(c, nomes_perfis),
                         "pode_enviar": r.pode_enviar(user.perfil, c),
-                        "todos_enviam": r.perfis_que_enviam(c.get("quem_envia")) is None,
                         "nao_lidas": nao_lidas.get(int(c["id_canal"]), 0),
-                        "pessoas": pessoas.get(c["unidade"], 0),
+                        "pessoas": self._chat_pessoas(c, pessoas),
                     }
                     for c in canais
                 ],
@@ -215,6 +260,9 @@ class ChatRepositoryMixin:
             "apagada": apagada,
             "editada": linha.get("editado_em") is not None,
             "criado_em": _utc(linha.get("criado_em")),
+            # Até quando o autor pode editar (a tela esconde o botão depois; o servidor confere no relógio do banco).
+            "pode_editar_ate": _utc(linha["criado_em"] + timedelta(minutes=r.PRAZO_EDICAO_MINUTOS))
+            if isinstance(linha.get("criado_em"), datetime) else None,
             "responde_a": cita,
         }
 
@@ -302,6 +350,211 @@ class ChatRepositoryMixin:
                 self._chat_gravar_leitura(cursor, user.username, int(canal["id_canal"]), alvo)
                 conn.commit()
             return {"id_canal": int(canal["id_canal"]), "ultima_mensagem_lida": alvo}
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    # ------------------------------------------------------------------ editar (Etapa 2)
+    def chat_editar(self, user, id_mensagem: int, texto: Any) -> dict:
+        """Só o autor, até PRAZO_EDICAO_MINUTOS depois de enviar (relógio do banco). Guarda a versão anterior no histórico."""
+        try:
+            limpo = r.normalizar_texto(texto)
+        except r.TextoInvalido as exc:
+            raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+        conn, cursor = self._chat_abrir()
+        try:
+            cursor.execute(
+                "SELECT id_canal, autor_login, texto, apagado_em, "
+                "CASE WHEN criado_em >= DATEADD(MINUTE, -?, SYSUTCDATETIME()) THEN 1 ELSE 0 END AS no_prazo "
+                "FROM dbo.chat_mensagens WHERE id_mensagem = ?",
+                (r.PRAZO_EDICAO_MINUTOS, int(id_mensagem)),
+            )
+            linha = cursor.fetchone()
+            if not linha:
+                raise _http(status.HTTP_404_NOT_FOUND, "Mensagem não encontrada.")
+            id_canal, autor, anterior, apagada, no_prazo = linha
+            canal = self._chat_canal(cursor, user, int(id_canal))  # canal fora do escopo ou desligado: 404
+            if normalize_text(autor) != user.username:
+                raise _http(status.HTTP_403_FORBIDDEN, "Só quem escreveu a mensagem pode editá-la.")
+            if apagada is not None:
+                raise _http(status.HTTP_409_CONFLICT, "Esta mensagem foi apagada.")
+            if not no_prazo:
+                raise _http(status.HTTP_409_CONFLICT, f"O prazo para editar ({r.PRAZO_EDICAO_MINUTOS} minutos) já passou.")
+            if not r.pode_enviar(user.perfil, canal):
+                raise _http(status.HTTP_403_FORBIDDEN, "Neste canal você só lê.")
+            if str(anterior or "") != limpo:
+                cursor.execute(
+                    "INSERT INTO dbo.chat_mensagens_historico (id_mensagem, texto_anterior, editado_por) VALUES (?, ?, ?)",
+                    (int(id_mensagem), str(anterior or ""), user.username[:180]),
+                )
+                cursor.execute(
+                    "UPDATE dbo.chat_mensagens SET texto = ?, editado_em = SYSUTCDATETIME() "
+                    "WHERE id_mensagem = ? AND autor_login = ? AND apagado_em IS NULL AND criado_em >= DATEADD(MINUTE, -?, SYSUTCDATETIME())",
+                    (limpo, int(id_mensagem), user.username, r.PRAZO_EDICAO_MINUTOS),
+                )
+                if cursor.rowcount == 0:  # o prazo venceu entre a leitura e a gravação
+                    conn.rollback()
+                    raise _http(status.HTTP_409_CONFLICT, f"O prazo para editar ({r.PRAZO_EDICAO_MINUTOS} minutos) já passou.")
+                conn.commit()
+            cursor.execute(self._SQL_MENSAGEM + "WHERE m.id_mensagem = ?", (int(id_mensagem),))
+            return self._chat_saida(rows_to_dicts(cursor, cursor.fetchall())[0])
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    # ------------------------------------------------------------------ administrar canais (Etapa 2; a tela vem depois)
+    def _chat_exigir_admin(self, user) -> None:
+        if not user.has_permission(r.PERMISSAO_ADMINISTRAR):
+            raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
+
+    def _chat_unidade_admin(self, cursor, user, unidade: str) -> tuple[str, str]:
+        """Unidade no escopo de quem administra (Administrador/Gestor: todas; demais: as vinculadas). Não exige a função
+        ligada: dá para preparar os canais antes de a Unidade ligar o Chat."""
+        chave = normalize_text(unidade)
+        unidades = self._chat_unidades(cursor, user)
+        if chave not in unidades:
+            raise _http(status.HTTP_404_NOT_FOUND, "Unidade não encontrada no seu escopo.")
+        return chave, unidades[chave]
+
+    def _chat_canal_admin(self, cursor, user, id_canal: int) -> dict:
+        cursor.execute(f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE id_canal = ?", (int(id_canal),))
+        linhas = rows_to_dicts(cursor, cursor.fetchall())
+        if not linhas:
+            raise _http(status.HTTP_404_NOT_FOUND, "Canal não encontrado.")
+        canal = linhas[0]
+        canal["unidade"], canal["unidade_nome"] = self._chat_unidade_admin(cursor, user, normalize_text(canal["unidade"]))
+        return canal
+
+    def _chat_validar(self, cursor, dados: dict, *, padrao: bool = False) -> dict:
+        try:
+            return r.validar_canal(dados, perfis_validos=self._chat_nomes_perfis(cursor), padrao=padrao)
+        except r.ConfigInvalida as exc:
+            raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+
+    @staticmethod
+    def _chat_nome_livre(cursor, unidade: str, nome: str, id_canal: int | None = None) -> None:
+        cursor.execute(
+            "SELECT id_canal FROM dbo.chat_canais WHERE unidade = ? AND nome = ? AND id_canal <> ?",
+            (unidade, nome, int(id_canal or 0)),
+        )
+        if cursor.fetchone():
+            raise _http(status.HTTP_409_CONFLICT, "Já existe um canal com este nome nesta Unidade (talvez arquivado).")
+
+    @staticmethod
+    def _chat_pessoas_por_perfil(cursor, unidade: str) -> dict[str, int]:
+        """{perfil: pessoas ativas vinculadas à Unidade} — a tela de configurar faz o resumo "N veem, M enviam" com isto."""
+        cursor.execute(
+            "SELECT u.perfil_id, COUNT(DISTINCT uo.id_usuario) FROM dbo.usuarios_operacoes uo "
+            "JOIN dbo.usuarios u ON u.id_usuario = uo.id_usuario WHERE uo.operacao = ? AND u.status = 'Ativo' GROUP BY u.perfil_id",
+            (unidade,),
+        )
+        return {normalize_text(p): int(n) for p, n in cursor.fetchall() if normalize_text(p)}
+
+    def chat_admin_unidades(self, user) -> dict:
+        """Unidades que esta pessoa pode configurar, com o estado da função Chat em cada uma."""
+        self._chat_exigir_admin(user)
+        conn, cursor = self._chat_abrir()
+        try:
+            return {"unidades": [{"chave": u, "nome": n, "chat_ligado": self._chat_funcao_ligada(u)}
+                                 for u, n in self._chat_unidades(cursor, user).items()]}
+        finally:
+            conn.close()
+
+    def chat_admin_canais(self, user, unidade: str) -> dict:
+        """Todos os canais da Unidade, arquivados inclusive, e os perfis que podem ser escolhidos."""
+        self._chat_exigir_admin(user)
+        conn, cursor = self._chat_abrir()
+        try:
+            chave, nome_unidade = self._chat_unidade_admin(cursor, user, unidade)
+            self._chat_semear_geral(cursor)
+            nomes = self._chat_nomes_perfis(cursor)
+            cursor.execute(f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE unidade = ? ORDER BY padrao DESC, nome", (chave,))
+            canais = rows_to_dicts(cursor, cursor.fetchall())
+            for c in canais:
+                c["unidade"], c["unidade_nome"] = chave, nome_unidade
+            return {
+                "unidade": chave,
+                "unidade_nome": nome_unidade,
+                "chat_ligado": self._chat_funcao_ligada(chave),
+                "perfis": [{"id": i, "nome": n} for i, n in sorted(nomes.items(), key=lambda x: x[1])],
+                "pessoas_por_perfil": self._chat_pessoas_por_perfil(cursor, chave),
+                "canais": [self._chat_canal_saida(c, nomes) for c in canais],
+            }
+        finally:
+            conn.close()
+
+    def chat_admin_criar(self, user, unidade: str, dados: dict) -> dict:
+        self._chat_exigir_admin(user)
+        conn, cursor = self._chat_abrir()
+        try:
+            chave, _nome_unidade = self._chat_unidade_admin(cursor, user, unidade)
+            cfg = self._chat_validar(cursor, dados)
+            self._chat_nome_livre(cursor, chave, cfg["nome"])
+            cursor.execute(
+                "INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, criado_por) "
+                "OUTPUT INSERTED.id_canal VALUES (?, ?, ?, ?, ?, ?, 0, 1, ?)",
+                (chave, cfg["nome"], cfg["tipo"], r.json_perfis(cfg["quem_envia"]), r.json_perfis(cfg["quem_ve"]),
+                 int(cfg["permite_anexos"]), user.username[:180]),
+            )
+            novo = int(cursor.fetchone()[0])
+            conn.commit()
+            return self._chat_canal_saida(self._chat_canal_admin(cursor, user, novo), self._chat_nomes_perfis(cursor))
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def chat_admin_editar(self, user, id_canal: int, dados: dict) -> tuple[dict, dict]:
+        """Devolve (antes, depois) para a auditoria. O Geral não muda de configuração."""
+        self._chat_exigir_admin(user)
+        conn, cursor = self._chat_abrir()
+        try:
+            canal = self._chat_canal_admin(cursor, user, id_canal)
+            nomes = self._chat_nomes_perfis(cursor)
+            antes = self._chat_canal_saida(canal, nomes)
+            cfg = self._chat_validar(cursor, dados, padrao=bool(canal.get("padrao")))
+            self._chat_nome_livre(cursor, canal["unidade"], cfg["nome"], int(canal["id_canal"]))
+            cursor.execute(
+                "UPDATE dbo.chat_canais SET nome = ?, tipo = ?, quem_envia = ?, quem_ve = ?, permite_anexos = ?, "
+                "atualizado_em = SYSUTCDATETIME(), atualizado_por = ? WHERE id_canal = ?",
+                (cfg["nome"], cfg["tipo"], r.json_perfis(cfg["quem_envia"]), r.json_perfis(cfg["quem_ve"]),
+                 int(cfg["permite_anexos"]), user.username[:180], int(canal["id_canal"])),
+            )
+            conn.commit()
+            return antes, self._chat_canal_saida(self._chat_canal_admin(cursor, user, id_canal), nomes)
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def chat_admin_arquivar(self, user, id_canal: int, arquivar: bool) -> dict:
+        """Arquivar esconde o canal da conversa sem apagar mensagens; desarquivar traz de volta. O Geral não arquiva."""
+        self._chat_exigir_admin(user)
+        conn, cursor = self._chat_abrir()
+        try:
+            canal = self._chat_canal_admin(cursor, user, id_canal)
+            if canal.get("padrao") and arquivar:
+                raise _http(status.HTTP_409_CONFLICT, "O canal Geral é de todos da Unidade e não pode ser arquivado.")
+            if arquivar:
+                cursor.execute(
+                    "UPDATE dbo.chat_canais SET ativo = 0, arquivado_em = SYSUTCDATETIME(), arquivado_por = ?, "
+                    "atualizado_em = SYSUTCDATETIME(), atualizado_por = ? WHERE id_canal = ?",
+                    (user.username[:180], user.username[:180], int(canal["id_canal"])),
+                )
+            else:
+                cursor.execute(
+                    "UPDATE dbo.chat_canais SET ativo = 1, arquivado_em = NULL, arquivado_por = NULL, "
+                    "atualizado_em = SYSUTCDATETIME(), atualizado_por = ? WHERE id_canal = ?",
+                    (user.username[:180], int(canal["id_canal"])),
+                )
+            conn.commit()
+            return self._chat_canal_saida(self._chat_canal_admin(cursor, user, id_canal), self._chat_nomes_perfis(cursor))
         except Exception:
             conn.rollback()
             raise

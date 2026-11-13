@@ -45,6 +45,19 @@ class ChatHub:
     def total(self) -> int:
         return len(self._conexoes)
 
+    async def publicar_todos(self, evento: dict) -> int:
+        """Aviso para todas as conexões (ex.: a configuração de um canal mudou: cada tela relê os seus canais)."""
+        with self._lock:
+            alvos = list(self._conexoes)
+        enviados = 0
+        for conexao in alvos:
+            try:
+                await conexao.socket.send_json(evento)
+                enviados += 1
+            except Exception:  # noqa: BLE001
+                await self.sair(conexao)
+        return enviados
+
     async def publicar(self, id_canal: int, evento: dict) -> int:
         """Manda o evento a todas as conexões que podem ver o canal. Devolve quantas receberam."""
         with self._lock:

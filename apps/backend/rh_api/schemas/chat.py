@@ -13,3 +13,21 @@ class ChatEnviarRequest(BaseSchema):
 
 class ChatLidoRequest(BaseSchema):
     ate_id: int | None = None
+
+
+class ChatEditarRequest(BaseSchema):
+    texto: str = Field(default="", max_length=20000)
+
+
+class ChatCanalRequest(BaseSchema):
+    """Configuração de canal (Etapa 2). `quem_ve` / `quem_envia`: lista de perfis, ou null = todos da Unidade."""
+
+    nome: str = Field(default="", max_length=200)
+    tipo: str = "conversa"
+    quem_ve: list[str] | None = None
+    quem_envia: list[str] | None = None
+    permite_anexos: bool = True
+
+
+class ChatCanalNovoRequest(ChatCanalRequest):
+    unidade: str
