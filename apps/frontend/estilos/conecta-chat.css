@@ -168,3 +168,14 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-leitura-lista { max-height: calc(45vh / var(--c-zoom, 1)); overflow: auto; }
 .c-chat-leitura-pessoa { display: inline-flex; align-items: center; gap: var(--espaco-2); min-width: 0; }
 .c-chat-leitura-pessoa .c-avatar { width: 24px; height: 24px; margin: 0; font-size: var(--texto-rotulo-tamanho); }
+
+/* ── Etapa 6: resultados da busca (Quadro 6, amostra v8 aprovada) ── */
+.c-chat-res { display: flex; flex-direction: column; gap: var(--espaco-2); padding: var(--espaco-3); background: var(--cor-fundo-painel); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-medio); max-width: 920px; }
+.c-chat-res-onde { display: flex; align-items: center; gap: var(--espaco-2); font-size: var(--texto-rotulo-tamanho); font-weight: var(--fonte-peso-semi); color: var(--cor-texto-secundario); }
+.c-chat-res-onde .c-chat-hora { margin-left: auto; font-weight: var(--fonte-peso-normal); }
+.c-chat-res-corpo { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--espaco-2); align-items: start; }
+.c-chat-achado { background: var(--cor-status-atencao-fundo); color: inherit; border-radius: var(--raio-pequeno); padding: 0 2px; }
+/* Encaixe: o rodapé dos resultados fica no meio; a mensagem aberta pela busca ganha o fundo selecionado por ~2 s. */
+.c-chat-res-fim { align-self: center; text-align: center; }
+.c-chat-res .c-avatar { margin: 0; }
+.c-chat-msg--destaque > div { background: var(--cor-fundo-selecionado); border-color: var(--cor-foco-anel); }

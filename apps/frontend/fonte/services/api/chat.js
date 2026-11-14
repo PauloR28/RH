@@ -48,3 +48,9 @@ export const descurtirMensagemChat = (idMensagem) => requisitar(`/chat/mensagens
 // Relatório de leitura de um comunicado (só autor e chat.administrar; o servidor confere).
 export const relatorioLeituraChat = (idMensagem) => requisitar(`/chat/mensagens/${q(idMensagem)}/leitura`, { method: 'GET' });
 export const exportarLeituraChat = (idMensagem) => requisitarArquivo(`/chat/mensagens/${q(idMensagem)}/leitura/exportar`, { method: 'GET' });
+
+// Busca de mensagens (Etapa 6): só no que a pessoa vê, 20 por página; e abrir a conversa em volta de uma mensagem.
+export const buscarMensagensChat = (termo, antesDe = null) =>
+  requisitar(`/chat/busca?q=${q(termo)}${antesDe ? `&antes_de=${q(antesDe)}` : ''}`, { method: 'GET' });
+export const listarMensagensEmVoltaChat = (idCanal, idMensagem) =>
+  requisitar(`/chat/canais/${q(idCanal)}/mensagens?em_volta_de=${q(idMensagem)}`, { method: 'GET' });

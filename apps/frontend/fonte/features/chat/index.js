@@ -8,13 +8,15 @@ import {
   enviarAnexoChat,
   enviarMensagemChat,
   listarMensagensChat,
+  listarMensagensEmVoltaChat,
   marcarLidoChat,
 } from '../../services/api/chat.js';
-import { NovaConversa, RegraConversaDireta } from './diretas.js?v=20261113-chat8';
-import { QuemLeu } from './leitura.js?v=20261113-chat8';
-import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261113-chat8';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261113-chat8';
-import { ConfigurarCanal } from './configurar.js?v=20261113-chat8';
+import { ResultadosBusca } from './busca.js?v=20261114-chat9';
+import { NovaConversa, RegraConversaDireta } from './diretas.js?v=20261114-chat9';
+import { QuemLeu } from './leitura.js?v=20261114-chat9';
+import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261114-chat9';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261114-chat9';
+import { ConfigurarCanal } from './configurar.js?v=20261114-chat9';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -51,7 +53,7 @@ function juntar(atuais, novas) {
   return [...porId.values()].sort((a, b) => a.id - b.id);
 }
 
-function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara, aoAbrirAnexo, pendente = false, aoCurtir, aoQuemLeu = null }) {
+function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara, aoAbrirAnexo, pendente = false, aoCurtir, aoQuemLeu = null, destaque = false }) {
   const total = Number(mensagem.curtidas) || 0;
   // Curtir = li (amostra v5): na mensagem dos outros é botão; na minha, só o número de quem leu.
   const curtir = mensagem.apagada
@@ -60,7 +62,7 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
       ? html`<span class="c-chat-curtir c-chat-curtir--minha" title=${`${total} ${total === 1 ? 'pessoa leu' : 'pessoas leram'}`}><${Ic} nome="thumbs-up" />${total}</span>`
       : html`<button type="button" class="c-chat-curtir" aria-pressed=${mensagem.curti ? 'true' : 'false'} title="Curtir = li a mensagem"
           aria-label="Curtir: li a mensagem" onClick=${() => aoCurtir(mensagem)}><${Ic} nome="thumbs-up" /><span>${total}</span></button>`;
-  return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}${pendente ? ' c-chat-msg--pendente' : ''}`} data-id=${mensagem.id} tabIndex="-1">
+  return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}${pendente ? ' c-chat-msg--pendente' : ''}${destaque ? ' c-chat-msg--destaque' : ''}`} data-id=${mensagem.id} tabIndex="-1">
     <span class="c-avatar" aria-hidden="true">${mensagem.autor_iniciais}</span>
     <div>
       <div class="c-chat-meta">
@@ -99,11 +101,10 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
   </article>`;
 }
 
-function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, admin = false, aoConfigurar, aoNovo, aoNovaConversa, aoRegraDm }) {
-  const [busca, setBusca] = useState('');
-  const termo = busca.trim().toLowerCase();
-  const visiveis = termo ? canais.filter((c) => `${c.nome} ${c.unidade_nome}`.toLowerCase().includes(termo)) : canais;
-  const diretasVisiveis = termo ? diretas.filter((d) => `${d.nome} ${d.unidade_nome}`.toLowerCase().includes(termo)) : diretas;
+function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, admin = false, aoConfigurar, aoNovo, aoNovaConversa, aoRegraDm,
+  busca = '', aoBuscar }) {
+  const visiveis = canais;
+  const diretasVisiveis = diretas;
   const unidades = [...new Set(canais.map((c) => c.unidade))];
   const varias = unidades.length > 1;
   const grupos = unidades
@@ -113,8 +114,9 @@ function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, a
     <div class="c-chat-lado-cab">
       <label class="c-busca c-com-icone">
         <${Ic} nome="magnifying-glass" />
-        <input type="search" class="c-entrada c-entrada--compacta" placeholder="Buscar canal" aria-label="Buscar canal"
-          value=${busca} onInput=${(e) => setBusca(e.target.value)} />
+        <input type="search" class="c-entrada c-entrada--compacta" placeholder="Buscar mensagens" aria-label="Buscar mensagens"
+          value=${busca} onInput=${(e) => aoBuscar(e.target.value)}
+          onKeyDown=${(e) => { if (e.key === 'Escape') { e.preventDefault(); aoBuscar(''); } }} />
       </label>
     </div>
     <div class="c-chat-lado-corpo">
@@ -269,7 +271,7 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando =
   </form>`;
 }
 
-function Conversa({ canal, eu, admin = false, aoConfigurar }) {
+function Conversa({ canal, eu, admin = false, aoConfigurar, foco = null }) {
   const [mensagens, setMensagens] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [temMais, setTemMais] = useState(false);
@@ -278,6 +280,8 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
   const [respondendo, setRespondendo] = useState(null);
   const [editando, setEditando] = useState(null);
   const [quemLeu, setQuemLeu] = useState(null);
+  const [destacada, setDestacada] = useState(null);
+  const [temDepois, setTemDepois] = useState(false);
   const [agora, setAgora] = useState(() => Date.now());
   const lista = useRef(null);
   const colarNoFim = useRef(true);
@@ -314,7 +318,27 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
     colarNoFim.current = true;
     ultimaMarcada.current = 0;
     definirCanalAberto(canal.id);
-    carregar();
+    if (foco) {
+      // Veio da busca: abre com 25 antes e 25 depois da mensagem, rola até ela e destaca por um instante.
+      colarNoFim.current = false;
+      listarMensagensEmVoltaChat(canal.id, foco)
+        .then((resposta) => {
+          setMensagens(resposta.mensagens || []);
+          setTemMais(Boolean(resposta.tem_mais));
+          setTemDepois(Boolean(resposta.tem_depois));
+          setDestacada(foco);
+          requestAnimationFrame(() => {
+            const alvo = lista.current?.querySelector(`[data-id="${foco}"]`);
+            alvo?.scrollIntoView({ block: 'center' });
+            alvo?.focus({ preventScroll: true });
+          });
+          setTimeout(() => setDestacada(null), 2000);
+        })
+        .catch((e) => setErro(e?.message || 'Não foi possível abrir a mensagem.'))
+        .finally(() => setCarregando(false));
+    } else {
+      carregar();
+    }
     const desligar = aoEventoChat((evento) => {
       if (evento.tipo === 'mensagem' && evento.id_canal === canal.id) {
         setMensagens((atuais) => juntar(atuais, [evento.mensagem]));
@@ -336,7 +360,7 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
       document.removeEventListener('visibilitychange', aoVoltar);
       definirCanalAberto(null);
     };
-  }, [canal.id]);
+  }, [canal.id, foco]);
 
   // O botão Editar some quando o prazo de 15 minutos passa (o servidor recusa depois disso de qualquer jeito).
   useEffect(() => {
@@ -371,6 +395,11 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
   const aoRolar = () => {
     const caixa = lista.current;
     if (caixa) colarNoFim.current = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < PERTO_DO_FIM_PX;
+    // Aberta pela busca no meio da conversa: chegando ao fim, traz as mais recentes (juntando sem duplicar).
+    if (temDepois && colarNoFim.current) {
+      setTemDepois(false);
+      carregar();
+    }
   };
 
   const carregarAntigas = async () => {
@@ -469,7 +498,7 @@ function Conversa({ canal, eu, admin = false, aoConfigurar }) {
                 aoResponder=${(alvo) => { setEditando(null); setRespondendo(alvo); }} aoIrPara=${irPara} aoAbrirAnexo=${abrir}
                 podeEditar=${minha && canal.pode_enviar && dentroDoPrazo(m, agora)} aoEditar=${(alvo) => { setRespondendo(null); setEditando(alvo); }}
                 pendente=${comunicados && !minha && !m.curti && !m.apagada} aoCurtir=${alternarCurtida}
-                aoQuemLeu=${comunicados && (minha || admin) ? setQuemLeu : null} />`);
+                aoQuemLeu=${comunicados && (minha || admin) ? setQuemLeu : null} destaque=${destacada === m.id} />`);
               return itens;
             })}
           `}
@@ -488,7 +517,20 @@ export function TelaChat({ admin = false }) {
   const [config, setConfig] = useState(null); // { canal } para editar, { canal: null } para novo
   const [novaConversa, setNovaConversa] = useState(false);
   const [regraDm, setRegraDm] = useState(false);
+  const [busca, setBusca] = useState(''); // o que está no campo
+  const [termo, setTermo] = useState(''); // o que está sendo buscado (2+ letras, 300 ms depois de parar de digitar)
+  const [foco, setFoco] = useState(null); // { canal, id } vindo de "Ir para a mensagem"
   const conversas = [...chat.canais, ...chat.diretas];
+
+  useEffect(() => {
+    const limpo = busca.trim();
+    if (limpo.length < 2) {
+      setTermo('');
+      return undefined;
+    }
+    const t = setTimeout(() => setTermo(limpo), 300);
+    return () => clearTimeout(t);
+  }, [busca]);
 
   useEffect(() => {
     iniciarChat();
@@ -523,10 +565,17 @@ export function TelaChat({ admin = false }) {
     if (salvo && !salvo.arquivado) setAtual(salvo.id);
   };
   return html`<div class="c-chat">
-    <${Lado} canais=${chat.canais} diretas=${chat.diretas} dmDisponivel=${chat.dmDisponivel} atual=${atual} aoEscolher=${setAtual} admin=${admin}
+    <${Lado} canais=${chat.canais} diretas=${chat.diretas} dmDisponivel=${chat.dmDisponivel} atual=${atual}
+      aoEscolher=${(id) => { setFoco(null); setBusca(''); setAtual(id); }} admin=${admin} busca=${busca} aoBuscar=${setBusca}
       aoConfigurar=${(c) => setConfig({ canal: c })} aoNovo=${() => setConfig({ canal: null })} aoNovaConversa=${() => setNovaConversa(true)}
       aoRegraDm=${() => setRegraDm(true)} />
-    ${canal ? html`<${Conversa} key=${canal.id} canal=${canal} eu=${chat.eu} admin=${admin} aoConfigurar=${(c) => setConfig({ canal: c })} />` : null}
+    ${termo
+      ? html`<${ResultadosBusca} termo=${termo} aoFechar=${() => setBusca('')}
+          aoIr=${(r) => { setFoco({ canal: r.canal.id, id: r.id }); setAtual(r.canal.id); setBusca(''); }} />`
+      : canal
+        ? html`<${Conversa} key=${`${canal.id}-${foco && foco.canal === canal.id ? foco.id : ''}`} canal=${canal} eu=${chat.eu} admin=${admin}
+            aoConfigurar=${(c) => setConfig({ canal: c })} foco=${foco && foco.canal === canal.id ? foco.id : null} />`
+        : null}
     ${novaConversa ? html`<${NovaConversa} aoFechar=${() => setNovaConversa(false)} aoAbrir=${aoAbrirConversa} />` : null}
     ${regraDm
       ? html`<${RegraConversaDireta} unidadeInicial=${canal?.unidade || ''} aoFechar=${() => setRegraDm(false)}
