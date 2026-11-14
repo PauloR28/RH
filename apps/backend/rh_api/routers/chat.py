@@ -61,10 +61,20 @@ def listar_mensagens(
     id_canal: int,
     antes_de: int | None = None,
     limite: int | None = None,
+    em_volta_de: int | None = None,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    if em_volta_de:  # abrir a conversa no ponto da mensagem (busca): 25 antes e 25 depois
+        return repository.chat_mensagens_em_volta(user, id_canal, em_volta_de)
     return repository.chat_mensagens(user, id_canal, antes_de=antes_de, limite=limite)
+
+
+@router.get("/busca", dependencies=[Depends(require_permissions(_USAR))])
+def buscar(q: str = "", canal: int | None = None, antes_de: int | None = None, desde: str | None = None,
+           user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    """Busca no texto e no nome do anexo, só no que a pessoa vê; mínimo 2 letras, sem maiúscula/acento, 20 por página."""
+    return repository.chat_buscar(user, q, canal=canal, antes_de=antes_de, desde=desde)
 
 
 @router.post("/canais/{id_canal}/mensagens", dependencies=[Depends(require_permissions(_USAR))])

@@ -20,6 +20,7 @@ from rh_api import acesso_catalogo, modulos_catalogo
 from rh_api.auth import AuthenticatedUser
 from rh_api.rbac import PERMISSION_DEFINITIONS, ROLE_CANDIDATE, ROLE_PERMISSIONS
 from rh_api.repositories.chat import ChatRepositoryMixin
+from rh_api.repositories.chat_busca import ChatBuscaRepositoryMixin
 from rh_api.repositories.chat_curtidas import ChatCurtidasRepositoryMixin
 from rh_api.repositories.chat_diretas import ChatDiretasRepositoryMixin
 from rh_api.repositories.chat_schema import render_migration_sql, render_rollback_sql, schema_statements
@@ -207,6 +208,40 @@ class _Cursor:
             next(c for c in db["canais"] if c["id_canal"] == params[2]).update(ativo=False, arquivado_em=AGORA)
         elif texto.startswith("UPDATE dbo.chat_canais SET ativo = 1"):
             next(c for c in db["canais"] if c["id_canal"] == params[1]).update(ativo=True, arquivado_em=None)
+        elif texto.startswith("SELECT TOP (") and "AS anexo_nome FROM dbo.chat_mensagens m" in texto:  # busca
+            from rh_api.repositories.chat_busca import _sem_acento
+
+            def normal(t):
+                return "".join(_sem_acento(c) for c in str(t or ""))
+
+            limite = int(texto.split("TOP (")[1].split(")")[0])
+            *resto, padrao, _padrao2 = params
+            com_cursor = "m.id_mensagem < ?" in texto
+            if com_cursor:
+                *ids, desde, antes = resto
+            else:
+                (*ids, desde), antes = resto, None
+            termo = normal(padrao[1:-1].replace("\\%", "%").replace("\\_", "_").replace("\\[", "["))
+            anexos = {a["id_mensagem"]: a for a in db["anexos"].values() if a["situacao"] != "bloqueado"}
+            achadas = []
+            for m in sorted(db["mensagens"], key=lambda m: -m[0]):
+                if m[1] not in ids or m[9] is not None or m[7] < desde or (antes and m[0] >= antes):
+                    continue
+                nome_anexo = anexos.get(m[0], {}).get("nome")
+                if termo in normal(m[5]) or (nome_anexo and termo in normal(nome_anexo)):
+                    achadas.append((m[0], m[1], m[3], m[4], m[5], m[7], nome_anexo))
+            self.description = [(c,) for c in ("id_mensagem", "id_canal", "autor_nome", "autor_cargo", "texto", "criado_em", "anexo_nome")]
+            self._linhas = achadas[:limite]
+        elif texto.startswith("SELECT TOP (") and "m.id_mensagem <= ?" in texto:  # em volta de: até a mensagem
+            self.description = [(c,) for c in _COLUNAS_MSG]
+            limite = int(texto.split("TOP (")[1].split(")")[0])
+            msgs = [m for m in db["mensagens"] if m[1] == params[0] and m[0] <= params[1]]
+            self._linhas = [self._com_anexo(m) for m in sorted(msgs, key=lambda m: -m[0])[:limite]]
+        elif texto.startswith("SELECT TOP (") and "m.id_mensagem > ?" in texto:  # em volta de: depois da mensagem
+            self.description = [(c,) for c in _COLUNAS_MSG]
+            limite = int(texto.split("TOP (")[1].split(")")[0])
+            msgs = [m for m in db["mensagens"] if m[1] == params[0] and m[0] > params[1]]
+            self._linhas = [self._com_anexo(m) for m in sorted(msgs, key=lambda m: m[0])[:limite]]
         elif texto.startswith("SELECT TOP ("):
             self.description = [(c,) for c in _COLUNAS_MSG]
             limite = int(texto.split("TOP (")[1].split(")")[0])
@@ -334,7 +369,7 @@ _COLUNAS_MSG = ("id_mensagem", "id_canal", "autor_login", "autor_nome", "autor_c
                 "id_anexo", "anexo_nome", "anexo_mime", "anexo_tamanho", "anexo_situacao")
 
 
-class _Repo(ChatRepositoryMixin, ChatDiretasRepositoryMixin, ChatCurtidasRepositoryMixin):
+class _Repo(ChatRepositoryMixin, ChatDiretasRepositoryMixin, ChatCurtidasRepositoryMixin, ChatBuscaRepositoryMixin):
     _chat_v072_ok = True
 
     def __init__(self, db):
@@ -1421,3 +1456,91 @@ def test_rotas_curtir_ws_csv_e_auditoria(monkeypatch):
     assert csv.headers["content-disposition"].startswith("attachment;") and "chat-leitura-mensagem-7" in csv.headers["content-disposition"]
     assert "Bia Souza;Operadora;Leu" in corpo and "Não leu" in corpo and ";=Caio" not in corpo  # fórmula neutralizada
     assert auditoria and auditoria[0]["acao"] == "leitura_exportada" and auditoria[0]["modulo"] == "Chat"
+
+
+# ------------------------------------------------------------------ Etapa 6: busca de mensagens
+from datetime import datetime as _dt  # noqa: E402
+
+
+def _msg_texto(i, canal, texto, autor="bia", quando=None):
+    return (i, canal, autor, "Bia Souza", "Operadora", texto, None, quando or datetime.now(), None, None, None, None, None, None, None, None, None, None)
+
+
+def test_trecho_e_destaques_sem_acento_e_maiuscula():
+    from rh_api.repositories.chat_busca import trecho_com_destaques
+
+    trecho, destaques = trecho_com_destaques("A reunião de ÁREA será às 10h; área técnica também.", "area")
+    assert [trecho[i:j] for i, j in destaques] == ["ÁREA", "área"]
+    longo = "x" * 300 + " escala nova " + "y" * 300
+    trecho, destaques = trecho_com_destaques(longo, "escala")
+    assert trecho.startswith("…") and trecho.endswith("…") and len(trecho) <= 142
+    assert [trecho[i:j] for i, j in destaques] == ["escala"]
+
+
+def test_escape_dos_curingas_do_like():
+    from rh_api.repositories.chat_busca import escapar_like
+
+    assert escapar_like("50%_[a]\\") == "50\\%\\_\\[a]\\\\"
+
+
+def test_busca_so_acha_no_que_a_pessoa_ve(db, equipe):
+    db["canais"].append(_canal(9, "CRF", "Liderança", quem_ve='["gestor"]'))
+    repo = _Repo(db)
+    dm_alheia = repo.chat_dm_abrir(equipe[31], 10)  # Caio e Ana
+    db["mensagens"] = [
+        _msg_texto(1, 1, "Escala de dezembro publicada"),          # Geral CRF: Bia vê
+        _msg_texto(2, 2, "Escala da Brava"),                        # Brava: fora
+        _msg_texto(3, 9, "Escala da liderança"),                    # só gestor vê
+        _msg_texto(4, dm_alheia["id"], "Escala particular", "caio"),  # DM de terceiros
+        _msg_texto(5, 1, "escala antiga", quando=_dt(2026, 1, 1)),  # fora dos 90 dias
+    ]
+    achou = repo.chat_buscar(equipe[30], "escala")
+    assert [r["id"] for r in achou["resultados"]] == [1] and achou["proximo"] is None
+    assert achou["resultados"][0]["canal"]["nome"] == "Geral"
+    assert [r["id"] for r in repo.chat_buscar(equipe[30], "escala", desde="2025-12-01")["resultados"]] == [5, 1]
+    assert [r["id"] for r in repo.chat_buscar(equipe[31], "escala")["resultados"]] == [4, 1]  # o Caio vê a DM dele
+    assert repo.chat_buscar(equipe[30], "escala", canal=2)["resultados"] == []  # canal pedido que não vê: nada
+    db["desligadas"].add("CRF")
+    assert repo.chat_buscar(equipe[30], "escala")["resultados"] == []  # Unidade com Chat desligado
+
+
+def test_busca_sem_acento_maiuscula_e_curinga_literal(db):
+    db["mensagens"] = [_msg_texto(1, 1, "Reunião da ÁREA técnica"), _msg_texto(2, 1, "Meta de 50% batida"), _msg_texto(3, 1, "Meta de 500 atendimentos")]
+    repo = _Repo(db)
+    assert [r["id"] for r in repo.chat_buscar(_user(**SUP), "REUNIAO da area")["resultados"]] == [1]
+    assert [r["id"] for r in repo.chat_buscar(_user(**SUP), "50%")["resultados"]] == [2]  # % é literal, não curinga
+    with pytest.raises(HTTPException) as curto:
+        repo.chat_buscar(_user(**SUP), " a ")
+    assert curto.value.status_code == 422
+
+
+def test_busca_paginada_de_20_em_20_com_cursor(db):
+    db["mensagens"] = [_msg_texto(i, 1, f"plantão {i}") for i in range(1, 46)]
+    repo = _Repo(db)
+    p1 = repo.chat_buscar(_user(**SUP), "plantao")
+    p2 = repo.chat_buscar(_user(**SUP), "plantao", antes_de=p1["proximo"])
+    p3 = repo.chat_buscar(_user(**SUP), "plantao", antes_de=p2["proximo"])
+    assert [len(p["resultados"]) for p in (p1, p2, p3)] == [20, 20, 5]
+    assert p1["resultados"][0]["id"] == 45 and p3["resultados"][-1]["id"] == 1 and p3["proximo"] is None
+
+
+def test_busca_ignora_apagada_e_anexo_bloqueado(db):
+    db["mensagens"] = [_msg_texto(1, 1, ""), _msg_texto(2, 1, ""), _msg(3, apagada=datetime(2026, 11, 13))]
+    db["anexos"] = {1: {"id_mensagem": 1, "nome": "escala-dezembro.pdf", "situacao": "liberado"},
+                    2: {"id_mensagem": 2, "nome": "escala-virus.pdf", "situacao": "bloqueado"}}
+    achou = _Repo(db).chat_buscar(_user(**SUP), "escala")
+    assert [r["id"] for r in achou["resultados"]] == [1] and achou["resultados"][0]["no_anexo"] is True
+    assert _Repo(db).chat_buscar(_user(**SUP), "msg 3")["resultados"] == []
+
+
+def test_em_volta_de_com_permissao(db):
+    db["mensagens"] = [_msg(i) for i in range(1, 61)] + [_msg(61, canal=2)]
+    repo = _Repo(db)
+    meio = repo.chat_mensagens_em_volta(_user(**SUP), 1, 30)
+    ids = [m["id"] for m in meio["mensagens"]]
+    assert ids == list(range(5, 56)) and meio["tem_mais"] and meio["tem_depois"] and meio["em_volta_de"] == 30
+    assert [m["id"] for m in repo.chat_mensagens_em_volta(_user(**SUP), 1, 58)["mensagens"]][-1] == 60
+    for canal, alvo in ((1, 61), (2, 61)):  # mensagem de outro canal / canal que não vê
+        with pytest.raises(HTTPException) as exc:
+            repo.chat_mensagens_em_volta(_user(**SUP), canal, alvo)
+        assert exc.value.status_code == 404
