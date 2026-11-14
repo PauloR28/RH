@@ -10,13 +10,15 @@ import {
   listarMensagensChat,
   listarMensagensEmVoltaChat,
   marcarLidoChat,
+  obterRetencaoChat,
 } from '../../services/api/chat.js';
-import { ResultadosBusca } from './busca.js?v=20261114-chat9';
-import { NovaConversa, RegraConversaDireta } from './diretas.js?v=20261114-chat9';
-import { QuemLeu } from './leitura.js?v=20261114-chat9';
-import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261114-chat9';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261114-chat9';
-import { ConfigurarCanal } from './configurar.js?v=20261114-chat9';
+import { ResultadosBusca } from './busca.js?v=20261114-chat10';
+import { NovaConversa, RegraConversaDireta } from './diretas.js?v=20261114-chat10';
+import { QuemLeu } from './leitura.js?v=20261114-chat10';
+import { ACEITA, AnexoNaMensagem, abrirAnexo, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261114-chat10';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261114-chat10';
+import { ConfigurarCanal } from './configurar.js?v=20261114-chat10';
+import { PrazoGuarda } from './retencao.js?v=20261114-chat10';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -102,7 +104,7 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
 }
 
 function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, admin = false, aoConfigurar, aoNovo, aoNovaConversa, aoRegraDm,
-  busca = '', aoBuscar }) {
+  busca = '', aoBuscar, prazo = null, aoPrazo }) {
   const visiveis = canais;
   const diretasVisiveis = diretas;
   const unidades = [...new Set(canais.map((c) => c.unidade))];
@@ -156,6 +158,11 @@ function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, a
                   <${Ic} nome="plus" />Nova conversa</button>`
               : null,
           ]
+        : null}
+      ${prazo
+        // Prazo de guarda (Etapa 7, amostra aprovada em 14/11/2026): só aparece para o Administrador (o servidor responde 403 aos demais).
+        ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto c-chat-novo" onClick=${aoPrazo}>
+            <${Ic} nome="clock-counter-clockwise" />Prazo de guarda: ${prazo.retencao_meses} meses</button>`
         : null}
     </div>
   </aside>`;
@@ -517,6 +524,8 @@ export function TelaChat({ admin = false }) {
   const [config, setConfig] = useState(null); // { canal } para editar, { canal: null } para novo
   const [novaConversa, setNovaConversa] = useState(false);
   const [regraDm, setRegraDm] = useState(false);
+  const [prazo, setPrazo] = useState(null); // config do prazo de guarda; null = não é Administrador
+  const [abrirPrazo, setAbrirPrazo] = useState(false);
   const [busca, setBusca] = useState(''); // o que está no campo
   const [termo, setTermo] = useState(''); // o que está sendo buscado (2+ letras, 300 ms depois de parar de digitar)
   const [foco, setFoco] = useState(null); // { canal, id } vindo de "Ir para a mensagem"
@@ -535,6 +544,10 @@ export function TelaChat({ admin = false }) {
   useEffect(() => {
     iniciarChat();
   }, []);
+  useEffect(() => {
+    if (!admin) return;
+    obterRetencaoChat().then(setPrazo).catch(() => setPrazo(null));
+  }, [admin]);
   useEffect(() => {
     if (!chat.canais.length) return;
     if (!conversas.some((c) => c.id === atual)) setAtual(chat.canais[0].id);
@@ -568,7 +581,7 @@ export function TelaChat({ admin = false }) {
     <${Lado} canais=${chat.canais} diretas=${chat.diretas} dmDisponivel=${chat.dmDisponivel} atual=${atual}
       aoEscolher=${(id) => { setFoco(null); setBusca(''); setAtual(id); }} admin=${admin} busca=${busca} aoBuscar=${setBusca}
       aoConfigurar=${(c) => setConfig({ canal: c })} aoNovo=${() => setConfig({ canal: null })} aoNovaConversa=${() => setNovaConversa(true)}
-      aoRegraDm=${() => setRegraDm(true)} />
+      aoRegraDm=${() => setRegraDm(true)} prazo=${prazo} aoPrazo=${() => setAbrirPrazo(true)} />
     ${termo
       ? html`<${ResultadosBusca} termo=${termo} aoFechar=${() => setBusca('')}
           aoIr=${(r) => { setFoco({ canal: r.canal.id, id: r.id }); setAtual(r.canal.id); setBusca(''); }} />`
@@ -580,6 +593,10 @@ export function TelaChat({ admin = false }) {
     ${regraDm
       ? html`<${RegraConversaDireta} unidadeInicial=${canal?.unidade || ''} aoFechar=${() => setRegraDm(false)}
           aoSalvar=${async () => { setRegraDm(false); await recarregarCanais(); }} />`
+      : null}
+    ${abrirPrazo
+      ? html`<${PrazoGuarda} inicial=${prazo} aoFechar=${() => setAbrirPrazo(false)}
+          aoSalvar=${async () => { setAbrirPrazo(false); setPrazo(await obterRetencaoChat().catch(() => prazo)); }} />`
       : null}
     ${config
       ? html`<${ConfigurarCanal} canal=${config.canal} unidadeInicial=${canal?.unidade || ''} aoFechar=${() => setConfig(null)} aoSalvar=${aoSalvarCanal} />`

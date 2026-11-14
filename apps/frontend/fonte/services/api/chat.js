@@ -40,6 +40,11 @@ export const abrirDmChat = (idUsuario, unidade = null) =>
 export const listarUnidadesRegraDmChat = () => requisitar('/chat/admin/unidades', { method: 'GET' });
 export const definirRegraDmChat = (unidade, regra) =>
   requisitar(`/chat/admin/unidades/${q(unidade)}/dm`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ regra }) });
+// Prazo de guarda das mensagens (Etapa 7, só o Administrador). Encurtar com mensagens vencidas exige confirmar = true.
+export const obterRetencaoChat = () => requisitar('/chat/admin/retencao', { method: 'GET' });
+export const previaRetencaoChat = (meses) => requisitar(`/chat/admin/retencao/previa?meses=${q(meses)}`, { method: 'GET' });
+export const definirRetencaoChat = (meses, confirmar = false) =>
+  requisitar('/chat/admin/retencao', { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ retencao_meses: meses, confirmar }) });
 
 // Curtir = "li a mensagem" (Etapa 5). Em Comunicados confirma a leitura e tira o pendente.
 export const curtirMensagemChat = (idMensagem) => requisitar(`/chat/mensagens/${q(idMensagem)}/curtir`, { method: 'POST' });

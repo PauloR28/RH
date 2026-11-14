@@ -149,6 +149,9 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-cfg-dm .c-marcar { align-items: flex-start; }
 .c-chat-cfg-dm .c-marcar input { margin-top: var(--espaco-1); }
 .c-chat-cfg-dm .c-marcar > span { display: flex; flex-direction: column; gap: var(--espaco-1); }
+/* Prazo de guarda (Etapa 7): o "Entendi, pode apagar" fica embaixo do aviso, nao ao lado. */
+.c-chat-cfg-prazo .c-faixa-txt { display: flex; flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
+.c-chat-cfg-prazo .c-faixa-txt p { flex: none; }
 .c-chat-cfg-dm .c-marcar b { color: var(--cor-texto-padrao); font-weight: var(--fonte-peso-semi); }
 
 /* ── Etapa 5 (curtir = li, amostra v5 aprovada) ── */
