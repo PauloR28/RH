@@ -96,6 +96,18 @@ def _run_lgpd_retention_job(settings: Settings) -> None:
         logger.exception("Falha ao executar o job de retenção LGPD.")
 
 
+def _run_chat_retencao_job(settings: Settings) -> None:
+    """Chat interno, Etapa 7: apaga as mensagens mais antigas que o prazo de guarda, depois de gravá-las (sem anexos)
+    num ZIP de chat-arquivo, que entra no backup. Mesma blindagem dos demais jobs."""
+    try:
+        from .repositories import DatabaseRepository
+
+        resultado = DatabaseRepository(settings).chat_executar_retencao()
+        logger.info("Job de prazo de guarda do Chat executado: %s", resultado)
+    except Exception:  # pragma: no cover - blindagem defensiva do job agendado
+        logger.exception("Falha ao executar o job de prazo de guarda do Chat.")
+
+
 def start_scheduler(settings: Settings):
     """Inicia um `BackgroundScheduler` (APScheduler) com o job periódico de
     lembretes/alertas automáticos, se a biblioteca estiver disponível e a
@@ -187,6 +199,17 @@ def start_scheduler(settings: Settings):
             minute=30,
             args=(settings,),
             id="retencao_lgpd",
+            replace_existing=True,
+            coalesce=True,
+            max_instances=1,
+        )
+        scheduler.add_job(
+            _run_chat_retencao_job,
+            trigger="cron",
+            hour=4,  # 01:00 no horário de Brasília (UTC-3): o ZIP do dia já entra no backup das 02:00
+            minute=0,
+            args=(settings,),
+            id="retencao_chat",
             replace_existing=True,
             coalesce=True,
             max_instances=1,

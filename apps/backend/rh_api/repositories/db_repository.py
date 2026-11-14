@@ -16,6 +16,7 @@ from .chat import ChatRepositoryMixin
 from .chat_busca import ChatBuscaRepositoryMixin
 from .chat_curtidas import ChatCurtidasRepositoryMixin
 from .chat_diretas import ChatDiretasRepositoryMixin
+from .chat_retencao import ChatRetencaoRepositoryMixin
 from .communications import CommunicationRepositoryMixin
 from .cv_analysis import CvAnalysisRepositoryMixin
 from .diario import DiarioRepositoryMixin
@@ -99,6 +100,7 @@ class DatabaseRepository(
     ChatDiretasRepositoryMixin,
     ChatCurtidasRepositoryMixin,
     ChatBuscaRepositoryMixin,
+    ChatRetencaoRepositoryMixin,
     TelaInicialRepositoryMixin,
     LgpdRetencaoRepositoryMixin,
     ChamadosRepositoryMixin,

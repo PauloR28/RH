@@ -32,6 +32,7 @@ from ..schemas.chat import (
     ChatEnviarRequest,
     ChatLidoRequest,
     ChatRegraDmRequest,
+    ChatRetencaoRequest,
 )
 from ..services import chat_anexos as anexos
 from ..services import chat_regras as r
@@ -229,6 +230,28 @@ async def admin_regra_dm(unidade: str, payload: ChatRegraDmRequest, request: Req
     audit_action(repository, user, modulo="Chat", acao="regra_dm_alterada", entidade="chat_unidade", entidade_id=resultado["unidade"],
                  valor_anterior={"regra_dm": resultado["regra_anterior"]}, valor_novo={"regra_dm": resultado["regra_dm"]}, request=request)
     await _avisar_canais_mudaram()
+    return resultado
+
+
+# ------------------------------------------------------------------ prazo de guarda (Etapa 7; só o Administrador)
+@router.get("/admin/retencao", dependencies=[Depends(require_permissions(_ADMIN))])
+def admin_retencao(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.chat_retencao_config(user)
+
+
+@router.get("/admin/retencao/previa", dependencies=[Depends(require_permissions(_ADMIN))])
+def admin_retencao_previa(meses: int, user: AuthenticatedUser = Depends(get_current_user),
+                          repository: DatabaseRepository = Depends(get_repository)):
+    return repository.chat_retencao_previa(user, meses)
+
+
+@router.put("/admin/retencao", dependencies=[Depends(require_permissions(_ADMIN))])
+async def admin_definir_retencao(payload: ChatRetencaoRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                                 repository: DatabaseRepository = Depends(get_repository)):
+    resultado = await run_in_threadpool(repository.chat_retencao_definir, user, payload.retencao_meses, payload.confirmar)
+    audit_action(repository, user, modulo="Chat", acao="prazo_guarda_alterado", entidade="chat_config", entidade_id="1",
+                 valor_anterior={"retencao_meses": resultado["anterior"]},
+                 valor_novo={"retencao_meses": resultado["retencao_meses"], "a_apagar": resultado["a_apagar"]}, request=request)
     return resultado
 
 

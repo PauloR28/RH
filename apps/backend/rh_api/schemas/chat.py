@@ -40,3 +40,8 @@ class ChatDmAbrirRequest(BaseSchema):
 
 class ChatRegraDmRequest(BaseSchema):
     regra: str
+
+
+class ChatRetencaoRequest(BaseSchema):
+    retencao_meses: int
+    confirmar: bool = False

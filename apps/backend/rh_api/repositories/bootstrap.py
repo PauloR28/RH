@@ -43,6 +43,7 @@ from .chat_schema_v073 import ensure_chat_v073
 from .chat_schema_v074 import ensure_chat_v074
 from .chat_schema_v075 import ensure_chat_v075
 from .chat_schema_v076 import ensure_chat_v076
+from .chat_schema_v077 import ensure_chat_v077
 from .diario_schema import ensure_diario_schema
 from .exam_analytics_schema import ensure_exam_analytics_tables
 from .modulos_funcoes_schema import ensure_modulos_funcoes
@@ -3774,6 +3775,7 @@ def bootstrap_runtime_schema(settings: Settings, *, force: bool = False) -> bool
             ensure_chat_v074(cursor)  # V074: anexos do Chat (depende da V072)
             ensure_chat_v075(cursor)  # V075: conversa direta do Chat (depende da V072)
             ensure_chat_v076(cursor)  # V076: curtir = li e relatório de leitura (depende da V072)
+            ensure_chat_v077(cursor)  # V077: prazo de guarda das mensagens (depende da V072)
             ensure_modulos_funcoes(cursor)
             from .monitoria_org import ensure_monitoria_seeds
 

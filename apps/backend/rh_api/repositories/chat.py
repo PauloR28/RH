@@ -25,6 +25,7 @@ from .chat_schema_v073 import SQL_MARCAR_GERAL, ensure_chat_v073
 from .chat_schema_v074 import ensure_chat_v074
 from .chat_schema_v075 import ensure_chat_v075
 from .chat_schema_v076 import ensure_chat_v076
+from .chat_schema_v077 import ensure_chat_v077
 
 _SEMEAR_A_CADA_SEGUNDOS = 60.0
 _semear_lock = threading.Lock()
@@ -62,7 +63,7 @@ class ChatRepositoryMixin:
         cursor.execute(
             "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
             "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U'), "
-            "OBJECT_ID('dbo.chat_canal_membros', 'U'), OBJECT_ID('dbo.chat_curtidas', 'U')"
+            "OBJECT_ID('dbo.chat_canal_membros', 'U'), OBJECT_ID('dbo.chat_curtidas', 'U'), OBJECT_ID('dbo.chat_config', 'U')"
         )
         linha = cursor.fetchone()
         if any(v is None for v in linha[:3]):
@@ -79,6 +80,9 @@ class ChatRepositoryMixin:
             cursor.connection.commit()
         if linha[7] is None:  # V076 (Etapa 5, curtir = li)
             ensure_chat_v076(cursor)
+            cursor.connection.commit()
+        if linha[8] is None:  # V077 (Etapa 7, prazo de guarda)
+            ensure_chat_v077(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
