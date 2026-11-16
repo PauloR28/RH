@@ -27,7 +27,7 @@ ROLE_ANALISTA_TI = "analista_ti"  # Gestor de TI: monta, aprova, publica e admin
 # Versão do catálogo de permissões embutido nos tokens. Muda quando perfis/permissões
 # são reorganizados (ex.: vertente Monitoria, 20/set/2026): tokens emitidos antes
 # são recusados (401) e a pessoa entra de novo já com as permissões atuais.
-PERMISSIONS_VERSION = "2026-11-13-chat-interno"
+PERMISSIONS_VERSION = "2026-11-16-chat-hml"
 
 ACCESS_DENIED_MESSAGE = "Você não possui permissão para acessar esta área ou executar esta ação."
 
@@ -171,6 +171,7 @@ def _permission(
 GRUPO_RELHUB = "Relatórios e Históricos"
 GRUPO_DIARIO = "Diário de bordo"
 GRUPO_CHAT = "Chat"
+GRUPO_PAINEL = "Painel"
 RELATORIOS_HUB: tuple[tuple[str, str, str, bool], ...] = (
     ("relhub.wfm.painel", "Painel de indicadores e gráficos de Turnos e Plantões.", "wfm.relatorios", False),
     ("relhub.wfm.resumo", "Relatório Resumo por operador (horas, presença e faltas) de Turnos e Plantões.", "wfm.relatorios", False),
@@ -191,6 +192,10 @@ RELATORIOS_HUB: tuple[tuple[str, str, str, bool], ...] = (
     ("relhub.rh.funil", "Dashboard de funil de recrutamento.", "relatorios.visualizar", False),
     ("relhub.rh.exames", "Histórico de exames e provas.", "candidatos.consultar_historico", False),
     ("relhub.sistema.logs", "Logs de auditoria do sistema.", "logs.visualizar", True),
+    ("relhub.diario.dias", "Diário de bordo: resumo por dia (turnos, tratadas, pendentes, NS, ABS, intercorrências, encerramento).", "diario.visualizar", False),
+    ("relhub.diario.demandas", "Diário de bordo: demandas por tipo e por dia (início, tratadas e pendente).", "diario.visualizar", False),
+    ("relhub.diario.intercorrencias", "Diário de bordo: intercorrências do período (ferramenta, canal, duração, ação e chamado).", "diario.visualizar", False),
+    ("relhub.diario.alteracoes", "Diário de bordo: histórico de alterações (quem mudou o quê, antes, depois e motivo).", "diario.visualizar", True),
 )
 RELHUB_PERMISSAO_BASE: dict[str, str] = {chave: base for chave, _d, base, _c in RELATORIOS_HUB}
 
@@ -458,10 +463,16 @@ PERMISSION_DEFINITIONS: dict[str, PermissionDefinition] = {
         _permission("diario.reabrir", GRUPO_DIARIO, "Reabrir turno concluído ou dia encerrado do Diário de bordo, com motivo.", critical=True),
         _permission("diario.exportar", GRUPO_DIARIO, "Exportar o histórico do Diário de bordo e as alterações de um dia.", critical=True),
         _permission("diario.administrar", GRUPO_DIARIO, "Cadastros do Diário de bordo (tipos de demanda, canais, ferramentas) e importação dos registros antigos.", critical=True),
+        _permission("diario.demandas.criar", GRUPO_DIARIO, "Criar e remover tipos de demanda direto no turno do Diário de bordo (sem acesso aos outros cadastros)."),
         _permission("diario.intercorrencias", GRUPO_DIARIO, "Consultar só as intercorrências do Diário de bordo (sem demandas, nível de serviço nem ABS)."),
         # Chat interno (13/nov/2026, Etapa 1): canais por Unidade. Valores iniciais editáveis em Perfis e Permissões.
         _permission("chat.usar", GRUPO_CHAT, "Usar o Chat: ler e escrever nos canais das Unidades a que a pessoa está vinculada."),
         _permission("chat.administrar", GRUPO_CHAT, "Administrar os canais do Chat (criar, renomear, desativar e definir quem envia).", critical=True),
+        # Painel (14/nov/2026): visão analítica por módulo e operação. A Tecnologia monta cada painel (métricas, forma, quem vê);
+        # cada bloco ainda exige a permissão de base do módulo de origem (o painel não abre dado que a pessoa não podia ver).
+        _permission("sessao.painel.acessar", "Sessões", "Acessar a sessão Painel."),
+        _permission("painel.visualizar", GRUPO_PAINEL, "Ver os painéis liberados para o seu perfil, nas operações a que você tem acesso."),
+        _permission("painel.configurar", GRUPO_PAINEL, "Criar e editar painéis: métricas, forma de mostrar, ordem, atualização e quem pode ver.", critical=True),
         # Relatórios e Históricos: a sessão (abre a página) e uma permissão por relatório.
         _permission("sessao.relatorios.acessar", "Sessões", "Acessar a sessão Relatórios e Históricos."),
         *(_permission(chave, GRUPO_RELHUB, descricao, critical=critica) for chave, descricao, _base, critica in RELATORIOS_HUB),
@@ -847,6 +858,7 @@ PERMISSOES_ADMINISTRACAO_TI = frozenset(
     and not chave.startswith("chamados.")  # Chamados tem seed próprio (abaixo); a V057 já aplicada não pode mudar
     and not chave.startswith("relhub.") and chave != "sessao.relatorios.acessar"  # Relatórios: só pelo que o perfil já tem (semente no fim)
     and not chave.startswith("chat.")  # Chat (core): chat.usar vem da semente própria (abaixo); chat.administrar fica só com o Administrador
+    and chave not in ("painel.visualizar", "sessao.painel.acessar")  # Painel: a TI configura (painel.configurar), não assiste
 )
 for _papel in PERFIS_TI:
     ROLE_PERMISSIONS.setdefault(_papel, set()).update(PERMISSOES_ADMINISTRACAO_TI)
@@ -865,7 +877,7 @@ for _papel in (ROLE_CONTROL_DESK, ROLE_MANAGER):
 
 # Diário de bordo (D2, 08/nov/2026): Supervisor preenche; Gestor consulta, reabre e exporta; Qualidade só lê as intercorrências;
 # Administrador recebe o catálogo inteiro (inclui `diario.administrar`). Técnicos de TI não veem o conteúdo (grupo é do módulo Operação).
-ROLE_PERMISSIONS.setdefault(ROLE_SUPERVISOR, set()).update({"diario.visualizar", "diario.preencher"})
+ROLE_PERMISSIONS.setdefault(ROLE_SUPERVISOR, set()).update({"diario.visualizar", "diario.preencher", "diario.demandas.criar"})
 ROLE_PERMISSIONS.setdefault(ROLE_MANAGER, set()).update({"diario.visualizar", "diario.reabrir", "diario.exportar"})
 ROLE_PERMISSIONS.setdefault(ROLE_QUALIDADE, set()).update({"diario.intercorrencias"})
 # Chave-mestra da sessão (liga/desliga em Perfis e Permissões): quem recebe alguma chave do diário recebe a sessão.
@@ -879,6 +891,8 @@ for _papel, _perms in ROLE_PERMISSIONS.items():
 for _papel, _perms in ROLE_PERMISSIONS.items():
     if _papel != ROLE_CANDIDATE:
         _perms.add("chat.usar")
+# Painel (14/nov/2026): o Gestor assiste; a TI (via administração herdada, acima) e o Administrador configuram.
+ROLE_PERMISSIONS.setdefault(ROLE_MANAGER, set()).update({"sessao.painel.acessar", "painel.visualizar"})
 
 # Relatórios e Históricos: cada perfil recebe a chave do relatório SE já tem a permissão de base (nada some, nada novo aparece);
 # quem recebe ao menos um relatório recebe também a sessão. Roda por último de propósito: não entra na administração herdada da TI.
@@ -924,6 +938,8 @@ SCREEN_PERMISSIONS.update(
         "screen-diario": "diario.visualizar",
         "screen-diario-historico": "diario.visualizar",
         "screen-diario-cadastros": "diario.administrar",
+        "screen-painel": "painel.visualizar",
+        "screen-settings-paineis": "painel.configurar",
     }
 )
 

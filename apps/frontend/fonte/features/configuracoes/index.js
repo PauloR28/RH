@@ -27,7 +27,8 @@ import {
 import { canonicalizeCandidateStatus } from '../../shared/process-flow.js';
 import { formatarDataHora } from '../../shared/helpers-visuais.js';
 import { baixarBlob, obterItensPaginados } from '../../utilitarios.js';
-import { excluirItemConfiguracao, redefinirMfaUsuario } from '../../services/api/settings.js';
+import { excluirItemConfiguracao, lerModulosUsuario, redefinirMfaUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261116-modulos';
+import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261116-modulos';
 import { definirModuloDaPermissao } from '../../services/api/modulos.js';
 import { NOMES_MODULOS } from '../../modulos/registro.js?v=20261112-modulo-unico2';
 import { listarOperacoes } from '../../services/api/operations.js';
@@ -64,9 +65,10 @@ import { ModalCadastroEmMassa } from './usuarios-massa.js';
 import { SelectMultiplo } from '../monitoria/comum.js';
 import { Campo, Estado, Faixa, Ic, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js';
 import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261112-modulo-unico2';
-import { PerfisPermissoes } from './perfis-permissoes.js?v=20261111-escalados';
+import { PerfisPermissoes } from './perfis-permissoes.js?v=20261116-modulos';
 import { obterEstadoModulos } from '../../modulos/estado.js?v=20261112-modulo-unico2';
 import { CentralAcessos } from './central-acessos.js?v=20261112-acessos2';
+import { ConfigPaineis } from './paineis.js?v=20261115-painel-v6';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];
@@ -83,6 +85,7 @@ const ABAS = [
   { id: 'usuarios', tela: 'screen-settings-users', label: 'Usuários', permissao: 'usuarios.visualizar', icon: 'person' },
   { id: 'perfis', tela: 'screen-settings-profiles', label: 'Perfis e permissões', permissao: 'configuracoes.visualizar', icon: 'admin_panel_settings' },
   { id: 'acessos', tela: 'screen-settings-acessos', label: 'Acessos', permissao: 'configuracoes.visualizar', icon: 'lock' },
+  { id: 'paineis', tela: 'screen-settings-paineis', label: 'Painéis', permissao: 'painel.configurar', icon: 'insights' },
   { id: 'operacoes', tela: 'screen-settings-operations', label: 'Unidades', permissao: 'configuracoes.visualizar', icon: 'apartment' },
   { id: 'notificacoes', tela: 'screen-settings-notifications', label: 'Notificações', permissao: 'notificacoes.configurar', icon: 'notifications_active' },
   { id: 'logs', tela: 'screen-settings-logs', label: 'Logs', permissao: 'logs.visualizar', icon: 'history_edu' },
@@ -102,6 +105,7 @@ const SESSOES_PERMISSAO = [
   { id: 'provas', modulo: 'rh', label: 'Provas', icon: 'quiz', modulos: ['Provas', 'Fit Cultural'] },
   { id: 'gestao', modulo: 'core', label: 'Gestão', icon: 'analytics', modulos: ['Geral', 'Relatórios', 'Calendário', 'Notificações', 'Mural'] },
   { id: 'relatorios', modulo: 'core', label: 'Relatórios e Históricos', icon: 'table_chart', modulos: ['Relatórios e Históricos'] },
+  { id: 'painel', modulo: 'core', label: 'Painel', icon: 'insights', modulos: ['Painel'] },
   { id: 'drive', modulo: 'core', label: 'Drive', icon: 'cloud', modulos: ['OneDrive', 'Documentos'] },
   { id: 'treinamentos', modulo: 'core', label: 'Treinamentos', icon: 'school', modulos: ['Onboarding'] },
   { id: 'monitoria', modulo: 'operacao', label: 'Monitoria', icon: 'fact_check', modulos: ['Monitoria'] },
@@ -708,6 +712,21 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
   const [drawerUsuarioAberto, setDrawerUsuarioAberto] = useState(false);
   const [modoEdicaoUsuario, setModoEdicaoUsuario] = useState(false);
   const [confirmandoExclusaoUsuario, setConfirmandoExclusaoUsuario] = useState(false);
+  // Bloco "Módulos" do cadastro (16/nov/2026): o que veio do servidor e o que está marcado no formulário.
+  const [modulosUsuario, setModulosUsuario] = useState({ itens: [], valores: {}, carregando: false, erro: '' });
+
+  useEffect(() => {
+    if (!drawerUsuarioAberto || !formUsuario.perfil) return undefined;
+    let vivo = true;
+    // Usuário novo: id 0 = só o padrão do perfil escolhido.
+    const id = criandoUsuario ? 0 : formUsuario.id_usuario;
+    if (id === undefined || id === null || id === '') return undefined;
+    setModulosUsuario((atual) => ({ ...atual, carregando: true, erro: '' }));
+    lerModulosUsuario(id, formUsuario.perfil)
+      .then((dados) => { if (vivo) setModulosUsuario({ itens: dados?.modulos || [], valores: valoresDosModulos(dados?.modulos), carregando: false, erro: '' }); })
+      .catch((falha) => { if (vivo) setModulosUsuario({ itens: [], valores: {}, carregando: false, erro: falha?.message || 'Não foi possível carregar os módulos.' }); });
+    return () => { vivo = false; };
+  }, [drawerUsuarioAberto, criandoUsuario, formUsuario.id_usuario, formUsuario.perfil]);
 
   const permissoesPorModulo = useMemo(() => agruparPermissoes(permissoes), [permissoes]);
   const permissoesFiltradasPorModulo = useMemo(() => {
@@ -1018,8 +1037,14 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
         const vigenciaIni = vinculosMon.vigencia_ini || `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
         await vincularContratoOperadorWfm(idUsuario, { operacao: operacoesSelecionadas[0], id_contrato: Number(vinculosMon.id_contrato), vigencia_ini: vigenciaIni });
       };
+      const mudouModulos = mudancasModulos(modulosUsuario.itens, modulosUsuario.valores);
+      const gravarModulos = async (idUsuario) => {
+        if (!idUsuario || !Object.keys(mudouModulos).length) return;
+        await salvarModulosUsuario(idUsuario, mudouModulos, formUsuario.justificativa || 'Módulos alterados no cadastro do usuário.');
+      };
       if (formUsuario.id_usuario) {
         await atualizarUsuario(formUsuario.id_usuario, payload);
+        await gravarModulos(formUsuario.id_usuario);
         if (perfilMonitoria) await gravarVinculosMonitoria(formUsuario.id_usuario);
         await gravarContratoWfm(formUsuario.id_usuario);
         if (formUsuario.senha) {
@@ -1031,6 +1056,17 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
         setFeedback('Usuário atualizado com sucesso.');
       } else {
         const criado = await criarUsuario({ ...payload, senha: formUsuario.senha });
+        if (criado?.id_usuario) {
+          try {
+            await gravarModulos(criado.id_usuario);
+          } catch (falhaModulos) {
+            setCriandoUsuario(false);
+            setDrawerUsuarioAberto(false);
+            await carregarAba(abaRenderizada);
+            setErro(`Usuário criado, mas os módulos não foram salvos: ${falhaModulos?.message || 'erro desconhecido'}. Abra o usuário para completar.`);
+            return;
+          }
+        }
         if (perfilMonitoria && criado?.id_usuario) {
           try {
             await gravarVinculosMonitoria(criado.id_usuario);
@@ -2115,6 +2151,18 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                           vinculos=${vinculosMon}
                           setVinculos=${setVinculosMon}
                           bloqueado=${somenteLeitura}
+                        />
+                      </div>
+                      <div class="c-campo c-cheio">
+                        <${BlocoModulos}
+                          modo="pessoa"
+                          itens=${modulosUsuario.itens}
+                          valores=${modulosUsuario.valores}
+                          aoMudar=${(valores) => setModulosUsuario((atual) => ({ ...atual, valores }))}
+                          desabilitado=${somenteLeitura}
+                          nomePerfil=${(perfis.find((p) => p.id === formUsuario.perfil) || {}).nome || formUsuario.perfil}
+                          carregando=${modulosUsuario.carregando}
+                          erro=${modulosUsuario.erro}
                         />
                       </div>
                       <div class="c-campo">
@@ -4124,7 +4172,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
       mostrarAtalhos=${false}
       buscaGlobal=${abaRenderizada !== 'perfis'}
     >
-      ${['usuarios', 'perfis', 'acessos', 'ambiente', 'operacoes'].includes(abaRenderizada) ? null : html`<${PageIntro}
+      ${['usuarios', 'perfis', 'acessos', 'paineis', 'ambiente', 'operacoes'].includes(abaRenderizada) ? null : html`<${PageIntro}
         kicker="Console - Administração"
         title=${abasPermitidas.find((aba) => aba.id === abaRenderizada)?.label || 'Configurações'}
         actions=${abaRenderizada === 'usuarios'
@@ -4208,6 +4256,8 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
             ? renderPerfis()
             : abaRenderizada === 'acessos'
               ? html`<${CentralAcessos} controlador=${controlador} />`
+            : abaRenderizada === 'paineis'
+              ? html`<${ConfigPaineis} />`
             : abaRenderizada === 'operacoes'
               ? renderOperacoes()
               : abaRenderizada === 'catalogos'

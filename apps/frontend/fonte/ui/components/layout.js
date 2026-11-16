@@ -6,12 +6,11 @@ import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js';
 import { resolverAvatarUrl } from '../../shared/avatares.js';
 import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261111-notif';
 import { IconeSvg } from '../icone.js';
-import { assinarTemaOperacao, obterLogoOperacao } from '../../shared/tema-operacao.js';
 import { useModulos } from '../../modulos/estado.js?v=20261112-modulo-unico2';
 import { telaEmAreaInativa } from '../../shared/areas.js';
-import { TELA_INICIO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia } from '../../modulos/registro.js?v=20261112-modulo-unico2';
+import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261112-modulo-unico2';
 import { NavTecnologia, SeletorModulo, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261112-modulo-unico2';
-import { MolduraConecta } from './moldura.js?v=20261114-chat10';
+import { MolduraConecta } from './moldura.js?v=20261116-hml-chat';
 import { BotaoChatTopo } from './chat-topo.js?v=20261114-chat10';
 
 const TEMA_ROTULO = { claro: 'Claro', escuro: 'Escuro' };
@@ -252,6 +251,12 @@ export function BarraLateral({
       permissao: 'configuracoes.visualizar',
     },
     {
+      tela: 'screen-settings-paineis',
+      icone: 'chart-bar',
+      label: 'Painéis',
+      permissao: 'painel.configurar',
+    },
+    {
       tela: 'screen-settings-operations',
       icone: 'apartment',
       label: 'Unidades',
@@ -347,6 +352,7 @@ export function BarraLateral({
     'screen-settings-users',
     'screen-settings-profiles',
     'screen-settings-acessos',
+    'screen-settings-paineis',
     'screen-settings-operations',
     'screen-settings-etapas',
     'screen-settings-motivos-eliminacao',
@@ -422,8 +428,6 @@ export function BarraLateral({
   // vertical na barra lateral, mas não numa barra de menus horizontal.
   const [grupoAberto, setGrupoAberto] = useState(null);
   const [logoComErro, setLogoComErro] = useState(false);
-  const [logoOperacao, setLogoOperacao] = useState(() => obterLogoOperacao());
-  useEffect(() => assinarTemaOperacao((tema) => { setLogoOperacao(tema.logoUrl || ''); setLogoComErro(false); }), []);
   const referenciaNav = useRef(null);
 
   useEffect(() => {
@@ -517,9 +521,8 @@ export function BarraLateral({
         secoes=${secoesTec}
         configuracoes=${null}
         secaoAtual=${secaoAtivaTec && secaoAtivaTec.abas.length ? { ...secaoAtivaTec, telaAtual: navAtiva } : null}
-        logoUrl=${logoOperacao}
         irPara=${irParaTec}
-        irParaInicio=${() => irParaTec(inicioTec?.tela || TELA_INICIO_TECNOLOGIA)}
+        irParaInicio=${() => irParaTec(inicioTec?.tela || telaInicialDoModulo(MODULO_TECNOLOGIA, controlador.podeAcessarTela))}
         sair=${() => controlador.sair()}
         seletorModulo=${html`<${SeletorModulo} controlador=${controlador} modulos=${modulos} />`}
         busca=${html`<${BuscaGlobalTopbar} placeholderBusca='Buscar no Conecta' controlador=${controlador} />`}
@@ -558,6 +561,8 @@ export function BarraLateral({
     const secoesMoldura = [
       // Ordem aprovada (DEC-063): Início · Turnos e Plantões · Monitoria · Equipes · Diário de bordo (D1) · Relatórios · Mural.
       secaoDeItem('inicio', 'Início', 'house', itensPrincipais[0]),
+      // Painel (14/11/2026): área a mais, ao lado do Início; o módulo e a operação se escolhem dentro da tela.
+      secaoDeItem('painel', 'Painel', 'chart-bar', { tela: 'screen-painel', permissao: 'painel.visualizar' }),
       noModulo('wfm')
         ? secaoDeGrupo('wfm', 'Turnos e Plantões', 'calendar-dots', wfmSemEquipes, subitemWfmAtivo, grupoWfmAtivo && navAtiva !== 'screen-equipes-controle')
         : null,
@@ -600,7 +605,6 @@ export function BarraLateral({
         secoes=${secoesMoldura}
         configuracoes=${secaoConfiguracoes}
         secaoAtual=${secaoAtiva ? { ...secaoAtiva, telaAtual: navAtiva } : null}
-        logoUrl=${logoOperacao}
         irPara=${irPara}
         irParaInicio=${() => controlador.irParaMenu()}
         sair=${() => controlador.sair()}
@@ -624,7 +628,7 @@ export function BarraLateral({
           type="button"
           class="rh-modern-logo-btn"
           aria-label="Voltar ao painel principal"
-          onClick=${() => (emTecnologia ? controlador.irParaTelaProtegida(TELA_INICIO_TECNOLOGIA) : controlador.irParaMenu())}
+          onClick=${() => (emTecnologia ? controlador.irParaTelaProtegida(telaInicialDoModulo(MODULO_TECNOLOGIA, controlador.podeAcessarTela)) : controlador.irParaMenu())}
           title=${subtituloMarca || 'Conecta'}
         >
           ${logoComErro
@@ -637,7 +641,7 @@ export function BarraLateral({
                 <img
                   alt="Conecta Central 24h"
                   class="rh-modern-logo"
-                  src=${logoOperacao || '/estilos/logo_conecta_horizontal.png'}
+                  src="/estilos/marca/conecta_colorido.svg"
                   onError=${() => setLogoComErro(true)}
                 />
               `}

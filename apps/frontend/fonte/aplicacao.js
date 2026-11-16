@@ -1,1 +1,1 @@
-export { Aplicacao } from './app/aplicacao-raiz.js?v=20261114-chat10';
+export { Aplicacao } from './app/aplicacao-raiz.js?v=20261116-hml-chat';
