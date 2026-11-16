@@ -60,7 +60,7 @@ const root = createRoot(container);
 
 async function iniciarAplicacao() {
   try {
-    const { Aplicacao } = await import('./aplicacao.js?v=20261116-hml-chat');
+    const { Aplicacao } = await import('./aplicacao.js?v=20261116-hml-chat2');
 
     root.render(html`
       <${ErrorBoundary}>

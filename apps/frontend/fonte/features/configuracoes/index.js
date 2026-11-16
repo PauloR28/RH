@@ -106,6 +106,7 @@ const SESSOES_PERMISSAO = [
   { id: 'gestao', modulo: 'core', label: 'Gestão', icon: 'analytics', modulos: ['Geral', 'Relatórios', 'Calendário', 'Notificações', 'Mural'] },
   { id: 'relatorios', modulo: 'core', label: 'Relatórios e Históricos', icon: 'table_chart', modulos: ['Relatórios e Históricos'] },
   { id: 'painel', modulo: 'core', label: 'Painel', icon: 'insights', modulos: ['Painel'] },
+  { id: 'chat', modulo: 'core', label: 'Chat', icon: 'chat', modulos: ['Chat'] },
   { id: 'drive', modulo: 'core', label: 'Drive', icon: 'cloud', modulos: ['OneDrive', 'Documentos'] },
   { id: 'treinamentos', modulo: 'core', label: 'Treinamentos', icon: 'school', modulos: ['Onboarding'] },
   { id: 'monitoria', modulo: 'operacao', label: 'Monitoria', icon: 'fact_check', modulos: ['Monitoria'] },
