@@ -34,6 +34,7 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
   const [dados, setDados] = useState(null);
   const [presencas, setPresencas] = useState({});
   const [automaticas, setAutomaticas] = useState({});
+  const [herdados, setHerdados] = useState({}); // TO de dia anterior que vale para este dia (o servidor deriva; nada é gravado)
   const [atestados, setAtestados] = useState([]);
   const [pend, setPend] = useState({ total: 0, itens: [] });
   const [erro, setErro] = useState('');
@@ -67,6 +68,7 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
       });
       setPresencas(Object.fromEntries(pres.flatMap((p) => p.itens).map((p) => [`${p.id_operador}:${p.data}`, p.status])));
       setAutomaticas(Object.fromEntries(pres.flatMap((p) => p.itens).filter((p) => p.lancado_por === ORIGEM_AUTOMATICA).map((p) => [`${p.id_operador}:${p.data}`, true])));
+      setHerdados(Object.fromEntries(pres.flatMap((p) => p.itens).filter((p) => p.herdado).map((p) => [`${p.id_operador}:${p.data}`, true])));
       if (pode) {
         const ats = await Promise.all(meses.map((m) => listarAtestadosWfm(operacao, m).catch(() => ({ itens: [] }))));
         setAtestados([...new Map(ats.flatMap((a) => a.itens).map((a) => [a.id_atestado, a])).values()]);
@@ -109,11 +111,14 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
     if (!status) return;
     const chave = `${idOperador}:${data}`;
     const antes = { status: presencas[chave], automatica: automaticas[chave], pend };
+    // TO propaga para os dias seguintes (e outro status depois de um TO readmite): recarrega para a grade refletir isso.
+    const mudaHeranca = Boolean(herdados[chave]) || status === 'TURNOVER' || antes.status === 'TURNOVER';
     const naLista = pend.itens.findIndex((p) => p.id_operador === idOperador && p.data === data);
     setPresencas((p) => ({ ...p, [chave]: status }));
     setAutomaticas((a) => ({ ...a, [chave]: false }));
+    setHerdados((h) => ({ ...h, [chave]: false }));
     if (naLista >= 0) setPend((p) => ({ total: Math.max(0, p.total - 1), itens: p.itens.filter((_, i) => i !== naLista) }));
-    try { await lancarPresencaWfm({ operacao, id_operador: idOperador, data, status }); return true; }
+    try { await lancarPresencaWfm({ operacao, id_operador: idOperador, data, status }); if (mudaHeranca) carregar(); return true; }
     catch (e) {
       setPresencas((p) => { const n = { ...p }; if (antes.status) n[chave] = antes.status; else delete n[chave]; return n; });
       setAutomaticas((a) => ({ ...a, [chave]: antes.automatica }));
@@ -206,7 +211,7 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
             ${dias.map((d) => {
     const valor = statusDe(op.id_usuario, d); const esc = escalado(op.id_usuario, d);
     const aria = `${op.nome}, ${br(d).slice(0, 5)}, ${textoCelula(valor, esc, d)}`;
-    return html`<td key=${d} class=${`c-dia-sem ${d === hoje ? 'c-hoje' : ''} ${pode ? 'c-celula-lanca' : ''}`} title=${automaticas[`${op.id_usuario}:${d}`] ? 'Presença automática (primeiro login do dia)' : null}>
+    return html`<td key=${d} class=${`c-dia-sem ${d === hoje ? 'c-hoje' : ''} ${pode ? 'c-celula-lanca' : ''}`} title=${herdados[`${op.id_usuario}:${d}`] ? 'TO herdado: desligado desde um TO lançado em dia anterior (lance outro status para readmitir)' : automaticas[`${op.id_usuario}:${d}`] ? 'Presença automática (primeiro login do dia)' : null}>
                 ${marca(valor, esc, d)}
                 ${pode ? html`<select class="c-celula-sel" aria-label=${aria} value=${valor} onChange=${(e) => lancar(op.id_usuario, d, e.target.value)}><option value="">${esc ? 'Sem lançamento' : 'Sem escala'}</option>${opcoesCelula(valor).map((s) => html`<option key=${s.codigo} value=${s.codigo}>${s.sigla} · ${s.rotulo}</option>`)}</select>` : html`<span class="c-oculto">${aria}</span>`}
               </td>`;

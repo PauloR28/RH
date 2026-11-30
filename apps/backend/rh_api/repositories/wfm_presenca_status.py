@@ -53,6 +53,40 @@ class WfmPresencaStatusRepositoryMixin:
     def _wfm_mapa_categorias(self, cursor, operacao: str) -> dict[str, str]:
         return {c: v["categoria"] for c, v in self._wfm_catalogo_personalizado(cursor, operacao).items()}
 
+    def _wfm_turnover_herdado(self, cursor, operacao: str, ini, fim, ids=None) -> set:
+        """(id_operador, dia) em TO herdado no período (TO vale daquele dia em diante na operação-base). Derivado na leitura:
+        nada é gravado. Falha de leitura = nenhum herdado (não inventa desligamento). Sem subconsulta correlacionada:
+          1) quem tem TO até `fim` (e o último TO antes de `ini`) — sem ninguém, para aqui (caso comum, uma consulta só);
+          2) só para esses operadores, os lançamentos desde o mais antigo entre "último TO antes de `ini`" e `ini`."""
+        base = wfm_scope.operacao_base(operacao)
+        like = base.replace("[", "[[]").replace("_", "[_]").replace("%", "[%]") + wfm_scope.SEPARADOR_TIPO + "%"
+        escopo = "(operacao = ? OR operacao LIKE ?)"
+        ids = [int(i) for i in (ids or [])]
+        try:
+            filtro_ids = f" AND id_operador IN ({','.join('?' for _ in ids)})" if ids else ""
+            cursor.execute(
+                "SELECT id_operador, MAX(CASE WHEN data < ? THEN data END) FROM dbo.wfm_presencas "  # nosec B608 - só marcadores "?"
+                f"WHERE {escopo} AND status = 'TURNOVER' AND data <= ?{filtro_ids} GROUP BY id_operador",
+                (ini, base, like, fim, *ids),
+            )
+            com_to = {int(r[0]): r[1] for r in cursor.fetchall()}
+            if not com_to:
+                return set()
+            desde = min([ini, *(d for d in com_to.values() if d is not None)])
+            alvos = sorted(com_to)
+            cursor.execute(
+                "SELECT id_operador, data, status, lancado_por FROM dbo.wfm_presencas "  # nosec B608 - só marcadores "?"
+                f"WHERE {escopo} AND data BETWEEN ? AND ? AND id_operador IN ({','.join('?' for _ in alvos)})",
+                (base, like, desde, fim, *alvos),
+            )
+            linhas = [
+                (int(r[0]), r[1], normalize_text(r[2]), normalize_text(r[3]) != ps.PRESENCA_AUTOMATICA)
+                for r in cursor.fetchall()
+            ]
+        except Exception:  # noqa: BLE001 - WFM ausente no ambiente
+            return set()
+        return ps.dias_turnover_herdado(linhas, ini, fim)
+
     def _wfm_exigir_status_presenca(self, cursor, operacao: str, codigo: str) -> None:
         """Lançamento aceita os de sistema e os personalizados ATIVOS da operação (os de outra operação, não)."""
         if codigo in ps.CATEGORIA_SISTEMA:

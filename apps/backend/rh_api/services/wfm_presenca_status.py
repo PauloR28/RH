@@ -19,9 +19,12 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from typing import Any, Mapping
+from datetime import date, timedelta
+from typing import Any, Iterable, Mapping
 
 TURNOVER = "TURNOVER"
+# Texto gravado em wfm_presencas.lancado_por pela presença automática do 1º login (wfm_escala.PRESENCA_AUTOMATICA usa este).
+PRESENCA_AUTOMATICA = "Automática (1º login)"
 AFASTAMENTO_INSS = "AFASTAMENTO_INSS"
 
 CATEGORIA_PRESENTE = "PRESENTE"
@@ -134,4 +137,39 @@ def validar_personalizado(dados: Mapping[str, Any], *, novo: bool) -> dict:
         saida["codigo"] = codigo
     if sigla in SIGLA_SISTEMA.values():
         raise ValueError("Esta sigla já é de um status do sistema: escolha outra.")
+    return saida
+
+
+# ------------------------------------------------------------------ TO vale daquele dia em diante (regra do Paulo, 30/nov/2026)
+def dias_turnover_herdado(linhas: Iterable[tuple[int, date, str, bool]], ini: date, fim: date) -> set[tuple[int, date]]:
+    """Dias de [ini, fim] em que o operador está em TO HERDADO (sem lançar dia a dia; nada é gravado no banco).
+
+    `linhas` = (id_operador, data, status, manual) dos lançamentos da operação-base (todas as escalas dela) que importam:
+    desde o último TO anterior a `ini` (ou desde `ini`) até `fim`. Regra: o TO mais recente com data <= D vale para D, a
+    menos que exista um lançamento MANUAL diferente de TO depois da data do TO e <= D (readmissão/correção). Lançamento
+    automático (1º login) não desfaz o TO e, no dia em TO, é substituído por ele. Só o TURNOVER propaga: status
+    personalizados "fora do cálculo" valem só no dia lançado. O próprio dia do TO lançado não entra (já é TO explícito).
+    """
+    eventos: dict[int, dict[date, int]] = {}  # 2 = TO, 1 = manual (outro status), 0 = automático
+    for id_operador, data, status_dia, manual in linhas:
+        nivel = 2 if str(status_dia or "").strip().upper() == TURNOVER else (1 if manual else 0)
+        ev = eventos.setdefault(int(id_operador), {})
+        ev[data] = max(ev.get(data, -1), nivel)
+    saida: set[tuple[int, date]] = set()
+    um_dia = timedelta(days=1)
+    for id_operador, ev in eventos.items():
+        datas = sorted(ev)
+        em_to = False
+        for i, d in enumerate(datas):
+            if ev[d] == 2:
+                em_to = True
+            elif ev[d] == 1:
+                em_to = False
+            if not em_to:
+                continue
+            proxima = datas[i + 1] if i + 1 < len(datas) else fim + um_dia
+            dia = max(d if ev[d] == 0 else d + um_dia, ini)
+            while dia < proxima and dia <= fim:
+                saida.add((id_operador, dia))
+                dia += um_dia
     return saida

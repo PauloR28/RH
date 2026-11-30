@@ -49,7 +49,7 @@ logger = logging.getLogger(__name__)
 # Status de SISTEMA (os 9 de sempre + TURNOVER e AFASTAMENTO_INSS, V078). Os personalizados da operação vêm do cadastro
 # (wfm_presenca_status) e são validados no lançamento por `_wfm_exigir_status_presenca`.
 STATUS_PRESENCA = wfm_presenca_status.CODIGOS_SISTEMA
-PRESENCA_AUTOMATICA = "Automática (1º login)"
+PRESENCA_AUTOMATICA = wfm_presenca_status.PRESENCA_AUTOMATICA  # "Automática (1º login)"
 _PRESENCA_AUTOMATICA_FEITA: set[tuple[int, date]] = set()
 TIPOS_ATESTADO = ("MEDICO", "ACOMPANHAMENTO", "DOACAO_SANGUE", "OUTRO")
 _RE_ANO_MES = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
@@ -994,12 +994,21 @@ class WfmEscalaRepositoryMixin:
             )
             # O operador não sabe que existe presença automática: o texto e a origem ficam só para quem gere a escala.
             ocultar = alcance(user.perfil).wfm == PROPRIO
-            return [
-                {"id_operador": int(r[0]), "data": r[1].isoformat(), "status": normalize_text(r[2]),
-                 "observacao": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[3]) or None),
-                 "lancado_por": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[4]) or None)}
-                for r in cursor.fetchall()
-            ]
+            linhas = cursor.fetchall()
+            # TO vale daquele dia em diante: os dias seguintes aparecem como TO "herdado" (derivado na leitura, nada gravado);
+            # uma presença automática num desses dias é substituída pelo TO.
+            herdado = self._wfm_turnover_herdado(cursor, operacao, dias[0], dias[-1], ids)
+            itens = []
+            for r in linhas:
+                chave = (int(r[0]), r[1])
+                if chave in herdado:
+                    continue
+                itens.append({"id_operador": int(r[0]), "data": r[1].isoformat(), "status": normalize_text(r[2]),
+                              "observacao": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[3]) or None),
+                              "lancado_por": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[4]) or None)})
+            itens += [{"id_operador": i, "data": d.isoformat(), "status": wfm_presenca_status.TURNOVER, "observacao": None,
+                       "lancado_por": None, "herdado": True} for i, d in sorted(herdado)]
+            return itens
         finally:
             conn.close()
 
@@ -1026,7 +1035,10 @@ class WfmEscalaRepositoryMixin:
                 f"ORDER BY i.data, i.id_operador",
                 (operacao, ini, fim, *ids),
             )
-            itens = [{"id_operador": int(r[0]), "nome": operadores[int(r[0])], "data": r[1].isoformat()} for r in cursor.fetchall()]
+            linhas = cursor.fetchall()
+            herdado = self._wfm_turnover_herdado(cursor, operacao, ini, fim, ids)  # TO herdado não é pendência
+            itens = [{"id_operador": int(r[0]), "nome": operadores[int(r[0])], "data": r[1].isoformat()} for r in linhas
+                     if (int(r[0]), r[1]) not in herdado]
             return {"total": len(itens), "itens": itens}
         finally:
             conn.close()
@@ -1147,7 +1159,11 @@ class WfmEscalaRepositoryMixin:
                 """,
                 (int(user.id_usuario),),
             )
+            hoje = date.today()
             for (operacao,) in cursor.fetchall():
+                # TO lançado em dia anterior vale até hoje: quem está desligado não ganha presença automática.
+                if hasattr(self, "_wfm_turnover_herdado") and self._wfm_turnover_herdado(cursor, operacao, hoje, hoje, [int(user.id_usuario)]):
+                    continue
                 cursor.execute(
                     "INSERT INTO dbo.wfm_presencas (operacao, id_operador, data, status, observacao, lancado_por) "
                     "VALUES (?, ?, CAST(GETDATE() AS DATE), 'PRESENTE', ?, ?)",
@@ -1414,6 +1430,7 @@ class WfmEscalaRepositoryMixin:
             mapa = self._wfm_mapa_categorias(cursor, operacao)
             cursor.execute("SELECT id_operador, status FROM dbo.wfm_presencas WHERE operacao = ? AND data = ?", (operacao, data))
             fora = {int(r[0]) for r in cursor.fetchall() if wfm_presenca_status.fora_do_calculo(normalize_text(r[1]), mapa)}
+            fora |= {i for i, _d in self._wfm_turnover_herdado(cursor, operacao, data, data, escalados)}  # TO de dia anterior
             alvos = [
                 i for i in escalados
                 if i not in excecoes_set and i not in fora

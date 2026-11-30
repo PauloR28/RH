@@ -7,7 +7,7 @@ prepara e grava o SQL executado).
 from __future__ import annotations
 
 import os
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -287,3 +287,92 @@ def test_relatorio_mostra_o_nome_do_personalizado_mas_conta_pela_categoria():
     assert Rel._wfm_rel_rotulo(dado, 1, d, "FOLGA") == "Licença"  # mostra o nome cadastrado
     assert Rel._wfm_rel_rotulo(dado, 2, d, "FALTA") == "Falta"
     assert Rel._wfm_rel_rotulo(dado, 3, d, "SEM_LANCAMENTO") == "Sem lançamento"
+
+
+# ------------------------------------------------------------------ TO vale daquele dia em diante (derivado na leitura)
+def _d(dia: int) -> date:
+    return date(2026, 12, dia)
+
+
+def test_to_herda_para_os_dias_seguintes_e_nao_antes():
+    herdado = ps.dias_turnover_herdado([(1, _d(10), "TURNOVER", True)], _d(1), _d(15))
+    assert herdado == {(1, _d(n)) for n in range(11, 16)}  # o dia 10 já é TO lançado; antes do dia 10, nada
+    assert ps.dias_turnover_herdado([(1, _d(10), "TURNOVER", True)], _d(1), _d(9)) == set()
+
+
+def test_lancamento_manual_posterior_readmite_e_automatico_nao():
+    manual = ps.dias_turnover_herdado([(1, _d(10), "TURNOVER", True), (1, _d(13), "PRESENTE", True)], _d(1), _d(15))
+    assert manual == {(1, _d(11)), (1, _d(12))}
+    auto = ps.dias_turnover_herdado([(1, _d(10), "TURNOVER", True), (1, _d(12), "PRESENTE", False)], _d(1), _d(15))
+    assert auto == {(1, _d(n)) for n in range(11, 16)}  # o automático do dia 12 é substituído pelo TO
+    # novo TO depois da readmissão volta a valer; período que começa depois do TO também herda
+    de_novo = ps.dias_turnover_herdado([(1, _d(2), "TURNOVER", True), (1, _d(5), "FALTA", True), (1, _d(8), "TURNOVER", True)], _d(6), _d(10))
+    assert de_novo == {(1, _d(9)), (1, _d(10))}
+    assert ps.dias_turnover_herdado([(1, _d(2), "TURNOVER", True)], _d(20), _d(21)) == {(1, _d(20)), (1, _d(21))}
+
+
+def test_so_o_turnover_propaga():
+    # personalizado "fora do cálculo" vale só no dia (aqui ele é um lançamento manual comum e até readmite)
+    assert ps.dias_turnover_herdado([(1, _d(10), "DESLIG", True)], _d(1), _d(15)) == set()
+    assert ps.dias_turnover_herdado([(1, _d(10), "TURNOVER", True), (2, _d(12), "FALTA", True)], _d(11), _d(11)) == {(1, _d(11))}
+
+
+def _regras_to(com_to, linhas):
+    """Respostas do cursor falso para as 2 consultas da herança: quem tem TO (passo 1) e os lançamentos deles (passo 2)."""
+    return [("GROUP BY id_operador", com_to), ("AND id_operador IN", linhas)]
+
+
+def test_heranca_em_dois_passos_sem_correlacao_e_isola_a_operacao_base():
+    cur = _Cursor(_regras_to([(1, None)], [(1, _d(10), "TURNOVER", "Sup"), (1, _d(12), "PRESENTE", ps.PRESENCA_AUTOMATICA)]))
+    herdado = _Repo(cur)._wfm_turnover_herdado(cur, "OP_A::ESCALA-1", _d(1), _d(14), [1, 2])
+    assert herdado == {(1, _d(11)), (1, _d(12)), (1, _d(13)), (1, _d(14))}
+    assert len(cur.executados) == 2
+    (sql1, p1), (sql2, p2) = cur.executados
+    for sql in (sql1, sql2):
+        assert "INSERT" not in sql.upper() and "UPDATE" not in sql.upper()  # derivado: nada é gravado
+        assert sql.upper().count("SELECT") == 1  # sem subconsulta correlacionada
+    assert p1 == (_d(1), "OP_A", "OP[_]A::%", _d(14), 1, 2)  # só a operação-base e as escalas dela, só os ids pedidos
+    assert p2 == ("OP_A", "OP[_]A::%", _d(1), _d(14), 1)  # passo 2 só para quem tem TO, desde o início do período
+
+
+def test_heranca_le_desde_o_ultimo_to_anterior_ao_periodo():
+    cur = _Cursor(_regras_to([(1, _d(2)), (3, None)], [(1, _d(2), "TURNOVER", "Sup"), (3, _d(21), "TURNOVER", "Sup")]))
+    assert _Repo(cur)._wfm_turnover_herdado(cur, "OPA", _d(20), _d(22)) == {(1, _d(20)), (1, _d(21)), (1, _d(22)), (3, _d(22))}
+    assert cur.executados[1][1] == ("OPA", "OPA::%", _d(2), _d(22), 1, 3)
+
+
+def test_heranca_sem_to_para_na_primeira_consulta():
+    cur = _Cursor(_regras_to([], [(1, _d(10), "TURNOVER", "Sup")]))
+    assert _Repo(cur)._wfm_turnover_herdado(cur, "OPA", _d(1), _d(14)) == set()
+    assert len(cur.executados) == 1  # caso comum: ninguém em TO, nenhuma segunda consulta
+
+
+def test_diario_tira_o_to_herdado_mesmo_com_presenca_automatica():
+    hoje = _d(15)
+    cur = _Cursor([("FROM dbo.wfm_presencas WHERE data", [(1, "PRESENTE"), (2, "PRESENTE"), (3, "FALTA")]),
+                   *_regras_to([(2, _d(10))], [(2, _d(10), "TURNOVER", "Sup"), (2, hoje, "PRESENTE", ps.PRESENCA_AUTOMATICA)])])
+    r = _Repo(cur)._db_presenca_do_dia(cur, "OPA", hoje)
+    assert (r["lancamentos"], r["presentes"], r["faltas"], r["escalados"]) == (2, 1, 1, 2)
+
+
+def test_presenca_automatica_nao_grava_para_quem_esta_em_to_herdado():
+    from rh_api.repositories import wfm_escala
+    from rh_api.repositories.wfm_escala import WfmEscalaRepositoryMixin
+
+    wfm_escala._PRESENCA_AUTOMATICA_FEITA.clear()
+    ontem = date.today() - timedelta(days=1)
+    cur = _Cursor([("FROM dbo.wfm_escala_itens", [("OPA",)]), *_regras_to([(7, ontem)], [(7, ontem, "TURNOVER", "Sup")])])
+
+    class Repo(WfmPresencaStatusRepositoryMixin, WfmEscalaRepositoryMixin):
+        def __init__(self):
+            self.conn = _Conn(cur)
+
+        def _connect(self):
+            return self.conn
+
+        def wfm_audit(self, *a, **k):
+            pass
+
+    gravadas = Repo().wfm_presenca_automatica_login(SimpleNamespace(id_usuario=7))
+    assert gravadas == 0  # TO de ontem vale hoje: nenhuma presença automática
+    assert not any("INSERT INTO dbo.wfm_presencas" in s for s, _ in cur.executados)

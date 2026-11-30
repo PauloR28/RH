@@ -290,6 +290,10 @@ class DiarioRepositoryMixin:
                 atual = por_operador.get(int(id_operador))
                 if atual is None or ordem.get(status_op, 99) < ordem.get(atual, 99):
                     por_operador[int(id_operador)] = status_op
+            # TO lançado em dia anterior vale para hoje (derivado; nada é gravado): o operador sai da conta do dia.
+            if hasattr(self, "_wfm_turnover_herdado"):
+                for id_operador, _d in self._wfm_turnover_herdado(cursor, operacao, data, data):
+                    por_operador[id_operador] = presenca_status.TURNOVER
             status_dia = [s for s in por_operador.values() if s not in r.PRESENCA_FORA_CALCULO]
         except pyodbc.Error:  # WFM ausente no ambiente: ABS fica sem presença (não inventa número)
             status_dia = []

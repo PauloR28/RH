@@ -190,6 +190,10 @@ class WfmRelatoriosRepositoryMixin:
                     "rotulo": (catalogo.get(bruto) or {}).get("rotulo") or None,  # nome do personalizado (só exibição)
                     "observacao": normalize_text(r[3]), "lancado_por": normalize_text(r[4]),
                 }
+            # TO vale daquele dia em diante (operação-base): os dias seguintes viram TO herdado, derivado aqui (nada é gravado).
+            for chave in self._wfm_turnover_herdado(cursor, operacao, ini, fim, ids) if hasattr(self, "_wfm_turnover_herdado") else ():
+                presencas[chave] = {"status": presenca_status.TURNOVER, "status_original": presenca_status.TURNOVER, "sigla": "TO", "rotulo": None,
+                                    "observacao": "", "lancado_por": "", "herdado": True}
             # Turnover / "fora do cálculo": o dia sai de escalados, horas e totais (mesmo efeito de operador desativado).
             dias_escala = [d for d in dias_escala if (presencas.get((d["id_operador"], d["data"])) or {}).get("status") not in presenca_status.FORA_CALCULO_CANONICO]
             cursor.execute(
