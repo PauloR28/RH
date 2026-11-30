@@ -1,5 +1,5 @@
 import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { useVisaoEquipes } from './escala-ui.js?v=20261130-presenca';
+import { useVisaoEquipes } from './escala-ui.js?v=20261130-presenca2';
 import { lerEscalaWfm } from '../../../services/api/wfm.js?v=20261130-presenca';
 import { Esqueleto, Estado, Ic, Navegar, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 

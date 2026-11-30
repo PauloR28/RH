@@ -6,18 +6,18 @@ import { usePendenciasAprovacao, usePendenciasPresenca } from './pendencias.js?v
 import { useToast } from '../../../shared/hooks/use-toast.js?v=20261126-senha';
 import { definirSelos } from '../../../ui/components/selos-subbarra.js?v=20261126-senha';
 import { Segmento } from '../../../ui/components/ds.js?v=20261126-senha';
-import { SeletorPeriodo, mesAtual, useContextoWfm } from './comum.js?v=20261130-presenca';
-import { TelaEscala } from './escala.js?v=20261130-presenca';
-import { TelaPresenca } from './presenca.js?v=20261130-presenca';
-import { TelaCadastros } from './cadastros.js?v=20261130-presenca';
-import { TelaEscalaPausas } from './pausas.js?v=20261130-presenca';
-import { TelaEscalaTabela } from './tabela.js?v=20261130-presenca';
-import { TelaMinhaEscala } from './minha.js?v=20261130-presenca';
-import { ListaEscalas } from './escalas.js?v=20261130-presenca';
+import { SeletorPeriodo, mesAtual, useContextoWfm } from './comum.js?v=20261130-presenca2';
+import { TelaEscala } from './escala.js?v=20261130-presenca2';
+import { TelaPresenca } from './presenca.js?v=20261130-presenca2';
+import { TelaCadastros } from './cadastros.js?v=20261130-presenca2';
+import { TelaEscalaPausas } from './pausas.js?v=20261130-presenca2';
+import { TelaEscalaTabela } from './tabela.js?v=20261130-presenca2';
+import { TelaMinhaEscala } from './minha.js?v=20261130-presenca2';
+import { ListaEscalas } from './escalas.js?v=20261130-presenca2';
 import { ModalConfigEscala } from './configuracao.js?v=20261130-presenca';
-import { TelaTrocas } from './trocas.js?v=20261130-presenca';
-import { TelaRelatorios } from './relatorios.js?v=20261130-presenca';
-import { TelaPainelDia } from './painel-dia.js?v=20261130-presenca';
+import { TelaTrocas } from './trocas.js?v=20261130-presenca2';
+import { TelaRelatorios } from './relatorios.js?v=20261130-presenca2';
+import { TelaPainelDia } from './painel-dia.js?v=20261130-presenca2';
 
 // WFM — Turnos e Plantões. Um módulo de telas, cada uma com sua rota (screen-wfm*).
 // Toda restrição (operação, equipe, perfil, conflito de interesse) é aplicada no backend;

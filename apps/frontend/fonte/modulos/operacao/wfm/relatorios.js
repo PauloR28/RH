@@ -3,8 +3,8 @@ import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-c
 import { IconeSvg } from '../../../ui/icone.js?v=20261126-senha';
 import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261126-senha';
 import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261126-senha';
-import { Icone } from './escala-ui.js?v=20261130-presenca';
-import { horasDec } from './comum.js?v=20261130-presenca';
+import { Icone } from './escala-ui.js?v=20261130-presenca2';
+import { horasDec } from './comum.js?v=20261130-presenca2';
 import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261130-presenca';
 import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261126-senha';
 import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261126-senha';

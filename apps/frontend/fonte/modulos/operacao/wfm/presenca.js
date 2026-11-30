@@ -8,7 +8,7 @@ import {
   pendenciasPresencaWfm,
   registrarAtestadoWfm,
 } from '../../../services/api/wfm.js?v=20261130-presenca';
-import { useStatusPresenca } from './comum.js?v=20261130-presenca';
+import { useStatusPresenca } from './comum.js?v=20261130-presenca2';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261126-senha';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 

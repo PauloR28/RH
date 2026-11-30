@@ -1,7 +1,7 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { EmptyState, LoadingState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261126-senha';
 import { AvatarUsuario } from '../../ui/components/layout.js?v=20261126-senha';
-import { TelaInicioOperacao } from './inicio-operacao.js?v=20261130-presenca';
+import { TelaInicioOperacao } from './inicio-operacao.js?v=20261130-presenca2';
 import { TelaInicioOperador } from './inicio-operador.js?v=20261130-presenca';
 import { useAtalhosOcultos } from '../../shared/tela-inicial.js?v=20261126-senha';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';

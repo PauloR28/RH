@@ -23,9 +23,9 @@ import {
   salvarStatusPresencaWfm,
   excluirStatusPresencaWfm,
 } from '../../../services/api/wfm.js?v=20261130-presenca';
-import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261130-presenca';
-import { semAcento } from './escala-ui.js?v=20261130-presenca';
-import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261130-presenca';
+import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261130-presenca2';
+import { semAcento } from './escala-ui.js?v=20261130-presenca2';
+import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261130-presenca2';
 import { TabelaHistorico } from './historico.js?v=20261130-presenca';
 import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 

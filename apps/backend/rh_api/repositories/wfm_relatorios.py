@@ -187,6 +187,7 @@ class WfmRelatoriosRepositoryMixin:
                 presencas[(int(r[0]), r[1])] = {
                     "status": presenca_status.canonico(bruto, mapa), "status_original": bruto,
                     "sigla": presenca_status.SIGLA_SISTEMA.get(bruto) or (catalogo.get(bruto) or {}).get("sigla") or bruto[:4],
+                    "rotulo": (catalogo.get(bruto) or {}).get("rotulo") or None,  # nome do personalizado (só exibição)
                     "observacao": normalize_text(r[3]), "lancado_por": normalize_text(r[4]),
                 }
             # Turnover / "fora do cálculo": o dia sai de escalados, horas e totais (mesmo efeito de operador desativado).
@@ -299,6 +300,12 @@ class WfmRelatoriosRepositoryMixin:
     # ------------------------------------------------------------------
     # Montagem de cada relatório
     # ------------------------------------------------------------------
+    @staticmethod
+    def _wfm_rel_rotulo(dado: dict, id_operador: int, d: date, situacao: str) -> str:
+        """Texto da presença: o nome cadastrado do status personalizado (V078) ou o rótulo do de sistema. As contas usam `situacao`."""
+        p = dado["presencas"].get((id_operador, d)) or {}
+        return p.get("rotulo") or ROTULO_STATUS[situacao]
+
     @staticmethod
     def _wfm_rel_status(dado: dict, id_operador: int, d: date) -> str:
         p = dado["presencas"].get((id_operador, d))
@@ -527,7 +534,7 @@ class WfmRelatoriosRepositoryMixin:
                 "data": _br(d["data"]), "dia": SEMANA[d["data"].weekday()], "operador": dado["nomes"][d["id_operador"]], "equipe": equipes.get(d["id_operador"], ""),
                 "escala": d["codigo"], "horario": f"{d['entrada']}–{d['saida']}",
                 "pausas": _pausas_horarios(dado.get("pausas", {}).get((d["id_operador"], d["data"]), [])),
-                "presenca": ROTULO_STATUS[self._wfm_rel_status(dado, d["id_operador"], d["data"])], "status_troca": "Sim" if troca else "Não",
+                "presenca": self._wfm_rel_rotulo(dado, d["id_operador"], d["data"], self._wfm_rel_status(dado, d["id_operador"], d["data"])), "status_troca": "Sim" if troca else "Não",
                 "com_quem": troca[0] if troca else "—", "dia_troca": _br(troca[1]) if troca else "—",
             })
         colunas = [_col("data", "Data"), _col("dia", "Dia"), _col("operador", "Operador"), _col("equipe", "Equipe"), _col("escala", "Escala"), _col("horario", "Horário"),
@@ -544,20 +551,22 @@ class WfmRelatoriosRepositoryMixin:
 
     def _wfm_rel_presencas(self, dado: dict) -> tuple[list[dict], list[dict], list[dict], list[str]]:
         linhas = []
+        situacoes: list[str] = []  # código (canônico) de cada linha: as contas do resumo vão por ele, não pelo texto exibido
         for d in sorted(dado["dias_escala"], key=lambda x: (x["data"], dado["nomes"][x["id_operador"]])):
             if not d["trabalha"]:
                 continue
             situacao = self._wfm_rel_status(dado, d["id_operador"], d["data"])
+            situacoes.append(situacao)
             p = dado["presencas"].get((d["id_operador"], d["data"])) or {}
             linhas.append({
                 "data": _br(d["data"]), "operador": dado["nomes"][d["id_operador"]], "turno": d["codigo"], "horario": f"{d['entrada']}–{d['saida']}", "horas_escaladas": _horas(d["minutos"]),
-                "pausas": _pausas_horarios(dado.get("pausas", {}).get((d["id_operador"], d["data"]), [])), "status": ROTULO_STATUS[situacao], "horas_trabalhadas": _horas(d["minutos"]) if situacao == "PRESENTE" else 0,
+                "pausas": _pausas_horarios(dado.get("pausas", {}).get((d["id_operador"], d["data"]), [])), "status": self._wfm_rel_rotulo(dado, d["id_operador"], d["data"], situacao), "horas_trabalhadas": _horas(d["minutos"]) if situacao == "PRESENTE" else 0,
                 "horas_extras": _horas(dado["extras"].get((d["id_operador"], d["data"]), 0)), "observacao": p.get("observacao", ""), "lancado_por": p.get("lancado_por", ""),
             })
         colunas = [_col("data", "Data"), _col("operador", "Operador"), _col("turno", "Turno"), _col("horario", "Horário"), _col("horas_escaladas", "Horas escaladas", "horas"),
                    _col("pausas", "Pausas"), _col("status", "Presença", "estado"), _col("horas_trabalhadas", "Horas trabalhadas", "horas"), _col("horas_extras", "Horas extras", "horas"),
                    _col("observacao", "Observação"), _col("lancado_por", "Lançado por")]
-        cont = lambda s: sum(1 for l in linhas if l["status"] == ROTULO_STATUS[s])  # noqa: E731
+        cont = lambda s: situacoes.count(s)  # noqa: E731
         resumo = [{"rotulo": "Dias de trabalho", "valor": len(linhas)}, {"rotulo": "Presenças", "valor": cont("PRESENTE")},
                   {"rotulo": "Faltas", "valor": cont("FALTA") + cont("FALTA_JUSTIFICADA")}, {"rotulo": "Atestados", "valor": cont("ATESTADO")},
                   {"rotulo": "Outras ausências", "valor": sum(cont(s) for s in (*OUTRAS_AUSENCIAS, *AFASTAMENTOS))}, {"rotulo": "Sem lançamento", "valor": cont("SEM_LANCAMENTO")}]

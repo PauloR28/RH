@@ -1,6 +1,6 @@
 import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
 import { aprovarEscalaWfm, criarEscalaWfm, declinarEscalaWfm, duplicarEscalaMesWfm, gestaoEscalasWfm, publicarEscalaWfm } from '../../../services/api/wfm.js?v=20261130-presenca';
-import { dataHora, falhaAo } from './comum.js?v=20261130-presenca';
+import { dataHora, falhaAo } from './comum.js?v=20261130-presenca2';
 import { CabPagina, Campo, Esqueleto, Estado, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 
 // Tela inicial da aba Escalas: a lista de escalas do mês (redesign Fase 15, amostra "Escalas" da Fase 12).

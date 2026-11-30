@@ -275,3 +275,15 @@ def test_diario_abs_do_dia_tira_to_e_usa_categoria_do_personalizado():
     assert r["lancamentos"] == 4  # TO e o "fora do cálculo" personalizado não contam nem como lançamento
     assert (r["presentes"], r["faltas"], r["folgas"], r["ferias"], r["escalados"]) == (1, 1, 1, 1, 2)
     assert r["abs"] == 50.0
+
+
+def test_relatorio_mostra_o_nome_do_personalizado_mas_conta_pela_categoria():
+    from rh_api.repositories.wfm_relatorios import WfmRelatoriosRepositoryMixin as Rel
+
+    d = date(2026, 11, 30)
+    dado = {"presencas": {(1, d): {"status": "FOLGA", "status_original": "LIC", "rotulo": "Licença"},
+                          (2, d): {"status": "FALTA", "status_original": "FALTA", "rotulo": None}}}
+    assert Rel._wfm_rel_status(dado, 1, d) == "FOLGA"  # conta pela categoria
+    assert Rel._wfm_rel_rotulo(dado, 1, d, "FOLGA") == "Licença"  # mostra o nome cadastrado
+    assert Rel._wfm_rel_rotulo(dado, 2, d, "FALTA") == "Falta"
+    assert Rel._wfm_rel_rotulo(dado, 3, d, "SEM_LANCAMENTO") == "Sem lançamento"

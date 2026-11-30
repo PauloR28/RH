@@ -102,6 +102,12 @@ export function useStatusPresenca(operacao) {
     }
     return () => { ativo = false; };
   }, [operacao]);
+  return catalogoPresenca(itens);
+}
+
+// Mesmas consultas do hook, a partir de uma lista já carregada (ex.: o Painel do dia lê a lista junto com o dia).
+export function catalogoPresenca(lista) {
+  const itens = Array.isArray(lista) && lista.length ? lista : STATUS_PADRAO;
   const porCodigo = Object.fromEntries(itens.map((s) => [s.codigo, s]));
   return {
     // Para lançar: só os ativos (um personalizado desativado continua aparecendo nos dias já lançados).

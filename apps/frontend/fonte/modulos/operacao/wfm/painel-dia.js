@@ -5,9 +5,10 @@ import {
   lerLoginsDiaWfm,
   lerPausasDiaWfm,
   listarPresencasWfm,
+  listarStatusPresencaWfm,
   listarTrocasWfm,
 } from '../../../services/api/wfm.js?v=20261130-presenca';
-import { ROTULO_STATUS_PRESENCA, SIGLA_PRESENCA, rotuloPresenca, siglaPresenca } from './comum.js?v=20261130-presenca';
+import { catalogoPresenca } from './comum.js?v=20261130-presenca2';
 import { Esqueleto, Estado, Ic, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 import { pedirFocoPessoa, tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 import { FaixaDiarioPainel } from '../diario/ligacoes.js?v=20261126-senha';
@@ -41,21 +42,24 @@ export function EixoHoras() {
 }
 export const faixa = (ini, fim) => ({ left: `${pctEixo(ini).toFixed(2)}%`, width: `calc(${pctEixo(fim).toFixed(2)}% - ${pctEixo(ini).toFixed(2)}%)` });
 
-// Presença que tira a pessoa do turno (não conta como "não logou" nem "sem presença").
+// Presença que tira a pessoa do turno (não conta como "não logou" nem "sem presença"). Além destes, toda presença da
+// categoria Ausência planejada (INSS e personalizados) ou Justificada também afasta. "Fora do cálculo" (TO e personalizados)
+// tira a pessoa do painel do dia, como operador desativado (V078).
 const AFASTAMENTO = new Set(['ATESTADO', 'FERIAS', 'FOLGA', 'DAY_OFF', 'FOLGA_COMP_BH', 'SERVICO_EXTERNO', 'FALTA_JUSTIFICADA']);
+const CATEGORIAS_AFASTAMENTO = new Set(['AUSENCIA_PLANEJADA', 'JUSTIFICADA']);
 const TOM_SIGLA = { PRESENTE: 'sucesso', FALTA: 'perigo', FALTA_JUSTIFICADA: 'atencao', ATESTADO: 'informacao', SERVICO_EXTERNO: 'informacao' };
-const ORDEM_SIGLAS = ['PRESENTE', 'FALTA', 'FALTA_JUSTIFICADA', 'ATESTADO', 'SERVICO_EXTERNO', 'DAY_OFF', 'FOLGA', 'FOLGA_COMP_BH', 'FERIAS'];
 const ATRASO_TOLERANCIA = 5; // minutos depois da entrada prevista
 
 // Lê o dia de uma escala. `todasEquipes`: Supervisor consulta as outras equipes (somente leitura no servidor).
 export async function carregarDia(operacao, dia, todasEquipes) {
   const anoMes = dia.slice(0, 7);
-  const [escala, presencas, pausas, trocas, logins] = await Promise.all([
+  const [escala, presencas, pausas, trocas, logins, status] = await Promise.all([
     lerEscalaWfm(operacao, anoMes, false, todasEquipes),
     listarPresencasWfm(operacao, anoMes, todasEquipes).catch(() => ({ itens: [] })),
     lerPausasDiaWfm(operacao, dia, todasEquipes).catch(() => null),
     listarTrocasWfm(operacao, 'APROVADA').catch(() => ({ itens: [] })),
     lerLoginsDiaWfm(operacao, dia, todasEquipes).catch(() => null),
+    listarStatusPresencaWfm(operacao).catch(() => null), // sistema + personalizados da operação; sem resposta, os fixos
   ]);
   return {
     escala,
@@ -63,6 +67,7 @@ export async function carregarDia(operacao, dia, todasEquipes) {
     pausas: Object.fromEntries((pausas?.operadores || []).map((o) => [o.id_operador, o])),
     trocas: (trocas.itens || []).filter((t) => t.estado === 'APROVADA' && (t.data_a === dia || t.data_b === dia)),
     logins: logins ? Object.fromEntries((logins.itens || []).map((l) => [l.id_operador, l])) : null,
+    status: status?.itens || null,
   };
 }
 
@@ -80,6 +85,7 @@ export function montarLinhas(bruto, dia, agora, presencas = bruto.presencas) {
   const turnos = Object.fromEntries((escala.turnos || []).map((t) => [t.id_turno, t]));
   const itens = Object.fromEntries((escala.itens || []).filter((i) => i.data === dia).map((i) => [i.id_operador, i]));
   const comLogin = Boolean(logins);
+  const cat = catalogoPresenca(bruto.status);
   return (escala.operadores || []).flatMap((o) => {
     const item = itens[o.id_usuario];
     const turno = turnos[item?.id_turno];
@@ -90,7 +96,8 @@ export function montarLinhas(bruto, dia, agora, presencas = bruto.presencas) {
     let fim = paraMin(saida);
     if (fim <= ini) fim += 1440;
     const presenca = presencas[o.id_usuario] || '';
-    const afastado = AFASTAMENTO.has(presenca);
+    if (cat.foraDoCalculo(presenca)) return []; // TO / fora do cálculo: sai das linhas, dos escalados e dos esperados
+    const afastado = AFASTAMENTO.has(presenca) || CATEGORIAS_AFASTAMENTO.has(cat.categoria(presenca));
     const comecou = agora >= ini;
     const acabou = agora >= fim;
     const login = comLogin ? logins[o.id_usuario] || null : null;
@@ -108,7 +115,7 @@ export function montarLinhas(bruto, dia, agora, presencas = bruto.presencas) {
     const outro = troca ? (troca.id_solicitante === o.id_usuario ? troca.alvo : troca.solicitante) : '';
     return [{
       id: o.id_usuario, nome: o.nome, equipe: o.equipe || '', idEquipe: o.id_equipe, minha: o.minha_equipe !== false,
-      turno, idTurno: turno.id_turno, entrada, saida, ini, fim, presenca, afastado, comecou, acabou,
+      turno, idTurno: turno.id_turno, entrada, saida, ini, fim, presenca, rotuloPresenca: cat.rotulo(presenca), afastado, comecou, acabou,
       login, loginMin, logado, atraso, naoLogou, pausas: listaPausas, proxima,
       troca: troca ? { id: troca.id_troca, texto: `Troca c/ ${outro}`, outro } : null,
     }];
@@ -168,7 +175,7 @@ const passa = (l, f) => {
 };
 
 function SeloAgora({ l, comLogin }) {
-  if (l.afastado) return html`<${Selo} tom="neutro">${rotuloPresenca(l.presenca)}<//>`;
+  if (l.afastado) return html`<${Selo} tom="neutro">${l.rotuloPresenca}<//>`;
   if (!l.comecou) return html`<${Selo} tom="neutro" icone="clock">Entra ${l.entrada}<//>`;
   if (comLogin && l.logado) return l.acabou ? html`<${Selo} tom="neutro" icone="check">Turno encerrado<//>` : html`<${Selo} tom="sucesso" icone="check-circle">Logado<//>`;
   if (comLogin) return html`<${Selo} tom="perigo" icone="warning-octagon">Não logou<//>`;
@@ -275,6 +282,7 @@ export function TelaPainelDia({ controlador, contexto, operacao, showToast, aoTr
   const agora = agoraNoDia(dia, agoraRef);
   const comLogin = Boolean(bruto?.logins);
   const linhas = useMemo(() => (bruto ? montarLinhas(bruto, dia, agora, presencas) : []), [bruto, dia, agora, presencas]);
+  const cat = useMemo(() => catalogoPresenca(bruto?.status), [bruto?.status]);
   const equipes = useMemo(() => [...new Set(linhas.map((l) => l.equipe).filter(Boolean))].sort(), [linhas]);
   const turnosDoDia = useMemo(() => agruparPorTurno(linhas).map((g) => [String(g.id), g.nome]), [linhas]);
   const termo = busca.trim().toLowerCase();
@@ -292,7 +300,7 @@ export function TelaPainelDia({ controlador, contexto, operacao, showToast, aoTr
     const caixa = mainRef.current.getBoundingClientRect();
     const r = ancora.getBoundingClientRect();
     // Presença: o menu cola pela direita do botão (a coluna fica na borda). Abre para cima quando não cabe embaixo.
-    const altura = tipo === 'sigla' ? 368 : 216;
+    const altura = tipo === 'sigla' ? Math.max(368, 37 * (cat.lancaveis.length + 1)) : 216; // + personalizados da operação
     const acima = r.bottom + altura + 8 > window.innerHeight && r.top - altura - 8 > 0;
     const top = acima ? r.top - caixa.top - altura - 4 : r.bottom - caixa.top + 4;
     setMenu(tipo === 'sigla'
@@ -313,7 +321,7 @@ export function TelaPainelDia({ controlador, contexto, operacao, showToast, aoTr
     if (!status || status === anterior) return;
     gravarPendente();
     setPresencas((p) => ({ ...p, [l.id]: status }));
-    const texto = `${siglaPresenca(status)} lançado para ${l.nome}.`;
+    const texto = `${cat.sigla(status)} lançado para ${l.nome}.`;
     if (anterior) {
       salvar(l, status).then((ok) => { if (!ok) setPresencas((p) => ({ ...p, [l.id]: anterior })); });
       setAviso({ id: Date.now(), texto, desfazer: () => { setPresencas((p) => ({ ...p, [l.id]: anterior })); salvar(l, anterior); } });
@@ -362,8 +370,8 @@ export function TelaPainelDia({ controlador, contexto, operacao, showToast, aoTr
     const titulo = pode ? null : 'Só o supervisor da equipe lança a presença';
     if (l.presenca) {
       return html`<button type="button" class=${`c-pd-sigla c-sigla c-selo--${TOM_SIGLA[l.presenca] || 'neutro'}`} aria-haspopup="menu" aria-expanded=${exp}
-        aria-label=${`Presença: ${siglaPresenca(l.presenca)}${pode ? '. Mudar' : ''}`} title=${titulo || rotuloPresenca(l.presenca)} disabled=${!pode || null}
-        onClick=${(ev) => abrirMenu('sigla', l.id, ev)}>${siglaPresenca(l.presenca)}</button>`;
+        aria-label=${`Presença: ${cat.sigla(l.presenca)}${pode ? '. Mudar' : ''}`} title=${titulo || cat.rotulo(l.presenca)} disabled=${!pode || null}
+        onClick=${(ev) => abrirMenu('sigla', l.id, ev)}>${cat.sigla(l.presenca)}</button>`;
     }
     if (l.comecou && !l.afastado) {
       return html`<button type="button" class="c-pd-sigla c-pd-sigla--pendente" aria-haspopup="menu" aria-expanded=${exp} aria-label="Lançar presença" title=${titulo}
@@ -493,8 +501,8 @@ export function TelaPainelDia({ controlador, contexto, operacao, showToast, aoTr
       <button type="button" role="menuitem" class="c-menu-item" disabled=${!pode('screen-wfm-trocas') || null} onClick=${() => irPara('screen-wfm-trocas', 'trocas', menuAtual)}><${Ic} nome="arrows-left-right" />Ver trocas</button>
     <//>` : null}
     ${menu && menuAtual && menu.tipo === 'sigla' ? html`<${MenuSolto} menu=${menu} fechar=${fecharMenu} classe="c-pd-menu--siglas" rotulo=${`Presença de ${menuAtual.nome}`}>
-      ${ORDEM_SIGLAS.map((k) => html`<button key=${k} type="button" role="menuitem" class="c-menu-item" aria-current=${menuAtual.presenca === k ? 'true' : null}
-        onClick=${() => lancar({ ...menuAtual, ancoraFoco: menu.ancora }, k)}><span class=${`c-sigla c-selo--${TOM_SIGLA[k] || 'neutro'}`}>${SIGLA_PRESENCA[k]}</span>${ROTULO_STATUS_PRESENCA[k]}</button>`)}
+      ${cat.lancaveis.map(({ codigo: k, sigla, rotulo }) => html`<button key=${k} type="button" role="menuitem" class="c-menu-item" aria-current=${menuAtual.presenca === k ? 'true' : null}
+        onClick=${() => lancar({ ...menuAtual, ancoraFoco: menu.ancora }, k)}><span class=${`c-sigla c-selo--${TOM_SIGLA[k] || 'neutro'}`}>${sigla}</span>${rotulo}</button>`)}
       <button type="button" role="menuitem" class="c-menu-item" disabled title="O Conecta ainda não permite apagar um lançamento de presença"><span class="c-sigla c-selo--neutro">—</span>Sem lançamento</button>
     <//>` : null}
     ${aviso ? html`<div class="c-aviso c-pd-aviso" role="status" key=${aviso.id}>

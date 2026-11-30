@@ -11,11 +11,11 @@ import {
   removerOperadorEquipe,
 } from '../../../services/api/equipes.js?v=20261126-senha';
 import { TelaMural } from '../../../features/mural/index.js?v=20261126-senha';
-import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261130-presenca';
-import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261130-presenca';
-import { TelaPresenca } from '../wfm/presenca.js?v=20261130-presenca';
-import { TelaCadastros } from '../wfm/cadastros.js?v=20261130-presenca';
-import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261130-presenca';
+import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261130-presenca2';
+import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261130-presenca2';
+import { TelaPresenca } from '../wfm/presenca.js?v=20261130-presenca2';
+import { TelaCadastros } from '../wfm/cadastros.js?v=20261130-presenca2';
+import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261130-presenca2';
 import { Campo, Esqueleto, Estado, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 import { tomarFocoPessoa } from '../wfm/foco-pessoa.js?v=20261126-senha';
 
