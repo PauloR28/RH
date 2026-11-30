@@ -15,7 +15,7 @@ import {
   salvarModulosOperacao,
 } from '../../services/api/monitoria.js?v=20261126-senha';
 import { SelectMultiplo } from '../monitoria/comum.js?v=20261126-senha';
-import { CartaoLista } from './monitoria-config.js?v=20261126-senha';
+import { CartaoLista } from './monitoria-config.js?v=20261130-presenca';
 
 // Aba "Configurar ambiente" da operação (Configurações > Operações): quem trabalha nela
 // (supervisores, Qualidade), se ela tem Qualidade, turnos/equipes e as intranets (ambientes

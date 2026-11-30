@@ -21,6 +21,7 @@ from fastapi import HTTPException, status
 
 from ..rbac import ACCESS_DENIED_MESSAGE
 from ..services import diario_regras as r
+from ..services import wfm_presenca_status as presenca_status
 from ..services.helpers import normalize_text, rows_to_dicts
 from ..services.wfm_historico import FUSO_BRASIL
 from .diario_schema import SQL_LISTA_PADRAO, ensure_diario_schema, listas_padrao_params
@@ -279,13 +280,17 @@ class DiarioRepositoryMixin:
                 "SELECT id_operador, status FROM dbo.wfm_presencas WHERE data = ? AND (operacao = ? OR operacao LIKE ?)",
                 (data, operacao, f"{operacao}::%"),
             )
+            linhas = cursor.fetchall()
+            # Status personalizados da operação (V078) entram pela categoria; TO e "fora do cálculo" não contam (nem em lançamentos).
+            mapa = self._wfm_mapa_categorias(cursor, operacao) if hasattr(self, "_wfm_mapa_categorias") else {}
             ordem = {s: i for i, s in enumerate((*r.PRESENCA_PRESENTE, *r.PRESENCA_JUSTIFICADA, *r.PRESENCA_FALTA))}
             por_operador: dict[int, str] = {}
-            for id_operador, status_op in cursor.fetchall():
+            for id_operador, status_bruto in linhas:
+                status_op = presenca_status.canonico(str(status_bruto or ""), mapa)
                 atual = por_operador.get(int(id_operador))
                 if atual is None or ordem.get(status_op, 99) < ordem.get(atual, 99):
                     por_operador[int(id_operador)] = status_op
-            status_dia = list(por_operador.values())
+            status_dia = [s for s in por_operador.values() if s not in r.PRESENCA_FORA_CALCULO]
         except pyodbc.Error:  # WFM ausente no ambiente: ABS fica sem presença (não inventa número)
             status_dia = []
         return {**r.abs_da_presenca(status_dia), "lancamentos": len(status_dia)}

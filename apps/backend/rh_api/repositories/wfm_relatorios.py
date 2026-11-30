@@ -25,6 +25,7 @@ from fastapi import HTTPException, status
 
 from ..alcance import EQUIPE, alcance
 from ..services import monitoria_indicadores as mi
+from ..services import wfm_presenca_status as presenca_status
 from ..services import wfm_scope
 from ..services.helpers import normalize_text
 from ..services.monitoria_export import gerar_csv, gerar_xlsx
@@ -35,9 +36,13 @@ MAX_DIAS = 366
 TIPOS = ("resumo", "escalas", "escalados", "presencas", "trocas", "aprovacoes")  # relatórios em tabela (exportáveis)
 SEMANA = ("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
 ROTULO_STATUS = {"PRESENTE": "Presente", "FALTA": "Falta", "FALTA_JUSTIFICADA": "Falta justificada", "ATESTADO": "Atestado", "SERVICO_EXTERNO": "Serviço Externo", "DAY_OFF": "Day Off",
-                  "FOLGA_COMP_BH": "Folga Compensação (BH)", "FOLGA": "Folga", "FERIAS": "Férias", "SEM_LANCAMENTO": "Sem lançamento"}
+                  "FOLGA_COMP_BH": "Folga Compensação (BH)", "FOLGA": "Folga", "FERIAS": "Férias", "SEM_LANCAMENTO": "Sem lançamento",
+                  "AFASTAMENTO_INSS": "Afastamento INSS", "TURNOVER": "Turnover"}
 # Ausências previstas/autorizadas: aparecem à parte, sem entrar em faltas nem em absenteísmo.
 OUTRAS_AUSENCIAS = ("SERVICO_EXTERNO", "DAY_OFF", "FOLGA_COMP_BH", "FOLGA", "FERIAS")
+# V078: afastamento (INSS) também é ausência planejada (entra em "outras", como férias). O Turnover (TO) nem chega às contas:
+# `_wfm_rel_coletar` tira o dia de `dias_escala`, como se o operador estivesse desativado naquele dia.
+AFASTAMENTOS = ("AFASTAMENTO_INSS",)
 ROTULO_TROCA = {
     "AGUARDANDO_B": "Aguardando o colega", "AGUARDANDO_APROVACAO": "Aguardando aprovação", "APROVADA": "Aprovada", "REPROVADA": "Reprovada",
     "RECUSADA": "Recusada pelo colega", "CANCELADA": "Cancelada", "EXPIRADA": "Expirada", "INVALIDADA": "Invalidada", "BLOQUEADA": "Bloqueada", "DESFEITA": "Desfeita",
@@ -173,8 +178,19 @@ class WfmRelatoriosRepositoryMixin:
                 f"SELECT id_operador, data, status, observacao, lancado_por FROM dbo.wfm_presencas WHERE operacao = ? AND data BETWEEN ? AND ? AND id_operador IN ({marc})",
                 (operacao, ini, fim, *ids),
             )
+            # Status personalizado da operação (V078) entra nas contas pela categoria (vira o código de sistema dela); o código
+            # gravado, a sigla e o nome continuam disponíveis para exibição. Nada no banco muda.
+            catalogo = self._wfm_catalogo_personalizado(cursor, operacao) if hasattr(self, "_wfm_catalogo_personalizado") else {}
+            mapa = {c: v["categoria"] for c, v in catalogo.items()}
             for r in cursor.fetchall():
-                presencas[(int(r[0]), r[1])] = {"status": normalize_text(r[2]), "observacao": normalize_text(r[3]), "lancado_por": normalize_text(r[4])}
+                bruto = normalize_text(r[2]).upper()
+                presencas[(int(r[0]), r[1])] = {
+                    "status": presenca_status.canonico(bruto, mapa), "status_original": bruto,
+                    "sigla": presenca_status.SIGLA_SISTEMA.get(bruto) or (catalogo.get(bruto) or {}).get("sigla") or bruto[:4],
+                    "observacao": normalize_text(r[3]), "lancado_por": normalize_text(r[4]),
+                }
+            # Turnover / "fora do cálculo": o dia sai de escalados, horas e totais (mesmo efeito de operador desativado).
+            dias_escala = [d for d in dias_escala if (presencas.get((d["id_operador"], d["data"])) or {}).get("status") not in presenca_status.FORA_CALCULO_CANONICO]
             cursor.execute(
                 f"SELECT id_operador, data, minutos FROM dbo.wfm_horas_extras WHERE operacao = ? AND data BETWEEN ? AND ? AND id_operador IN ({marc})",
                 (operacao, ini, fim, *ids),
@@ -309,7 +325,7 @@ class WfmRelatoriosRepositoryMixin:
                 linha["justificadas"] += 1
             elif situacao == "ATESTADO":
                 linha["atestados"] += 1
-            elif situacao in OUTRAS_AUSENCIAS:
+            elif situacao in OUTRAS_AUSENCIAS or situacao in AFASTAMENTOS:
                 linha["outras"] += 1
             else:
                 linha["sem_lancamento"] += 1
@@ -544,7 +560,7 @@ class WfmRelatoriosRepositoryMixin:
         cont = lambda s: sum(1 for l in linhas if l["status"] == ROTULO_STATUS[s])  # noqa: E731
         resumo = [{"rotulo": "Dias de trabalho", "valor": len(linhas)}, {"rotulo": "Presenças", "valor": cont("PRESENTE")},
                   {"rotulo": "Faltas", "valor": cont("FALTA") + cont("FALTA_JUSTIFICADA")}, {"rotulo": "Atestados", "valor": cont("ATESTADO")},
-                  {"rotulo": "Outras ausências", "valor": sum(cont(s) for s in OUTRAS_AUSENCIAS)}, {"rotulo": "Sem lançamento", "valor": cont("SEM_LANCAMENTO")}]
+                  {"rotulo": "Outras ausências", "valor": sum(cont(s) for s in (*OUTRAS_AUSENCIAS, *AFASTAMENTOS))}, {"rotulo": "Sem lançamento", "valor": cont("SEM_LANCAMENTO")}]
         calculo = [*CALCULO_COMUM, "Só aparecem dias de trabalho (folga e DSR ficam de fora). Sem presença lançada = \"Sem lançamento\".",
                    "Pausas = horários previstos na escala de pausas do dia (o Conecta não registra a hora em que a pausa foi de fato tirada)."]
         return colunas, linhas, resumo, calculo

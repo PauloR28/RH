@@ -6,4 +6,4 @@ export {
   TelaHistorico,
   TelaInicio,
   TelaLogin,
-} from './gestao/index.js?v=20261126-senha';
+} from './gestao/index.js?v=20261130-presenca';

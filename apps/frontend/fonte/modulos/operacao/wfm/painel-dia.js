@@ -6,8 +6,8 @@ import {
   lerPausasDiaWfm,
   listarPresencasWfm,
   listarTrocasWfm,
-} from '../../../services/api/wfm.js?v=20261126-senha';
-import { ROTULO_STATUS_PRESENCA, SIGLA_PRESENCA, rotuloPresenca, siglaPresenca } from './comum.js?v=20261126-senha';
+} from '../../../services/api/wfm.js?v=20261130-presenca';
+import { ROTULO_STATUS_PRESENCA, SIGLA_PRESENCA, rotuloPresenca, siglaPresenca } from './comum.js?v=20261130-presenca';
 import { Esqueleto, Estado, Ic, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 import { pedirFocoPessoa, tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 import { FaixaDiarioPainel } from '../diario/ligacoes.js?v=20261126-senha';

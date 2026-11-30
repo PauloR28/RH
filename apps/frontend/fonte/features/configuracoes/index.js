@@ -53,13 +53,13 @@ import {
   PERFIS_MONITORIA,
   VINCULOS_INICIAIS,
   validarVinculosMonitoria,
-} from './monitoria-config.js?v=20261126-senha';
-import { vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261126-senha';
+} from './monitoria-config.js?v=20261130-presenca';
+import { vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261130-presenca';
 import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261126-senha';
 import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261126-senha';
 import { SelectMultiplo } from '../monitoria/comum.js?v=20261126-senha';
 import { Campo, Estado, Faixa, Ic, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261126-senha';
+import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261130-presenca';
 import { obterEstadoModulos } from '../../modulos/estado.js?v=20261126-senha';
 import { CentralAcessos } from './central-acessos.js?v=20261126-senha';
 import { AbaEquipesAdmin } from './equipes-admin.js?v=20261126-senha';

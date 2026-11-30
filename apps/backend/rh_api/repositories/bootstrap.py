@@ -48,6 +48,7 @@ from .wfm_schema import ensure_wfm_schema
 from .wfm_schema_v061 import ensure_wfm_v061
 from .wfm_schema_v064 import ensure_wfm_v064
 from .wfm_schema_v066 import ensure_wfm_v066
+from .wfm_schema_v078 import ensure_wfm_v078
 
 logger = logging.getLogger(__name__)
 _SCHEMA_BOOTSTRAP_LOCK = threading.Lock()
@@ -3766,6 +3767,7 @@ def bootstrap_runtime_schema(settings: Settings, *, force: bool = False) -> bool
             ensure_wfm_v061(cursor)
             ensure_wfm_v064(cursor)
             ensure_wfm_v066(cursor)
+            ensure_wfm_v078(cursor)  # status de presença personalizados por operação
             ensure_chamados_schema(cursor)
             ensure_chamados_v060(cursor)
             ensure_acesso_excecoes(cursor)  # V071: exceções de acesso (copia V060; depende de modulos_acesso_*)

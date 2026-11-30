@@ -41,6 +41,7 @@ from ..schemas.wfm import (
     SalvarPausasRequest,
     SkillRequest,
     SkillsOperadorRequest,
+    StatusPresencaRequest,
     TipoEscalaRequest,
     TrocaDecidirRequest,
     TrocaDesfazerRequest,
@@ -394,6 +395,28 @@ def lancar_hora_extra(payload: HoraExtraRequest, request: Request, user: Authent
 
 
 # ---- Presença em lote ------------------------------------------------------
+# Status de presença (V078): os de sistema + os personalizados da operação. Lê quem vê a escala; cadastra quem tem a chave
+# wfm.presenca_status.editar (o repositório confere de novo a chave e o escopo da operação).
+@router.get("/presencas/status", dependencies=[Depends(require_permissions(*_LER_ESCALA, "wfm.cadastros.visualizar"))])
+def listar_status_presenca(operacao: str, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_list_status_presenca(user, operacao)
+
+
+@router.post("/presencas/status", dependencies=[Depends(require_permissions("wfm.presenca_status.editar"))])
+def criar_status_presenca(payload: StatusPresencaRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_save_status_presenca(user, payload.model_dump(), ip=client_ip(request))
+
+
+@router.put("/presencas/status/{id_status}", dependencies=[Depends(require_permissions("wfm.presenca_status.editar"))])
+def atualizar_status_presenca(id_status: int, payload: StatusPresencaRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_save_status_presenca(user, payload.model_dump(), id_status, ip=client_ip(request))
+
+
+@router.delete("/presencas/status/{id_status}", dependencies=[Depends(require_permissions("wfm.presenca_status.editar"))])
+def excluir_status_presenca(id_status: int, operacao: str, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_excluir_status_presenca(user, id_status, operacao, ip=client_ip(request))
+
+
 @router.put("/presencas/lote", dependencies=[Depends(require_permissions("wfm.presenca.lancar"))])
 def lancar_presenca_lote(payload: PresencaLoteRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
     return repository.wfm_lancar_presenca_lote(user, payload.operacao, payload.data, payload.status, payload.excecoes, ip=client_ip(request))

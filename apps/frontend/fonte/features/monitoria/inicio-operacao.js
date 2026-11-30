@@ -4,10 +4,10 @@ import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import { Esqueleto, Estado, Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
 import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261126-senha';
 import { pedirDiaDiario, pendenciasDiario } from '../../modulos/operacao/diario/ligacoes.js?v=20261126-senha';
-import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261126-senha';
+import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261130-presenca';
 import {
   EixoHoras, agoraNoDia, agruparPorTurno, carregarDia, faixa, iniciais, montarLinhas, paraIso, pctEixo, resumoGrupo, rotuloDiaMes,
-} from '../../modulos/operacao/wfm/painel-dia.js?v=20261126-senha';
+} from '../../modulos/operacao/wfm/painel-dia.js?v=20261130-presenca';
 import { pedirFocoPessoa } from '../../modulos/operacao/wfm/foco-pessoa.js?v=20261126-senha';
 import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261126-senha';
 

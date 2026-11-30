@@ -435,6 +435,7 @@ PERMISSION_DEFINITIONS: dict[str, PermissionDefinition] = {
         _permission("wfm.presenca.lancar", "WFM", "Lançar presença/falta e registrar atestados (período, tipo e validador).", critical=True),
         _permission("wfm.cadastros.visualizar", "WFM", "Consultar contratos, turnos, skills e calendário especial."),
         _permission("wfm.cadastros.editar", "WFM", "Editar turnos-modelo, skills e calendário especial (feriados, datas, dias e horários especiais).", critical=True),
+        _permission("wfm.presenca_status.editar", "WFM", "Criar, editar, desativar e excluir os status de presença personalizados da operação (siglas da Presença).", critical=True),
         _permission("wfm.contratos.editar", "WFM", "Editar contratos de jornada e limites do motor de regras.", critical=True),
         _permission("wfm.auditoria", "WFM", "Consultar a trilha de auditoria completa do WFM.", critical=True),
         _permission("wfm.troca.visualizar", "WFM", "Ver solicitações de troca de plantão (as próprias ou as do escopo)."),
@@ -814,6 +815,18 @@ _WFM_ROLE_PERMISSIONS[ROLE_ANALISTA_TI] = (
        "wfm.escala.propria",  # o Analista de TI também se inclui em escalas: tem a aba "Minhas escalas"
        "wfm.tipos_escala.editar", "wfm.troca.visualizar", "wfm.troca.aprovar", "wfm.troca.desfazer", "wfm.auditoria"}
 )
+# V078 (30/nov/2026): status de presença personalizados da operação. Valor inicial = quem administra os cadastros do WFM da
+# Operação (Supervisor e Control Desk; o Administrador recebe o catálogo inteiro). O Analista de TI fica de fora do valor
+# inicial pela regra D-10 (perfis de TI não ganham permissão nova de Operação); liga-se em Perfis e Permissões se preciso.
+# (chave, descrição, crítica, perfis que começam com ela ligada). A V078 (repositories/wfm_schema_v078.py) lê daqui.
+PERMISSOES_WFM_V078: tuple[tuple[str, str, bool, tuple[str, ...]], ...] = (
+    ("wfm.presenca_status.editar", "Criar, editar, desativar e excluir os status de presença personalizados da operação (siglas da Presença).", True,
+     (ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_CONTROL_DESK)),
+)
+for _chave, _desc, _critica, _perfis in PERMISSOES_WFM_V078:
+    for _perfil in _perfis:
+        if _perfil != ROLE_ADMIN:  # o Administrador já tem o catálogo inteiro
+            _WFM_ROLE_PERMISSIONS[_perfil] |= {_chave}
 # Relatórios (somente leitura): quem gere as escalas.
 for _papel in (ROLE_SUPERVISOR, ROLE_CONTROL_DESK, ROLE_MANAGER, ROLE_ANALISTA_TI):
     _WFM_ROLE_PERMISSIONS[_papel] |= {"wfm.relatorios"}

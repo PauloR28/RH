@@ -2,22 +2,22 @@ import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20
 import { EmptyState, LoadingState, PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261126-senha';
 import { PageShell } from '../../../ui/components/layout-primitivas.js?v=20261126-senha';
 import { ModuleHeader } from '../../../ui/components/modulo-primitivas.js?v=20261126-senha';
-import { usePendenciasAprovacao, usePendenciasPresenca } from './pendencias.js?v=20261126-senha';
+import { usePendenciasAprovacao, usePendenciasPresenca } from './pendencias.js?v=20261130-presenca';
 import { useToast } from '../../../shared/hooks/use-toast.js?v=20261126-senha';
 import { definirSelos } from '../../../ui/components/selos-subbarra.js?v=20261126-senha';
 import { Segmento } from '../../../ui/components/ds.js?v=20261126-senha';
-import { SeletorPeriodo, mesAtual, useContextoWfm } from './comum.js?v=20261126-senha';
-import { TelaEscala } from './escala.js?v=20261126-senha';
-import { TelaPresenca } from './presenca.js?v=20261126-senha';
-import { TelaCadastros } from './cadastros.js?v=20261126-senha';
-import { TelaEscalaPausas } from './pausas.js?v=20261126-senha';
-import { TelaEscalaTabela } from './tabela.js?v=20261126-senha';
-import { TelaMinhaEscala } from './minha.js?v=20261126-senha';
-import { ListaEscalas } from './escalas.js?v=20261126-senha';
-import { ModalConfigEscala } from './configuracao.js?v=20261126-senha';
-import { TelaTrocas } from './trocas.js?v=20261126-senha';
-import { TelaRelatorios } from './relatorios.js?v=20261126-senha';
-import { TelaPainelDia } from './painel-dia.js?v=20261126-senha';
+import { SeletorPeriodo, mesAtual, useContextoWfm } from './comum.js?v=20261130-presenca';
+import { TelaEscala } from './escala.js?v=20261130-presenca';
+import { TelaPresenca } from './presenca.js?v=20261130-presenca';
+import { TelaCadastros } from './cadastros.js?v=20261130-presenca';
+import { TelaEscalaPausas } from './pausas.js?v=20261130-presenca';
+import { TelaEscalaTabela } from './tabela.js?v=20261130-presenca';
+import { TelaMinhaEscala } from './minha.js?v=20261130-presenca';
+import { ListaEscalas } from './escalas.js?v=20261130-presenca';
+import { ModalConfigEscala } from './configuracao.js?v=20261130-presenca';
+import { TelaTrocas } from './trocas.js?v=20261130-presenca';
+import { TelaRelatorios } from './relatorios.js?v=20261130-presenca';
+import { TelaPainelDia } from './painel-dia.js?v=20261130-presenca';
 
 // WFM — Turnos e Plantões. Um módulo de telas, cada uma com sua rota (screen-wfm*).
 // Toda restrição (operação, equipe, perfil, conflito de interesse) é aplicada no backend;

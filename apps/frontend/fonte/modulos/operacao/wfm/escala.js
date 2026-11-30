@@ -11,13 +11,13 @@ import {
   publicarEscalaWfm,
   salvarItensEscalaWfm,
   validarEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261126-senha';
-import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261126-senha';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261126-senha';
-import { ModalConfigEscala } from './configuracao.js?v=20261126-senha';
-import { OutrasEscalas } from './outras.js?v=20261126-senha';
-import { GavetaAjusteDia } from './ajuste.js?v=20261126-senha';
-import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261126-senha';
+} from '../../../services/api/wfm.js?v=20261130-presenca';
+import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261130-presenca';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261130-presenca';
+import { ModalConfigEscala } from './configuracao.js?v=20261130-presenca';
+import { OutrasEscalas } from './outras.js?v=20261130-presenca';
+import { GavetaAjusteDia } from './ajuste.js?v=20261130-presenca';
+import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261130-presenca';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 
