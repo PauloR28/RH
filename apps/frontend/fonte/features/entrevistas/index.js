@@ -18,11 +18,11 @@ import {
   obterClasseStatusEntrevista,
 } from '../../shared/helpers-visuais.js?v=20261126-senha';
 import { copiarTexto } from '../../shared/browser-utils.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261126-senha';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-duplicar';
 import {
   ModalEdicaoEntrevista,
   STATUS_ENTREVISTA,
-} from '../../shared/components/interview-edit-modal.js?v=20261126-senha';
+} from '../../shared/components/interview-edit-modal.js?v=20261201-duplicar';
 import {
   CANDIDATE_STATUS_PENDING_CONFIRMATION,
   canonicalizeCandidateStatus,
@@ -35,7 +35,7 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import {
   obterChaveProcesso,
   obterReferenciaProcesso,

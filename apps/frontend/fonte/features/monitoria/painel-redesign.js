@@ -1,7 +1,7 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { lerDashboard } from '../../services/api/monitoria.js?v=20261126-senha';
 import { LineTrendChart } from '../../ui/components/charts.js?v=20261126-senha';
-import { Esqueleto, Estado, Faixa, Segmento } from '../../ui/components/ds.js?v=20261126-senha';
+import { Esqueleto, Estado, Faixa, Segmento } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { GraficoBarrasH } from '../../modulos/operacao/wfm/graficos.js?v=20261126-senha';
 import { formatarNota } from './comum.js?v=20261126-senha';
 

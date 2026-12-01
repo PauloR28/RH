@@ -22,12 +22,12 @@ import {
   listarStatusPresencaWfm,
   salvarStatusPresencaWfm,
   excluirStatusPresencaWfm,
-} from '../../../services/api/wfm.js?v=20261130-presenca';
-import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261130-presenca2';
-import { semAcento } from './escala-ui.js?v=20261130-presenca2';
-import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261130-presenca2';
-import { TabelaHistorico } from './historico.js?v=20261130-presenca';
-import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
+} from '../../../services/api/wfm.js?v=20261201-duplicar';
+import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261201-duplicar';
+import { semAcento } from './escala-ui.js?v=20261201-duplicar';
+import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261201-duplicar';
+import { TabelaHistorico } from './historico.js?v=20261201-duplicar';
+import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 
 // Cadastros do WFM (redesign Fase 15, amostra Q3 do lote 1): lista lateral em caixa branca (como Relatórios) —
 // Escala › Turnos · Jornadas e limites · Calendário especial · Skills · Tipos de escala; Registro › Histórico de alterações.

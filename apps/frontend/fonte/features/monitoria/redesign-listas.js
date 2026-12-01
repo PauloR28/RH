@@ -11,7 +11,7 @@ import {
   reanalisarContestacao,
 } from '../../services/api/monitoria.js?v=20261126-senha';
 import { marcarNotificacoesEntidadeLidas } from '../../services/api/notifications.js?v=20261126-senha';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { STATUS_INFO, baixarArquivo, formatarHoras, formatarNota } from './comum.js?v=20261126-senha';
 
 // Monitoria no desenho novo (Fase 15, amostras Fase 12 "Histórico" e Fase 14 "Minhas monitorias" e

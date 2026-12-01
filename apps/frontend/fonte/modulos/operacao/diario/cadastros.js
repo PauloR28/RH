@@ -1,6 +1,6 @@
 import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
 import { importarDiario, listarCadastrosDiario, salvarCadastroDiario } from '../../../services/api/diario.js?v=20261126-senha';
-import { Campo, Esqueleto, Estado, Ic, JanelaForm, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
+import { Campo, Esqueleto, Estado, Ic, JanelaForm, Segmento, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { diaHist } from './regras.js?v=20261126-senha';
 
 // Diário de bordo › Cadastros (só Administração, D5): tipos de demanda, canais e ferramentas por operação. Desligar não apaga

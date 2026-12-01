@@ -2,7 +2,7 @@
 // Gráficos em SVG com as cores --cor-grafico-* do rebranding; só peças c- e c-pg- (estilos/painel.css).
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { lerDiaPainel, lerPresencaComparada } from '../../services/api/painel.js?v=20261126-senha';
-import { Cartao, Contador, Indicador, Indisponivel, Linha, MiniTabela, SEMANA, ddmm, num, nota, pct } from './pecas.js?v=20261126-senha';
+import { Cartao, Contador, Indicador, Indisponivel, Linha, MiniTabela, SEMANA, ddmm, num, nota, pct } from './pecas.js?v=20261201-duplicar';
 
 const COR1 = 'var(--cor-grafico-1)';
 const COR2 = 'var(--cor-grafico-2)';

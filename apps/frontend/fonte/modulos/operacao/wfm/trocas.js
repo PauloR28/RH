@@ -5,10 +5,10 @@ import {
   desfazerTrocaWfm,
   listarTrocasWfm,
   responderTrocaWfm,
-} from '../../../services/api/wfm.js?v=20261130-presenca';
-import { dataHora } from './comum.js?v=20261130-presenca2';
-import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261126-senha';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
+} from '../../../services/api/wfm.js?v=20261201-duplicar';
+import { dataHora } from './comum.js?v=20261201-duplicar';
+import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261201-duplicar';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 
 // Trocas de plantão (redesign Fase 15, amostra "Trocas" da Fase 12). Nenhuma troca é automática: mesmo com o colega

@@ -5,8 +5,8 @@ import {
   cancelarEnvioEscalaWfm,
   declinarEscalaWfm,
   enviarAprovacaoEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261130-presenca';
-import { dataHora } from './comum.js?v=20261130-presenca2';
+} from '../../../services/api/wfm.js?v=20261201-duplicar';
+import { dataHora } from './comum.js?v=20261201-duplicar';
 
 // Aprovação da escala antes de publicar: Rascunho -> Em aprovação -> Aprovada -> (publicar).
 // Gestor ou Supervisor aprovam (nunca a própria escala; o Analista de TI é o gestor único do TI e aprova a sua).

@@ -4,4 +4,4 @@ export {
   TelaConclusao,
   TelaProva,
   TelaResultado,
-} from './prova/index.js?v=20261126-senha';
+} from './prova/index.js?v=20261201-duplicar';

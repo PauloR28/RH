@@ -7,9 +7,9 @@ import {
   listarPresencasWfm,
   pendenciasPresencaWfm,
   registrarAtestadoWfm,
-} from '../../../services/api/wfm.js?v=20261130-presenca';
-import { useStatusPresenca } from './comum.js?v=20261130-presenca2';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261126-senha';
+} from '../../../services/api/wfm.js?v=20261201-duplicar';
+import { useStatusPresenca } from './comum.js?v=20261201-duplicar';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 
 // Presença (redesign Fase 15, amostra "Presença" da Fase 12): Supervisor (própria equipe) e Control Desk (operações

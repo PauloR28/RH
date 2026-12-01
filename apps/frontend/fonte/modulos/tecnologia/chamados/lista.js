@@ -1,7 +1,7 @@
 import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
 import { listarChamados } from '../../../services/api/chamados.js?v=20261126-senha';
-import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261126-senha';
-import { DetalheChamado } from './detalhe.js?v=20261126-senha';
+import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261201-duplicar';
+import { DetalheChamado } from './detalhe.js?v=20261201-duplicar';
 import { Pill, PillStatus, RodapePaginacao, formatarDataHora, useDebounce, useMetaChamados } from './comum.js?v=20261126-senha';
 
 // Aba "Chamados": lista + detalhe lado a lado (abaixo de 1280px o detalhe abre em painel sobre a lista).

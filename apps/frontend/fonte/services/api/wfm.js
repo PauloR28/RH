@@ -122,4 +122,6 @@ export const gestaoEscalasWfm = (anoMes) =>
 export const criarEscalaWfm = (dados) => enviar('/wfm/escalas', 'POST', dados);
 export const duplicarEscalaWfm = (dados) => enviar('/wfm/escalas/duplicar', 'POST', dados);
 export const duplicarEscalaMesWfm = (dados) => enviar('/wfm/escalas/duplicar-mes', 'POST', dados);
+export const previaDuplicarEscalaMesWfm = ({ operacao, ano_mes, ano_mes_destino }) =>
+  requisitar(`/wfm/escalas/duplicar-mes/previa${consulta({ operacao, ano_mes, ano_mes_destino })}`, { method: 'GET' });
 export const excluirEscalaWfm = (operacao) => requisitar(`/wfm/escalas${consulta({ operacao })}`, { method: 'DELETE' });

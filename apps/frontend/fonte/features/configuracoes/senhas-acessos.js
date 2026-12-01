@@ -2,7 +2,7 @@
 // Logins, trocas, pedidos de "Esqueci a senha", bloqueios e sessões derrubadas. Filtro e paginação no servidor,
 // 20 por página, para a lista nunca ficar comprida. Exporta o que está filtrado.
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { Estado, Esqueleto, Ic, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { Estado, Esqueleto, Ic, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { baixarSenhasAcessos, listarSenhasAcessos } from '../../services/api/settings.js?v=20261126-senha';
 import { baixarBlob } from '../../utilitarios.js?v=20261126-senha';
 

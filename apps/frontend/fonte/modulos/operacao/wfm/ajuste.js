@@ -5,10 +5,10 @@ import {
   listarHorasExtrasWfm,
   salvarItensEscalaWfm,
   salvarPausasWfm,
-} from '../../../services/api/wfm.js?v=20261130-presenca';
-import { falhaAo, minutosParaHoras } from './comum.js?v=20261130-presenca2';
-import { Icone, Quadrado, SEMANA_LONGA, aMin, brData, deMin, doIso, duracaoMin } from './escala-ui.js?v=20261130-presenca2';
-import { LinhaTempo } from './minha.js?v=20261130-presenca2';
+} from '../../../services/api/wfm.js?v=20261201-duplicar';
+import { falhaAo, minutosParaHoras } from './comum.js?v=20261201-duplicar';
+import { Icone, Quadrado, SEMANA_LONGA, aMin, brData, deMin, doIso, duracaoMin } from './escala-ui.js?v=20261201-duplicar';
+import { LinhaTempo } from './minha.js?v=20261201-duplicar';
 
 // Gaveta "Ajustar dia": turno, horário, hora extra e pausas de UM colaborador em UM dia, com a opção de repetir o
 // ajuste em outros dias do mês. Salva direto na API existente (itens da escala, pausas e hora extra); regras de negócio,

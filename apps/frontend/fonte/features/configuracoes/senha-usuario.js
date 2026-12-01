@@ -2,9 +2,9 @@
 // Criando: senha temporária já sugerida. Editando: botão "Redefinir senha" acima do selo; ao clicar, abre a senha
 // temporária com Copiar, Gerar outra e Cancelar. Ao salvar, a pessoa troca a senha no próximo acesso (vale 7 dias).
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { Ic, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { Ic, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { sugerirSenhaTemporaria } from '../../services/api/settings.js?v=20261126-senha';
-import { RegrasSenha } from '../acesso/senha.js?v=20261126-senha';
+import { RegrasSenha } from '../acesso/senha.js?v=20261201-duplicar';
 
 export function BlocoSenhaUsuario({ criando, possuiSenha, nome = '', valor, aoMudar }) {
   const [aberto, setAberto] = useState(Boolean(criando || valor));

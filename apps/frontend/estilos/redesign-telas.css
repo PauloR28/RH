@@ -227,3 +227,7 @@
 /* Equipes: abas e seletores de escala/mês na mesma linha, alinhados à esquerda. */
 .c-eq-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2) var(--espaco-4); }
 .c-eq-linha .c-eq-seletores { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); }
+
+/* WFM · janela "Duplicar escala para outro mês": faixas de aviso empilhadas abaixo dos campos. */
+.c-avisos { display: flex; flex-direction: column; gap: var(--espaco-2); margin-top: var(--espaco-4); }
+.c-avisos .c-faixa-txt p { margin: 0; }

@@ -1,5 +1,5 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261126-senha';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261201-duplicar';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import { baixarArquivo } from '../monitoria/comum.js?v=20261126-senha';
 import { baixarModeloUsuariosEmMassa, enviarPlanilhaUsuarios } from '../../services/api/settings.js?v=20261126-senha';

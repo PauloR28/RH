@@ -1,12 +1,12 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261126-senha';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261126-senha';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-duplicar';
 import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261126-senha';
 import { montarHashDaTela } from '../../rotas.js?v=20261126-senha';
 import { TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261126-senha';
-import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261126-senha';
+import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261201-duplicar';
 import { requisitar } from '../../services/api/core.js?v=20261126-senha';
 import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261126-senha';
 

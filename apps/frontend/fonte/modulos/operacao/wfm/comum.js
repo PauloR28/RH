@@ -1,5 +1,5 @@
 import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { lerContextoWfm, listarStatusPresencaWfm } from '../../../services/api/wfm.js?v=20261130-presenca';
+import { lerContextoWfm, listarStatusPresencaWfm } from '../../../services/api/wfm.js?v=20261201-duplicar';
 
 // WFM — peças compartilhadas: contexto do usuário, seletor de operação/mês e formatação.
 

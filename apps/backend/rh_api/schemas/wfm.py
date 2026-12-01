@@ -183,6 +183,8 @@ class DuplicarEscalaRequest(BaseSchema):
 class DuplicarEscalaMesRequest(BaseSchema):
     operacao: str = Field(max_length=60)
     ano_mes: str = Field(max_length=7)
+    ano_mes_destino: str | None = Field(default=None, max_length=7)  # sem valor = mês seguinte (comportamento anterior)
+    manter_pausas: bool = False
 
 
 class FecharRequest(BaseSchema):

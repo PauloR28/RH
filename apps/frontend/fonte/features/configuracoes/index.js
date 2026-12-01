@@ -26,10 +26,10 @@ import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=2026
 import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261126-senha';
 import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261126-senha';
 import { excluirItemConfiguracao, lerModulosUsuario, redefinirMfaUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261126-senha';
-import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261126-senha';
+import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261201-duplicar';
 import { listarOperacoes } from '../../services/api/operations.js?v=20261126-senha';
-import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261126-senha';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261126-senha';
+import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261201-duplicar';
 import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261126-senha';
 import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261126-senha';
 import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261126-senha';
@@ -53,21 +53,21 @@ import {
   PERFIS_MONITORIA,
   VINCULOS_INICIAIS,
   validarVinculosMonitoria,
-} from './monitoria-config.js?v=20261130-presenca';
-import { vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261130-presenca';
+} from './monitoria-config.js?v=20261201-duplicar';
+import { vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261201-duplicar';
 import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261126-senha';
-import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261126-senha';
+import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261201-duplicar';
 import { SelectMultiplo } from '../monitoria/comum.js?v=20261126-senha';
-import { Campo, Estado, Faixa, Ic, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261130-presenca';
+import { Campo, Estado, Faixa, Ic, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
+import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261201-duplicar';
 import { obterEstadoModulos } from '../../modulos/estado.js?v=20261126-senha';
-import { CentralAcessos } from './central-acessos.js?v=20261126-senha';
-import { AbaEquipesAdmin } from './equipes-admin.js?v=20261126-senha';
-import { ConfigPaineis } from './paineis.js?v=20261126-senha';
-import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261126-senha';
-import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261126-senha';
-import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261126-senha';
-import { senhaCumpreRegras } from '../acesso/senha.js?v=20261126-senha';
+import { CentralAcessos } from './central-acessos.js?v=20261201-duplicar';
+import { AbaEquipesAdmin } from './equipes-admin.js?v=20261201-duplicar';
+import { ConfigPaineis } from './paineis.js?v=20261201-duplicar';
+import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261201-duplicar';
+import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261201-duplicar';
+import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261201-duplicar';
+import { senhaCumpreRegras } from '../acesso/senha.js?v=20261201-duplicar';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];

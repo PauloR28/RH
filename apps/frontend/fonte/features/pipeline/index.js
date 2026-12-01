@@ -39,7 +39,7 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import {
   montarPayloadProcessoSelecionado,
   obterChaveProcesso,

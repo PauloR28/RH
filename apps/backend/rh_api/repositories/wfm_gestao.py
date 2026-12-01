@@ -8,18 +8,79 @@ os tipos de escala (`wfm_tipos_escala`, chave virtual `OPERACAO::SLUG`). Ativar/
 
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import HTTPException, status
 
 from ..alcance import EQUIPE, alcance
+from ..services import wfm_pausas as regras_pausas
 from ..services import wfm_scope
 from ..services.helpers import normalize_text
 from ..services.wfm_montagem import dias_do_mes
 from .wfm_escala import _exigir_ano_mes
+from .wfm_pausas_repo import TIPOS_PAUSA_PROGRAMADA
+
+MESES_DESTINO_MAX = 12  # "Duplicar para outro mês": até 12 meses depois do mês de origem
+
+
+def _somar_meses(ano_mes: str, meses: int) -> str:
+    ano, mes = (int(p) for p in ano_mes.split("-"))
+    total = ano * 12 + (mes - 1) + meses
+    return f"{total // 12}-{total % 12 + 1:02d}"
 
 
 def _mes_seguinte(ano_mes: str) -> str:
-    ano, mes = (int(p) for p in ano_mes.split("-"))
-    return f"{ano + (mes == 12)}-{(mes % 12) + 1:02d}"
+    return _somar_meses(ano_mes, 1)
+
+
+def _meses_destino(ano_mes: str, fechados: set[str]) -> list[str]:
+    """Meses para onde a escala de `ano_mes` pode ser duplicada: os 12 seguintes, menos os já fechados."""
+    return [m for m in (_somar_meses(ano_mes, n) for n in range(1, MESES_DESTINO_MAX + 1)) if m not in fechados]
+
+
+def _validar_destino(ano_mes: str, destino: str, fechados: set[str]) -> str:
+    destino = _exigir_ano_mes(destino)
+    if destino <= ano_mes:
+        raise _http(status.HTTP_400_BAD_REQUEST, "O mês de destino precisa ser posterior ao mês de origem.")
+    if destino > _somar_meses(ano_mes, MESES_DESTINO_MAX):
+        raise _http(status.HTTP_400_BAD_REQUEST, f"O mês de destino pode ser no máximo {MESES_DESTINO_MAX} meses depois do mês de origem.")
+    if destino in fechados:
+        raise _http(status.HTTP_409_CONFLICT, "O mês de destino está fechado: a escala não pode ser copiada para ele.")
+    return destino
+
+
+def _planejar_copia(origem: dict, ocupados: set, turnos_ativos: set[int], validos: set[int], ano_mes: str, destino_mes: str) -> list[tuple[dict, date]]:
+    """Itens a gravar no destino e o dia de origem de cada um. Só dias VAZIOS no destino, só turnos ativos e só colaboradores
+    válidos (`validos` já vem restrito à equipe quando o alcance é EQUIPE). `origem`: (id_operador, data) -> linha do item."""
+    por_dia_semana: dict[int, list] = {}
+    for d in dias_do_mes(ano_mes):
+        por_dia_semana.setdefault(d.weekday(), []).append(d)
+    copias: list[tuple[dict, date]] = []
+    for id_operador in sorted({k[0] for k in origem} & validos):
+        for dia in dias_do_mes(destino_mes):
+            if (id_operador, dia) in ocupados:
+                continue
+            fonte = _data_de_origem(dia, por_dia_semana)
+            linha = origem.get((id_operador, fonte)) if fonte else None
+            if not linha or int(linha[2]) not in turnos_ativos:
+                continue
+            item = {"id_operador": id_operador, "data": dia.isoformat(), "id_turno": int(linha[2]), "manual": bool(linha[5])}
+            if linha[3] and linha[4]:
+                item.update({"ajustar_horario": True, "entrada": normalize_text(linha[3]), "saida": normalize_text(linha[4])})
+            copias.append((item, fonte))
+    return copias
+
+
+def _planejar_pausas(copiados: list[tuple[int, date, date]], pausas_origem: dict, ja_com_pausa: set) -> dict[date, dict[int, list[dict]]]:
+    """Pausas a gravar: as do dia de origem correspondente, SÓ nos dias copiados nesta operação e só onde o destino ainda não
+    tem pausa. `copiados`: (id_operador, dia_destino, dia_origem). Retorna dia_destino -> id_operador -> pausas."""
+    plano: dict[date, dict[int, list[dict]]] = {}
+    for id_operador, dia, fonte in copiados:
+        pausas = pausas_origem.get((id_operador, fonte))
+        if not pausas or (id_operador, dia) in ja_com_pausa:
+            continue
+        plano.setdefault(dia, {})[id_operador] = pausas
+    return plano
 
 
 def _data_de_origem(destino, origem_por_dia_semana: dict[int, list]):
@@ -161,65 +222,193 @@ class WfmGestaoRepositoryMixin:
         finally:
             conn.close()
 
-    def wfm_duplicar_escala_mes(self, user, chave: str, ano_mes: str, *, ip: str = "") -> dict:
-        """Copia a escala do mês para o mês seguinte (mesmos colaboradores, turnos e horários combinados, alinhados por dia da
-        semana). Não sobrescreve o que já foi lançado no mês novo, não copia pausas, presenças nem horas extras."""
+    def _wfm_meses_fechados(self, cursor, operacao: str, ano_mes: str) -> set[str]:
+        """Meses fechados da escala entre o mês seguinte a `ano_mes` e o limite de destino (mesma coluna `fechada` do WFM)."""
+        cursor.execute(
+            "SELECT ano_mes FROM dbo.wfm_escalas WHERE operacao = ? AND fechada = 1 AND ano_mes > ? AND ano_mes <= ?",
+            (operacao, ano_mes, _somar_meses(ano_mes, MESES_DESTINO_MAX)),
+        )
+        return {normalize_text(r[0]) for r in cursor.fetchall()}
+
+    def _wfm_plano_duplicar_mes(self, cursor, user, operacao: str, ano_mes: str, destino_mes: str) -> dict:
+        """Lê origem/destino e monta o plano da cópia (mesmo cálculo para a prévia e para a gravação)."""
+        cursor.execute(
+            "SELECT id_operador, data, id_turno, entrada_ajuste, saida_ajuste, manual FROM dbo.wfm_escala_itens WHERE operacao = ? AND ano_mes = ?",
+            (operacao, ano_mes),
+        )
+        origem = {(int(r[0]), r[1]): r for r in cursor.fetchall()}
+        cursor.execute("SELECT id_operador, data FROM dbo.wfm_escala_itens WHERE operacao = ? AND ano_mes = ?", (operacao, destino_mes))
+        ocupados = {(int(r[0]), r[1]) for r in cursor.fetchall()}
+        cursor.execute("SELECT id_turno FROM dbo.wfm_turnos WHERE operacao = ? AND ativo = 1", (operacao,))
+        turnos_ativos = {int(r[0]) for r in cursor.fetchall()}
+        validos = {op["id_usuario"] for op in self._wfm_todos_operadores(cursor, operacao)}
+        if alcance(user.perfil).wfm == EQUIPE:
+            validos &= set(self._wfm_equipe_ids(cursor, user.id_usuario, operacao))
+        return {
+            "origem_vazia": not origem,
+            "copias": _planejar_copia(origem, ocupados, turnos_ativos, validos, ano_mes, destino_mes),
+            # Dias do destino que já têm lançamento (no escopo do usuário): ficam como estão.
+            "dias_lancados": len({d for (i, d) in ocupados if i in validos}),
+        }
+
+    def _wfm_pausas_do_mes(self, cursor, operacao: str, ano_mes: str) -> dict[tuple[int, date], list[dict]]:
+        """Pausas programadas (DESCANSO/REFEICAO) do mês: (id_operador, data) -> pausas em ordem."""
+        dias = dias_do_mes(ano_mes)
+        cursor.execute(
+            "SELECT id_operador, data, ordem, tipo, inicio, duracao_min, origem FROM dbo.wfm_pausas "
+            "WHERE operacao = ? AND data >= ? AND data <= ? ORDER BY id_operador, data, ordem",
+            (operacao, dias[0], dias[-1]),
+        )
+        saida: dict[tuple[int, date], list[dict]] = {}
+        for r in cursor.fetchall():
+            tipo = normalize_text(r[3]).upper()
+            if tipo not in TIPOS_PAUSA_PROGRAMADA:
+                continue
+            dia = r[1] if isinstance(r[1], date) else date.fromisoformat(str(r[1])[:10])
+            saida.setdefault((int(r[0]), dia), []).append(
+                {"ordem": int(r[2]), "tipo": tipo, "inicio": normalize_text(r[4]), "duracao_min": int(r[5]), "origem": normalize_text(r[6]) or "AUTO"}
+            )
+        return saida
+
+    def wfm_previa_duplicar_escala_mes(self, user, chave: str, ano_mes: str, ano_mes_destino: str | None = None) -> dict:
+        """Prévia da janela "Duplicar escala para outro mês": meses de destino permitidos (até 12 à frente, sem os fechados),
+        quantos colaboradores seriam copiados, quantos dias do destino já estão lançados e se a origem tem pausas."""
         self._wfm_exigir_criar(user)
         ano_mes = _exigir_ano_mes(ano_mes)
-        destino_mes = _mes_seguinte(ano_mes)
         conn = self._connect()
         try:
             cursor = conn.cursor()
             operacao = self._wfm_exigir_operacao(cursor, user, chave, escrita=True, escala=True)
             conn.commit()
-            cursor.execute(
-                "SELECT id_operador, data, id_turno, entrada_ajuste, saida_ajuste, manual FROM dbo.wfm_escala_itens WHERE operacao = ? AND ano_mes = ?",
-                (operacao, ano_mes),
-            )
-            origem = {(int(r[0]), r[1]): r for r in cursor.fetchall()}
-            cursor.execute("SELECT id_operador, data FROM dbo.wfm_escala_itens WHERE operacao = ? AND ano_mes = ?", (operacao, destino_mes))
-            ocupados = {(int(r[0]), r[1]) for r in cursor.fetchall()}
-            cursor.execute("SELECT id_turno FROM dbo.wfm_turnos WHERE operacao = ? AND ativo = 1", (operacao,))
-            turnos_ativos = {int(r[0]) for r in cursor.fetchall()}
-            validos = {op["id_usuario"] for op in self._wfm_todos_operadores(cursor, operacao)}
-            if alcance(user.perfil).wfm == EQUIPE:
-                validos &= set(self._wfm_equipe_ids(cursor, user.id_usuario, operacao))
+            fechados = self._wfm_meses_fechados(cursor, operacao, ano_mes)
+            permitidos = _meses_destino(ano_mes, fechados)
+            if normalize_text(ano_mes_destino):
+                destino = _validar_destino(ano_mes, normalize_text(ano_mes_destino), fechados)
+            else:
+                destino = permitidos[0] if permitidos else None
+            plano = self._wfm_plano_duplicar_mes(cursor, user, operacao, ano_mes, destino) if destino else None
+            pausas = self._wfm_pausas_do_mes(cursor, operacao, ano_mes) if plano and plano["copias"] else {}
         finally:
             conn.close()
-        if not origem:
+        copias = plano["copias"] if plano else []
+        return {
+            "ano_mes": ano_mes,
+            "ano_mes_destino": destino,
+            "meses_destino": permitidos,
+            "origem_vazia": plano["origem_vazia"] if plano else False,
+            "colaboradores": len({item["id_operador"] for item, _ in copias}),
+            "dias_a_copiar": len(copias),
+            "dias_lancados_destino": plano["dias_lancados"] if plano else 0,
+            "tem_pausas_origem": any((item["id_operador"], fonte) in pausas for item, fonte in copias),
+        }
+
+    def wfm_duplicar_escala_mes(
+        self, user, chave: str, ano_mes: str, *, ano_mes_destino: str | None = None, manter_pausas: bool = False, ip: str = ""
+    ) -> dict:
+        """Copia a escala do mês para outro mês posterior (padrão: o seguinte; no máximo 12 à frente; nunca para mês fechado):
+        mesmos colaboradores, turnos e horários combinados, alinhados por dia da semana. Não sobrescreve o que já foi lançado
+        no destino e não copia presenças nem horas extras. Com `manter_pausas`, copia as pausas programadas do dia de origem
+        correspondente SÓ para os dias que receberam cópia agora e só onde o destino ainda não tem pausa."""
+        self._wfm_exigir_criar(user)
+        ano_mes = _exigir_ano_mes(ano_mes)
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            operacao = self._wfm_exigir_operacao(cursor, user, chave, escrita=True, escala=True)
+            conn.commit()
+            fechados = self._wfm_meses_fechados(cursor, operacao, ano_mes)
+            destino_mes = _validar_destino(ano_mes, normalize_text(ano_mes_destino) or _mes_seguinte(ano_mes), fechados)
+            plano = self._wfm_plano_duplicar_mes(cursor, user, operacao, ano_mes, destino_mes)
+        finally:
+            conn.close()
+        if plano["origem_vazia"]:
             raise _http(status.HTTP_422_UNPROCESSABLE_ENTITY, "A escala deste mês não tem colaboradores escalados para copiar.")
+        copias = plano["copias"]
+        if not copias:
+            raise _http(status.HTTP_409_CONFLICT, "Nada a copiar: o mês de destino já está preenchido ou os turnos/colaboradores não estão mais ativos.")
 
-        por_dia_semana: dict[int, list] = {}
-        for d in dias_do_mes(ano_mes):
-            por_dia_semana.setdefault(d.weekday(), []).append(d)
-        itens: list[dict] = []
-        for id_operador in sorted({k[0] for k in origem} & validos):
-            for dia in dias_do_mes(destino_mes):
-                if (id_operador, dia) in ocupados:
-                    continue
-                fonte = _data_de_origem(dia, por_dia_semana)
-                linha = origem.get((id_operador, fonte)) if fonte else None
-                if not linha or int(linha[2]) not in turnos_ativos:
-                    continue
-                item = {"id_operador": id_operador, "data": dia.isoformat(), "id_turno": int(linha[2]), "manual": bool(linha[5])}
-                if linha[3] and linha[4]:
-                    item.update({"ajustar_horario": True, "entrada": normalize_text(linha[3]), "saida": normalize_text(linha[4])})
-                itens.append(item)
-        if not itens:
-            raise _http(status.HTTP_409_CONFLICT, "Nada a copiar: o mês seguinte já está preenchido ou os turnos/colaboradores não estão mais ativos.")
-
-        # Em lotes por colaborador (limite de 1500 alterações por gravação).
+        # Em lotes por colaborador (limite de 1500 alterações por gravação). `gravados` = (id, dia destino, dia origem) dos lotes
+        # que de fato foram gravados: as pausas só vão para esses dias.
         copiadas = 0
-        lote: list[dict] = []
-        for id_operador in sorted({i["id_operador"] for i in itens}):
-            do_operador = [i for i in itens if i["id_operador"] == id_operador]
-            if lote and len(lote) + len(do_operador) > 1000:
-                copiadas += self.wfm_salvar_itens(user, operacao, destino_mes, lote, ip=ip)["alteradas"]
-                lote = []
-            lote += do_operador
-        if lote:
-            copiadas += self.wfm_salvar_itens(user, operacao, destino_mes, lote, ip=ip)["alteradas"]
-        return {"success": True, "ano_mes": destino_mes, "dias_copiados": copiadas, "colaboradores": len({i["id_operador"] for i in itens})}
+        gravados: list[tuple[int, date, date]] = []
+        lote: list[tuple[dict, date]] = []
+        falha: HTTPException | None = None
+
+        def gravar(itens_lote: list[tuple[dict, date]]) -> int:
+            r = self.wfm_salvar_itens(user, operacao, destino_mes, [i for i, _ in itens_lote], ip=ip)
+            gravados.extend((i["id_operador"], date.fromisoformat(i["data"]), fonte) for i, fonte in itens_lote)
+            return r["alteradas"]
+
+        try:
+            for id_operador in sorted({i["id_operador"] for i, _ in copias}):
+                do_operador = [c for c in copias if c[0]["id_operador"] == id_operador]
+                if lote and len(lote) + len(do_operador) > 1000:
+                    copiadas += gravar(lote)
+                    lote = []
+                lote += do_operador
+            if lote:
+                copiadas += gravar(lote)
+        except HTTPException as exc:
+            if not gravados:
+                raise
+            falha = exc  # lote anterior já gravado: copia as pausas dele e devolve o erro depois
+
+        pausas_copiadas = pausas_ignoradas = 0
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            if manter_pausas and gravados:
+                pausas_copiadas, pausas_ignoradas = self._wfm_copiar_pausas_duplicadas(cursor, user, operacao, ano_mes, destino_mes, gravados)
+            self.wfm_audit(
+                cursor, user, operacao=operacao, acao="duplicar_escala_mes", entidade="escala", entidade_id=f"{ano_mes}>{destino_mes}",
+                antes={"origem": ano_mes},
+                depois={"destino": destino_mes, "manter_pausas": bool(manter_pausas), "dias_copiados": len(gravados),
+                        "colaboradores": len({g[0] for g in gravados}), "pausas_copiadas": pausas_copiadas, "pausas_ignoradas": pausas_ignoradas,
+                        "parcial": falha is not None},
+                ip=ip,
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        if falha is not None:
+            parte = len({g[0] for g in gravados})
+            raise _http(falha.status_code, f"{falha.detail} A cópia foi parcial: {parte} colaborador(es) já foram copiados. "
+                                           "Tente de novo para copiar o restante; o que já foi copiado não é alterado.")
+        return {
+            "success": True, "ano_mes": destino_mes, "dias_copiados": copiadas, "colaboradores": len({g[0] for g in gravados}),
+            "manter_pausas": bool(manter_pausas), "pausas_copiadas": pausas_copiadas, "pausas_ignoradas": pausas_ignoradas,
+        }
+
+    def _wfm_copiar_pausas_duplicadas(self, cursor, user, operacao: str, ano_mes: str, destino_mes: str, gravados) -> tuple[int, int]:
+        """Grava no destino as pausas do dia de origem correspondente (mesmo horário). Nunca apaga nem substitui pausa existente;
+        a pausa que não cabe no turno do dia de destino é ignorada (mesma validação de wfm_aplicar_pausas)."""
+        pausas_origem = self._wfm_pausas_do_mes(cursor, operacao, ano_mes)
+        ja_com_pausa = set(self._wfm_pausas_do_mes(cursor, operacao, destino_mes))
+        plano = _planejar_pausas(gravados, pausas_origem, ja_com_pausa)
+        autor = normalize_text(user.nome) or user.username
+        copiadas = ignoradas = 0
+        for dia in sorted(plano):
+            escalados = self._wfm_escalados_do_dia(cursor, operacao, dia)
+            for id_op, pausas in sorted(plano[dia].items()):
+                turno = escalados.get(id_op)
+                if not turno:
+                    ignoradas += 1
+                    continue
+                ini, fim = regras_pausas.janela_do_turno(turno["entrada"], turno["saida"])
+                prog = [regras_pausas.PausaProgramada(p["ordem"], p["tipo"], regras_pausas.desenrolar(p["inicio"], ini), p["duracao_min"]) for p in pausas]
+                if regras_pausas.validar_pausas_do_operador(prog, ini, fim):
+                    ignoradas += 1
+                    continue
+                for p in pausas:
+                    cursor.execute(
+                        "INSERT INTO dbo.wfm_pausas (operacao, id_operador, data, ordem, tipo, inicio, duracao_min, atualizado_por, origem) "
+                        "SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS "
+                        "(SELECT 1 FROM dbo.wfm_pausas WHERE operacao = ? AND id_operador = ? AND data = ? AND ordem = ?)",
+                        (operacao, id_op, dia, p["ordem"], p["tipo"], p["inicio"], p["duracao_min"], autor, p["origem"],
+                         operacao, id_op, dia, p["ordem"]),
+                    )
+                    copiadas += max(int(cursor.rowcount or 0), 0)
+        return copiadas, ignoradas
 
     def wfm_duplicar_escala(self, user, chave: str, operacao_destino: str, nome: str = "", *, ip: str = "") -> dict:
         """Cria uma escala nova (na mesma operação ou em outra do escopo do usuário) com o nome, aprovadores,
