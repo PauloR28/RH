@@ -1,16 +1,18 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
 import { Ic } from '../../ui/components/ds.js?v=20261106-wfm';
-import { aoEventoChat, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261201-chat-r10';
+import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261201-chat-r14';
 import {
   abrirNaJanela,
   fecharJanela,
   gravarPreferenciaChat,
   lerPreferenciaChat,
   minimizarJanela,
+  pedirNovoCanal,
   restaurarJanela,
   useJanelaChat,
-} from '../../shared/chat-janela.js?v=20261201-chat-r10';
-import { Conversa } from './index.js?v=20261201-chat-r10';
+} from '../../shared/chat-janela.js?v=20261201-chat-r14';
+import { Conversa } from './index.js?v=20261201-chat-r14';
+import { NovaConversa } from './diretas.js?v=20261201-chat-r10';
 
 // Chat fora da tela cheia (amostra aprovada pelo Paulo em 27/11/2026):
 // - lista lateral fixa de conversas à esquerda das telas (264 px aberta / 56 px recolhida, preferência de cada pessoa);
@@ -73,13 +75,19 @@ function useTopoDaLista(caixa, tela) {
   }, [tela]);
 }
 
-function ListaFixa({ chat, login, atual, tela }) {
-  const [aberta, setAberta] = useState(() => lerPreferenciaChat(login, 'lista', 'aberta') !== 'recolhida');
+// Sem preferência salva, a lista começa recolhida (56 px) abaixo de 1440 px de largura para não tirar espaço das telas;
+// acima disso, aberta. Quem abre/recolhe manualmente grava a preferência, que passa a valer (01/12/2026).
+const LARGURA_LISTA_ABERTA = 1440;
+const listaAbertaPorPadrao = () => (window.innerWidth >= LARGURA_LISTA_ABERTA ? 'aberta' : 'recolhida');
+const lerListaAberta = (login) => lerPreferenciaChat(login, 'lista', listaAbertaPorPadrao()) !== 'recolhida';
+
+function ListaFixa({ chat, login, atual, tela, aoNovaConversa, aoNovoCanal }) {
+  const [aberta, setAberta] = useState(() => lerListaAberta(login));
   const [filtro, setFiltro] = useState('');
   const caixa = useRef(null);
   useTopoDaLista(caixa, tela);
   useEffect(() => {
-    setAberta(lerPreferenciaChat(login, 'lista', 'aberta') !== 'recolhida');
+    setAberta(lerListaAberta(login));
   }, [login]);
   const alternar = () => {
     const nova = !aberta;
@@ -96,6 +104,18 @@ function ListaFixa({ chat, login, atual, tela }) {
   return html`<aside class=${`c-chat-fixa${aberta ? '' : ' c-chat-fixa--recolhida'}`} aria-label="Conversas" ref=${caixa}>
     <div class="c-chat-lado-cab c-chat-fixa-cab">
       ${aberta ? html`<b>Conversas</b>` : null}
+      ${aberta && (aoNovaConversa || aoNovoCanal)
+        ? html`<span class="c-chat-fixa-acoes">
+            ${aoNovoCanal
+              ? html`<button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" onClick=${aoNovoCanal}
+                  title="Novo canal (abre Tecnologia > Chat)" aria-label="Novo canal, abre Tecnologia > Chat"><${Ic} nome="arrow-square-out" /></button>`
+              : null}
+            ${aoNovaConversa
+              ? html`<button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" onClick=${aoNovaConversa}
+                  title="Nova conversa" aria-label="Nova conversa"><${Ic} nome="plus" /></button>`
+              : null}
+          </span>`
+        : null}
       <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" onClick=${alternar} aria-expanded=${aberta ? 'true' : 'false'}
         title=${aberta ? 'Recolher a lista' : 'Abrir a lista'} aria-label=${aberta ? 'Recolher a lista de conversas' : 'Abrir a lista de conversas'}>
         <${Ic} nome=${aberta ? 'caret-left' : 'caret-right'} /></button>
@@ -115,7 +135,7 @@ function ListaFixa({ chat, login, atual, tela }) {
   </aside>`;
 }
 
-function JanelaFlutuante({ chat, login, janela, controlador }) {
+function JanelaFlutuante({ chat, login, janela, controlador, aoNovaConversa }) {
   const conversas = [...chat.canais, ...(chat.dmDisponivel ? chat.diretas : [])];
   const canal = conversas.find((c) => c.id === janela.canal) || chat.canais[0] || null;
   const [tamanho, setTamanho] = useState(() => lerPreferenciaChat(login, 'janela', null));
@@ -181,6 +201,10 @@ function JanelaFlutuante({ chat, login, janela, controlador }) {
   };
   const estilo = tamanho?.w && tamanho?.h ? { width: `${tamanho.w}px`, height: `${tamanho.h}px` } : null;
   const acoes = html`
+    ${aoNovaConversa
+      ? html`<button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" title="Nova conversa" aria-label="Nova conversa"
+          onClick=${aoNovaConversa}><${Ic} nome="plus" /></button>`
+      : null}
     <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" title="Abrir em tela cheia" aria-label="Abrir em tela cheia"
       onClick=${telaCheia}><${Ic} nome="arrow-square-out" /></button>
     <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" title="Minimizar" aria-label="Minimizar o chat"
@@ -201,11 +225,25 @@ export function ChatFlutuante({ controlador, tela = '' }) {
   const chat = useChatEstado();
   const janela = useJanelaChat();
   const login = chat.eu?.login || controlador?.estado?.usuarioAutenticado || '';
+  const [novaConversa, setNovaConversa] = useState(false);
   // Clique na notificação do navegador: abre a conversa na janela flutuante.
   useEffect(() => aoEventoChat((evento) => { if (evento.tipo === 'abrir') abrirNaJanela(evento.id_canal); }), []);
   if (!chat.canais.length) return null;
+  // "Nova conversa" (01/12/2026): o mesmo seletor de pessoa da tela cheia, só quando a regra de conversa direta permite.
+  // Escolhida a pessoa, a conversa abre na janela flutuante.
+  const abrirNova = chat.dmDisponivel ? () => setNovaConversa(true) : null;
+  const aoAbrirConversa = async (dm) => {
+    setNovaConversa(false);
+    await recarregarCanais();
+    abrirNaJanela(dm.id);
+  };
+  // Atalho "Novo canal" (01/12/2026): só Administrador com chat.administrar; leva a Tecnologia > Chat com a janela aberta.
+  const podeCanais = controlador?.estado?.perfilUsuario === 'administrador' && Boolean(controlador?.possuiPermissao?.('chat.administrar'));
+  const novoCanal = podeCanais ? () => { pedirNovoCanal(); controlador.irParaTelaProtegida?.('screen-tecnologia-chat'); } : null;
   return html`
-    <${ListaFixa} chat=${chat} login=${login} atual=${janela.canal ?? chat.canais[0]?.id ?? null} tela=${tela} />
-    <${JanelaFlutuante} chat=${chat} login=${login} janela=${janela} controlador=${controlador} />
+    <${ListaFixa} chat=${chat} login=${login} atual=${janela.canal ?? chat.canais[0]?.id ?? null} tela=${tela}
+      aoNovaConversa=${abrirNova} aoNovoCanal=${novoCanal} />
+    <${JanelaFlutuante} chat=${chat} login=${login} janela=${janela} controlador=${controlador} aoNovaConversa=${abrirNova} />
+    ${novaConversa ? html`<${NovaConversa} aoFechar=${() => setNovaConversa(false)} aoAbrir=${aoAbrirConversa} />` : null}
   `;
 }

@@ -1,12 +1,16 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
 import { Ic } from '../../ui/components/ds.js?v=20261106-wfm';
 import {
+  OPCOES_SOM_CHAT,
   gravarAvisoChat,
+  gravarSomChat,
   lerAvisosChat,
+  lerSomChat,
+  ouvirSomChat,
   pedirPermissaoNotificacao,
   permissaoNotificacao,
-} from '../../shared/chat-notificacoes.js?v=20261201-chat-r10';
-import { useChatEstado } from '../../shared/chat-tempo-real.js?v=20261201-chat-r10';
+} from '../../shared/chat-notificacoes.js?v=20261201-chat-r14';
+import { useChatEstado } from '../../shared/chat-tempo-real.js?v=20261201-chat-r14';
 
 // Avisos de mensagem nova do Chat (visual aprovado pelo Paulo em 30/11/2026). Saíram do menu da conversa:
 // - Sem faixa na conversa (Paulo, 01/12): no primeiro clique/tecla o próprio navegador pergunta (chat-notificacoes.js).
@@ -20,7 +24,12 @@ export function BlocoAvisosChat({ controlador }) {
   const login = chat.eu?.login || controlador?.estado?.usuarioAutenticado || '';
   const [prefs, setPrefs] = useState(() => lerAvisosChat(login));
   const [permissao, setPermissao] = useState(() => permissaoNotificacao());
-  useEffect(() => { setPrefs(lerAvisosChat(login)); }, [login]);
+  const [som, setSom] = useState(() => lerSomChat(login));
+  useEffect(() => { setPrefs(lerAvisosChat(login)); setSom(lerSomChat(login)); }, [login]);
+  const mudarSom = (mudanca) => {
+    gravarSomChat(login, mudanca);
+    setSom(lerSomChat(login));
+  };
 
   const alternarNotificacao = async (ligar) => {
     gravarAvisoChat(login, 'notificacao', ligar);
@@ -48,8 +57,28 @@ export function BlocoAvisosChat({ controlador }) {
         prefs.notificacao && permissao === 'granted', alternarNotificacao, semNotificacao)}
       ${linha('Som de mensagem nova', 'Um som curto quando chega mensagem de outra pessoa.', prefs.som, alternarSom)}
     </div>
+    <div class="c-chat-som">
+      <label class="c-campo">
+        <span class="c-rotulo">Som</span>
+        <select class="c-entrada c-entrada--compacta" value=${som.tipo} disabled=${!prefs.som || null}
+          onChange=${(e) => mudarSom({ tipo: e.target.value })}>
+          ${OPCOES_SOM_CHAT.map((o) => html`<option key=${o.valor} value=${o.valor}>${o.nome}</option>`)}
+        </select>
+      </label>
+      <label class="c-campo c-chat-som-volume">
+        <span class="c-rotulo">Volume <output>${som.volume}%</output></span>
+        <input type="range" min="0" max="100" step="5" value=${som.volume} disabled=${!prefs.som || null}
+          aria-valuetext=${`${som.volume}%`}
+          onInput=${(e) => setSom((atual) => ({ ...atual, volume: Number(e.target.value) }))}
+          onChange=${(e) => mudarSom({ volume: e.target.value })} />
+      </label>
+      <button type="button" class="c-botao c-botao--secundario c-botao--compacto" disabled=${!prefs.som || null}
+        onClick=${() => ouvirSomChat(som.tipo, som.volume)}><${Ic} nome="bell-ringing" /> Ouvir</button>
+    </div>
     <div class="c-faixa c-faixa--atencao"><${Ic} nome="warning" /><div class="c-faixa-txt"><p>${permissao === 'indisponivel'
       ? 'Este navegador não mostra notificações.'
+      : typeof window !== 'undefined' && window.isSecureContext === false
+        ? 'O navegador só mostra notificações quando o Conecta é aberto por endereço seguro (https).'
       : 'Se o navegador bloquear, libere nas configurações do navegador (cadeado ao lado do endereço).'}</p></div></div>
   </div>`;
 }

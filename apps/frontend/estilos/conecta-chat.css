@@ -207,13 +207,24 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
   body:has(.c-chat-fixa--recolhida) .rh-modern-shell > .rh-modern-main, body:has(.c-chat-fixa--recolhida) .rh-modern-shell > .c-subbarra { margin-left: 56px; }
   /* O botão Voltar (fixo, canto inferior esquerdo) fica onde sempre esteve, agora sobre o pé da lista: a lista reserva o espaço dele. */
   body:has(.rh-modern-shell) .c-chat-fixa .c-chat-lado-corpo { padding-bottom: calc(var(--rh-back-btn-size, 34px) + var(--espaco-6)); }
-  /* Botão redondo/janela no canto inferior direito: o fim da página ganha espaço para não cobrir a última linha. */
-  body:has(.c-chat-flutua-botao, .c-chat-flutua) .rh-modern-shell > .rh-modern-main { padding-bottom: calc(72px + var(--espaco-4)); }
+}
+/* Botão redondo do chat (canto inferior direito): flutua por cima das telas (z-index), sem reservar espaço no fim de
+   .rh-modern-main (a reserva encolhia as telas cx-pagina e deixava vão, 01/12/2026). Só o rodapé que ele cobre ganha folga. */
+@media (min-width: 600px) {
+  /* Telas que rolam pela própria página: só o fim do conteúdo (dentro da página) ganha folga, para a última ação não ficar
+     sob o botão. Telas cx-pagina de altura cheia não entram (a folga encolheria a tela). */
+  body:has(.c-chat-flutua-botao) .rh-modern-page:not(:has(> .cx-pagina)) { padding-bottom: calc(72px + var(--espaco-4)); }
+  body:has(.c-chat-flutua-botao) .cx-pagina .cx-card-rodape--form { padding-right: calc(72px + var(--espaco-4)); }
+}
+@media (min-width: 1100px) {
+  body:has(.c-chat-flutua-botao) .cx-modulos .cx-mod2-rodape { padding-right: calc(72px + var(--espaco-4)); }
 }
 .c-chat-fixa *, .c-chat-flutua * { box-sizing: border-box; }
 .c-chat-fixa .c-ic, .c-chat-flutua .c-ic { display: inline-block; width: var(--icone-pequeno); height: var(--icone-pequeno); flex: none; }
 .c-chat-fixa .c-ic > svg, .c-chat-flutua .c-ic > svg { display: block; width: 100%; height: 100%; }
 .c-chat-fixa-cab { display: flex; align-items: center; justify-content: space-between; padding: var(--espaco-2) var(--espaco-4); }
+.c-chat-fixa-acoes { display: inline-flex; align-items: center; gap: var(--espaco-1); margin-left: auto; }
+.c-chat-lado-cab .c-chat-lado-atalho { margin-top: var(--espaco-2); }
 .c-chat-fixa--recolhida .c-chat-fixa-cab { padding: var(--espaco-2); justify-content: center; }
 .c-chat-fixa-busca { padding: var(--espaco-2) var(--espaco-4); }
 .c-chat-fixa-busca .c-busca, .c-chat-fixa-busca .c-entrada { display: flex; width: 100%; }
@@ -365,6 +376,15 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-bloco-avisos > .c-faixa { max-width: 640px; margin-top: var(--espaco-4); }
 .c-chat-bloco-avisos .c-ic { display: inline-block; width: var(--icone-pequeno); height: var(--icone-pequeno); flex: none; }
 .c-chat-bloco-avisos .c-ic > svg { display: block; width: 100%; height: 100%; }
+/* Som do chat (01/12): seletor, volume e "Ouvir" numa linha, mesmas peças do DS (c-campo, c-entrada, c-botao). */
+.c-chat-som { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espaco-4); max-width: 640px; margin-top: var(--espaco-4); }
+.c-chat-som > .c-campo { flex: 0 1 200px; }
+.c-chat-som > .c-chat-som-volume { flex: 1 1 200px; }
+.c-chat-som-volume .c-rotulo { display: flex; justify-content: space-between; gap: var(--espaco-2); }
+.c-chat-som-volume output { font-variant-numeric: tabular-nums; color: var(--cor-texto-secundario); }
+.c-chat-som-volume input[type='range'] { width: 100%; height: var(--altura-controle-compacto); margin: 0; accent-color: var(--cor-acao-fundo); cursor: pointer; }
+.c-chat-som-volume input[type='range']:disabled { cursor: not-allowed; }
+.c-chat-som > .c-botao { gap: var(--espaco-1); }
 
 /* Tela cheia (ajuste do Paulo, 30/11): coluna de mensagens e campo de envio com até 760 px, centralizados no painel. */
 .c-chat > .c-chat-centro > .c-chat-lista { padding-inline: max(var(--espaco-5), calc((100% - 760px) / 2)); }

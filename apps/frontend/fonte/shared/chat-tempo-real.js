@@ -1,7 +1,7 @@
 import { useEffect, useState } from '../infraestrutura-react.js';
 import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
-import { listarCanaisChat } from '../services/api/chat.js?v=20261201-chat-r10';
-import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261201-chat-r10';
+import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261201-chat-r10';
+import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261201-chat-r14';
 import { limparImagensChat } from './chat-imagens.js?v=20261201-chat-r10';
 
 // Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
@@ -90,8 +90,46 @@ function agendarReleitura() {
   }, RELEITURA_MS);
 }
 
+// Conversa à vista de verdade: aberta nesta aba, aba visível E janela com foco. Janela visível mas sem foco (lado a lado
+// com outra janela/app) não conta: a pessoa pode não estar olhando, então o aviso sai (bug 01/12/2026).
+function conversaAVista(idCanal) {
+  if (idCanal !== canalAberto || document.visibilityState !== 'visible') return false;
+  return typeof document.hasFocus !== 'function' || document.hasFocus();
+}
+
+const nomeDaConversa = (conversa) => (conversa ? (conversa.tipo === 'direta' ? 'conversa direta' : conversa.nome) : 'uma conversa nova');
+
+// Sem tempo real (consulta a cada 15 s) não chega evento de mensagem: o aviso sai quando as não lidas de uma conversa
+// sobem entre duas leituras. Busca a última mensagem dela (GET, não marca lida) para ter o mesmo id do tempo real:
+// assim uma mensagem avisa uma vez só, entre abas e entre os dois modos (bug 01/12/2026: no modo consulta não avisava).
+function avisarPelaConsulta(antes) {
+  const eu = estado.eu;
+  if (!eu || estado.conectado) return;
+  [...estado.canais, ...estado.diretas].forEach((conversa) => {
+    if ((Number(conversa.nao_lidas) || 0) <= (antes.get(conversa.id) || 0)) return;
+    const minha = geracao;
+    listarMensagensChat(conversa.id)
+      .then((resposta) => {
+        if (minha !== geracao) return;
+        const ultima = [...(resposta?.mensagens || [])].reverse().find((m) => m.autor_login !== eu.login);
+        if (!ultima) return;
+        avisarMensagemChat({
+          login: eu.login,
+          idMensagem: ultima.id,
+          autor: ultima.autor_nome,
+          nomeConversa: nomeDaConversa(conversa),
+          vendo: conversaAVista(conversa.id),
+          aoClicar: () => ouvintesMensagem.forEach((fn) => fn({ tipo: 'abrir', id_canal: conversa.id })),
+        });
+      })
+      .catch(() => {});
+  });
+}
+
 async function lerCanais() {
   const minha = geracao;
+  // Não lidas antes desta leitura (só depois da primeira: o que já estava pendente ao entrar não vira aviso).
+  const antes = estado.carregado ? new Map([...estado.canais, ...estado.diretas].map((c) => [c.id, Number(c.nao_lidas) || 0])) : null;
   try {
     const resposta = await listarCanaisChat();
     if (minha !== geracao) return;
@@ -104,6 +142,7 @@ async function lerCanais() {
     estado.dmDisponivel = Boolean(resposta?.dm_disponivel);
     estado.eu = resposta?.eu || null;
     estado.erro = '';
+    if (antes) avisarPelaConsulta(antes);
   } catch (erro) {
     if (minha !== geracao) return;
     estado.erro = erro?.message || 'Não foi possível carregar o Chat.';
@@ -165,6 +204,7 @@ function aoReceber(evento) {
   if (dado?.tipo !== 'mensagem' || !dado.mensagem) return;
   const minha = estado.eu && dado.mensagem.autor_login === estado.eu.login;
   const vendo = dado.id_canal === canalAberto && document.visibilityState === 'visible';
+  const vendoDeVerdade = conversaAVista(dado.id_canal);
   const conversa = [...estado.canais, ...estado.diretas].find((c) => c.id === dado.id_canal);
   // A mesma mensagem chegando de novo (reenvio do servidor/reconexão) não conta duas vezes.
   const repetida = jaContadas.has(dado.mensagem.id);
@@ -185,8 +225,8 @@ function aoReceber(evento) {
       login: estado.eu.login,
       idMensagem: dado.mensagem.id,
       autor: dado.mensagem.autor_nome,
-      nomeConversa: conversa ? (conversa.tipo === 'direta' ? 'conversa direta' : conversa.nome) : 'uma conversa nova',
-      vendo,
+      nomeConversa: nomeDaConversa(conversa),
+      vendo: vendoDeVerdade,
       aoClicar: () => ouvintesMensagem.forEach((fn) => fn({ tipo: 'abrir', id_canal: dado.id_canal })),
     });
   }

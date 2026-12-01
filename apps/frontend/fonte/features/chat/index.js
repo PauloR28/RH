@@ -15,10 +15,10 @@ import {
 } from '../../services/api/chat.js?v=20261201-chat-r10';
 import { ResultadosBusca } from './busca.js?v=20261201-chat-r10';
 import { NovaConversa } from './diretas.js?v=20261201-chat-r10';
-import { QuemLeu } from './leitura.js?v=20261201-chat-r10';
+import { QuemLeu } from './leitura.js?v=20261201-chat-r14';
 import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261201-chat-r10';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261201-chat-r10';
-import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261201-chat-r10';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261201-chat-r14';
+import { conversaDaJanela, pedirNovoCanal } from '../../shared/chat-janela.js?v=20261201-chat-r14';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -149,7 +149,7 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
 
 // Configurar canais, a regra da conversa direta e o prazo de guarda saíram do chat (30/11/2026): ficam em
 // Tecnologia > Chat (features/chat/admin.js). Aqui só a lista de conversas, com fundo em bloco por grupo.
-function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, aoNovaConversa, busca = '', aoBuscar }) {
+function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, aoNovaConversa, aoNovoCanal = null, busca = '', aoBuscar }) {
   const unidades = [...new Set(canais.map((c) => c.unidade))];
   const varias = unidades.length > 1;
   const grupos = unidades
@@ -163,6 +163,10 @@ function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, a
           value=${busca} onInput=${(e) => aoBuscar(e.target.value)}
           onKeyDown=${(e) => { if (e.key === 'Escape') { e.preventDefault(); aoBuscar(''); } }} />
       </label>
+      ${aoNovoCanal
+        ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto c-chat-lado-atalho" onClick=${aoNovoCanal}
+            title="Abre Tecnologia > Chat"><${Ic} nome="arrow-square-out" />Novo canal</button>`
+        : null}
     </div>
     <div class="c-chat-lado-corpo">
       ${grupos.length
@@ -750,7 +754,7 @@ export function Conversa({ canal, eu, admin = false, foco = null, variante = 'te
   </section>`;
 }
 
-export function TelaChat({ admin = false }) {
+export function TelaChat({ admin = false, aoNovoCanal = null }) {
   const chat = useChatEstado();
   const [atual, setAtual] = useState(() => conversaDaJanela()); // "Abrir em tela cheia" da janela flutuante
   const [novaConversa, setNovaConversa] = useState(false);
@@ -806,7 +810,7 @@ export function TelaChat({ admin = false }) {
   return html`<div class="c-chat">
     <${Lado} canais=${chat.canais} diretas=${chat.diretas} dmDisponivel=${chat.dmDisponivel} atual=${atual}
       aoEscolher=${(id) => { setFoco(null); setBusca(''); setAtual(id); }} busca=${busca} aoBuscar=${setBusca}
-      aoNovaConversa=${() => setNovaConversa(true)} />
+      aoNovaConversa=${() => setNovaConversa(true)} aoNovoCanal=${aoNovoCanal} />
     ${termo
       ? html`<${ResultadosBusca} termo=${termo} aoFechar=${() => setBusca('')}
           aoIr=${(r) => { setFoco({ canal: r.canal.id, id: r.id }); setAtual(r.canal.id); setBusca(''); }} />`
@@ -820,7 +824,10 @@ export function TelaChat({ admin = false }) {
 
 // Tela "Chat" dentro da moldura do Conecta (mesmo topo das outras telas).
 export function TelaChatPagina({ controlador }) {
+  const admin = Boolean(controlador?.possuiPermissao?.('chat.administrar'));
+  // Atalho "Novo canal" (01/12/2026): só Administrador com chat.administrar. A configuração continua em Tecnologia > Chat.
+  const podeCanais = admin && controlador?.estado?.perfilUsuario === 'administrador';
   return html`<${PainelRh} screenId="screen-chat" navAtiva="screen-chat" subtituloMarca="Chat" placeholderBusca="Buscar no Conecta" controlador=${controlador}>
-    <${TelaChat} admin=${Boolean(controlador?.possuiPermissao?.('chat.administrar'))} />
+    <${TelaChat} admin=${admin} aoNovoCanal=${podeCanais ? () => { pedirNovoCanal(); controlador.irParaTelaProtegida?.('screen-tecnologia-chat'); } : null} />
   </${PainelRh}>`;
 }

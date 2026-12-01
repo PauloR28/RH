@@ -1,4 +1,4 @@
-import { gravarPreferenciaChat, lerPreferenciaChat } from './chat-janela.js?v=20261201-chat-r10';
+import { gravarPreferenciaChat, lerPreferenciaChat } from './chat-janela.js?v=20261201-chat-r14';
 
 // Avisos de mensagem nova do Chat (aprovado pelo Paulo em 30/11/2026): notificação do navegador + som curto quando a
 // mensagem é de outra pessoa e a conversa não está aberta e à vista nesta aba.
@@ -6,11 +6,13 @@ import { gravarPreferenciaChat, lerPreferenciaChat } from './chat-janela.js?v=20
 // - Privacidade: a notificação diz só quem mandou e onde ("Nova mensagem de {nome} em {canal}"), nunca o texto.
 // - Uma mensagem avisa uma vez só, mesmo com várias abas abertas: as abas anotam no localStorage as mensagens já
 //   avisadas (ou já vistas); a aba à vista avisa na hora e as escondidas esperam um instante antes de conferir.
-// - Preferências pessoais (por login): conecta:chat:<login>:avisos-notificacao e conecta:chat:<login>:avisos-som.
+// - Preferências pessoais (por login): conecta:chat:<login>:avisos-notificacao, avisos-som, avisos-som-tipo e avisos-volume.
 // - O som é gerado aqui (Web Audio), sem arquivo. O navegador só deixa tocar depois de algum clique/tecla na página.
 
 const PREF_NOTIFICACAO = 'avisos-notificacao';
 const PREF_SOM = 'avisos-som';
+const PREF_SOM_TIPO = 'avisos-som-tipo';
+const PREF_VOLUME = 'avisos-volume';
 const PREF_AVISADAS = 'avisos-ultimas';
 const GUARDA_IDS = 60;
 const ESPERA_ABA_ESCONDIDA_MS = 400;
@@ -82,27 +84,97 @@ export function prepararSomChat() {
   document.addEventListener('keydown', uma, true);
 }
 
-/** Dois toques curtos e baixos (~0,3 s). Sem gesto anterior na página o navegador não deixa tocar: fica em silêncio. */
-export function tocarSomChat() {
+// Toques curtos (01/12/2026), todos sintetizados aqui. Nota: f = frequência inicial, ate = frequência final (desliza),
+// t = início (s), d = duração (s), onda = forma, g = peso relativo. "Duplo" é o som que já existia (fica como padrão).
+const SONS = {
+  gota: { nome: 'Gota', notas: [{ f: 1400, ate: 620, t: 0, d: 0.16, onda: 'sine', g: 1 }] },
+  sino: { nome: 'Sino', notas: [{ f: 1046, t: 0, d: 0.45, onda: 'sine', g: 1 }, { f: 2093, t: 0, d: 0.3, onda: 'sine', g: 0.35 }] },
+  pop: { nome: 'Pop', notas: [{ f: 520, ate: 180, t: 0, d: 0.09, onda: 'triangle', g: 1.3 }] },
+  duplo: { nome: 'Duplo', notas: [{ f: 880, t: 0, d: 0.16, onda: 'sine', g: 1 }, { f: 1320, t: 0.12, d: 0.16, onda: 'sine', g: 1 }] },
+  suave: { nome: 'Suave', notas: [{ f: 660, t: 0, d: 0.38, onda: 'triangle', g: 0.8, ataque: 0.06 }] },
+};
+export const SOM_PADRAO = 'duplo';
+export const VOLUME_PADRAO = 70;
+export const OPCOES_SOM_CHAT = Object.entries(SONS).map(([valor, som]) => ({ valor, nome: som.nome }));
+// Pico até 0,9 em 100% (antes 0,08: baixo demais, Paulo 01/12). Curva quadrática (o ouvido não é linear):
+// 70% ≈ 0,44, confortável; 100% bem audível. Um compressor na saída segura picos somados sem distorcer.
+const PICO_MAXIMO = 0.9;
+const picoDoVolume = (volume) => PICO_MAXIMO * (volume / 100) ** 2;
+let saida = null;
+function saidaDoSom() {
+  if (saida && saida.context === audio) return saida;
+  try {
+    const comp = audio.createDynamicsCompressor();
+    comp.threshold.value = -10;
+    comp.knee.value = 6;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.15;
+    comp.connect(audio.destination);
+    saida = comp;
+  } catch {
+    saida = audio.destination;
+  }
+  return saida;
+}
+
+/** Som escolhido e volume (0–100) da pessoa. */
+export function lerSomChat(login) {
+  const tipo = lerPreferenciaChat(login, PREF_SOM_TIPO, SOM_PADRAO);
+  const volume = Number(lerPreferenciaChat(login, PREF_VOLUME, VOLUME_PADRAO));
+  return {
+    tipo: SONS[tipo] ? tipo : SOM_PADRAO,
+    volume: Number.isFinite(volume) ? Math.min(100, Math.max(0, Math.round(volume))) : VOLUME_PADRAO,
+  };
+}
+
+export function gravarSomChat(login, { tipo, volume } = {}) {
+  if (tipo !== undefined && SONS[tipo]) gravarPreferenciaChat(login, PREF_SOM_TIPO, tipo);
+  if (volume !== undefined) gravarPreferenciaChat(login, PREF_VOLUME, Math.min(100, Math.max(0, Math.round(Number(volume) || 0))));
+}
+
+function tocarNotas(tipo, volume) {
+  const som = SONS[tipo] || SONS[SOM_PADRAO];
+  const pico = picoDoVolume(volume);
+  const destino = saidaDoSom();
+  if (!(pico > 0)) return true; // volume 0: silêncio escolhido pela pessoa
+  const agora = audio.currentTime;
+  som.notas.forEach(({ f, ate, t, d, onda, g = 1, ataque = 0.02 }) => {
+    const osc = audio.createOscillator();
+    const ganho = audio.createGain();
+    osc.type = onda;
+    osc.frequency.setValueAtTime(f, agora + t);
+    if (ate) osc.frequency.exponentialRampToValueAtTime(ate, agora + t + d);
+    ganho.gain.setValueAtTime(0.0001, agora + t);
+    ganho.gain.exponentialRampToValueAtTime(Math.max(0.0002, pico * g), agora + t + ataque);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, agora + t + d);
+    osc.connect(ganho).connect(destino);
+    osc.start(agora + t);
+    osc.stop(agora + t + d + 0.02);
+  });
+  return true;
+}
+
+/** Toque curto escolhido pela pessoa. Sem gesto anterior na página o navegador não deixa tocar: fica em silêncio. */
+export function tocarSomChat(login) {
   if (!audio || audio.state !== 'running') return false;
   try {
-    const agora = audio.currentTime;
-    [[880, 0], [1320, 0.12]].forEach(([frequencia, atraso]) => {
-      const osc = audio.createOscillator();
-      const volume = audio.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = frequencia;
-      volume.gain.setValueAtTime(0.0001, agora + atraso);
-      volume.gain.exponentialRampToValueAtTime(0.08, agora + atraso + 0.02);
-      volume.gain.exponentialRampToValueAtTime(0.0001, agora + atraso + 0.16);
-      osc.connect(volume).connect(audio.destination);
-      osc.start(agora + atraso);
-      osc.stop(agora + atraso + 0.18);
-    });
-    return true;
+    const { tipo, volume } = lerSomChat(login);
+    return tocarNotas(tipo, volume);
   } catch {
     return false;
   }
+}
+
+/** Botão "Ouvir" (dentro do clique): destrava o áudio e toca o som/volume em teste, sem gravar nada. */
+export function ouvirSomChat(tipo, volume) {
+  destravarSom();
+  if (!audio) return;
+  const tocar = () => {
+    try { tocarNotas(tipo, volume); } catch { /* sem áudio: nada a fazer */ }
+  };
+  if (audio.state === 'running') tocar();
+  else audio.resume().then(tocar).catch(() => {});
 }
 
 // ─── Uma mensagem, um aviso (entre abas) ───
@@ -149,7 +221,7 @@ export function avisarMensagemChat({ login, idMensagem, autor, nomeConversa, ven
     const prefs = lerAvisosChat(login);
     if (!prefs.notificacao && !prefs.som) return;
     if (!reivindicar(login, idMensagem)) return;
-    if (prefs.som) tocarSomChat();
+    if (prefs.som) tocarSomChat(login);
     if (prefs.notificacao) {
       mostrarNotificacao(`Nova mensagem de ${autor || 'alguém'} em ${nomeConversa || 'Chat'}`, `conecta-chat-${idMensagem}`, aoClicar);
     }

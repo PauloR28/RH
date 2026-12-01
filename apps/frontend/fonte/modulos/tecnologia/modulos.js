@@ -1,6 +1,6 @@
 import { html, useCallback, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
 import { ModalConfirmacaoAcao, ModalPadrao } from '../../ui/componentes-compartilhados.js';
-import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261112-modulo-unico2';
+import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261201-chat-r14';
 import { IconeCx, InterruptorCx, PilulaStatus } from '../../ui/components/console-primitivas.js?v=20261022-equipes';
 import { listarUsuarios } from '../../services/api/settings.js';
 import {

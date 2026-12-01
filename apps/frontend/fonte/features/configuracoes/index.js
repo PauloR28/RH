@@ -34,7 +34,7 @@ import { NOMES_MODULOS } from '../../modulos/registro.js?v=20261201-chat-r10';
 import { listarOperacoes } from '../../services/api/operations.js';
 import { PainelTelaInicialPerfil } from './tela-inicial-config.js?v=20261111-atalhos-ocultos';
 import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261112-modulo-unico2';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261201-chat-r14';
 import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js';
 import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js';
 import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261022-guia';
@@ -69,7 +69,7 @@ import { PerfisPermissoes } from './perfis-permissoes.js?v=20261116-modulos';
 import { obterEstadoModulos } from '../../modulos/estado.js?v=20261201-chat-r10';
 import { CentralAcessos } from './central-acessos.js?v=20261201-chat-r10';
 import { ConfigPaineis } from './paineis.js?v=20261115-painel-v6';
-import { BlocoAvisosChat } from '../chat/avisos.js?v=20261201-chat-r10';
+import { BlocoAvisosChat } from '../chat/avisos.js?v=20261201-chat-r14';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];

@@ -1,6 +1,6 @@
 import { html, useEffect, useState } from '../../../infraestrutura-react.js';
 import { EmptyState, LoadingState, PainelRh } from '../../../ui/componentes-compartilhados.js';
-import { PageShell } from '../../../ui/components/layout-primitivas.js?v=20261112-modulo-unico2';
+import { PageShell } from '../../../ui/components/layout-primitivas.js?v=20261201-chat-r14';
 import { ModuleHeader } from '../../../ui/components/modulo-primitivas.js?v=20261023-ajustes';
 import { usePendenciasAprovacao, usePendenciasPresenca } from './pendencias.js?v=20261112-modulo-unico2';
 import { useToast } from '../../../shared/hooks/use-toast.js';
