@@ -1,5 +1,5 @@
 """Schema do Chat interno, Etapa 1 (V072, 13/nov/2026). Fonte ÚNICA do DDL: `ensure_chat_schema(cursor)` roda no bootstrap e
-`render_migration_sql()` gera `infra/sql/migrations/V072__chat_interno.sql` (um teste garante que coincidem).
+`render_migration_sql()` gera `infra/sql/migrations/V079__chat_interno.sql` (um teste garante que coincidem).
 
 Aditivo e idempotente; nada existente é alterado ou removido.
 
