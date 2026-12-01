@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js';
-import { IconeSvg } from '../../ui/icone.js';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
+import { LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import {
   enviarLogoOperacao,
   executarZonaDeRisco,
@@ -10,8 +10,8 @@ import {
   salvarConfigMonitoria,
   salvarCorOperacao,
   salvarGuia,
-} from '../../services/api/monitoria.js';
-import { SelectOperacao } from './comum.js';
+} from '../../services/api/monitoria.js?v=20261201-chat-merge';
+import { SelectOperacao } from './comum.js?v=20261201-chat-merge';
 
 // Central de Monitoria (Configurações, só Administrador): prazos e alertas, identidade
 // visual por operação e Zona de risco na aba "Geral"; guia de processos em aba própria.

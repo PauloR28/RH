@@ -1,11 +1,11 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import {
   OPCOES_OPERACOES,
   OPCOES_VAGAS_PROVA,
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js';
+} from '../../perguntas.js?v=20261126-senha';
 import {
   NIVEIS_PERSONALIZACAO,
   TIPOS_ATENDIMENTO_PERSONALIZACAO,
@@ -13,11 +13,11 @@ import {
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
   registrarHistoricoPersonalizacao,
-} from '../prova/services/personalizacao-inteligente.js';
+} from '../prova/services/personalizacao-inteligente.js?v=20261126-senha';
 import {
   avaliarRespostaTexto,
   obterFormatacoesAplicadas,
-} from '../../regras-prova.js';
+} from '../../regras-prova.js?v=20261126-senha';
 import {
   atualizarProvaGerada,
   cancelarProvaGerada,
@@ -31,18 +31,18 @@ import {
   recalcularScoreProva,
   registrarDecisaoRhProva,
   salvarAvaliacaoManualProva,
-} from '../../servico-api.js?v=20260902-correcoes-txt';
-import { escaparHtml, obterItensPaginados } from '../../utilitarios.js';
-import { listarOperacoes } from '../../services/api/operations.js';
-import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js';
-import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js';
-import { TelaConectaProvas } from '../conecta-provas/index.js';
-import { PainelResultadoDisc } from '../disc/index.js';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js';
-import { copiarTexto } from '../../shared/browser-utils.js';
-import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js';
+} from '../../servico-api.js?v=20261201-chat-merge';
+import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261126-senha';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261201-chat-merge';
+import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261201-chat-merge';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261201-chat-merge';
+import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261201-chat-merge';
+import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261201-chat-merge';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261201-chat-merge';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261201-chat-merge';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261201-chat-merge';
+import { copiarTexto } from '../../shared/browser-utils.js?v=20261126-senha';
+import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261126-senha';
 import {
   EmptyState,
   IlustracaoEstadoVazio,
@@ -55,9 +55,9 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js';
-import { IconeSvg } from '../../ui/icone.js';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js';
+} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
 
 const LINK_CONECTA_PROVAS = '/conecta-provas';
 const CHAVE_ABRIR_MODAL_GERAR_PROVA = 'rh_open_generated_exam_modal_v1';
@@ -840,6 +840,10 @@ export function ModalGerarProva({
     return [{ value: formulario.nivel, label: formulario.nivel }, ...OPCOES_NIVEL];
   }, [formulario.nivel]);
 
+  // Todo hook antes do `return null` (16/nov/2026): este useState ficava depois e, ao abrir o modal, o React via mais hooks
+  // que na renderização anterior e quebrava a tela inteira (erro #310 em Processos > Provas e resultados).
+  const [extraindoCv, setExtraindoCv] = useState(false);
+
   if (!aberto) return null;
 
   const atualizarCampo = (campo, valor) => {
@@ -929,7 +933,6 @@ export function ModalGerarProva({
     };
   };
 
-  const [extraindoCv, setExtraindoCv] = useState(false);
   const podePreencherComCv = Boolean(contexto.processoIndividual && contexto.candidato?.id_teste);
 
   const preencherComCv = async () => {

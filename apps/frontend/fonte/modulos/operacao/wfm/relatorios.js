@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js';
-import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js';
-import { IconeSvg } from '../../../ui/icone.js';
-import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261022-equipes';
-import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261023-ajustes';
-import { Icone } from './escala-ui.js?v=20261112-modulo-unico2';
-import { horasDec } from './comum.js?v=20261112-modulo-unico2';
-import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261112-modulo-unico2';
-import { baixarArquivo } from '../../../features/monitoria/comum.js';
-import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261106-wfm';
-import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261110-graficos';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
+import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { IconeSvg } from '../../../ui/icone.js?v=20261126-senha';
+import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261126-senha';
+import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261126-senha';
+import { Icone } from './escala-ui.js?v=20261201-chat-merge';
+import { horasDec } from './comum.js?v=20261201-chat-merge';
+import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261201-chat-merge';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261201-chat-merge';
+import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261126-senha';
+import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261126-senha';
 
 // Relatórios do WFM (Supervisor, Control Desk, Gestor, Analista de TI). Seis visões sobre um período de UMA escala:
 // Painel (indicadores com comparação ao período anterior + gráficos), Resumo por operador, Escalas, Presenças, Trocas e Aprovações.
@@ -23,18 +23,19 @@ const VISOES = [
   { id: 'trocas', rotulo: 'Trocas', icone: 'compare_arrows', dica: 'Pedidos, aprovações e reprovações' },
   { id: 'aprovacoes', rotulo: 'Aprovações', icone: 'verified', dica: 'Envio, aprovação, declínio e publicação' },
 ];
-const NUMERICAS = ['numero', 'horas', 'percentual', 'variacao'];
+const NUMERICAS = ['numero', 'horas', 'percentual', 'variacao', 'media']; // 'media' (ex.: nota média) não soma no total
 const TAMANHOS = [25, 50, 100];
 const CORES_PRESENCA = ['var(--wfm-g-ok)', 'var(--wfm-g-perigo)', 'var(--wfm-g-aviso)', 'var(--wfm-g-marca-clara)', 'var(--wfm-g-neutro)'];
 const CORES_TROCA = ['var(--wfm-g-ok)', 'var(--wfm-g-marca)', 'var(--wfm-g-aviso)', 'var(--wfm-g-perigo)', 'var(--wfm-g-marca-clara)', 'var(--wfm-g-neutro)'];
 
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+// Períodos que incluem o dia de hoje terminam HOJE (dias futuros só entram se o usuário escolher a data em "Personalizado").
 const PERIODOS = {
-  mes: { rotulo: 'Mês atual', calc: () => { const h = new Date(); return [iso(new Date(h.getFullYear(), h.getMonth(), 1)), iso(new Date(h.getFullYear(), h.getMonth() + 1, 0))]; } },
+  mes: { rotulo: 'Mês atual', calc: () => { const h = new Date(); return [iso(new Date(h.getFullYear(), h.getMonth(), 1)), iso(h)]; } },
   anterior: { rotulo: 'Mês anterior', calc: () => { const h = new Date(); return [iso(new Date(h.getFullYear(), h.getMonth() - 1, 1)), iso(new Date(h.getFullYear(), h.getMonth(), 0))]; } },
   trinta: { rotulo: 'Últimos 30 dias', calc: () => { const h = new Date(); const i = new Date(h); i.setDate(i.getDate() - 29); return [iso(i), iso(h)]; } },
-  ano: { rotulo: 'Ano atual', calc: () => { const h = new Date(); return [`${h.getFullYear()}-01-01`, `${h.getFullYear()}-12-31`]; } },
+  ano: { rotulo: 'Ano atual', calc: () => { const h = new Date(); return [`${h.getFullYear()}-01-01`, iso(h)]; } },
 };
 const br = (isoData) => (isoData ? isoData.split('-').reverse().join('/') : '');
 
@@ -332,7 +333,11 @@ function MenuExportar({ desabilitado, ocupado, onExportar }) {
 }
 
 // ---------------------------------------------------------------------------------------------------- tela
-export function TelaRelatorios({ contexto, operacao, aoTrocarEscala, showToast, somentePainel = false }) {
+export function TelaRelatorios({ contexto, operacao: operacaoRecebida, aoTrocarEscala, showToast, somentePainel = false }) {
+  // Só escalas ativas entram nos relatórios. Se a escala recebida estiver desativada (ex.: a principal da operação foi
+  // trocada por uma escala nova), usa a primeira ativa; antes a tela consultava a desativada e mostrava tudo zerado.
+  const opcoesEscalas = (contexto?.operacoes || []).filter((o) => o.escala_ativa !== false).map((o) => [o.chave, o.nome]);
+  const operacao = !opcoesEscalas.length || opcoesEscalas.some(([c]) => c === operacaoRecebida) ? operacaoRecebida : opcoesEscalas[0][0];
   const [visao, setVisao] = useState('painel');
   const [preset, setPreset] = useState('mes');
   const [[ini, fim], setIntervalo] = useState(() => PERIODOS.mes.calc());
@@ -377,7 +382,6 @@ export function TelaRelatorios({ contexto, operacao, aoTrocarEscala, showToast, 
   const visaoAtual = VISOES.find((v) => v.id === visao);
   const ehPainel = visao === 'painel';
 
-  const opcoesEscalas = (contexto?.operacoes || []).filter((o) => o.escala_ativa !== false).map((o) => [o.chave, o.nome]);
   const opcoesPeriodo = [...Object.entries(PERIODOS).map(([k, p]) => [k, p.rotulo]), ['personalizado', 'Personalizado']];
   const opcoesOperador = [['', 'Todos'], ...operadores.map((o) => [String(o.id_usuario), o.nome])];
   const [calculoAberto, setCalculoAberto] = useState(false);

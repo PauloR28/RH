@@ -1,4 +1,4 @@
-import { gravarPreferenciaChat, lerPreferenciaChat } from './chat-janela.js?v=20261201-chat-r14';
+import { gravarPreferenciaChat, lerPreferenciaChat } from './chat-janela.js?v=20261201-chat-merge';
 
 // Avisos de mensagem nova do Chat (aprovado pelo Paulo em 30/11/2026): notificação do navegador + som curto quando a
 // mensagem é de outra pessoa e a conversa não está aberta e à vista nesta aba.

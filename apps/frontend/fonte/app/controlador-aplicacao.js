@@ -1,11 +1,11 @@
-﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js';
-import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js';
-import { useModulos } from '../modulos/estado.js?v=20261201-chat-r10';
+﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261126-senha';
+import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261201-chat-merge';
+import { useModulos } from '../modulos/estado.js?v=20261201-chat-merge';
 import {
   baixarBlob,
   gerarIdResultado,
   sanitizarNomeArquivo,
-} from '../utilitarios.js';
+} from '../utilitarios.js?v=20261126-senha';
 import {
   EVENTO_AUTENTICACAO_EXPIRADA,
   agendarEntrevista,
@@ -126,12 +126,12 @@ import {
   registrarSolicitacaoLgpd,
   retomarProcesso,
   cancelarProcesso,
-} from '../servico-api.js?v=20260902-perfil-drive-nav';
-import { criarLogger } from '../logger.js';
+} from '../servico-api.js?v=20261201-chat-merge';
+import { criarLogger } from '../logger.js?v=20261126-senha';
 import {
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../perguntas.js';
+} from '../perguntas.js?v=20261126-senha';
 import {
   baixarPacoteDaProva,
   converterBase64ParaUint8Array,
@@ -140,7 +140,7 @@ import {
   montarPayloadGabarito,
   montarResumoRegrasDoCandidato,
   validarEntregaObrigatoriaDaProva,
-} from '../regras-prova.js';
+} from '../regras-prova.js?v=20261126-senha';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_ELIMINATED,
@@ -148,11 +148,11 @@ import {
   CANDIDATE_STATUS_WITHDREW,
   canonicalizeCandidateStatus,
   getCandidateVisibleStatus,
-} from '../shared/process-flow.js';
-import { encontrarProcessoPorReferencia } from '../shared/process-reference.js';
-import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js';
-import { pararChat } from '../shared/chat-tempo-real.js?v=20261201-chat-r14';
-import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261201-chat-r14';
+} from '../shared/process-flow.js?v=20261126-senha';
+import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261126-senha';
+import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261126-senha';
+import { pararChat } from '../shared/chat-tempo-real.js?v=20261201-chat-merge';
+import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261201-chat-merge';
 
 const CHAVE_ESTADO = 'rh_react_state_v1';
 const CHAVE_BARRA_LATERAL = 'rh_sidebar_collapsed_v1';
@@ -187,7 +187,7 @@ export const PERMISSOES_TELAS = {
   'screen-mural': 'mural.visualizar',
   'screen-settings': 'configuracoes.visualizar',
   'screen-settings-users': 'usuarios.visualizar',
-  'screen-settings-profiles': 'configuracoes.visualizar',
+  'screen-settings-equipes': 'equipes.visualizar',
   'screen-settings-acessos': 'configuracoes.visualizar',
   'screen-settings-operations': 'configuracoes.visualizar',
   'screen-settings-lgpd': 'configuracoes.visualizar',
@@ -202,6 +202,11 @@ export const PERMISSOES_TELAS = {
   'screen-settings-fit-cultural': 'fit_cultural.editar',
   'screen-settings-raciocinio-logico': 'provas.questoes_criar',
   'screen-settings-administracao': 'configuracoes.visualizar',
+  'screen-settings-seguranca': 'configuracoes.visualizar',
+  'screen-settings-inicio': 'configuracoes.visualizar',
+  'screen-settings-backup': 'configuracoes.visualizar',
+  // Configurações do Conecta (Etapa 7): entra quem pode abrir ao menos uma seção.
+  'screen-settings-conecta': ['configuracoes.visualizar', 'logs.visualizar', 'notificacoes.configurar', 'lgpd.visualizar', 'documentos_templates.editar'],
   'screen-settings-sharepoint-ambiente': 'configuracoes.editar',
   'screen-provas-configuracao': 'configuracoes.visualizar',
   'screen-generated-exams': 'provas.visualizar',
@@ -367,7 +372,8 @@ export function criarEstadoInicial() {
     sobrenomeUsuarioAutenticado: sessao.sobrenome || '',
     cargoUsuarioAutenticado: sessao.cargo || '',
     emailUsuarioAutenticado: sessao.email || '',
-    perfilUsuario: sessao.perfil || '',
+    // Etapa 9: perfil criado pela tela segue as telas do perfil com que funciona (papel); o nome mostrado é o dele.
+    perfilUsuario: sessao.papel || sessao.perfil || '',
     perfilUsuarioNome: sessao.perfil_nome || '',
     nivelPerfilUsuario: sessao.nivel || '',
     permissoesUsuario: Array.isArray(sessao.permissoes) ? sessao.permissoes : [],
@@ -1065,7 +1071,7 @@ export function useControladorAplicacao() {
             sessao?.cargo || lerSessaoAutenticacao().cargo || '',
           emailUsuarioAutenticado:
             sessao?.email || lerSessaoAutenticacao().email || '',
-          perfilUsuario: sessao?.perfil || lerSessaoAutenticacao().perfil || '',
+          perfilUsuario: sessao?.papel || sessao?.perfil || lerSessaoAutenticacao().papel || '',
           perfilUsuarioNome:
             sessao?.perfil_nome || lerSessaoAutenticacao().perfil_nome || '',
           nivelPerfilUsuario: sessao?.nivel || lerSessaoAutenticacao().nivel || '',
@@ -1336,7 +1342,7 @@ export function useControladorAplicacao() {
       sobrenomeUsuarioAutenticado: sessao?.sobrenome || '',
       cargoUsuarioAutenticado: sessao?.cargo || '',
       emailUsuarioAutenticado: sessao?.email || '',
-      perfilUsuario: sessao?.perfil || '',
+      perfilUsuario: sessao?.papel || sessao?.perfil || '',
       perfilUsuarioNome: sessao?.perfil_nome || '',
       nivelPerfilUsuario: sessao?.nivel || '',
       permissoesUsuario: Array.isArray(sessao?.permissoes)

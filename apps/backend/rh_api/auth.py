@@ -49,6 +49,21 @@ def revoke_access_token(token: str) -> None:
     _token_denylist.revoke(_token_key(safe_token), ttl_seconds)
 
 
+class OperacaoEscolhida(frozenset):
+    """`user.operacoes` estreitado pelo seletor de operação do topo (cabeçalho X-Conecta-Operacao, 25/nov/2026).
+
+    Contém só a operação escolhida e guarda em `originais` os vínculos de antes. Vale também para perfis globais
+    (Administrador, Gestor): eles passam a ver só a operação escolhida. Nunca abre nada: os escopos cruzam com
+    `originais` quando o perfil é restrito."""
+
+    originais: frozenset = frozenset()
+
+    def __new__(cls, escolhida, originais=()):
+        obj = super().__new__(cls, escolhida)
+        obj.originais = frozenset(originais)
+        return obj
+
+
 @dataclass(frozen=True)
 class AuthenticatedUser:
     username: str
@@ -72,6 +87,11 @@ class AuthenticatedUser:
     # Vertente Monitoria: senha definida pelo criador do usuário; até trocá-la
     # no primeiro acesso, nenhuma rota (fora /auth/*) é liberada.
     deve_trocar_senha: bool = False
+    # Módulo aberto no navegador (cabeçalho X-Conecta-Modulo, 16/nov/2026). Vazio = pedido sem módulo (cliente antigo,
+    # rotina interna): nenhum filtro por módulo, como antes. Só filtra a LISTA de unidades; nunca concede nada.
+    modulo_aberto: str = ""
+    # Uma conta, um computador por vez (26/nov/2026): número da sessão web. Vazio = não confere (app, token antigo).
+    sessao_id: str = ""
 
     def has_permission(self, permission: str) -> bool:
         return permission in self.permissions
@@ -89,6 +109,8 @@ class AuthenticatedUser:
             return True
         if not operacao:
             return True
+        if isinstance(self.operacoes, OperacaoEscolhida) and self.operacoes.originais and operacao not in self.operacoes.originais:
+            return False
         return operacao in self.operacoes
 
 
@@ -123,6 +145,7 @@ def _build_user_payload(user: AuthenticatedUser) -> dict:
         "provedor_autenticacao": user.provedor_autenticacao,
         "operacoes": sorted(user.operacoes),
         "pwd": bool(user.deve_trocar_senha),
+        **({"sid": user.sessao_id} if user.sessao_id else {}),
         "pv": PERMISSIONS_VERSION,
         "wl": bool(wfm_participantes_liberado()),  # liberação do WFM na emissão (ver validate_access_token)
     }
@@ -130,7 +153,9 @@ def _build_user_payload(user: AuthenticatedUser) -> dict:
 
 def _build_token(user: AuthenticatedUser) -> str:
     settings = get_settings()
-    expires_at = datetime.now(timezone.utc) + timedelta(minutes=settings.auth_token_ttl_minutes)
+    from .services.seguranca_config import sessao_maxima_minutos
+
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=sessao_maxima_minutos(settings.auth_token_ttl_minutes))
     token_payload = {
         **_build_user_payload(user),
         "exp": int(expires_at.timestamp()),
@@ -191,6 +216,7 @@ def _user_from_record(record: dict | None) -> AuthenticatedUser:
             normalize_text(item) for item in (safe_record.get("operacoes") or []) if normalize_text(item)
         ),
         deve_trocar_senha=bool(safe_record.get("deve_trocar_senha")),
+        sessao_id=normalize_text(safe_record.get("sessao_web_id")),
     )
 
 
@@ -316,4 +342,5 @@ def validate_access_token(token: str) -> AuthenticatedUser:
             normalize_text(item) for item in (data.get("operacoes") or []) if normalize_text(item)
         ),
         deve_trocar_senha=bool(data.get("pwd")),
+        sessao_id=normalize_text(data.get("sid")),
     )

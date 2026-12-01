@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261201-chat-merge';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

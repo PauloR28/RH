@@ -1,6 +1,6 @@
-import { html, useState } from '../../../infraestrutura-react.js';
-import { ModalPadrao } from '../../../ui/componentes-compartilhados.js';
-import { IconeSvg } from '../../../ui/icone.js';
+import { html, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
+import { ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { IconeSvg } from '../../../ui/icone.js?v=20261126-senha';
 
 // WFM — peças de formulário compactas, compartilhadas por Jornadas, Cadastros e Presença.
 // Campos em grade de 12 colunas (`span` = quantas colunas ocupa) para caber o máximo por linha.

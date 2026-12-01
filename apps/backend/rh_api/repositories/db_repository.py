@@ -24,6 +24,7 @@ from .disc import DiscRepositoryMixin
 from .document_templates import DocumentTemplateRepositoryMixin
 from .documentos_biblioteca import DocumentosBibliotecaRepositoryMixin
 from .email_inbox import EmailInboxRepositoryMixin
+from .equipes_admin import EquipesAdminRepositoryMixin
 from .equipes_controle import EquipesControleRepositoryMixin
 from .exam_analytics import ExamAnalyticsRepositoryMixin
 from .fit_cultural import FitCulturalRepositoryMixin
@@ -39,6 +40,7 @@ from .monitoria_planos import MonitoriaPlanosRepositoryMixin
 from .mural import MuralRepositoryMixin
 from .onboarding import OnboardingRepositoryMixin
 from .painel import PainelRepositoryMixin
+from .perfis_admin import PerfisAdminRepositoryMixin
 from .pipeline import PipelineRepositoryMixin
 from .policies import PolicyRepositoryMixin
 from .processes import ProcessRepositoryMixin
@@ -96,6 +98,7 @@ class DatabaseRepository(
     MonitoriaAnaliseRepositoryMixin,
     MonitoriaOrgRepositoryMixin,
     EquipesControleRepositoryMixin,
+    EquipesAdminRepositoryMixin,
     DiarioRepositoryMixin,
     ChatRepositoryMixin,
     ChatDiretasRepositoryMixin,
@@ -104,6 +107,7 @@ class DatabaseRepository(
     ChatRetencaoRepositoryMixin,
     PainelRepositoryMixin,
     TelaInicialRepositoryMixin,
+    PerfisAdminRepositoryMixin,
     LgpdRetencaoRepositoryMixin,
     ChamadosRepositoryMixin,
     ChamadosAdminRepositoryMixin,

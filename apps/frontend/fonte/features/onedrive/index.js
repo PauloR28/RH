@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import {
   baixarArquivoOneDrive,
   criarPastaOneDrive,
@@ -6,8 +6,8 @@ import {
   excluirItemOneDrive,
   listarArquivosOneDrive,
   obterPreviewOneDrive,
-} from '../../servico-api.js';
-import { baixarBlob } from '../../utilitarios.js';
+} from '../../servico-api.js?v=20261201-chat-merge';
+import { baixarBlob } from '../../utilitarios.js?v=20261126-senha';
 import {
   EmptyState,
   LoadingState,
@@ -18,9 +18,9 @@ import {
   SectionCard,
   Table,
   ToastAlert,
-} from '../../ui/componentes-compartilhados.js';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js';
-import { IconeSvg } from '../../ui/icone.js';
+} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261201-chat-merge';
+import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const CHAVE_MODO_VISUALIZACAO = 'rh_onedrive_modo_visualizacao_v1';
 

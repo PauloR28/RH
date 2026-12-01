@@ -1,17 +1,18 @@
-import { createContext, html, useContext, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
-import { BuscaGlobalTopbar } from '../busca-global.js';
-import { obterTourDaTela } from '../../shared/tour-config.js';
-import { TourGuiado, orientacoesAtivas, useOrientacoesGlobais } from '../tour-guiado.js?v=20261022-guia';
-import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js';
-import { resolverAvatarUrl } from '../../shared/avatares.js';
-import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261111-notif';
-import { IconeSvg } from '../icone.js';
-import { useModulos } from '../../modulos/estado.js?v=20261201-chat-r10';
-import { telaEmAreaInativa } from '../../shared/areas.js';
-import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261201-chat-r10';
-import { NavTecnologia, SeletorModulo, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261201-chat-r10';
-import { MolduraConecta } from './moldura.js?v=20261116-hml-chat';
-import { BotaoChatTopo } from './chat-topo.js?v=20261201-chat-r14';
+import { createContext, html, useContext, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
+import { BuscaGlobalTopbar } from '../busca-global.js?v=20261201-chat-merge';
+import { obterTourDaTela } from '../../shared/tour-config.js?v=20261126-senha';
+import { TourGuiado, orientacoesAtivas, useOrientacoesGlobais } from '../tour-guiado.js?v=20261201-chat-merge';
+import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261126-senha';
+import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261126-senha';
+import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261201-chat-merge';
+import { IconeSvg } from '../icone.js?v=20261126-senha';
+import { useModulos } from '../../modulos/estado.js?v=20261201-chat-merge';
+import { telaEmAreaInativa } from '../../shared/areas.js?v=20261126-senha';
+import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261201-chat-merge';
+import { NavTecnologia, SeletorModulo, SeletorOperacao, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261201-chat-merge';
+import { MolduraConecta } from './moldura.js?v=20261201-chat-merge';
+import { BotaoChatTopo } from './chat-topo.js?v=20261201-chat-merge';
+import { MolduraConfiguracoes, TELAS_CONFIGURACOES_CONECTA, TELA_CONFIGURACOES_CONECTA } from '../../features/configuracoes/configuracoes-conecta.js?v=20261126-senha';
 
 const TEMA_ROTULO = { claro: 'Claro', escuro: 'Escuro' };
 const TEMA_ICONE = { claro: 'light_mode', escuro: 'dark_mode' };
@@ -239,10 +240,10 @@ export function BarraLateral({
       permissao: 'usuarios.visualizar',
     },
     {
-      tela: 'screen-settings-profiles',
-      icone: 'admin_panel_settings',
-      label: 'Perfis e permissões',
-      permissao: 'configuracoes.visualizar',
+      tela: 'screen-settings-equipes',
+      icone: 'groups',
+      label: 'Equipes',
+      permissao: 'equipes.visualizar',
     },
     {
       tela: 'screen-settings-acessos',
@@ -259,7 +260,7 @@ export function BarraLateral({
     {
       tela: 'screen-settings-operations',
       icone: 'apartment',
-      label: 'Unidades',
+      label: 'Operação',
       permissao: 'configuracoes.visualizar',
     },
     {
@@ -350,7 +351,7 @@ export function BarraLateral({
   const telasRelacionadasConfiguracoes = [
     'screen-settings',
     'screen-settings-users',
-    'screen-settings-profiles',
+    'screen-settings-equipes',
     'screen-settings-acessos',
     'screen-settings-paineis',
     'screen-settings-operations',
@@ -470,7 +471,7 @@ export function BarraLateral({
   // inativa); só muda o desenho: seções no topo e telas da seção na sub-barra.
   // O módulo Tecnologia continua com o menu próprio (desenho antigo, abaixo).
   // Módulo Tecnologia na moldura nova (DEC-072): Início · Administração (sub-barra com
-  // Usuários · Perfis e permissões · Operações · Registro de alterações · Parâmetros · demais)
+  // Usuários · Acessos · Operações · Registro de alterações · Parâmetros · demais)
   // e as entradas soltas de antes (Relatórios, Escalas e Plantões, Suporte TI).
   if (emTecnologia) {
     const irParaTec = (tela) => {
@@ -482,8 +483,8 @@ export function BarraLateral({
     const ativaTec = (tela) => navAtiva === tela
       || (String(tela).startsWith('screen-chamados') && String(navAtiva).startsWith('screen-chamados'))
       || (ehWfm(tela) && ehWfm(navAtiva));
-    const ROTULO_ADM = { 'screen-settings-logs': 'Registro de alterações', 'screen-settings-administracao': 'Parâmetros' };
-    const ORDEM_ADM = ['screen-settings-users', 'screen-settings-profiles', 'screen-settings-acessos', 'screen-settings-operations', 'screen-settings-logs', 'screen-settings-administracao'];
+    const ROTULO_ADM = {};
+    const ORDEM_ADM = ['screen-settings-users', 'screen-settings-equipes', 'screen-settings-acessos', 'screen-settings-operations', TELA_CONFIGURACOES_CONECTA];
     const soltas = [];
     const itensAdm = [];
     menuTec.forEach((entrada) => {
@@ -603,12 +604,12 @@ export function BarraLateral({
     return html`
       <${MolduraConecta}
         secoes=${secoesMoldura}
-        configuracoes=${secaoConfiguracoes}
+        configuracoes=${(modulos.visiveis || []).includes('tecnologia') ? secaoConfiguracoes : null}
         secaoAtual=${secaoAtiva ? { ...secaoAtiva, telaAtual: navAtiva } : null}
         irPara=${irPara}
         irParaInicio=${() => controlador.irParaMenu()}
         sair=${() => controlador.sair()}
-        seletorModulo=${html`<${SeletorModulo} controlador=${controlador} modulos=${modulos} />`}
+        seletorModulo=${html`<${SeletorModulo} controlador=${controlador} modulos=${modulos} /><${SeletorOperacao} modulos=${modulos} />`}
         busca=${html`<${BuscaGlobalTopbar} placeholderBusca='Buscar no Conecta' controlador=${controlador} />`}
         chat=${html`<${BotaoChatTopo} controlador=${controlador} ativo=${navAtiva === 'screen-chat'} />`}
         usuario=${html`<${CartaoUsuarioTopo} controlador=${controlador} onOpenHelp=${onOpenHelp} mostrarAjuda=${mostrarAjuda} />`}
@@ -1588,12 +1589,18 @@ export function PainelRh({
     setSemIntro((atual) => (atual === !tem ? atual : !tem));
   });
 
+  // Configurações do Conecta (Etapa 7): no módulo Tecnologia, as telas que viraram seção abrem dentro da página única.
+  const estadoModulos = useModulos();
+  const emConfiguracoes = TELAS_CONFIGURACOES_CONECTA.has(screenId) && ehModuloTecnologia(estadoModulos);
+  const conteudo = emConfiguracoes
+    ? html`<${MolduraConfiguracoes} controlador=${controlador} telaAtual=${screenId}>${children}</${MolduraConfiguracoes}>`
+    : children;
   return html`
     <section class="active screen" id=${screenId}>
       <${BotaoVoltarGlobal} />
       <div class="rh-modern-shell">
         <${BarraLateral}
-          navAtiva=${navAtiva}
+          navAtiva=${emConfiguracoes ? TELA_CONFIGURACOES_CONECTA : navAtiva}
           subtituloMarca=${subtituloMarca}
           placeholderBusca=${placeholderBusca}
           controlador=${controlador}
@@ -1606,7 +1613,7 @@ export function PainelRh({
           <main class="rh-modern-page" ref=${paginaRef}>
             <${BuscaPaginaContext.Provider} value=${buscaPaginaContexto}>
               <${AcoesPaginaContext.Provider} value=${acaoPaginaContexto}>
-                ${children}
+                ${conteudo}
               </${AcoesPaginaContext.Provider}>
             </${BuscaPaginaContext.Provider}>
             ${false

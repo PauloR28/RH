@@ -1,4 +1,4 @@
-import { requisitar } from './core.js';
+import { requisitar } from './core.js?v=20261201-chat-merge';
 
 export async function lerPaginaPublicaCandidatura(slug) {
   return requisitar(

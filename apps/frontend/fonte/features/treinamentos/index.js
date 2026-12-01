@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import {
   atualizarTrilhaOnboarding,
   baixarPdfSlideTreinamento,
@@ -16,27 +16,27 @@ import {
   relatorioPresencaColaborador,
   relatorioTreinamentosStatus,
   salvarPresencaTreinamento,
-} from '../../servico-api.js?v=20260906-central-treinamentos';
-import { listarOperacoes } from '../../services/api/operations.js';
+} from '../../servico-api.js?v=20261201-chat-merge';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261201-chat-merge';
 import {
   atribuirTreinamentoUsuarios,
   buscarParticipantesTreinamento,
   listarOperacoesParaTreinamento,
   vincularTrilhaProcesso,
-} from '../../services/api/onboarding.js';
-import { CHAVE_TRILHA_EDICAO } from './wizard.js';
-import { lerProcessos } from '../../services/api/processes.js';
+} from '../../services/api/onboarding.js?v=20261201-chat-merge';
+import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261201-chat-merge';
+import { lerProcessos } from '../../services/api/processes.js?v=20261201-chat-merge';
 import {
   MinistrantePicker,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js';
-import { IconeSvg } from '../../ui/icone.js';
+} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
+import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 // QA T2-TRE-01: quem recebe o treinamento pode ser um candidato, um usuário do
 // sistema (operador, funcionário...) ou uma operação inteira. Tudo vira uma
@@ -1466,9 +1466,9 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
               Quem pode criar/gerenciar treinamentos é definido pelas permissões de papel, na mesma tela usada para o
               resto do Conecta.
             </p>
-            <button type="button" class="btn btn-outline-primary btn-sm" onClick=${() => controlador.irParaTelaProtegida('screen-settings-profiles')}>
+            <button type="button" class="btn btn-outline-primary btn-sm" onClick=${() => controlador.irParaTelaProtegida('screen-settings-acessos')}>
               <span class="material-symbols-outlined">${IconeSvg('admin_panel_settings')}</span>
-              Ir para Configurações → Segurança
+              Ir para Acessos
             </button>
           </${SectionCard}>
         `

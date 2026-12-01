@@ -11,6 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .auth import AuthenticatedUser, validate_access_token
 from .config import get_settings
+from .modulos_catalogo import MODULO_OPERACAO, MODULO_RH, MODULO_TECNOLOGIA
 from .rbac import ACCESS_DENIED_MESSAGE, is_critical_permission
 from .repositories import DatabaseRepository
 from .services import acesso as acesso_modulos
@@ -36,9 +37,9 @@ def _refresh_monitoria_scope(user: AuthenticatedUser, request: Request | None) -
     caminho = request.url.path
     if caminho.startswith("/wfm"):
         # WFM: só Administrador e Gestor são globais; Control Desk e demais usam os vínculos ATUAIS.
-        from .services.wfm_scope import PERFIS_GLOBAIS as _globais_wfm
+        from .alcance import TODOS, alcance
 
-        if user.perfil in _globais_wfm:
+        if alcance(user.perfil).wfm == TODOS:
             return user
     elif not caminho.startswith("/monitoria") or escopo_global(user.perfil):
         return user
@@ -56,6 +57,18 @@ def _refresh_monitoria_scope(user: AuthenticatedUser, request: Request | None) -
         logger.exception("Falha ao reler o escopo de operações do usuário %s; acesso negado.", user.id_usuario)
         operacoes = frozenset()
     return replace(user, operacoes=operacoes)
+
+
+CABECALHO_MODULO = "X-Conecta-Modulo"
+MODULOS_COM_UNIDADES = frozenset({MODULO_RH, MODULO_OPERACAO, MODULO_TECNOLOGIA})
+
+
+def _modulo_do_pedido(request: Request | None) -> str:
+    """Módulo que o navegador diz estar aberto. Valor desconhecido ou `core` = sem filtro."""
+    if request is None:
+        return ""
+    valor = str(request.headers.get(CABECALHO_MODULO) or "").strip().lower()
+    return valor if valor in MODULOS_COM_UNIDADES else ""
 
 
 def get_current_user(
@@ -79,6 +92,16 @@ def usuario_do_token(token: str) -> AuthenticatedUser:
 
 def _resolver_usuario(token: str, request: Request | None) -> AuthenticatedUser:
     user = validate_access_token(token)
+    # Uma conta, um computador por vez (26/nov/2026): a conta foi aberta em outro lugar ou a senha mudou.
+    if user.sessao_id and user.id_usuario:
+        from .services import sessao_unica
+
+        substituida_em = sessao_unica.conferir(user.id_usuario, user.sessao_id)
+        if substituida_em is not None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail=sessao_unica.mensagem_substituida(substituida_em),
+            )
     user = _refresh_monitoria_scope(user, request)
     # Central de Acessos, Etapa 2: permissões atuais do perfil (cache em memória), não as congeladas no token.
     # Mudou o perfil em Perfis e Permissões, vale no próximo pedido, sem sair e entrar. Sem cache = token, como antes.
@@ -95,8 +118,8 @@ def _resolver_usuario(token: str, request: Request | None) -> AuthenticatedUser:
             user = replace(user, permissions=atuais)
     # Módulo desativado: as permissões dele deixam de valer já neste pedido (sem relogin). Com todos ativos, não muda nada.
     permissoes_efetivas = acesso_modulos.filtrar_permissoes(user.permissions)
-    # Etapa 5: com a chave ligada, a regra única decide o conjunto final (função por unidade e exceções incluídas).
-    if acesso_decisao.regra_unica_manda() and user.id_usuario:
+    # A regra única decide o conjunto final (função por unidade e exceções incluídas).
+    if user.id_usuario:
         try:
             permissoes_efetivas = acesso_decisao.permissoes_efetivas(
                 permissoes_efetivas, perfil=user.perfil, id_usuario=user.id_usuario, unidades_do_usuario=user.operacoes,
@@ -105,6 +128,15 @@ def _resolver_usuario(token: str, request: Request | None) -> AuthenticatedUser:
             logger.exception("Regra única de acesso falhou para o usuário %s; usando a regra de hoje.", user.id_usuario)
     if permissoes_efetivas != user.permissions:
         user = replace(user, permissions=permissoes_efetivas)
+    # Módulo aberto (Módulo › Unidade, decisão do Paulo 16/nov/2026): a pessoa só enxerga as unidades do módulo em que está.
+    modulo_aberto = _modulo_do_pedido(request)
+    if modulo_aberto != user.modulo_aberto:
+        user = replace(user, modulo_aberto=modulo_aberto)
+    # Seletor de operação do topo (25/nov/2026): na Operação, só a operação escolhida (filtro no servidor).
+    if modulo_aberto == MODULO_OPERACAO and request is not None:
+        from .services import operacao_escolhida
+
+        user = operacao_escolhida.aplicar(user, request.headers.get(operacao_escolhida.CABECALHO_OPERACAO), modulo_aberto)
     user_id_var.set(str(user.id_usuario or user.username))
     if request is not None:
         # Dependências síncronas rodam em outra thread: o contextvar não volta ao
@@ -167,16 +199,6 @@ def require_permissions(
         has_access = AuthorizationPolicy(user.permissions).allows(
             *required_permissions,
             require_all=require_all,
-        )
-        # Central de Acessos, Etapa 1: a regra única roda ao lado e só registra divergência. Não muda a resposta.
-        acesso_decisao.comparar_em_sombra(
-            user.permissions,
-            required_permissions,
-            exigir_todas=require_all,
-            resposta_atual=has_access,
-            rota=f"{request.method} {request.url.path}" if request is not None else "",
-            usuario=str(user.id_usuario or user.username),
-            unidades_do_usuario=user.operacoes,
         )
         if has_access:
             return user

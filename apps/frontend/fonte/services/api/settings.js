@@ -4,7 +4,7 @@ import {
   lerCache,
   requisitar,
   requisitarArquivo,
-} from './core.js';
+} from './core.js?v=20261201-chat-merge';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();
@@ -222,3 +222,60 @@ export const salvarModulosPerfil = (idPerfil, modulos, justificativa = '') =>
   requisitar(`/settings/security/roles/${encodeURIComponent(idPerfil)}/modulos`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modulos, justificativa }),
   });
+
+// Etapa 9 (21/nov/2026): janela Perfis da tela Acessos. Toda mudança limpa a lista de perfis guardada.
+const JSON_PERFIS = { 'Content-Type': 'application/json' };
+export async function criarPerfil(dados) {
+  const r = await requisitar('/settings/security/roles', { method: 'POST', headers: JSON_PERFIS, body: JSON.stringify(dados) });
+  invalidarCacheApi('settings:roles');
+  return r;
+}
+export async function editarPerfil(id, dados) {
+  const r = await requisitar(`/settings/security/roles/${encodeURIComponent(id)}`, { method: 'PUT', headers: JSON_PERFIS, body: JSON.stringify(dados) });
+  invalidarCacheApi('settings:roles');
+  return r;
+}
+export async function apagarPerfil(id) {
+  const r = await requisitar(`/settings/security/roles/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  invalidarCacheApi('settings:roles');
+  return r;
+}
+export async function listarPerfisAtualizados() {
+  invalidarCacheApi('settings:roles');
+  return listarPerfis();
+}
+
+// Fluxo de senha (26/11/2026): senha temporária sugerida, avisos ao TI e Auditoria › Senhas e acessos.
+export async function sugerirSenhaTemporaria() {
+  return requisitar('/settings/users/senha-sugerida');
+}
+
+export async function lerNotificacaoTi() {
+  return requisitar('/settings/notificacao-ti');
+}
+
+export async function salvarNotificacaoTi(config) {
+  return requisitar('/settings/notificacao-ti', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config }),
+  });
+}
+
+export async function testarNotificacaoTi(email) {
+  return requisitar('/settings/notificacao-ti/teste', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function listarSenhasAcessos(filtros = {}) {
+  const qs = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v !== '' && v != null)).toString();
+  return requisitar(`/settings/auditoria/senhas-acessos${qs ? `?${qs}` : ''}`);
+}
+
+export async function baixarSenhasAcessos(filtros = {}) {
+  const qs = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v !== '' && v != null)).toString();
+  return requisitarArquivo(`/settings/auditoria/senhas-acessos/export${qs ? `?${qs}` : ''}`, { method: 'GET' });
+}

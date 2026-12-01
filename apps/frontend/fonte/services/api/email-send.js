@@ -1,4 +1,4 @@
-import { requisitar } from './core.js';
+import { requisitar } from './core.js?v=20261201-chat-merge';
 
 export async function listarModelosEmail() {
   return requisitar('/emails/modelos', { method: 'GET' });

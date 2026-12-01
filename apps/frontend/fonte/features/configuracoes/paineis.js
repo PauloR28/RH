@@ -1,9 +1,9 @@
 // Configurações › Painéis (14/11/2026, amostra v3 aprovada): a Tecnologia monta cada painel (módulo + unidade):
 // métricas, forma de mostrar, ordem, de quanto em quanto tempo atualiza e quais perfis podem ver.
 // Rebranding: só peças c- e tokens (estilos/painel.css). Regras e validação ficam no servidor (/painel/config).
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261106-wfm';
-import { lerConfigPaineis, salvarConfigPainel } from '../../services/api/painel.js';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
+import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261126-senha';
+import { lerConfigPaineis, salvarConfigPainel } from '../../services/api/painel.js?v=20261201-chat-merge';
 
 const NOME_INTERVALO = { 60: '1 minuto', 300: '5 minutos', 900: '15 minutos' };
 
@@ -100,7 +100,7 @@ function Editor({ config, painel, aoFechar, aoSalvar }) {
           <div class="c-pg-perfis">
             ${config.perfis.map((p) => html`<label key=${p.id} class="c-marcar"><input type="checkbox" checked=${perfis.includes(p.id)} onChange=${(e) => marcarPerfil(p.id, e.target.checked)} />${p.nome}</label>`)}
           </div>
-          <p class="c-ajuda">A pessoa também precisa da permissão de ver painéis (Perfis e permissões) e de acesso a esta unidade. Cada métrica pede ainda o acesso ao módulo de origem.</p>
+          <p class="c-ajuda">A pessoa também precisa da permissão de ver painéis (em Acessos) e de acesso a esta unidade. Cada métrica pede ainda o acesso ao módulo de origem.</p>
         </section>
         <label class="c-interruptor"><input type="checkbox" checked=${ativo} onChange=${(e) => setAtivo(e.target.checked)} />Painel ligado</label>
       </div>

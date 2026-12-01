@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import {
   atualizarPerguntaRaciocinio,
   avancarRaciocinioAdaptativoPublico,
@@ -8,12 +8,12 @@ import {
   lerAplicacaoRaciocinioPublica,
   lerResultadoRaciocinioCandidato,
   listarPerguntasRaciocinio,
-} from '../../servico-api.js';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js';
-import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js';
-import { IconeSvg } from '../../ui/icone.js';
+} from '../../servico-api.js?v=20261201-chat-merge';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
+import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261201-chat-merge';
+import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const TIPOS = [
   { valor: 'sequencia_logica', label: 'Sequência lógica' },

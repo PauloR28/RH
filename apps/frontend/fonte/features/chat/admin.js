@@ -1,11 +1,11 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261106-wfm';
-import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261201-chat-r10';
-import { ConfigurarCanal } from './configurar.js?v=20261201-chat-r10';
-import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261201-chat-r10';
-import { PrazoGuarda } from './retencao.js?v=20261201-chat-r10';
-import { EVENTO_NOVO_CANAL, consumirPedidoNovoCanal } from '../../shared/chat-janela.js?v=20261201-chat-r14';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261201-chat-merge';
+import { ConfigurarCanal } from './configurar.js?v=20261201-chat-merge';
+import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261201-chat-merge';
+import { PrazoGuarda } from './retencao.js?v=20261201-chat-merge';
+import { EVENTO_NOVO_CANAL, consumirPedidoNovoCanal } from '../../shared/chat-janela.js?v=20261201-chat-merge';
 
 // Tecnologia > Chat (visual aprovado pelo Paulo em 30/11/2026): tudo o que configura o chat saiu das telas de conversa
 // e veio para cá. Abas: Canais (tabela + Editar/Novo canal, Janela de configurar.js), Conversa direta (regra por Unidade,

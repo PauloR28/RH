@@ -1,4 +1,4 @@
-import { lerSessaoAutenticacao, requisitar, requisitarArquivo } from './core.js';
+import { lerSessaoAutenticacao, requisitar, requisitarArquivo } from './core.js?v=20261201-chat-merge';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

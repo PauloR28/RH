@@ -1,4 +1,4 @@
-import { requisitar } from './core.js';
+import { requisitar } from './core.js?v=20261201-chat-merge';
 
 export async function listarDocumentosBiblioteca() {
   return requisitar('/documentos-biblioteca', { method: 'GET' });

@@ -4,4 +4,4 @@ export {
   TelaConclusao,
   TelaProva,
   TelaResultado,
-} from './prova/index.js?v=20260904-identidade-conecta';
+} from './prova/index.js?v=20261201-chat-merge';

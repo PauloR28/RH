@@ -1,16 +1,16 @@
-import { html } from '../../../infraestrutura-react.js';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261201-chat-r14';
-import { useToast } from '../../../shared/hooks/use-toast.js';
+import { html } from '../../../infraestrutura-react.js?v=20261126-senha';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261201-chat-merge';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261201-chat-merge';
 import {
   ABAS_CHAMADOS, Icone, TELA_CONFIG, TELA_DASHBOARD, TELA_DETALHE, TELA_FILA, TELA_LISTA, TELA_NOVO,
-} from './comum.js?v=20261005-redesign16';
-import { ListaChamados } from './lista.js?v=20261201-chat-r14';
-import { NovoChamado } from './novo.js?v=20261201-chat-r14';
-import { PaginaDetalheChamado } from './detalhe.js?v=20261201-chat-r14';
-import { FilaChamados } from './fila.js?v=20261201-chat-r14';
-import { DashboardChamados } from './dashboard.js?v=20261201-chat-r14';
-import { ConfiguracoesChamados } from './configuracoes.js?v=20261201-chat-r14';
+} from './comum.js?v=20261201-chat-merge';
+import { ListaChamados } from './lista.js?v=20261201-chat-merge';
+import { NovoChamado } from './novo.js?v=20261201-chat-merge';
+import { PaginaDetalheChamado } from './detalhe.js?v=20261201-chat-merge';
+import { FilaChamados } from './fila.js?v=20261201-chat-merge';
+import { DashboardChamados } from './dashboard.js?v=20261201-chat-merge';
+import { ConfiguracoesChamados } from './configuracoes.js?v=20261201-chat-merge';
 
 // Suporte TI (Conecta Tecnologia): abertura e gestão de chamados. As abas visíveis dependem das permissões do usuário,
 // nunca do nome do perfil. Quem só abre/acompanha (ex.: Supervisor) vê apenas a página "Chamados", sem barra de abas.

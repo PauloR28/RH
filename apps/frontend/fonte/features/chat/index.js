@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { createPortal } from '../../../vendor/react-dom@18.3.1.mjs';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261106-wfm';
+import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261126-senha';
 import {
   curtirMensagemChat,
   descurtirMensagemChat,
@@ -12,13 +12,13 @@ import {
   buscarMensagensChat,
   listarMensagensEmVoltaChat,
   marcarLidoChat,
-} from '../../services/api/chat.js?v=20261201-chat-r10';
-import { ResultadosBusca } from './busca.js?v=20261201-chat-r10';
-import { NovaConversa } from './diretas.js?v=20261201-chat-r10';
-import { QuemLeu } from './leitura.js?v=20261201-chat-r14';
-import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261201-chat-r10';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261201-chat-r14';
-import { conversaDaJanela, pedirNovoCanal } from '../../shared/chat-janela.js?v=20261201-chat-r14';
+} from '../../services/api/chat.js?v=20261201-chat-merge';
+import { ResultadosBusca } from './busca.js?v=20261201-chat-merge';
+import { NovaConversa } from './diretas.js?v=20261201-chat-merge';
+import { QuemLeu } from './leitura.js?v=20261201-chat-merge';
+import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261201-chat-merge';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261201-chat-merge';
+import { conversaDaJanela, pedirNovoCanal } from '../../shared/chat-janela.js?v=20261201-chat-merge';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com

@@ -1,5 +1,5 @@
-import { React, createRoot, html } from './infraestrutura-react.js';
-import { inicializarTema } from './shared/tema.js';
+import { React, createRoot, html } from './infraestrutura-react.js?v=20261126-senha';
+import { inicializarTema } from './shared/tema.js?v=20261126-senha';
 
 inicializarTema();
 
@@ -60,7 +60,7 @@ const root = createRoot(container);
 
 async function iniciarAplicacao() {
   try {
-    const { Aplicacao } = await import('./aplicacao.js?v=20261201-chat-r14');
+    const { Aplicacao } = await import('./aplicacao.js?v=20261201-chat-merge');
 
     root.render(html`
       <${ErrorBoundary}>

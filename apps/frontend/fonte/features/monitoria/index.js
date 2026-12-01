@@ -1,29 +1,29 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { EmptyState, LoadingState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js';
-import { AvatarUsuario } from '../../ui/components/layout.js?v=20261201-chat-r14';
-import { TelaInicioSupervisor } from './inicio-supervisor.js?v=20261112-modulo-unico2';
-import { TelaInicioOperador } from './inicio-operador.js?v=20261112-modulo-unico2';
-import { useAtalhosOcultos } from '../../shared/tela-inicial.js?v=20261111-atalhos-ocultos';
-import { IconeSvg } from '../../ui/icone.js';
-import { resolverAvatarUrl } from '../../shared/avatares.js';
-import { useToast } from '../../shared/hooks/use-toast.js';
-import { useAlertasMonitoria } from '../../shared/notificacoes.js?v=20261111-notif';
-import { listarMeusTreinamentos } from '../../services/api/onboarding.js?v=20260922-meus-treinamentos';
-import { lerContextoWfm, listarTrocasWfm } from '../../services/api/wfm.js?v=20261112-modulo-unico2';
-import { useContextoMonitoria } from './comum.js';
-import { TelaNovaMonitoria } from './formulario.js?v=20261029-fix';
-import { ModalDetalheMonitoria } from './detalhe.js?v=20261109-operacao';
-import { ListaMonitorias, TelaPlanos, TelaRelatorios } from './listas.js?v=20261028-ausencias';
-import { TelaDashboard } from './painel.js?v=20261023-ajustes';
-import { TelaFormularios } from './admin.js?v=20261109-telas-antigas';
-import { TelaCentralMonitoria } from './central.js';
-import { ListaMonitoriasNova } from './redesign-listas.js?v=20261108-fatia2';
-import { TelaNovaMonitoriaRedesign } from './nova-redesign.js?v=20261109-operacao';
-import { TelaPainelMonitoria } from './painel-redesign.js?v=20261110-graficos';
-import { ListaFeedback, TelaPlanosNova } from './redesign-feedback-planos.js?v=20261109-telas-antigas';
-import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261106-wfm';
-import { definirSelos } from '../../ui/components/selos-subbarra.js';
-import { listarMonitorias } from '../../services/api/monitoria.js';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
+import { EmptyState, LoadingState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { AvatarUsuario } from '../../ui/components/layout.js?v=20261201-chat-merge';
+import { TelaInicioOperacao } from './inicio-operacao.js?v=20261201-chat-merge';
+import { TelaInicioOperador } from './inicio-operador.js?v=20261201-chat-merge';
+import { useAtalhosOcultos } from '../../shared/tela-inicial.js?v=20261201-chat-merge';
+import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
+import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261126-senha';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-chat-merge';
+import { useAlertasMonitoria } from '../../shared/notificacoes.js?v=20261201-chat-merge';
+import { listarMeusTreinamentos } from '../../services/api/onboarding.js?v=20261201-chat-merge';
+import { lerContextoWfm, listarTrocasWfm } from '../../services/api/wfm.js?v=20261201-chat-merge';
+import { useContextoMonitoria } from './comum.js?v=20261201-chat-merge';
+import { TelaNovaMonitoria } from './formulario.js?v=20261201-chat-merge';
+import { ModalDetalheMonitoria } from './detalhe.js?v=20261201-chat-merge';
+import { ListaMonitorias, TelaPlanos, TelaRelatorios } from './listas.js?v=20261201-chat-merge';
+import { TelaDashboard } from './painel.js?v=20261201-chat-merge';
+import { TelaFormularios } from './admin.js?v=20261201-chat-merge';
+import { TelaCentralMonitoria } from './central.js?v=20261201-chat-merge';
+import { ListaMonitoriasNova } from './redesign-listas.js?v=20261201-chat-merge';
+import { TelaNovaMonitoriaRedesign } from './nova-redesign.js?v=20261201-chat-merge';
+import { TelaPainelMonitoria } from './painel-redesign.js?v=20261201-chat-merge';
+import { ListaFeedback, TelaPlanosNova } from './redesign-feedback-planos.js?v=20261201-chat-merge';
+import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261126-senha';
+import { definirSelos } from '../../ui/components/selos-subbarra.js?v=20261126-senha';
+import { listarMonitorias } from '../../services/api/monitoria.js?v=20261201-chat-merge';
 
 // Vertente Monitoria: um único módulo de telas, cada uma com sua rota (screen-monitoria*).
 // Toda restrição é aplicada no backend (escopo por operação/equipe/perfil); a tela só
@@ -220,14 +220,15 @@ function useTrocasParaMim(habilitado) {
   return total;
 }
 
-export function TelaInicioPorSessoes({ controlador }) {
+export function TelaInicioPorSessoes({ controlador, moduloOperacao = false }) {
   const estado = controlador.estado;
   const nome = estado.nomeUsuarioAutenticado || estado.usuarioAutenticado || '';
   const avatar = resolverAvatarUrl(estado.avatarUsuario);
   const alertas = useAlertasMonitoria(controlador);
   const trocasPendentes = useTrocasParaMim(controlador.possuiPermissao('wfm.troca.visualizar'));
-  // Atalhos escondidos em Perfis > Tela inicial: só saem do Início, a seção continua no menu.
-  const atalhosOcultos = useAtalhosOcultos();
+  // Atalhos escondidos em Configurações › Início dos módulos: só saem do Início, a seção continua no menu.
+  const ehOperadorPerfil = estado.perfilUsuario === 'operador';
+  const atalhosOcultos = useAtalhosOcultos(ehOperadorPerfil || moduloOperacao ? 'operacao' : 'rh');
 
   // O Operador só usa a Central de Treinamento como autoatendimento dos
   // próprios treinamentos atribuídos (sem onboarding.criar/editar/gerenciar) —
@@ -248,9 +249,10 @@ export function TelaInicioPorSessoes({ controlador }) {
   const sessoes = sessoesDoUsuario(controlador, {
     ocultarTreinamentosSemAgenda: ehOperador && !temTreinamentoAgendado,
   });
-  // Supervisor: Início no desenho novo (atalhos, Escala de hoje, Precisa de você e Mural) — amostra de 08/11/2026.
-  if (estado.perfilUsuario === 'supervisor') {
-    return html`<${TelaInicioSupervisor} controlador=${controlador} sessoes=${sessoes} alertasMonitoria=${alertas.total} trocasPendentes=${trocasPendentes} atalhosOcultos=${atalhosOcultos} />`;
+  // Início da Operação (Etapa 8, 17/11/2026): Supervisor e todo perfil no módulo Operação (menos o Operador, que tem o
+  // Início próprio). Mesmo desenho do Início do Supervisor de 08/11, com os blocos de Configurações › Início dos módulos.
+  if (estado.perfilUsuario === 'supervisor' || (moduloOperacao && !ehOperador)) {
+    return html`<${TelaInicioOperacao} controlador=${controlador} sessoes=${sessoes} alertasMonitoria=${alertas.total} trocasPendentes=${trocasPendentes} />`;
   }
   // Operador: Início no desenho novo (cabeçalho com "Seu dia", atalhos e Precisa de você) — amostra da Fase 14 (DEC-086).
   if (ehOperador) return html`<${TelaInicioOperador} controlador=${controlador} sessoes=${sessoes} atalhosOcultos=${atalhosOcultos} />`;

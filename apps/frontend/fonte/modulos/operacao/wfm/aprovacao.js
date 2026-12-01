@@ -1,12 +1,12 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js';
-import { IconeSvg } from '../../../ui/icone.js';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
+import { IconeSvg } from '../../../ui/icone.js?v=20261126-senha';
 import {
   aprovarEscalaWfm,
   cancelarEnvioEscalaWfm,
   declinarEscalaWfm,
   enviarAprovacaoEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261112-modulo-unico2';
-import { dataHora } from './comum.js?v=20261112-modulo-unico2';
+} from '../../../services/api/wfm.js?v=20261201-chat-merge';
+import { dataHora } from './comum.js?v=20261201-chat-merge';
 
 // Aprovação da escala antes de publicar: Rascunho -> Em aprovação -> Aprovada -> (publicar).
 // Gestor ou Supervisor aprovam (nunca a própria escala; o Analista de TI é o gestor único do TI e aprova a sua).

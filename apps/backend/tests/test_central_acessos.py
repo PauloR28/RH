@@ -10,10 +10,19 @@ from rh_api.rbac import PERMISSION_DEFINITIONS
 from rh_api.services import acesso_cache, central_acessos
 
 
-def test_catalogo_tem_49_funcoes_unicas():
-    assert len(cat.FUNCOES_CATALOGO) == 49
-    assert len({f.id for f in cat.FUNCOES_CATALOGO}) == 49
-    assert [f.n for f in sorted(cat.FUNCOES_CATALOGO, key=lambda f: f.n)] == list(range(1, 50))
+def test_catalogo_unico_tem_66_funcoes():
+    assert len(cat.FUNCOES_CATALOGO) == 66
+    assert len({f.id for f in cat.FUNCOES_CATALOGO}) == 66
+    assert [f.n for f in sorted(cat.FUNCOES_CATALOGO, key=lambda f: f.n)] == list(range(1, 67))
+    assert {f.id for f in cat.FUNCOES_CATALOGO if f.descartada} == {"zona_risco", "analise_ia"}
+    assert len(cat.FUNCOES_VISIVEIS) == 64
+    assert cat.POR_ID["unidades"].nome == "Operação"
+
+
+def test_prefixos_da_funcao_vem_do_catalogo():
+    from rh_api import modulos_catalogo as mc
+    assert mc.PREFIXOS_DA_FUNCAO == cat.prefixos_do_motor()
+    assert set(mc.PREFIXOS_DA_FUNCAO) == set(mc.FUNCOES)
 
 
 def test_toda_permissao_esta_em_uma_funcao_so():
@@ -26,7 +35,8 @@ def test_toda_permissao_esta_em_uma_funcao_so():
 def test_base_da_tecnologia_e_futuras():
     assert {f.id for f in cat.FUNCOES_CATALOGO if f.base} == {"usuarios", "perfis", "modulos"}
     # Chat deixou de ser futura em 13/nov/2026 (Etapa 1 do Chat interno).
-    assert {f.id for f in cat.FUNCOES_CATALOGO if f.futura} == {"certificados"}
+    assert {f.id for f in cat.FUNCOES_CATALOGO if f.futura} == {
+        "certificados", "backup", "emails_admin", "pastas", "telefonia"}
 
 
 @pytest.fixture
@@ -53,3 +63,25 @@ def test_base_da_tecnologia_nao_desliga(unidades):
     with pytest.raises(HTTPException) as erro:
         central_acessos.salvar_lote("tecnologia", "padrao", [{"tipo": "funcao", "funcao": "usuarios", "ligada": False}], autor="teste")
     assert erro.value.status_code == 409
+
+
+def test_salvar_alcance_nao_quebra_a_auditoria(monkeypatch):
+    """Bug 25/11: salvar o Alcance (ex.: Supervisor = Unidade) dava "Erro interno do servidor"."""
+    from types import SimpleNamespace
+
+    from rh_api.routers import tecnologia
+
+    aplicadas = [
+        {"tipo": "alcance", "perfil": "supervisor", "area": "wfm", "nivel": "unidade"},
+        {"tipo": "perm", "chave": "wfm.visualizar", "perfil": "supervisor", "valor": True, "padrao": True},
+        {"tipo": "funcao", "funcao": "wfm", "ligada": True},
+    ]
+    monkeypatch.setattr(tecnologia.central_acessos, "salvar_lote", lambda *a, **k: {"aplicadas": aplicadas})
+    auditados = []
+    monkeypatch.setattr(tecnologia, "audit_action", lambda *a, **k: auditados.append(k["entidade_id"]))
+    payload = SimpleNamespace(modulo="operacao", escopo="padrao", justificativa=None,
+                              mudancas=[])
+    r = tecnologia.salvar_acessos(payload, request=None, user=SimpleNamespace(username="ti"), repository=None)
+    assert r["aplicadas"] == aplicadas
+    assert auditados == ["operacao|padrao|supervisor|alcance:wfm", "operacao|padrao|supervisor|wfm.visualizar",
+                         "operacao|padrao|wfm"]

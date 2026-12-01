@@ -1,12 +1,11 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
-import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261022-equipes';
-import { BuscaGlobalTopbar } from '../../ui/busca-global.js';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
+import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261126-senha';
+import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261201-chat-merge';
 import {
   alterarStatusUsuario,
   aprovarSolicitacaoAlteracaoEmailApi,
   atualizarAutomacaoNotificacoes,
   atualizarItemConfiguracao,
-  atualizarPermissoesPerfil,
   atualizarUsuario,
   criarItemConfiguracao,
   criarUsuario,
@@ -18,27 +17,23 @@ import {
   listarCatalogoConfiguracoes,
   listarLogsAuditoria,
   listarPerfis,
-  listarPermissoes,
   listarSolicitacoesAlteracaoEmailApi,
   listarUsuarios,
   redefinirSenhaUsuario,
   rejeitarSolicitacaoAlteracaoEmailApi,
-} from '../../app/controlador-aplicacao.js';
-import { canonicalizeCandidateStatus } from '../../shared/process-flow.js';
-import { formatarDataHora } from '../../shared/helpers-visuais.js';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js';
-import { excluirItemConfiguracao, lerModulosUsuario, redefinirMfaUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261116-modulos';
-import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261116-modulos';
-import { definirModuloDaPermissao } from '../../services/api/modulos.js';
-import { NOMES_MODULOS } from '../../modulos/registro.js?v=20261201-chat-r10';
-import { listarOperacoes } from '../../services/api/operations.js';
-import { PainelTelaInicialPerfil } from './tela-inicial-config.js?v=20261111-atalhos-ocultos';
-import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261201-chat-r14';
-import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js';
-import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js';
-import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261022-guia';
-import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js';
+} from '../../app/controlador-aplicacao.js?v=20261201-chat-merge';
+import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261126-senha';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261126-senha';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261126-senha';
+import { excluirItemConfiguracao, lerModulosUsuario, redefinirMfaUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261201-chat-merge';
+import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261126-senha';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261201-chat-merge';
+import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261201-chat-merge';
+import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261126-senha';
+import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261126-senha';
+import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261201-chat-merge';
+import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261126-senha';
 import {
   CATEGORIAS_NOTIFICACAO,
   categoriasNotificacaoVisiveis,
@@ -46,9 +41,9 @@ import {
   lerPreferenciasNotificacao,
   salvarCorNotificacao,
   salvarPreferenciasNotificacao,
-} from '../../shared/notificacoes.js?v=20261111-notif';
-import { IconeSvg } from '../../ui/icone.js';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20260930-label';
+} from '../../shared/notificacoes.js?v=20261201-chat-merge';
+import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
 import {
   AbaEquipesCatalogos,
   AbaLogsMonitoria,
@@ -58,18 +53,22 @@ import {
   PERFIS_MONITORIA,
   VINCULOS_INICIAIS,
   validarVinculosMonitoria,
-} from './monitoria-config.js?v=20261112-modulo-unico2';
-import { vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261112-modulo-unico2';
-import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js';
-import { ModalCadastroEmMassa } from './usuarios-massa.js';
-import { SelectMultiplo } from '../monitoria/comum.js';
-import { Campo, Estado, Faixa, Ic, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js';
-import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261112-modulo-unico2';
-import { PerfisPermissoes } from './perfis-permissoes.js?v=20261116-modulos';
-import { obterEstadoModulos } from '../../modulos/estado.js?v=20261201-chat-r10';
-import { CentralAcessos } from './central-acessos.js?v=20261201-chat-r10';
-import { ConfigPaineis } from './paineis.js?v=20261115-painel-v6';
-import { BlocoAvisosChat } from '../chat/avisos.js?v=20261201-chat-r14';
+} from './monitoria-config.js?v=20261201-chat-merge';
+import { vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261201-chat-merge';
+import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261201-chat-merge';
+import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261201-chat-merge';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261201-chat-merge';
+import { Campo, Estado, Faixa, Ic, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261201-chat-merge';
+import { obterEstadoModulos } from '../../modulos/estado.js?v=20261201-chat-merge';
+import { CentralAcessos } from './central-acessos.js?v=20261201-chat-merge';
+import { AbaEquipesAdmin } from './equipes-admin.js?v=20261201-chat-merge';
+import { ConfigPaineis } from './paineis.js?v=20261201-chat-merge';
+import { BlocoAvisosChat } from '../chat/avisos.js?v=20261201-chat-merge';
+import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261201-chat-merge';
+import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261201-chat-merge';
+import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261201-chat-merge';
+import { senhaCumpreRegras } from '../acesso/senha.js?v=20261201-chat-merge';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];
@@ -84,10 +83,10 @@ function nomeModuloUnidade(chave) {
 
 const ABAS = [
   { id: 'usuarios', tela: 'screen-settings-users', label: 'Usuários', permissao: 'usuarios.visualizar', icon: 'person' },
-  { id: 'perfis', tela: 'screen-settings-profiles', label: 'Perfis e permissões', permissao: 'configuracoes.visualizar', icon: 'admin_panel_settings' },
+  { id: 'equipes', tela: 'screen-settings-equipes', label: 'Equipes', permissao: 'equipes.visualizar', icon: 'users' },
   { id: 'acessos', tela: 'screen-settings-acessos', label: 'Acessos', permissao: 'configuracoes.visualizar', icon: 'lock' },
   { id: 'paineis', tela: 'screen-settings-paineis', label: 'Painéis', permissao: 'painel.configurar', icon: 'insights' },
-  { id: 'operacoes', tela: 'screen-settings-operations', label: 'Unidades', permissao: 'configuracoes.visualizar', icon: 'apartment' },
+  { id: 'operacoes', tela: 'screen-settings-operations', label: 'Operação', permissao: 'configuracoes.visualizar', icon: 'apartment' },
   { id: 'notificacoes', tela: 'screen-settings-notifications', label: 'Notificações', permissao: 'notificacoes.configurar', icon: 'notifications_active' },
   { id: 'logs', tela: 'screen-settings-logs', label: 'Logs', permissao: 'logs.visualizar', icon: 'history_edu' },
   // Administração da Monitoria (função do Administrador): equipes/catálogos. Os logs da Monitoria
@@ -95,60 +94,6 @@ const ABAS = [
   { id: 'equipes-catalogos', tela: 'screen-settings-monitoria-equipes', label: 'Equipes e catálogos', permissao: 'monitoria.equipes', icon: 'groups', somenteAdmin: true },
   { id: 'ambiente', tela: 'screen-settings-environment', label: 'Ambiente', permissao: '', icon: 'tune' },
 ];
-// Redesign da tela de Perfis e permissões (Correções.txt, rodada 10/set/2026):
-// os ~20 módulos granulares de permissão (rbac.py) são agrupados nestas 7
-// "sessões" — o mesmo recorte que o usuário navega no Conecta — para que o
-// perfil selecionado mostre uma sessão por vez em vez de todos os módulos
-// abertos ao mesmo tempo (era o que tornava a tela "absurdamente longa").
-const SESSOES_PERMISSAO = [
-  { id: 'curriculos', modulo: 'rh', label: 'Caixa de Currículos', icon: 'badge', modulos: ['Candidatos', 'Vagas'] },
-  { id: 'processos', modulo: 'rh', label: 'Processos', icon: 'checklist', modulos: ['Processos', 'Entrevistas', 'Etapas e Trilhas'] },
-  { id: 'provas', modulo: 'rh', label: 'Provas', icon: 'quiz', modulos: ['Provas', 'Fit Cultural'] },
-  { id: 'gestao', modulo: 'core', label: 'Gestão', icon: 'analytics', modulos: ['Geral', 'Relatórios', 'Calendário', 'Notificações', 'Mural'] },
-  { id: 'relatorios', modulo: 'core', label: 'Relatórios e Históricos', icon: 'table_chart', modulos: ['Relatórios e Históricos'] },
-  { id: 'painel', modulo: 'core', label: 'Painel', icon: 'insights', modulos: ['Painel'] },
-  { id: 'chat', modulo: 'core', label: 'Chat', icon: 'chat', modulos: ['Chat'] },
-  { id: 'drive', modulo: 'core', label: 'Drive', icon: 'cloud', modulos: ['OneDrive', 'Documentos'] },
-  { id: 'treinamentos', modulo: 'core', label: 'Treinamentos', icon: 'school', modulos: ['Onboarding'] },
-  { id: 'monitoria', modulo: 'operacao', label: 'Monitoria', icon: 'fact_check', modulos: ['Monitoria'] },
-  { id: 'wfm', modulo: 'operacao', label: 'Turnos e Plantões', icon: 'calendar_month', modulos: ['WFM'] },
-  { id: 'equipe', modulo: 'operacao', label: 'Equipes e Turnos', icon: 'groups', modulos: ['Equipes'] },
-  { id: 'diario', modulo: 'operacao', label: 'Diário de bordo', icon: 'notebook', modulos: ['Diário de bordo'] },
-  { id: 'chamados', modulo: 'tecnologia', label: 'Suporte TI (Chamados)', icon: 'support_agent', modulos: ['Chamados'] },
-  {
-    id: 'configuracoes',
-    modulo: 'tecnologia',
-    label: 'Configurações',
-    icon: 'settings',
-    modulos: ['Configurações', 'Usuários', 'LGPD', 'E-mails', 'Templates de Documentos', 'Central de Ajuda', 'Operações', 'Logs', 'Políticas'],
-  },
-];
-
-// Modularização: a árvore de Perfis e permissões agrupa as sessões por MÓDULO (RH, Operação, Tecnologia e Núcleo).
-const ORDEM_MODULOS_PERMISSAO = ['rh', 'operacao', 'tecnologia', 'core'];
-const NOME_MODULO_PERMISSAO = { ...NOMES_MODULOS, core: 'Núcleo' };
-
-// Ícone por perfil na árvore de Perfis e permissões — antes todo perfil usava
-// o mesmo ícone genérico "badge"; um por papel ajuda a distinguir a lista
-// de relance. IDs batem com rbac.py (ROLE_INTERN, ROLE_DP, etc.).
-const ICONE_POR_PERFIL = {
-  estagiario: 'school',
-  dp: 'assignment_ind',
-  gestor: 'supervisor_account',
-  rh: 'groups',
-  candidato: 'person_search',
-  administrador: 'admin_panel_settings',
-  funcionario: 'badge',
-  supervisor: 'shield_person',
-  operador: 'support_agent',
-  qualidade: 'fact_check',
-  control_desk: 'monitoring',
-  tecnico_junior: 'support_agent',
-  tecnico_pleno: 'support_agent',
-  tecnico_senior: 'support_agent',
-  analista_ti: 'admin_panel_settings',
-};
-
 function ToggleSwitch({ checked, disabled, onChange }) {
   return html`
     <label class=${`c24-toggle-switch ${disabled ? 'is-disabled' : ''}`.trim()}>
@@ -431,19 +376,6 @@ function formatarCsv(valor) {
   return String(valor || '');
 }
 
-function agruparPermissoes(permissoes) {
-  return normalizarLista(permissoes).reduce((mapa, permissao) => {
-    const modulo = permissao.modulo || 'Outros';
-    mapa[modulo] = mapa[modulo] || [];
-    mapa[modulo].push(permissao);
-    return mapa;
-  }, {});
-}
-
-function permissaoEstaAtiva(perfil, chave) {
-  return normalizarLista(perfil?.permissoes).includes(chave);
-}
-
 function formatarPayloadLog(valor) {
   if (valor === undefined || valor === null || valor === '') return '-';
   if (typeof valor === 'object') return JSON.stringify(valor, null, 2);
@@ -607,7 +539,6 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
   const [perfis, setPerfis] = useState([]);
   // Perfis mantidos por compatibilidade (ex.: Funcionário, do app) não aparecem nas listas.
   const perfisVisiveis = useMemo(() => perfis.filter((perfil) => !perfil.oculto), [perfis]);
-  const [permissoes, setPermissoes] = useState([]);
   const [catalogo, setCatalogo] = useState([]);
   const [formEndereco, setFormEndereco] = useState({ ...ENDERECO_PRINCIPAL_INICIAL });
   const [editandoEndereco, setEditandoEndereco] = useState(false);
@@ -651,7 +582,11 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
   const [operacaoExcluir, setOperacaoExcluir] = useState(null);
   const [excluindoOperacao, setExcluindoOperacao] = useState(false);
   const [secoesComErro, setSecoesComErro] = useState([]);
-  const [subAbaLogs, setSubAbaLogs] = useState(telaAtual === 'screen-settings-monitoria-logs' ? 'monitoria' : 'sistema');
+  const [abaNotificacoes, setAbaNotificacoes] = useState('geral');
+  const [subAbaLogs, setSubAbaLogs] = useState(() => {
+    if (telaAtual === 'screen-settings-monitoria-logs') return 'monitoria';
+    return /senhas-e-acessos/.test(`${window.location.pathname}${window.location.hash}`) ? 'senhas' : 'sistema';
+  });
   const [transferindoSupervisao, setTransferindoSupervisao] = useState(false);
   const [transferindoOperacao, setTransferindoOperacao] = useState(false);
   const [cadastrandoEmMassa, setCadastrandoEmMassa] = useState(false);
@@ -672,21 +607,13 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     status: '',
     perfil: '',
     area: '',
+    equipe: '',
     acesso: '',
   });
   const [painelFiltrosUsuariosAberto, setPainelFiltrosUsuariosAberto] = useState(false);
   const [paginaUsuarios, setPaginaUsuarios] = useState(1);
   // Tabela densa de 25 por página (DEC-072).
   const [tamanhoPaginaUsuarios] = useState(25);
-  const [perfilSelecionadoId, setPerfilSelecionadoId] = useState('');
-  const [permissoesPerfilDraft, setPermissoesPerfilDraft] = useState([]);
-  const [buscaPermissao, setBuscaPermissao] = useState('');
-  const [mostrarSomenteAtivas, setMostrarSomenteAtivas] = useState(false);
-  const [perfilComparadoId, setPerfilComparadoId] = useState('');
-  const [comparacaoPerfis, setComparacaoPerfis] = useState({ a: '', b: '' });
-  const [justificativaPerfil, setJustificativaPerfil] = useState('');
-  const [sessaoPermissaoAtiva, setSessaoPermissaoAtiva] = useState(SESSOES_PERMISSAO[0].id);
-  const [perfisDesbloqueados, setPerfisDesbloqueados] = useState(false);
   const [tipoCatalogo, setTipoCatalogo] = useState('');
   const [listaCatalogoRecolhida, setListaCatalogoRecolhida] = useState(true);
   const [formItem, setFormItem] = useState(FORM_ITEM_INICIAL);
@@ -730,32 +657,9 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     return () => { vivo = false; };
   }, [drawerUsuarioAberto, criandoUsuario, formUsuario.id_usuario, formUsuario.perfil]);
 
-  const permissoesPorModulo = useMemo(() => agruparPermissoes(permissoes), [permissoes]);
-  const permissoesFiltradasPorModulo = useMemo(() => {
-    const termo = normalizarBusca(buscaPermissao);
-    return Object.entries(permissoesPorModulo)
-      .map(([modulo, itens]) => [
-        modulo,
-        itens.filter((permissao) => {
-          const ativa = permissoesPerfilDraft.includes(permissao.chave);
-          if (mostrarSomenteAtivas && !ativa) return false;
-          if (!termo) return true;
-          return textoCampos(modulo, permissao.chave, permissao.descricao).includes(termo);
-        }),
-      ])
-      .filter(([, itens]) => itens.length > 0);
-  }, [permissoesPorModulo, buscaPermissao, mostrarSomenteAtivas, permissoesPerfilDraft]);
   const secaoCatalogoAtiva = useMemo(
     () => catalogo.find((secao) => secao.tipo === tipoCatalogo) || catalogo[0] || null,
     [catalogo, tipoCatalogo],
-  );
-  const perfilSelecionado = useMemo(
-    () => perfis.find((perfil) => perfil.id === perfilSelecionadoId) || null,
-    [perfis, perfilSelecionadoId],
-  );
-  const perfilComparado = useMemo(
-    () => perfis.find((perfil) => perfil.id === perfilComparadoId) || null,
-    [perfis, perfilComparadoId],
   );
   const abaRenderizada = abasPermitidas.some((aba) => aba.id === abaAtiva)
     ? abaAtiva
@@ -802,24 +706,6 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
       setAbaAtiva(abasPermitidas[0]?.id || 'usuarios');
     }
   }, [abasPermitidas.map((aba) => aba.id).join('|'), abaAtiva]);
-
-  useEffect(() => {
-    if (!perfis.length) {
-      setPerfilSelecionadoId('');
-      return;
-    }
-    if (perfilSelecionadoId && !perfis.some((perfil) => perfil.id === perfilSelecionadoId)) {
-      setPerfilSelecionadoId('');
-      return;
-    }
-    // Perfis e permissões abre já com um perfil selecionado (o primeiro da lista, ou o último aberto).
-    if (!perfilSelecionadoId && abaRenderizada === 'perfis' && perfisVisiveis.length) setPerfilSelecionadoId(perfisVisiveis[0].id);
-  }, [perfis, perfilSelecionadoId, abaRenderizada]);
-
-  useEffect(() => {
-    setPermissoesPerfilDraft(normalizarLista(perfilSelecionado?.permissoes));
-    setJustificativaPerfil('');
-  }, [perfilSelecionado?.id, normalizarLista(perfilSelecionado?.permissoes).join('|')]);
 
   useEffect(() => {
     if (criandoUsuario) return;
@@ -873,15 +759,8 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
       if (aba === 'usuarios' && controlador.possuiPermissao('usuarios.alterar_email')) {
         tarefas.push(carregarSolicitacoesEmailPendentes());
       }
-      // Perfis mostra quantas pessoas usam cada perfil (DEC-073): a lista de usuários vem do cache.
-      if (aba === 'perfis' && controlador.possuiPermissao('usuarios.visualizar')) {
-        tarefas.push(listarUsuarios().then((valor) => setUsuarios(normalizarLista(valor))));
-      }
-      if ((aba === 'usuarios' || aba === 'perfis') && controlador.possuiPermissao('configuracoes.visualizar')) {
+      if (aba === 'usuarios' && controlador.possuiPermissao('configuracoes.visualizar')) {
         tarefas.push(listarPerfis().then((valor) => setPerfis(normalizarLista(valor))));
-      }
-      if (aba === 'perfis' && controlador.possuiPermissao('configuracoes.visualizar')) {
-        tarefas.push(listarPermissoes().then((valor) => setPermissoes(normalizarLista(valor))));
       }
       if ((aba === 'operacoes' || aba === 'catalogos') && controlador.possuiPermissao('configuracoes.visualizar')) {
         tarefas.push(
@@ -1009,6 +888,15 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
       }
     }
     setSalvando(true);
+    // Redefinir senha (fluxo de senha 26/11/2026): regra da senha e motivo obrigatório antes de enviar.
+    if (formUsuario.senha && !senhaCumpreRegras(formUsuario.senha)) {
+      setErro('A senha temporária não cumpre as regras da senha.');
+      return;
+    }
+    if (formUsuario.senha && formUsuario.id_usuario && !String(formUsuario.justificativa || '').trim()) {
+      setErro('Escreva o motivo da redefinição da senha.');
+      return;
+    }
     setErro('');
     setFeedback('');
     try {
@@ -1052,7 +940,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
         if (formUsuario.senha) {
           await redefinirSenhaUsuario(formUsuario.id_usuario, {
             senha: formUsuario.senha,
-            justificativa: formUsuario.justificativa || 'Senha redefinida em Configurações.',
+            justificativa: formUsuario.justificativa,
           });
         }
         setFeedback('Usuário atualizado com sucesso.');
@@ -1571,63 +1459,6 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     }
   };
 
-  const salvarPermissoesPerfil = async () => {
-    if (!perfilSelecionado) return;
-    setSalvando(true);
-    setErro('');
-    setFeedback('');
-    try {
-      const resultado = await atualizarPermissoesPerfil(perfilSelecionado.id, {
-        permissoes: permissoesPerfilDraft,
-        justificativa: justificativaPerfil,
-      });
-      const ignoradasWfm = normalizarLista(resultado?.ignoradas_wfm);
-      await carregarAba(abaRenderizada);
-      if (ignoradasWfm.length) {
-        // Gravadas, mas sem efeito: o WFM está fechado para este perfil na fase de teste (não é falha de gravação).
-        setErro(`Permissões salvas, mas ${ignoradasWfm.length} de Turnos e Plantões (WFM) não ficam ativas para ${perfilSelecionado.nome}: o WFM está fechado para participantes. Libere em Tecnologia > Módulos.`);
-      } else {
-        setFeedback('Permissões do perfil atualizadas.');
-      }
-    } catch (error) {
-      setErro(error?.message || 'Não foi possível salvar as permissões do perfil.');
-    } finally {
-      setSalvando(false);
-    }
-  };
-
-  const alternarPermissao = (chave) => {
-    setPermissoesPerfilDraft((atuais) => {
-      const conjunto = new Set(atuais);
-      if (conjunto.has(chave)) conjunto.delete(chave);
-      else conjunto.add(chave);
-      return Array.from(conjunto).sort();
-    });
-  };
-
-  const alterarGrupoPermissoes = (itens, ativo) => {
-    setPermissoesPerfilDraft((atuais) => {
-      const conjunto = new Set(atuais);
-      normalizarLista(itens).forEach((permissao) => {
-        if (ativo) conjunto.add(permissao.chave);
-        else conjunto.delete(permissao.chave);
-      });
-      return Array.from(conjunto).sort();
-    });
-  };
-
-  const selecionarPerfilPermissoes = (idPerfil) => {
-    setPerfilSelecionadoId(idPerfil);
-    setPerfilComparadoId((atual) => (atual === idPerfil ? '' : atual));
-  };
-
-  const abrirUsuariosDoPerfil = () => {
-    if (!perfilSelecionado) return;
-    setFiltrosUsuarios((atuais) => ({ ...atuais, perfil: perfilSelecionado.id }));
-    setPaginaUsuarios(1);
-    setAbaAtiva('usuarios');
-  };
-
   // O CSV sai exatamente das linhas filtradas na tela (antes o servidor devolvia os últimos
   // 500 eventos sem filtro algum, e o arquivo não batia com o que o usuário via).
   const exportarLogs = () => {
@@ -1684,6 +1515,8 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
           textoSeguro(usuario?.departamento, ''),
         );
         if (!operacoesUsuario.includes(area) && !textoArea.includes(area)) return false;
+        // Equipe só vale com a operação escolhida (24/11).
+        if (filtrosUsuarios.equipe && String(usuario?.id_equipe || '') !== String(filtrosUsuarios.equipe)) return false;
       }
       if (acesso === 'parado30' && situacaoUsuario(usuario).chave !== 'parado30') return false;
       if (acesso === 'sem_acesso' && usuario?.ultimo_acesso) return false;
@@ -1706,59 +1539,28 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     filtrosUsuarios.status,
     filtrosUsuarios.perfil,
     filtrosUsuarios.area,
+    filtrosUsuarios.area ? filtrosUsuarios.equipe : '',
     filtrosUsuarios.acesso,
   ].filter((valor) => String(valor || '').trim()).length;
 
+  // Equipes da operação escolhida no filtro, tiradas dos próprios usuários (não depende da permissão de Equipes).
+  const equipesDaOperacaoFiltro = useMemo(() => {
+    const area = normalizarBusca(filtrosUsuarios.area);
+    if (!area) return [];
+    const mapa = new Map();
+    usuarios.forEach((u) => {
+      if (!u?.id_equipe || !u?.equipe_nome) return;
+      const ops = (Array.isArray(u?.operacoes) ? u.operacoes : []).map((item) => normalizarBusca(item));
+      if (ops.includes(area)) mapa.set(String(u.id_equipe), u.equipe_nome);
+    });
+    return [...mapa.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [usuarios, filtrosUsuarios.area]);
+
   const limparFiltrosUsuarios = () => {
-    setFiltrosUsuarios({ busca: '', status: '', perfil: '', area: '', acesso: '' });
+    setFiltrosUsuarios({ busca: '', status: '', perfil: '', area: '', equipe: '', acesso: '' });
     setPaginaUsuarios(1);
     setPainelFiltrosUsuariosAberto(false);
   };
-
-  const usuariosPorPerfil = useMemo(() => {
-    return usuarios.reduce((mapa, usuario) => {
-      const id = usuario.perfil || usuario.perfil_id || '';
-      if (!id) return mapa;
-      mapa[id] = mapa[id] || [];
-      mapa[id].push(usuario);
-      return mapa;
-    }, {});
-  }, [usuarios]);
-
-  const contagemUsuariosPorPerfil = useMemo(() => {
-    return Object.fromEntries(
-      Object.entries(usuariosPorPerfil).map(([idPerfil, usuariosPerfil]) => [idPerfil, usuariosPerfil.length]),
-    );
-  }, [usuariosPorPerfil]);
-
-  const perfilMaisUsado = useMemo(() => {
-    const ordenados = Object.entries(contagemUsuariosPorPerfil).sort((a, b) => b[1] - a[1]);
-    const idPerfil = ordenados[0]?.[0] || '';
-    return perfis.find((perfil) => perfil.id === idPerfil)?.nome || '-';
-  }, [contagemUsuariosPorPerfil, perfis]);
-
-  const usuariosPerfilSelecionado = useMemo(
-    () => (perfilSelecionado ? usuariosPorPerfil[perfilSelecionado.id] || [] : []),
-    [perfilSelecionado?.id, usuariosPorPerfil],
-  );
-
-  const permissoesOriginaisPerfil = useMemo(
-    () => normalizarLista(perfilSelecionado?.permissoes),
-    [perfilSelecionado?.id, perfilSelecionado?.permissoes],
-  );
-
-  const alteracoesPendentesPerfil = useMemo(() => {
-    const originais = new Set(permissoesOriginaisPerfil);
-    const rascunho = new Set(permissoesPerfilDraft);
-    let total = 0;
-    rascunho.forEach((chave) => {
-      if (!originais.has(chave)) total += 1;
-    });
-    originais.forEach((chave) => {
-      if (!rascunho.has(chave)) total += 1;
-    });
-    return total;
-  }, [permissoesOriginaisPerfil, permissoesPerfilDraft]);
 
   const itensCatalogo = normalizarLista(secaoCatalogoAtiva?.items);
   const itensCatalogoFiltrados = useMemo(() => {
@@ -1845,7 +1647,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
       icon: 'admin_panel_settings',
       label: 'Perfis',
       value: perfis.length,
-      helper: `${permissoes.length} permissões mapeadas`,
+      helper: 'Crie e renomeie em Acessos › Perfis',
       tone: 'indigo',
     },
     {
@@ -2024,10 +1826,16 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
               <option value="">Perfil: todos</option>
               ${perfisVisiveis.map((perfil) => html`<option key=${perfil.id} value=${perfil.id}>${perfil.nome}</option>`)}
             </select>
-            <select class="c-entrada c-entrada--compacta" aria-label="Operação" value=${filtrosUsuarios.area} onChange=${(event) => atualizarFiltroUsuario('area', event.target.value)}>
+            <select class="c-entrada c-entrada--compacta" aria-label="Operação" value=${filtrosUsuarios.area} onChange=${(event) => { atualizarFiltroUsuario('area', event.target.value); atualizarFiltroUsuario('equipe', ''); }}>
               <option value="">Operação: todas</option>
               ${operacoesDisponiveis.map((operacao) => html`<option key=${operacao.id_item} value=${operacao.chave || operacao.nome}>${operacao.nome}</option>`)}
             </select>
+            ${filtrosUsuarios.area
+              ? html`<select class="c-entrada c-entrada--compacta" aria-label="Equipe" value=${filtrosUsuarios.equipe} onChange=${(event) => atualizarFiltroUsuario('equipe', event.target.value)}>
+                  <option value="">Equipe: todas</option>
+                  ${equipesDaOperacaoFiltro.map(([id, nome]) => html`<option key=${id} value=${id}>${nome}</option>`)}
+                </select>`
+              : html`<select class="c-entrada c-entrada--compacta" aria-label="Equipe" disabled title="Escolha a operação primeiro"><option>Equipe: escolha a operação</option></select>`}
             <select class="c-entrada c-entrada--compacta" aria-label="Situação" value=${situacaoFiltro} onChange=${(event) => mudarSituacaoFiltro(event.target.value)}>
               <option value="">Situação: todas</option>
               <option value="ativo">Ativos</option>
@@ -2049,9 +1857,10 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                       <th>E-mail</th>
                       <th>Perfil</th>
                       <th>Operação</th>
+                      <th>Equipe</th>
                       <th>Entrada</th>
                       <th>Último acesso</th>
-                      <th class="c-estica">Situação</th>
+                      <th>Situação</th>
                       <th class="c-acoes"><span class="c-oculto">Ações</span></th>
                     </tr>
                   </thead>
@@ -2076,6 +1885,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                           <td class="c-secundario">${textoSeguro(usuario.email, textoSeguro(usuario.login))}</td>
                           <td>${textoSeguro(usuario.perfil_nome, textoSeguro(usuario.perfil))}</td>
                           <td>${operacoesDoUsuario(usuario)}</td>
+                          <td>${usuario.equipe_nome || html`<span class="c-secundario">—</span>`}</td>
                           <td class="c-secundario">${rotuloEntrada(usuario.provedor_autenticacao)}</td>
                           <td>${usuario.ultimo_acesso ? formatarAcessoCurto(usuario.ultimo_acesso) : html`<span class="c-secundario">nunca</span>`}</td>
                           <td><${Selo} tom=${situacao.tom} icone=${situacao.icone}>${situacao.rotulo}<//></td>
@@ -2192,18 +2002,15 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                         ${!criandoUsuario && situacaoDoForm.chave === 'parado30' ? html`<span class="c-ajuda">Sem acesso há 30 dias ou mais.</span>` : null}
                       </div>
                       ${!acessoMicrosoft && (criandoUsuario || podeRedefinirSenha)
-            ? html`
-                            <${Campo}
-                              rotulo=${criandoUsuario ? 'Senha inicial' : 'Nova senha'}
-                              opcional=${!criandoUsuario}
-                              ajuda=${criandoUsuario ? '' : (formUsuario.possui_senha ? 'Deixe em branco para manter a senha atual.' : 'Ainda não tem senha no Conecta.')}
-                              cheio=${true}
-                            >
-                              <input class="c-entrada" type="password" autocomplete="new-password" required=${criandoUsuario} value=${formUsuario.senha} onInput=${(event) => setFormUsuario({ ...formUsuario, senha: event.target.value })} />
-                            <//>
-                          `
+            ? html`<${BlocoSenhaUsuario}
+                            criando=${criandoUsuario}
+                            possuiSenha=${Boolean(formUsuario.possui_senha)}
+                            nome=${String(formUsuario.nome || '').split(' ')[0]}
+                            valor=${formUsuario.senha}
+                            aoMudar=${(senha) => setFormUsuario((atual) => ({ ...atual, senha }))}
+                          />`
             : null}
-                      <${Campo} rotulo="Motivo da alteração" ajuda="Fica no Registro de alterações." cheio=${true} opcional=${criandoUsuario}>
+                      <${Campo} rotulo=${formUsuario.senha && !criandoUsuario ? 'Motivo da alteração (obrigatório ao redefinir)' : 'Motivo da alteração'} ajuda="Fica no Registro de alterações." cheio=${true} opcional=${criandoUsuario}>
                         <input class="c-entrada" placeholder="Ex.: mudou de operação" value=${formUsuario.justificativa} onInput=${(event) => setFormUsuario({ ...formUsuario, justificativa: event.target.value })} />
                       <//>
                     </fieldset>
@@ -2318,54 +2125,6 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
           </form>
         </${ModalPadrao}>
       </main>
-    `;
-  };
-
-  const renderPerfis = () => {
-    const podeEditarPerfis = controlador.possuiPermissao('configuracoes.editar');
-    // Módulos que o perfil abre: só as permissões marcadas como `abre_modulo` (regra do módulo visível), com o rascunho atual.
-    const modulosQueOPerfilAbre = ORDEM_MODULOS_PERMISSAO.filter((modulo) =>
-      modulo !== 'core' && permissoes.some((permissao) => permissao.abre_modulo && permissao.modulo_dono === modulo && permissoesPerfilDraft.includes(permissao.chave)));
-    const moverPermissaoDeModulo = async (chave, modulo) => {
-      setErro('');
-      try {
-        await definirModuloDaPermissao(chave, modulo);
-        setPermissoes((atuais) => atuais.map((permissao) => (permissao.chave === chave ? { ...permissao, modulo_dono: modulo } : permissao)));
-        setFeedback(`Permissão ${chave} movida para o módulo ${NOME_MODULO_PERMISSAO[modulo] || modulo}.`);
-      } catch (error) {
-        setErro(error?.message || 'Não foi possível mover a permissão de módulo.');
-      }
-    };
-    if (!perfis.length) return html`<${EmptyPanel} icon="groups" title="Sem perfis" text="Nenhum perfil foi retornado pelo backend." />`;
-    return html`
-      <${PerfisPermissoes}
-        perfis=${perfisVisiveis}
-        permissoes=${permissoes}
-        ordemModulos=${ORDEM_MODULOS_PERMISSAO}
-        nomesModulos=${NOME_MODULO_PERMISSAO}
-        perfilId=${perfilSelecionado?.id || ''}
-        aoSelecionarPerfil=${selecionarPerfilPermissoes}
-        draft=${permissoesPerfilDraft}
-        desbloqueado=${perfisDesbloqueados}
-        podeEditar=${podeEditarPerfis}
-        aoDesbloquear=${() => setPerfisDesbloqueados((atual) => !atual)}
-        aoAlternar=${alternarPermissao}
-        aoGrupo=${alterarGrupoPermissoes}
-        contagemUsuarios=${contagemUsuariosPorPerfil}
-        usuariosCarregados=${usuarios.length > 0}
-        aoVerUsuarios=${abrirUsuariosDoPerfil}
-        pendentes=${alteracoesPendentesPerfil}
-        salvando=${salvando}
-        aoSalvar=${salvarPermissoesPerfil}
-        aoRestaurar=${() => setPermissoesPerfilDraft(permissoesOriginaisPerfil)}
-        justificativa=${justificativaPerfil}
-        aoJustificativa=${setJustificativaPerfil}
-        podeMover=${perfisDesbloqueados && podeEditarPerfis}
-        aoMover=${moverPermissaoDeModulo}
-        wfmFechado=${!!perfilSelecionado?.wfm_fechado}
-        avisos=${html`${erro ? html`<${Faixa} tom="perigo" icone="warning-octagon">${erro}<//>` : null}${feedback ? html`<${Faixa} tom="sucesso" icone="check-circle">${feedback}<//>` : null}`}
-        telaInicial=${perfilSelecionado ? html`<${PainelTelaInicialPerfil} perfil=${perfilSelecionado} permissoes=${permissoesPerfilDraft} podeEditar=${podeEditarPerfis && perfisDesbloqueados} />` : null}
-      />
     `;
   };
 
@@ -3332,7 +3091,20 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     }
   };
 
-  const renderNotificacoes = () => html`
+  // Notificações: Geral (tela de hoje) | Avançada (avisos de segurança ao TI, fluxo de senha 26/11/2026).
+  const renderNotificacoes = () => {
+    const podeAvancada = controlador.possuiPermissao('notificacoes.configurar');
+    if (!podeAvancada) return renderNotificacoesGeral();
+    return html`
+      <div class="c-cfg-abas">
+        <${Segmento} rotulo="Notificações" valor=${abaNotificacoes} aoMudar=${setAbaNotificacoes}
+          opcoes=${[['geral', 'Geral'], ['avancada', 'Avançada']]} />
+      </div>
+      ${abaNotificacoes === 'avancada' ? html`<${NotificacaoAvancada} />` : renderNotificacoesGeral()}
+    `;
+  };
+
+  const renderNotificacoesGeral = () => html`
     <div class="settings-admin-shell">
       <section class="c24-card">
         <header class="c24-card-header">
@@ -3937,16 +3709,25 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
   // Logs do sistema e Logs da Monitoria (só Administrador) numa única tela, separados por abas.
   const renderLogsComAbas = () => {
     const temLogsMonitoria = ehAdministrador && controlador.possuiPermissao('monitoria.logs');
-    if (!temLogsMonitoria) return renderLogs();
+    // Fluxo de senha (26/11/2026): "Senhas e acessos" = logins, trocas, pedidos e bloqueios, filtrados no servidor.
+    const abasLogs = [
+      ['sistema', 'Logs do sistema', 'history_edu'],
+      ['senhas', 'Senhas e acessos', 'lock'],
+      ...(temLogsMonitoria ? [['monitoria', 'Logs da Monitoria', 'lock']] : []),
+    ];
     return html`
       <div class="settings-admin-shell">
         <div class="cfg-subabas" role="tablist" aria-label="Tipo de log">
-          ${[['sistema', 'Logs do sistema', 'history_edu'], ['monitoria', 'Logs da Monitoria', 'lock']].map(([id, rotulo, icone]) => html`
+          ${abasLogs.map(([id, rotulo, icone]) => html`
             <button key=${id} type="button" role="tab" aria-selected=${subAbaLogs === id} class=${`cfg-subaba ${subAbaLogs === id ? 'is-active' : ''}`} onClick=${() => setSubAbaLogs(id)}>
               <${Icone} name=${icone} /> ${rotulo}
             </button>`)}
         </div>
-        ${subAbaLogs === 'monitoria' ? html`<${AbaLogsMonitoria} />` : renderLogs()}
+        ${subAbaLogs === 'monitoria' && temLogsMonitoria
+    ? html`<${AbaLogsMonitoria} />`
+    : subAbaLogs === 'senhas'
+      ? html`<${AbaSenhasAcessos} podeExportar=${controlador.possuiPermissao('logs.exportar')} />`
+      : renderLogs()}
       </div>
     `;
   };
@@ -4175,7 +3956,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
       mostrarAtalhos=${false}
       buscaGlobal=${abaRenderizada !== 'perfis'}
     >
-      ${['usuarios', 'perfis', 'acessos', 'paineis', 'ambiente', 'operacoes'].includes(abaRenderizada) ? null : html`<${PageIntro}
+      ${['usuarios', 'equipes', 'perfis', 'acessos', 'paineis', 'ambiente', 'operacoes'].includes(abaRenderizada) ? null : html`<${PageIntro}
         kicker="Console - Administração"
         title=${abasPermitidas.find((aba) => aba.id === abaRenderizada)?.label || 'Configurações'}
         actions=${abaRenderizada === 'usuarios'
@@ -4255,9 +4036,9 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
             `
         : abaRenderizada === 'usuarios'
           ? renderUsuarios()
-          : abaRenderizada === 'perfis'
-            ? renderPerfis()
-            : abaRenderizada === 'acessos'
+          : abaRenderizada === 'equipes'
+            ? html`<${AbaEquipesAdmin} />`
+          : abaRenderizada === 'acessos'
               ? html`<${CentralAcessos} controlador=${controlador} />`
             : abaRenderizada === 'paineis'
               ? html`<${ConfigPaineis} />`

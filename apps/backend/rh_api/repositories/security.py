@@ -22,20 +22,27 @@ from fastapi import HTTPException, status
 from ..auth import AuthenticatedUser
 from ..passwords import hash_password, verify_password
 from ..rbac import (
+    PERFIS_FIXOS,
     PERMISSION_DEFINITIONS,
     ROLE_ADMIN,
     ROLE_DEFINITIONS,
     ROLE_EMPLOYEE,
     ROLE_INTERN,
     SETTINGS_CATALOGS,
+    RoleDefinition,
     aplicar_restricao_wfm_em_teste,
     get_role_definition,
     get_role_permissions,
     normalize_role_id,
+    papel,
+    perfil_existe,
+    perfis_ativos,
     sanitize_permissions,
 )
+from ..services import notificacao_ti, senha_politica, sessao_unica
 from ..services.helpers import normalize_compare_text, normalize_text, rows_to_dicts, safe_json_loads
 from .bootstrap import ensure_email_change_requests_table, ensure_notifications_table
+from .senha_acesso import SenhaAcessoRepositoryMixin
 
 AUTH_PROVIDER_LOCAL = "local"
 AUTH_PROVIDER_MICROSOFT = "microsoft"
@@ -51,6 +58,11 @@ def _provedor_permite(provedor, metodo: str) -> bool:
     return p in ("", AUTH_PROVIDER_AMBOS) or p == metodo
 _EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 _AVATAR_ILUSTRADO_PATTERN = re.compile(r"^avatar-(0[1-9]|[12]\d|3\d|40)$")
+
+
+def _nome_maiusculo(value) -> str:
+    """Nome e sobrenome de usuário são sempre gravados em MAIÚSCULAS ("fulano de tal" -> "FULANO DE TAL")."""
+    return normalize_text(value).upper()
 
 
 def _normalize_email(value) -> str:
@@ -92,6 +104,23 @@ def _json_dump(value) -> str:
         return json.dumps(value, ensure_ascii=False, default=str)
     except TypeError:
         return str(value)
+
+
+def _perfil_valido(pedido) -> RoleDefinition:
+    """Perfil pedido para um usuário: precisa existir (código ou criado) e não estar apagado (Etapa 9).
+    Antes, um id desconhecido virava Administrador sem aviso."""
+    if not perfil_existe(pedido):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Perfil não existe ou foi apagado.")
+    return get_role_definition(pedido)
+
+
+def _contar_pessoas_por_perfil(cursor) -> dict[str, int]:
+    cursor.execute("SELECT perfil_id, COUNT(*) FROM dbo.usuarios GROUP BY perfil_id")
+    contagem: dict[str, int] = {}
+    for perfil_id, total in cursor.fetchall():
+        chave = normalize_role_id(perfil_id)
+        contagem[chave] = contagem.get(chave, 0) + int(total)
+    return contagem
 
 
 def _garantir_fronteira_administrador(actor, *perfis_alvo: str | None) -> None:
@@ -153,7 +182,7 @@ MENSAGEM_LOGIN_INVALIDO = (
 )
 
 
-class SecurityRepositoryMixin:
+class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
     def _insert_audit_log(
         self,
         cursor,
@@ -306,6 +335,7 @@ class SecurityRepositoryMixin:
             "cargo": normalize_text(row.get("cargo")),
             "email": normalize_text(row.get("email")),
             "perfil": role.id,
+            "papel": papel(role.id),  # Etapa 9: perfil do código com que funciona (o front decide telas por ele)
             "perfil_nome": normalize_text(row.get("perfil_nome")) or role.name,
             "nivel": normalize_text(row.get("nivel")) or role.level,
             "status": status_value,
@@ -321,6 +351,9 @@ class SecurityRepositoryMixin:
             "atualizado_em": row.get("atualizado_em"),
             "permissoes": permissions or [],
             "operacoes": operacoes or [],
+            # Filtro e coluna Equipe em Usuários (24/11). Vazios nas leituras que não trazem a equipe.
+            "id_equipe": row.get("id_equipe"),
+            "equipe_nome": normalize_text(row.get("equipe_nome")),
             "deve_trocar_senha": bool(row.get("deve_trocar_senha")),
             # Só o indicador (nunca o hash): a tela mostra "senha definida" sem expor o valor.
             "possui_senha": bool(row.get("possui_senha")),
@@ -395,13 +428,14 @@ class SecurityRepositoryMixin:
                     cursor,
                     user=user_context,
                     modulo="Autenticação",
-                    acao="login_negado",
+                    acao="login_conta_parada",
                     entidade="usuario",
                     entidade_id=str(user_row.get("id_usuario") or ""),
                     justificativa=f"Usuário com status {user_row.get('status') or 'indefinido'}.",
                     origem=origem,
                     sucesso=False,
                 )
+                notificacao_ti.disparar(self, cursor, "login_conta_parada", self._sa_dados_aviso(cursor, user_row, ip=origem))
                 conn.commit()
                 raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Usuário inativo ou bloqueado.")
 
@@ -420,7 +454,16 @@ class SecurityRepositoryMixin:
                 conn.commit()
                 raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=MENSAGEM_SOMENTE_MICROSOFT)
 
-            if not verify_password(senha, user_row.get("senha_hash")):
+            # Fluxo de senha (26/nov/2026): bloqueio por 5 erros, senha provisória do supervisor, temporária vencida.
+            estado = self._sa_estado(cursor, int(user_row["id_usuario"]))
+            erro = self._sa_bloqueio(cursor, user_row, estado, origem=origem)
+            if erro is not None:
+                conn.commit()
+                raise erro
+            if not verify_password(senha, user_row.get("senha_hash")) and not self._sa_usar_provisoria(
+                cursor, user_row, senha, origem=origem
+            ):
+                self._sa_registrar_erro(cursor, user_row, estado, origem=origem)
                 self._insert_audit_log(
                     cursor,
                     user=user_context,
@@ -464,7 +507,13 @@ class SecurityRepositoryMixin:
                         detail="Código MFA inválido.",
                     )
 
+            erro = self._sa_temporaria_vencida(cursor, user_row, estado, origem=origem)
+            if erro is not None:
+                conn.commit()
+                raise erro
+
             permissions = self._get_role_permissions_from_db(cursor, user_row.get("perfil_id"))
+            sessao_id = self._sa_abrir_sessao(cursor, user_row, estado, origem=origem)
             cursor.execute(
                 """
                 UPDATE usuarios
@@ -475,6 +524,7 @@ class SecurityRepositoryMixin:
             )
             operacoes = self._get_user_operacoes(cursor, user_row.get("id_usuario"))
             result = self._serialize_system_user(user_row, permissions, operacoes)
+            result["sessao_web_id"] = sessao_id
             self._insert_audit_log(
                 cursor,
                 user=result,
@@ -485,7 +535,9 @@ class SecurityRepositoryMixin:
                 origem=origem,
                 sucesso=True,
             )
+            notificacao_ti.disparar(self, cursor, "login", self._sa_dados_aviso(cursor, user_row, ip=origem))
             conn.commit()
+            sessao_unica.registrar(user_row.get("id_usuario"), sessao_id)
             return result
         finally:
             conn.close()
@@ -919,7 +971,7 @@ class SecurityRepositoryMixin:
             conn.close()
 
     def update_own_name(self, id_usuario: int, nome: str) -> dict:
-        safe_name = normalize_text(nome)
+        safe_name = _nome_maiusculo(nome)
         if not safe_name:
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Informe um nome válido.")
 
@@ -941,11 +993,13 @@ class SecurityRepositoryMixin:
         finally:
             conn.close()
 
-    def update_own_password(self, id_usuario: int, senha_atual: str, nova_senha: str) -> dict:
+    def update_own_password(
+        self, id_usuario: int, senha_atual: str, nova_senha: str, *, manter_sessao: str = "", primeiro_acesso: bool = False,
+    ) -> dict:
+        """Meu perfil e "Crie a sua senha" (1º acesso). A sessão de quem trocou continua; outras caem."""
         safe_current = normalize_text(senha_atual)
         safe_new = normalize_text(nova_senha)
-        if not safe_new or len(safe_new) < 8:
-            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="A nova senha deve ter pelo menos 8 caracteres.")
+        senha_politica.validar(safe_new, diferente_de=(safe_current,))
 
         conn = self._connect()
         try:
@@ -963,8 +1017,15 @@ class SecurityRepositoryMixin:
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="Este usuário autentica pela Microsoft; a senha é gerenciada por lá.",
                 )
-            if not verify_password(safe_current, senha_hash):
+            # 1º acesso ("Crie a sua senha"): a pessoa acabou de entrar com a senha temporária/provisória (o token tem a
+            # trava de troca), então a tela não pede de novo. Nos demais casos a senha atual é obrigatória.
+            if (safe_current or not primeiro_acesso) and not verify_password(safe_current, senha_hash):
                 raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Senha atual incorreta.")
+            if verify_password(safe_new, senha_hash):
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="A nova senha precisa ser diferente da senha atual ou temporária.",
+                )
 
             cursor.execute(
                 "UPDATE usuarios SET senha_hash = ?, atualizado_em = GETDATE() WHERE id_usuario = ?",
@@ -975,13 +1036,28 @@ class SecurityRepositoryMixin:
                 "UPDATE dbo.usuarios SET deve_trocar_senha = 0 WHERE id_usuario = ?",
                 (int(id_usuario),),
             )
+            cursor.execute(
+                "IF COL_LENGTH('dbo.usuarios', 'senha_temporaria_expira_em') IS NOT NULL "
+                "UPDATE dbo.usuarios SET senha_temporaria_expira_em = NULL WHERE id_usuario = ?",
+                (int(id_usuario),),
+            )
+            sid, linha = self._sa_depois_da_troca(
+                cursor, int(id_usuario),
+                acao="trocar_senha_primeiro_acesso" if primeiro_acesso else "alterar_propria_senha",
+                evento="senha_primeiro_acesso" if primeiro_acesso else "senha_trocada",
+                manter_sessao=manter_sessao,
+                motivo="Senha criada no 1º acesso." if primeiro_acesso else "Trocada em Meu perfil.",
+            )
             conn.commit()
-            return {"success": True}
         finally:
             conn.close()
+        sessao_unica.registrar(id_usuario, sid)
+        if not primeiro_acesso:
+            self._sa_avisar_pessoa(linha)
+        return {"success": True}
 
     def update_own_surname(self, id_usuario: int, sobrenome: str) -> dict:
-        safe_surname = normalize_text(sobrenome)
+        safe_surname = _nome_maiusculo(sobrenome)
         if len(safe_surname) > 180:
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Sobrenome muito longo.")
 
@@ -1027,9 +1103,7 @@ class SecurityRepositoryMixin:
             conn.close()
 
     def activate_local_login(self, id_usuario: int, nova_senha: str) -> dict:
-        safe_new = normalize_text(nova_senha)
-        if len(safe_new) < 8:
-            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="A nova senha deve ter pelo menos 8 caracteres.")
+        safe_new = senha_politica.validar(normalize_text(nova_senha))
 
         conn = self._connect()
         try:
@@ -1312,9 +1386,15 @@ class SecurityRepositoryMixin:
         conn = self._connect()
         try:
             cursor = conn.cursor()
+            # Etapa 9: perfis do código (menos os apagados) + os criados pela tela, com "funciona como" e quantas pessoas têm.
+            pessoas = _contar_pessoas_por_perfil(cursor)
             return [
                 {
                     "id": role.id,
+                    "funciona_como": papel(role.id),
+                    "criado": role.id not in ROLE_DEFINITIONS,
+                    "fixo": role.id in PERFIS_FIXOS,
+                    "pessoas": pessoas.get(role.id, 0),
                     "nome": role.name,
                     "nivel": role.level,
                     "descricao": role.description,
@@ -1323,7 +1403,7 @@ class SecurityRepositoryMixin:
                     # WFM fechado na fase de teste para este perfil: as permissões WFM marcadas não valem até liberar em Tecnologia.
                     "wfm_fechado": bool(aplicar_restricao_wfm_em_teste(role.id, ["wfm.escala.visualizar"]) == []),
                 }
-                for role in ROLE_DEFINITIONS.values()
+                for role in perfis_ativos()
             ]
         finally:
             conn.close()
@@ -1352,7 +1432,7 @@ class SecurityRepositoryMixin:
         actor: AuthenticatedUser | dict | None = None,
     ) -> dict:
         safe_role = normalize_role_id(role_id)
-        if safe_role not in ROLE_DEFINITIONS:
+        if not perfil_existe(safe_role):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Perfil não encontrado.")
         _garantir_fronteira_administrador(actor, safe_role)
 
@@ -1437,6 +1517,8 @@ class SecurityRepositoryMixin:
                     usuarios.provedor_autenticacao,
                     usuarios.ultimo_login_microsoft,
                     usuarios.avatar_ilustrado,
+                    usuarios.id_equipe,
+                    equipes_operacao.nome AS equipe_nome,
                     usuarios.criado_em,
                     usuarios.ultimo_acesso_em,
                     usuarios.criado_por,
@@ -1445,6 +1527,7 @@ class SecurityRepositoryMixin:
                     CASE WHEN usuarios.senha_hash IS NULL OR usuarios.senha_hash = '' THEN 0 ELSE 1 END AS possui_senha
                 FROM usuarios
                 LEFT JOIN perfis ON perfis.id_perfil = usuarios.perfil_id
+                LEFT JOIN dbo.equipes_operacao ON equipes_operacao.id_equipe = usuarios.id_equipe
                 ORDER BY usuarios.nome, usuarios.email
                 """
             )
@@ -1516,12 +1599,12 @@ class SecurityRepositoryMixin:
         )
 
     def create_system_user(self, data: dict, *, actor: AuthenticatedUser | dict | None = None) -> dict:
-        safe_name = normalize_text(data.get("nome"))
-        safe_surname = normalize_text(data.get("sobrenome"))
+        safe_name = _nome_maiusculo(data.get("nome"))
+        safe_surname = _nome_maiusculo(data.get("sobrenome"))
         safe_email = _normalize_email(data.get("email"))
         safe_login = normalize_text(data.get("login")) or safe_email
         safe_password = normalize_text(data.get("senha") or data.get("password"))
-        role = get_role_definition(data.get("perfil") or data.get("perfil_id") or ROLE_INTERN)
+        role = _perfil_valido(data.get("perfil") or data.get("perfil_id") or ROLE_INTERN)
         _garantir_fronteira_administrador(actor, role.id)
         safe_cargo = normalize_text(data.get("cargo"))
         safe_status = normalize_text(data.get("status")) or "Ativo"
@@ -1543,6 +1626,8 @@ class SecurityRepositoryMixin:
                 detail="A senha é obrigatória para usuários com acesso por Login.",
             )
 
+        if safe_password:
+            senha_politica.validar(safe_password)  # fluxo de senha 26/nov/2026: 8+, maiúscula, minúscula, número, especial
         password_hash = hash_password(safe_password) if safe_password else None
 
         actor_info = _actor_payload(actor)
@@ -1586,6 +1671,9 @@ class SecurityRepositoryMixin:
                 ),
             )
             id_usuario = int(cursor.fetchone()[0])
+            if password_hash:
+                # Senha temporária definida pelo admin: troca obrigatória no 1º acesso, vale 7 dias.
+                self._sa_marcar_temporaria(cursor, id_usuario)
             if "operacoes" in data:
                 self._sync_user_operacoes(cursor, id_usuario, data.get("operacoes"))
             self._insert_audit_log(
@@ -1717,7 +1805,8 @@ class SecurityRepositoryMixin:
         try:
             cursor = conn.cursor()
             previous = self._serialize_system_user(self._get_system_user_by_id(cursor, id_usuario))
-            role = get_role_definition(data.get("perfil") or data.get("perfil_id") or previous["perfil"])
+            pedido = data.get("perfil") or data.get("perfil_id")
+            role = _perfil_valido(pedido) if pedido and normalize_role_id(pedido) != normalize_role_id(previous["perfil"]) else get_role_definition(previous["perfil"])
             _garantir_fronteira_administrador(actor, previous["perfil"], role.id)
             requested_email = _normalize_email(data.get("email")) or previous["email"]
             if not _EMAIL_PATTERN.fullmatch(requested_email):
@@ -1727,8 +1816,8 @@ class SecurityRepositoryMixin:
                 )
             new_values = {
                 "login": normalize_text(data.get("login")) or previous["login"],
-                "nome": normalize_text(data.get("nome")) or previous["nome"],
-                "sobrenome": normalize_text(data.get("sobrenome")) if "sobrenome" in data else previous.get("sobrenome", ""),
+                "nome": _nome_maiusculo(data.get("nome") or previous["nome"]),
+                "sobrenome": _nome_maiusculo(data.get("sobrenome") if "sobrenome" in data else previous.get("sobrenome", "")),
                 "email": requested_email,
                 "perfil_id": role.id,
                 "cargo": normalize_text(data.get("cargo")) if "cargo" in data else previous.get("cargo", ""),
@@ -1800,15 +1889,27 @@ class SecurityRepositoryMixin:
             conn.close()
 
     def reset_system_user_password(self, id_usuario: int, data: dict, *, actor: AuthenticatedUser | dict | None = None) -> dict:
+        """Botão "Redefinir senha" (fluxo de senha 26/nov/2026): senha temporária que a pessoa troca no próximo acesso.
+
+        Vale 7 dias, encerra a sessão aberta, zera o bloqueio por senhas erradas, pede motivo e avisa o TI."""
         safe_password = normalize_text(data.get("senha") or data.get("password"))
         if not safe_password:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Informe a nova senha.")
+        senha_politica.validar(safe_password)
+        motivo = normalize_text(data.get("justificativa") or data.get("motivo"))
+        if not motivo:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Escreva o motivo da redefinição.")
 
         conn = self._connect()
         try:
             cursor = conn.cursor()
             _alvo = self._serialize_system_user(self._get_system_user_by_id(cursor, id_usuario))
             _garantir_fronteira_administrador(actor, _alvo["perfil"])
+            if normalize_text(_alvo.get("provedor_autenticacao")).lower() == AUTH_PROVIDER_MICROSOFT:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Esta conta entra pela Microsoft. A senha é cuidada pelo TI, fora do Conecta.",
+                )
             actor_info = _actor_payload(actor)
             cursor.execute(
                 """
@@ -1822,6 +1923,12 @@ class SecurityRepositoryMixin:
                     int(id_usuario),
                 ),
             )
+            self._sa_marcar_temporaria(cursor, int(id_usuario))
+            cursor.execute(
+                "UPDATE dbo.senha_recuperacoes SET cancelado_em = GETDATE() "
+                "WHERE id_usuario = ? AND usado_em IS NULL AND cancelado_em IS NULL",
+                (int(id_usuario),),
+            )
             self._insert_audit_log(
                 cursor,
                 user=actor,
@@ -1829,13 +1936,17 @@ class SecurityRepositoryMixin:
                 acao="redefinir_senha",
                 entidade="usuario",
                 entidade_id=str(id_usuario),
-                justificativa=normalize_text(data.get("justificativa")),
+                justificativa=motivo,
                 sucesso=True,
             )
+            sid, _linha = self._sa_depois_da_troca(
+                cursor, int(id_usuario), acao="redefinir_senha", evento="senha_redefinida", ator=actor, motivo=motivo,
+            )
             conn.commit()
-            return {"success": True}
         finally:
             conn.close()
+        sessao_unica.registrar(id_usuario, sid)
+        return {"success": True, "validade_dias": senha_politica.TEMPORARIA_DIAS}
 
     def set_system_user_status(self, id_usuario: int, data: dict, *, actor: AuthenticatedUser | dict | None = None) -> dict:
         action = normalize_text(data.get("acao")).lower()

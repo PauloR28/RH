@@ -1,6 +1,6 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261106-wfm';
-import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261201-chat-r10';
+import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261126-senha';
+import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261201-chat-merge';
 
 // Configurar canal (Etapa 2, tela aprovada pelo Paulo em 13/11/2026). Só aparece para quem tem chat.administrar.
 // O servidor confere tudo de novo (escopo da Unidade, perfis, regras do Geral); aqui só montamos o pedido.

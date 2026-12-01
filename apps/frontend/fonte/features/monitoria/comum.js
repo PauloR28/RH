@@ -1,6 +1,6 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { IconeSvg } from '../../ui/icone.js';
-import { lerContextoMonitoria } from '../../services/api/monitoria.js';
+import { html, useCallback, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
+import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
+import { lerContextoMonitoria } from '../../services/api/monitoria.js?v=20261201-chat-merge';
 
 // Vertente Monitoria — peças compartilhadas pelas telas (tags, badges, formatação,
 // carregamento do contexto do usuário: operações visíveis, tema, vínculos).

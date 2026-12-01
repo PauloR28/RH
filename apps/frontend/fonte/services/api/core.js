@@ -1,4 +1,4 @@
-import { criarLogger } from '../../logger.js';
+import { criarLogger } from '../../logger.js?v=20261126-senha';
 
 const CONFIG_RUNTIME = window.RUNTIME_CONFIG || {};
 
@@ -27,6 +27,8 @@ const LIMITE_ITENS_CACHE_MEMORIA = 80;
 const CHAVE_TOKEN_AUTENTICACAO = 'rh_api_access_token';
 const CHAVE_USUARIO_AUTENTICADO = 'rh_api_authenticated_user';
 const CHAVE_SESSAO_AUTENTICACAO = 'rh_api_session_payload';
+// Uma conta, um computador por vez (26/11/2026): o aviso do servidor vai para a tela de login ("Sessão encerrada").
+export const CHAVE_SESSAO_ENCERRADA = 'conecta-sessao-encerrada';
 
 export const EVENTO_AUTENTICACAO_EXPIRADA = 'rh-auth-expired';
 
@@ -213,6 +215,7 @@ export function lerSessaoAutenticacao() {
     nome: payload.nome || '',
     email: payload.email || '',
     perfil: payload.perfil || '',
+    papel: payload.papel || payload.perfil || '',
     perfil_nome: payload.perfil_nome || '',
     nivel: payload.nivel || '',
     permissoes: Array.isArray(payload.permissoes) ? payload.permissoes : [],
@@ -235,6 +238,7 @@ export function salvarSessaoAutenticacao(token, sessaoOuUsuario) {
       nome: sessao.nome || '',
       email: sessao.email || '',
       perfil: sessao.perfil || '',
+      papel: sessao.papel || sessao.perfil || '',
       perfil_nome: sessao.perfil_nome || '',
       nivel: sessao.nivel || '',
       permissoes: Array.isArray(sessao.permissoes) ? sessao.permissoes : [],
@@ -295,6 +299,24 @@ async function lerMensagemErro(resposta) {
   return resposta.text().catch(() => '');
 }
 
+function lerModuloAberto(token) {
+  try {
+    const salvo = JSON.parse(window.sessionStorage.getItem('conecta_modulo_atual') || 'null');
+    return salvo && salvo.token === token ? String(salvo.chave || '') : '';
+  } catch {
+    return '';
+  }
+}
+
+function lerOperacaoAberta(token) {
+  try {
+    const salvo = JSON.parse(window.sessionStorage.getItem('conecta_operacao_atual') || 'null');
+    return salvo && salvo.token === token ? String(salvo.chave || '') : '';
+  } catch {
+    return '';
+  }
+}
+
 async function executarRequisicao(caminho, opcoes = {}, configuracao = {}) {
   const { autenticado = true } = configuracao;
   const headers = new Headers(opcoes.headers || {});
@@ -302,6 +324,13 @@ async function executarRequisicao(caminho, opcoes = {}, configuracao = {}) {
 
   if (autenticado && sessao.token) {
     headers.set('Authorization', `Bearer ${sessao.token}`);
+    // Módulo aberto (16/11/2026): o servidor mostra só as unidades do módulo em que a pessoa está (escala de TI só na
+    // Tecnologia). Mesma chave de modulos/estado.js, lida aqui direto para não criar import circular.
+    const modulo = lerModuloAberto(sessao.token);
+    if (modulo && !headers.has('X-Conecta-Modulo')) headers.set('X-Conecta-Modulo', modulo);
+    // Seletor de operação do topo (25/11/2026): na Operação, o servidor devolve só a operação escolhida.
+    const operacao = modulo === 'operacao' ? lerOperacaoAberta(sessao.token) : '';
+    if (operacao && !headers.has('X-Conecta-Operacao')) headers.set('X-Conecta-Operacao', operacao);
   }
 
   let resposta;
@@ -326,6 +355,13 @@ async function executarRequisicao(caminho, opcoes = {}, configuracao = {}) {
     const textoErro = await lerMensagemErro(resposta);
 
     if (resposta.status === 401) {
+      if (String(textoErro).startsWith('SESSAO_SUBSTITUIDA')) {
+        try {
+          sessionStorage.setItem(CHAVE_SESSAO_ENCERRADA, String(textoErro).replace(/^SESSAO_SUBSTITUIDA:\s*/, ''));
+        } catch {
+          /* sem armazenamento: a tela de login abre normal */
+        }
+      }
       limparSessaoAutenticacao();
       notificarSessaoExpirada();
     }

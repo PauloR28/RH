@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js';
+import { IconeSvg } from '../icone.js?v=20261126-senha';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js';
+} from '../../infraestrutura-react.js?v=20261126-senha';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js';
-import { useToast } from '../../shared/hooks/use-toast.js';
+} from '../../regras-prova.js?v=20261126-senha';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-chat-merge';
 
 function escaparHtml(valor) {
   return String(valor || '')
