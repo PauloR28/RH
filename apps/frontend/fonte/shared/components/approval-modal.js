@@ -3,7 +3,7 @@ import {
   useEffect,
   useState,
 } from '../../infraestrutura-react.js?v=20261126-senha';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 
 export const DOCUMENTOS_APROVACAO_PADRAO = [
   'RG',

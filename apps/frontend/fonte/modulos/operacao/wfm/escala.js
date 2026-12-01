@@ -11,14 +11,14 @@ import {
   publicarEscalaWfm,
   salvarItensEscalaWfm,
   validarEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261126-senha';
-import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261126-senha';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261126-senha';
-import { ModalConfigEscala } from './configuracao.js?v=20261126-senha';
-import { OutrasEscalas } from './outras.js?v=20261126-senha';
-import { GavetaAjusteDia } from './ajuste.js?v=20261126-senha';
-import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261126-senha';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
+} from '../../../services/api/wfm.js?v=20261201-duplicar';
+import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261201-duplicar';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261201-duplicar';
+import { ModalConfigEscala } from './configuracao.js?v=20261201-duplicar';
+import { OutrasEscalas } from './outras.js?v=20261201-duplicar';
+import { GavetaAjusteDia } from './ajuste.js?v=20261201-duplicar';
+import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261201-duplicar';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 
 // Escala aberta (redesign Fase 15, amostra "Escala padrão" da Fase 12): visões Semana e Mês. Supervisor/Control Desk/

@@ -37,7 +37,7 @@ _cache: dict[tuple, tuple[float, Any]] = {}
 _cache_lock = threading.Lock()
 
 SIGLA = {"PRESENTE": "P", "FALTA": "F", "FALTA_JUSTIFICADA": "FJ", "ATESTADO": "AT", "SERVICO_EXTERNO": "SE", "DAY_OFF": "DO",
-         "FOLGA_COMP_BH": "FB", "FOLGA": "FL", "FERIAS": "FE"}
+         "FOLGA_COMP_BH": "FB", "FOLGA": "FL", "FERIAS": "FE", "AFASTAMENTO_INSS": "INSS", "TURNOVER": "TO"}
 TROCA_PENDENTE = ("AGUARDANDO_B", "AGUARDANDO_APROVACAO")
 CONTESTACAO_ABERTA = (wf.CONTESTADA, wf.REANALISE)
 _USA_WFM = frozenset({"presenca", "presenca_dia", "faltas_semana", "atestados", "escalas", "trocas_pessoa", "presenca_do_dia", "pausas_mapa",
@@ -515,8 +515,8 @@ class PainelRepositoryMixin(PainelMetricasMixin):
                 d = mes_ini + timedelta(days=n)
                 esc = dias_mes.get(d)
                 pres = mes["presencas"].get((int(id_operador), d))
-                if pres and pres["status"] in SIGLA:
-                    sigla = SIGLA[pres["status"]]
+                if pres and (pres.get("sigla") or pres["status"] in SIGLA):
+                    sigla = pres.get("sigla") or SIGLA[pres["status"]]  # personalizado (V078) mostra a própria sigla
                 elif esc and not esc["trabalha"]:
                     sigla = "FL"
                 elif esc and esc["trabalha"]:

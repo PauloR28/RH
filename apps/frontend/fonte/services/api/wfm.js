@@ -36,6 +36,11 @@ export const removerPersonalizacaoTurnoWfm = (operacao, idTurno, idOperador, rem
 export const listarSkillsWfm = (operacao) => requisitar(`/wfm/skills${consulta({ operacao })}`, { method: 'GET' });
 export const salvarSkillWfm = (dados, id) => enviar(id ? `/wfm/skills/${id}` : '/wfm/skills', id ? 'PUT' : 'POST', dados);
 export const definirSkillsOperadorWfm = (idOperador, dados) => enviar(`/wfm/operadores/${idOperador}/skills`, 'PUT', dados);
+
+// Status de presença (V078): os de sistema + os personalizados da operação. Cadastrar exige wfm.presenca_status.editar.
+export const listarStatusPresencaWfm = (operacao) => requisitar(`/wfm/presencas/status${consulta({ operacao })}`, { method: 'GET' });
+export const salvarStatusPresencaWfm = (dados, id) => enviar(id ? `/wfm/presencas/status/${id}` : '/wfm/presencas/status', id ? 'PUT' : 'POST', dados);
+export const excluirStatusPresencaWfm = (id, operacao) => requisitar(`/wfm/presencas/status/${id}${consulta({ operacao })}`, { method: 'DELETE' });
 export const vincularContratoOperadorWfm = (idOperador, dados) => enviar(`/wfm/operadores/${idOperador}/contrato`, 'PUT', dados);
 
 export const listarCalendarioWfm = (operacao, anoMes = '') => requisitar(`/wfm/calendario${consulta({ operacao, ano_mes: anoMes })}`, { method: 'GET' });
@@ -117,4 +122,6 @@ export const gestaoEscalasWfm = (anoMes) =>
 export const criarEscalaWfm = (dados) => enviar('/wfm/escalas', 'POST', dados);
 export const duplicarEscalaWfm = (dados) => enviar('/wfm/escalas/duplicar', 'POST', dados);
 export const duplicarEscalaMesWfm = (dados) => enviar('/wfm/escalas/duplicar-mes', 'POST', dados);
+export const previaDuplicarEscalaMesWfm = ({ operacao, ano_mes, ano_mes_destino }) =>
+  requisitar(`/wfm/escalas/duplicar-mes/previa${consulta({ operacao, ano_mes, ano_mes_destino })}`, { method: 'GET' });
 export const excluirEscalaWfm = (operacao) => requisitar(`/wfm/escalas${consulta({ operacao })}`, { method: 'DELETE' });

@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { EmptyState, LoadingState, ModalConfirmacaoAcao, ModalPadrao, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+import { EmptyState, LoadingState, ModalConfirmacaoAcao, ModalPadrao, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261126-senha';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-duplicar';
 import {
   excluirTipoAtendimento,
   listarCatalogoMonitoria,

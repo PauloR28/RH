@@ -19,12 +19,15 @@ import {
   impactoTipoTurnoWfm,
   excluirEscalaWfm,
   salvarTipoEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261126-senha';
-import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261126-senha';
-import { semAcento } from './escala-ui.js?v=20261126-senha';
-import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261126-senha';
-import { TabelaHistorico } from './historico.js?v=20261126-senha';
-import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
+  listarStatusPresencaWfm,
+  salvarStatusPresencaWfm,
+  excluirStatusPresencaWfm,
+} from '../../../services/api/wfm.js?v=20261201-duplicar';
+import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261201-duplicar';
+import { semAcento } from './escala-ui.js?v=20261201-duplicar';
+import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261201-duplicar';
+import { TabelaHistorico } from './historico.js?v=20261201-duplicar';
+import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 
 // Cadastros do WFM (redesign Fase 15, amostra Q3 do lote 1): lista lateral em caixa branca (como Relatórios) —
 // Escala › Turnos · Jornadas e limites · Calendário especial · Skills · Tipos de escala; Registro › Histórico de alterações.
@@ -532,8 +535,77 @@ function TiposEscala({ recarregarContexto, showToast }) {
     <//>` : null}`;
 }
 
+// Status de presença (V078): os de sistema (só leitura) + os da operação. Cadastra quem tem wfm.presenca_status.editar.
+// Já usado em lançamento = só ativa/desativa (o histórico e as contas dele não mudam); nunca usado = pode excluir.
+function StatusPresenca({ operacao, podeEditar, showToast }) {
+  const [dados, setDados] = useState(null);
+  const [form, setForm] = useState(null); // { id_status?, rotulo, sigla, categoria, ativo, em_uso }
+  const [busca, setBusca] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const carregar = useCallback(async () => {
+    try { setDados(await listarStatusPresencaWfm(operacao)); } catch (e) { setDados({ itens: [], categorias: [] }); showToast?.(e?.message || 'Não foi possível carregar os status de presença.', 'error'); }
+  }, [operacao]);
+  useEffect(() => { setDados(null); carregar(); }, [carregar]);
+  const categorias = Object.fromEntries((dados?.categorias || []).map((c) => [c.chave, c.rotulo]));
+  const depois = async (msg) => { showToast?.(msg, 'success'); setForm(null); await carregar(); };
+  const salvar = async (e) => {
+    e.preventDefault();
+    if (!form.rotulo.trim() || !form.sigla.trim()) return;
+    setSalvando(true);
+    try { await salvarStatusPresencaWfm({ operacao, rotulo: form.rotulo, sigla: form.sigla, categoria: form.categoria, ativo: form.ativo !== false }, form.id_status); await depois('Status de presença salvo.'); }
+    catch (err) { showToast?.(err?.message || 'Não foi possível salvar.', 'error'); } finally { setSalvando(false); }
+  };
+  const alternar = async (t) => {
+    try { await salvarStatusPresencaWfm({ operacao, rotulo: t.rotulo, sigla: t.sigla, categoria: t.categoria, ativo: !t.ativo }, t.id_status); await depois(t.ativo ? 'Status desativado.' : 'Status ativado.'); }
+    catch (err) { showToast?.(err?.message || 'Não foi possível alterar.', 'error'); }
+  };
+  const excluir = async (t) => {
+    if (!window.confirm(`Excluir o status "${t.rotulo}"?`)) return;
+    try { await excluirStatusPresencaWfm(t.id_status, operacao); await depois('Status excluído.'); }
+    catch (err) { showToast?.(err?.message || 'Não foi possível excluir.', 'error'); await carregar(); }
+  };
+  const todos = dados?.itens || [];
+  const itens = todos.filter((t) => !busca || semAcento(`${t.sigla} ${t.rotulo}`).includes(semAcento(busca)));
+  const pode = podeEditar && dados?.pode_editar !== false;
+  return html`
+    <div class="c-tabela-caixa">
+      <${FaixaItem} titulo="Status de presença" contagem=${dados ? `${itens.length} de ${todos.length}` : ''}
+        novo=${pode ? { rotulo: 'Novo status', onClick: () => setForm({ rotulo: '', sigla: '', categoria: 'AUSENCIA_PLANEJADA', ativo: true, em_uso: false }) } : null}>
+        <${Busca} valor=${busca} aoMudar=${setBusca} rotulo="Buscar status" />
+      <//>
+      ${!dados ? html`<${Esqueleto} linhas=${6} />` : !itens.length ? html`<${Estado} icone="tag" titulo="Nenhum status com esta busca." />`
+        : html`<table class="c-tabela"><thead><tr><th scope="col">Sigla</th><th scope="col" class="c-estica">Nome</th><th scope="col">Cálculo</th><th scope="col">Origem</th><th scope="col">Situação</th><th scope="col" class="c-acoes"><span class="c-oculto">Ações</span></th></tr></thead><tbody>
+          ${itens.map((t) => {
+    const editavel = pode && !t.sistema;
+    return html`<tr key=${t.codigo} class=${editavel ? 'c-clicavel' : ''} onClick=${editavel ? (ev) => { if (!ev.target.closest('button, .c-abre-menu')) setForm({ ...t }); } : undefined}>
+            <td class="c-forte" data-papel="titulo"><span class="c-sigla">${t.sigla}</span></td>
+            <td class="c-estica" data-papel="info" data-prioridade="1" data-primeira="">${t.rotulo}</td>
+            <td class="c-secundario" data-papel="info" data-prioridade="2">${categorias[t.categoria] || t.categoria}</td>
+            <td data-papel="info" data-prioridade="2">${t.sistema ? 'Sistema' : 'Operação'}</td>
+            <td data-papel="selo">${t.ativo === false ? html`<${Selo} tom="neutro">Inativo<//>` : html`<${Selo} tom="sucesso">Ativo<//>`}</td>
+            <td class="c-acoes" data-papel="acoes">${editavel ? html`<${MenuAcoes} rotulo=${`Ações de ${t.rotulo}`} acoes=${[
+              { label: 'Editar', icon: 'pencil-simple', onClick: () => setForm({ ...t }) },
+              { label: t.ativo ? 'Desativar' : 'Ativar', icon: t.ativo ? 'pause-circle' : 'play-circle', onClick: () => alternar(t) },
+              t.em_uso ? null : { label: 'Excluir', icon: 'trash', perigo: true, onClick: () => excluir(t) },
+            ]} />` : null}</td></tr>`;
+  })}
+        </tbody></table>`}
+    </div>
+    ${form ? html`<${JanelaForm} titulo=${form.id_status ? 'Editar status de presença' : 'Novo status de presença'} onClose=${() => setForm(null)} onSubmit=${salvar} salvando=${salvando}>
+      ${form.em_uso ? html`<p class="c-ajuda">Este status já foi usado em lançamentos: só é possível ativá-lo ou desativá-lo.</p>` : null}
+      <div class="c-form" style=${{ '--colunas': 2 }}>
+        <${Campo} rotulo="Nome"><input class="c-entrada" required maxlength="60" disabled=${form.em_uso || null} value=${form.rotulo} onInput=${(e) => setForm({ ...form, rotulo: e.target.value })} /><//>
+        <${Campo} rotulo="Sigla" ajuda="Até 4 letras ou números (aparece na grade)."><input class="c-entrada" required maxlength="4" disabled=${form.em_uso || null} value=${form.sigla} onInput=${(e) => setForm({ ...form, sigla: e.target.value.toUpperCase() })} /><//>
+        <${Campo} rotulo="Como entra no cálculo" cheio=${true}><select class="c-entrada" disabled=${form.em_uso || null} value=${form.categoria} onChange=${(e) => setForm({ ...form, categoria: e.target.value })}>
+          ${(dados?.categorias || []).map((c) => html`<option key=${c.chave} value=${c.chave}>${c.rotulo}</option>`)}
+        </select><//>
+        <label class="c-marcar c-cheio"><input type="checkbox" checked=${form.ativo !== false} onChange=${() => setForm({ ...form, ativo: form.ativo === false })} /><span>Ativo (aparece no menu da Presença)</span></label>
+      </div>
+    <//>` : null}`;
+}
+
 const ITENS = [
-  ['escala', 'Escala', [['turnos', 'Turnos', 'clock'], ['jornadas', 'Jornadas e limites', 'scales'], ['calendario', 'Calendário especial', 'calendar-dots'], ['skills', 'Skills', 'star'], ['tipos', 'Tipos de escala', 'squares-four']]],
+  ['escala', 'Escala', [['turnos', 'Turnos', 'clock'], ['jornadas', 'Jornadas e limites', 'scales'], ['calendario', 'Calendário especial', 'calendar-dots'], ['skills', 'Skills', 'star'], ['status', 'Status de presença', 'tag'], ['tipos', 'Tipos de escala', 'squares-four']]],
   ['registro', 'Registro', [['historico', 'Histórico de alterações', 'clock-counter-clockwise']]],
 ];
 
@@ -561,7 +633,7 @@ export function TelaCadastros({ controlador, contexto, operacao, anoMes, showToa
 
   const podeCadastros = controlador.possuiPermissao('wfm.cadastros.editar');
   const disponivel = {
-    turnos: !!operacao, jornadas: comJornadas && !!operacao, calendario: !!operacao, skills: !!operacao,
+    turnos: !!operacao, jornadas: comJornadas && !!operacao, calendario: !!operacao, skills: !!operacao, status: !!operacao,
     tipos: !!contexto?.pode_editar_tipos_escala, historico: comHistorico,
   };
   const atual = disponivel[item] ? item : (Object.keys(disponivel).find((k) => disponivel[k]) || 'turnos');
@@ -573,6 +645,7 @@ export function TelaCadastros({ controlador, contexto, operacao, anoMes, showToa
     if (atual === 'jornadas') return html`<${TabelaJornadas} controlador=${controlador} operacao=${operacao} showToast=${showToast} />`;
     if (!operacao) return html`<div class="c-tabela-caixa"><${Estado} icone="calendar-blank" titulo="Escolha uma escala" texto="Turnos, calendário especial e skills pertencem a uma escala. Crie ou ative uma escala e escolha-a no topo." /></div>`;
     if (erro) return html`<div class="c-tabela-caixa"><${Estado} titulo=${erro} rotuloAcao="Tentar de novo" aoAcao=${carregar} /></div>`;
+    if (atual === 'status') return html`<${StatusPresenca} operacao=${operacao} podeEditar=${controlador.possuiPermissao('wfm.presenca_status.editar')} showToast=${showToast} />`;
     if (!dados) return html`<div class="c-tabela-caixa"><${Esqueleto} linhas=${6} /></div>`;
     if (atual === 'calendario') return html`<${Calendario} ...${comum} anoMes=${mesCal} aoMudarMes=${setMesCal} eventos=${dados.eventos} turnos=${dados.turnos} operadores=${dados.operadores} podeEditar=${podeCadastros} />`;
     if (atual === 'skills') return html`<${Skills} ...${comum} skills=${dados.skills} operadores=${dados.operadores} podeEditar=${podeCadastros} />`;

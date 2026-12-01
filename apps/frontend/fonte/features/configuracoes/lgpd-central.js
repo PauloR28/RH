@@ -2,8 +2,8 @@
 // Regra do Paulo: TODA retenção de dado sensível, de qualquer módulo, é configurada aqui. Nenhuma outra tela tem prazo.
 // Os 3 tipos de candidato usam a configuração que já existia (/settings/lgpd/retencao); os demais, /settings/lgpd/dados.
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261126-senha';
-import { Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { requisitar } from '../../services/api/core.js?v=20261126-senha';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };

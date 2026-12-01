@@ -15,12 +15,12 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
 import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261126-senha';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261126-senha';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-duplicar';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261201-duplicar';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const MESES = [

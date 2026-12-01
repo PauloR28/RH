@@ -7,9 +7,9 @@ import {
   listarPresencasWfm,
   pendenciasPresencaWfm,
   registrarAtestadoWfm,
-} from '../../../services/api/wfm.js?v=20261126-senha';
-import { ROTULO_STATUS_PRESENCA, SIGLA_PRESENCA, rotuloPresenca, siglaPresenca } from './comum.js?v=20261126-senha';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261126-senha';
+} from '../../../services/api/wfm.js?v=20261201-duplicar';
+import { useStatusPresenca } from './comum.js?v=20261201-duplicar';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 
 // Presença (redesign Fase 15, amostra "Presença" da Fase 12): Supervisor (própria equipe) e Control Desk (operações
@@ -34,6 +34,7 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
   const [dados, setDados] = useState(null);
   const [presencas, setPresencas] = useState({});
   const [automaticas, setAutomaticas] = useState({});
+  const [herdados, setHerdados] = useState({}); // TO de dia anterior que vale para este dia (o servidor deriva; nada é gravado)
   const [atestados, setAtestados] = useState([]);
   const [pend, setPend] = useState({ total: 0, itens: [] });
   const [erro, setErro] = useState('');
@@ -47,6 +48,8 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
   const [verPendencias, setVerPendencias] = useState(false);
   const listaRef = useRef(null);
   const pode = controlador.possuiPermissao('wfm.presenca.lancar');
+  // Status da operação (sistema + personalizados ativos, V078); sem resposta do servidor, valem os fixos.
+  const st = useStatusPresenca(operacao);
 
   const segunda = segundaDe(ancora);
   const dias = useMemo(() => Array.from({ length: 7 }, (_, i) => paraIso(somar(segunda, i))), [ancora]);
@@ -65,6 +68,7 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
       });
       setPresencas(Object.fromEntries(pres.flatMap((p) => p.itens).map((p) => [`${p.id_operador}:${p.data}`, p.status])));
       setAutomaticas(Object.fromEntries(pres.flatMap((p) => p.itens).filter((p) => p.lancado_por === ORIGEM_AUTOMATICA).map((p) => [`${p.id_operador}:${p.data}`, true])));
+      setHerdados(Object.fromEntries(pres.flatMap((p) => p.itens).filter((p) => p.herdado).map((p) => [`${p.id_operador}:${p.data}`, true])));
       if (pode) {
         const ats = await Promise.all(meses.map((m) => listarAtestadosWfm(operacao, m).catch(() => ({ itens: [] }))));
         setAtestados([...new Map(ats.flatMap((a) => a.itens).map((a) => [a.id_atestado, a])).values()]);
@@ -107,11 +111,14 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
     if (!status) return;
     const chave = `${idOperador}:${data}`;
     const antes = { status: presencas[chave], automatica: automaticas[chave], pend };
+    // TO propaga para os dias seguintes (e outro status depois de um TO readmite): recarrega para a grade refletir isso.
+    const mudaHeranca = Boolean(herdados[chave]) || status === 'TURNOVER' || antes.status === 'TURNOVER';
     const naLista = pend.itens.findIndex((p) => p.id_operador === idOperador && p.data === data);
     setPresencas((p) => ({ ...p, [chave]: status }));
     setAutomaticas((a) => ({ ...a, [chave]: false }));
+    setHerdados((h) => ({ ...h, [chave]: false }));
     if (naLista >= 0) setPend((p) => ({ total: Math.max(0, p.total - 1), itens: p.itens.filter((_, i) => i !== naLista) }));
-    try { await lancarPresencaWfm({ operacao, id_operador: idOperador, data, status }); return true; }
+    try { await lancarPresencaWfm({ operacao, id_operador: idOperador, data, status }); if (mudaHeranca) carregar(); return true; }
     catch (e) {
       setPresencas((p) => { const n = { ...p }; if (antes.status) n[chave] = antes.status; else delete n[chave]; return n; });
       setAutomaticas((a) => ({ ...a, [chave]: antes.automatica }));
@@ -132,7 +139,7 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
     try {
       const r = await lancarPresencaLoteWfm({ operacao, data: lote.data, status: lote.status, excecoes });
       if (lote.marcar) await Promise.all(excecoes.map((id) => lancarPresencaWfm({ operacao, id_operador: id, data: lote.data, status: lote.marcar })));
-      showToast?.(`${r.aplicados} operador(es) com ${rotuloPresenca(lote.status).toLowerCase()}${excecoes.length ? `; ${excecoes.length} exceção(ões) preservada(s)` : ''}.`, 'success');
+      showToast?.(`${r.aplicados} operador(es) com ${st.rotulo(lote.status).toLowerCase()}${excecoes.length ? `; ${excecoes.length} exceção(ões) preservada(s)` : ''}${r.fora_do_calculo ? `; ${r.fora_do_calculo} fora do cálculo (ex.: TO) não alterado(s)` : ''}.`, 'success');
       setLote({ ...lote, excecoes: {}, marcar: '' });
       await carregar();
     } catch (e) { showToast?.(e?.message || 'Não foi possível aplicar a presença.', 'error'); } finally { setOcupado(false); }
@@ -152,16 +159,19 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
 
   // Célula: sigla (lançado), "—" âmbar (escalado, dia já chegou, sem lançamento), "—"/"DSR" apagado (futuro / sem escala).
   const marca = (valor, esc, d) => {
-    if (valor) return html`<span class=${`c-sigla c-selo--${TOM_SIGLA[valor] || 'neutro'}`} title=${rotuloPresenca(valor)}>${siglaPresenca(valor)}</span>`;
+    if (valor) return html`<span class=${`c-sigla c-selo--${TOM_SIGLA[valor] || 'neutro'}`} title=${st.rotulo(valor)}>${st.sigla(valor)}</span>`;
     if (!esc) return html`<span class="c-futuro" title="Sem escala de trabalho neste dia">DSR</span>`;
     if (d <= hoje) return html`<span class="c-pendente" title="Sem lançamento">—</span>`;
     return html`<span class="c-futuro" title="Ainda não chegou">—</span>`;
   };
-  const textoCelula = (valor, esc, d) => (valor ? rotuloPresenca(valor).toLowerCase() : !esc ? 'sem escala' : d <= hoje ? 'pendente' : 'sem lançamento');
+  const textoCelula = (valor, esc, d) => (valor ? st.rotulo(valor).toLowerCase() : !esc ? 'sem escala' : d <= hoje ? 'pendente' : 'sem lançamento');
+  // "X de Y": TO e status "fora do cálculo" saem do total do dia (como operador desativado).
   const presentesNoDia = (d) => {
-    const esc = dados.operadores.filter((o) => escalado(o.id_usuario, d));
-    return { presentes: esc.filter((o) => statusDe(o.id_usuario, d) === 'PRESENTE').length, total: esc.length };
+    const esc = dados.operadores.filter((o) => escalado(o.id_usuario, d) && !st.foraDoCalculo(statusDe(o.id_usuario, d)));
+    return { presentes: esc.filter((o) => st.presente(statusDe(o.id_usuario, d))).length, total: esc.length };
   };
+  // Menu da célula: os lançáveis + o status já gravado, se ele foi desativado depois (para a célula não ficar em branco).
+  const opcoesCelula = (valor) => (valor && !st.lancaveis.some((s) => s.codigo === valor) ? [...st.lancaveis, { codigo: valor, sigla: st.sigla(valor), rotulo: st.rotulo(valor) }] : st.lancaveis);
 
   return html`
     ${pagina(html`
@@ -201,9 +211,9 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
             ${dias.map((d) => {
     const valor = statusDe(op.id_usuario, d); const esc = escalado(op.id_usuario, d);
     const aria = `${op.nome}, ${br(d).slice(0, 5)}, ${textoCelula(valor, esc, d)}`;
-    return html`<td key=${d} class=${`c-dia-sem ${d === hoje ? 'c-hoje' : ''} ${pode ? 'c-celula-lanca' : ''}`} title=${automaticas[`${op.id_usuario}:${d}`] ? 'Presença automática (primeiro login do dia)' : null}>
+    return html`<td key=${d} class=${`c-dia-sem ${d === hoje ? 'c-hoje' : ''} ${pode ? 'c-celula-lanca' : ''}`} title=${herdados[`${op.id_usuario}:${d}`] ? 'TO herdado: desligado desde um TO lançado em dia anterior (lance outro status para readmitir)' : automaticas[`${op.id_usuario}:${d}`] ? 'Presença automática (primeiro login do dia)' : null}>
                 ${marca(valor, esc, d)}
-                ${pode ? html`<select class="c-celula-sel" aria-label=${aria} value=${valor} onChange=${(e) => lancar(op.id_usuario, d, e.target.value)}><option value="">${esc ? 'Sem lançamento' : 'Sem escala'}</option>${Object.entries(SIGLA_PRESENCA).map(([k, s]) => html`<option key=${k} value=${k}>${s} · ${ROTULO_STATUS_PRESENCA[k]}</option>`)}</select>` : html`<span class="c-oculto">${aria}</span>`}
+                ${pode ? html`<select class="c-celula-sel" aria-label=${aria} value=${valor} onChange=${(e) => lancar(op.id_usuario, d, e.target.value)}><option value="">${esc ? 'Sem lançamento' : 'Sem escala'}</option>${opcoesCelula(valor).map((s) => html`<option key=${s.codigo} value=${s.codigo}>${s.sigla} · ${s.rotulo}</option>`)}</select>` : html`<span class="c-oculto">${aria}</span>`}
               </td>`;
   })}</tr>`)
     : html`<tr><td colspan="8"><${Estado} titulo="Nenhum colaborador com estes filtros." rotuloAcao="Limpar filtros" aoAcao=${() => { setBusca(''); setFiltro('todos'); }} /></td></tr>`}</tbody>
@@ -214,25 +224,25 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
   })}</tr></tfoot>
         </table></div>
         <div class="c-legenda">
-          ${PRINCIPAIS.map((k) => html`<span key=${k}><span class=${`c-sigla c-selo--${TOM_SIGLA[k]}`}>${SIGLA_PRESENCA[k]}</span>${ROTULO_STATUS_PRESENCA[k]}</span>`)}
+          ${PRINCIPAIS.map((k) => html`<span key=${k}><span class=${`c-sigla c-selo--${TOM_SIGLA[k]}`}>${st.sigla(k)}</span>${st.rotulo(k)}</span>`)}
           <span><span class="c-pendente">—</span>Sem lançamento</span>
-          ${pode ? html`<span class="c-legenda-fim">Clique no dia para lançar · outras ${Object.keys(SIGLA_PRESENCA).length - PRINCIPAIS.length} siglas no menu</span>` : null}
+          ${pode ? html`<span class="c-legenda-fim">Clique no dia para lançar · outras ${st.lancaveis.filter((s) => !PRINCIPAIS.includes(s.codigo)).length} siglas no menu</span>` : null}
         </div>
       </div>`)}
 
     ${pode && verLote ? html`<${Janela} titulo="Presença em lote" tamanho="grande" onClose=${() => setVerLote(false)}
       rodape=${html`<button type="button" class="c-botao c-botao--secundario" onClick=${() => setVerLote(false)}>Fechar</button>
-        <button type="button" class="c-botao c-botao--principal" aria-busy=${ocupado ? 'true' : null} disabled=${ocupado || !escaladosDoDia.length || escaladosDoDia.length === contagemExc || null} onClick=${aplicarLote}>${rotuloPresenca(lote.status)} para ${escaladosDoDia.length - contagemExc} colaborador(es)</button>`}>
+        <button type="button" class="c-botao c-botao--principal" aria-busy=${ocupado ? 'true' : null} disabled=${ocupado || !escaladosDoDia.length || escaladosDoDia.length === contagemExc || null} onClick=${aplicarLote}>${st.rotulo(lote.status)} para ${escaladosDoDia.length - contagemExc} colaborador(es)</button>`}>
       <div class="c-janela-corpo">
         <p>Aplique o status a todos os escalados do dia de uma vez. Marque abaixo quem <b>não</b> deve receber (faltou, está de atestado...).</p>
         <div class="c-form" style=${{ '--colunas': 3 }}>
           <${Campo} rotulo="Dia"><select class="c-entrada" value=${lote.data} onChange=${(e) => setLote({ ...lote, data: e.target.value, excecoes: {} })}>${dias.map((d, i) => html`<option key=${d} value=${d}>${SEMANA[i]} ${br(d).slice(0, 5)}</option>`)}</select><//>
-          <${Campo} rotulo="Aplicar a todos"><select class="c-entrada" value=${lote.status} onChange=${(e) => setLote({ ...lote, status: e.target.value })}>${Object.entries(ROTULO_STATUS_PRESENCA).map(([k, v]) => html`<option key=${k} value=${k}>${v}</option>`)}</select><//>
-          <${Campo} rotulo="Quem ficou de fora, marcar como"><select class="c-entrada" value=${lote.marcar} onChange=${(e) => setLote({ ...lote, marcar: e.target.value })}><option value="">Não alterar</option>${['FALTA', 'FALTA_JUSTIFICADA', 'ATESTADO'].map((k) => html`<option key=${k} value=${k}>${ROTULO_STATUS_PRESENCA[k]}</option>`)}</select><//>
+          <${Campo} rotulo="Aplicar a todos"><select class="c-entrada" value=${lote.status} onChange=${(e) => setLote({ ...lote, status: e.target.value })}>${st.lancaveis.map((s) => html`<option key=${s.codigo} value=${s.codigo}>${s.rotulo}</option>`)}</select><//>
+          <${Campo} rotulo="Quem ficou de fora, marcar como"><select class="c-entrada" value=${lote.marcar} onChange=${(e) => setLote({ ...lote, marcar: e.target.value })}><option value="">Não alterar</option>${['FALTA', 'FALTA_JUSTIFICADA', 'ATESTADO'].map((k) => html`<option key=${k} value=${k}>${st.rotulo(k)}</option>`)}</select><//>
         </div>
         ${escaladosDoDia.length ? html`<fieldset class="c-lote-excecoes">
             <legend class="c-rotulo">Exceto (${contagemExc} de ${escaladosDoDia.length} escalados em ${br(lote.data).slice(0, 5)})</legend>
-            <div class="c-lote-lista">${escaladosDoDia.map((o) => html`<label key=${o.id_usuario} class="c-marcar"><input type="checkbox" checked=${!!lote.excecoes[o.id_usuario]} onChange=${() => setLote({ ...lote, excecoes: { ...lote.excecoes, [o.id_usuario]: !lote.excecoes[o.id_usuario] } })} /><span>${o.nome}</span>${statusDe(o.id_usuario, lote.data) ? html`<span class=${`c-sigla c-selo--${TOM_SIGLA[statusDe(o.id_usuario, lote.data)] || 'neutro'}`}>${siglaPresenca(statusDe(o.id_usuario, lote.data))}</span>` : null}</label>`)}</div>
+            <div class="c-lote-lista">${escaladosDoDia.map((o) => html`<label key=${o.id_usuario} class="c-marcar"><input type="checkbox" checked=${!!lote.excecoes[o.id_usuario]} onChange=${() => setLote({ ...lote, excecoes: { ...lote.excecoes, [o.id_usuario]: !lote.excecoes[o.id_usuario] } })} /><span>${o.nome}</span>${statusDe(o.id_usuario, lote.data) ? html`<span class=${`c-sigla c-selo--${TOM_SIGLA[statusDe(o.id_usuario, lote.data)] || 'neutro'}`}>${st.sigla(statusDe(o.id_usuario, lote.data))}</span>` : null}</label>`)}</div>
           </fieldset>` : html`<p class="c-ajuda">Ninguém da sua equipe está escalado em ${br(lote.data)}.</p>`}
       </div>
     <//>` : null}

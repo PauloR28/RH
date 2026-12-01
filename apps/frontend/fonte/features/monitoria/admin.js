@@ -7,7 +7,7 @@ import {
   restaurarVersaoMatriz,
   salvarMatriz,
 } from '../../services/api/monitoria.js?v=20261126-senha';
-import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { formatarNota } from './comum.js?v=20261126-senha';
 import {
   ChipSituacao,
@@ -16,8 +16,8 @@ import {
   VersionRow,
   alternarMarcadas,
   compararConfigs,
-} from './formularios-comum.js?v=20261126-senha';
-import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261126-senha';
+} from './formularios-comum.js?v=20261201-duplicar';
+import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261201-duplicar';
 
 const Fragment = React.Fragment;
 

@@ -11,7 +11,7 @@ import { telaEmAreaInativa } from '../../shared/areas.js?v=20261126-senha';
 import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261126-senha';
 import { NavTecnologia, SeletorModulo, SeletorOperacao, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261126-senha';
 import { MolduraConecta } from './moldura.js?v=20261126-senha';
-import { MolduraConfiguracoes, TELAS_CONFIGURACOES_CONECTA, TELA_CONFIGURACOES_CONECTA } from '../../features/configuracoes/configuracoes-conecta.js?v=20261126-senha';
+import { MolduraConfiguracoes, TELAS_CONFIGURACOES_CONECTA, TELA_CONFIGURACOES_CONECTA } from '../../features/configuracoes/configuracoes-conecta.js?v=20261201-duplicar';
 
 const TEMA_ROTULO = { claro: 'Claro', escuro: 'Escuro' };
 const TEMA_ICONE = { claro: 'light_mode', escuro: 'dark_mode' };

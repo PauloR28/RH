@@ -1,6 +1,6 @@
 import { html, useCallback, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { ModalConfirmacaoAcao, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261126-senha';
-import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261126-senha';
+import { ModalConfirmacaoAcao, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261201-duplicar';
 import { IconeCx, InterruptorCx, PilulaStatus } from '../../ui/components/console-primitivas.js?v=20261126-senha';
 import { listarUsuarios } from '../../services/api/settings.js?v=20261126-senha';
 import {

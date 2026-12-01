@@ -55,6 +55,7 @@ from .wfm_gestao import WfmGestaoRepositoryMixin
 from .wfm_historico import WfmHistoricoRepositoryMixin
 from .wfm_pausas_repo import WfmPausasRepositoryMixin
 from .wfm_personalizacao import WfmPersonalizacaoRepositoryMixin
+from .wfm_presenca_status import WfmPresencaStatusRepositoryMixin
 from .wfm_relatorios import WfmRelatoriosRepositoryMixin
 from .wfm_trocas import WfmTrocasRepositoryMixin
 
@@ -104,6 +105,7 @@ class DatabaseRepository(
     WfmRepositoryMixin,
     WfmEscalaRepositoryMixin,
     WfmPersonalizacaoRepositoryMixin,
+    WfmPresencaStatusRepositoryMixin,
     WfmAprovacaoRepositoryMixin,
     WfmGestaoRepositoryMixin,
     WfmHistoricoRepositoryMixin,

@@ -1,5 +1,5 @@
 import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { lerContextoWfm } from '../../../services/api/wfm.js?v=20261126-senha';
+import { lerContextoWfm, listarStatusPresencaWfm } from '../../../services/api/wfm.js?v=20261201-duplicar';
 
 // WFM — peças compartilhadas: contexto do usuário, seletor de operação/mês e formatação.
 
@@ -74,6 +74,8 @@ export const ROTULO_STATUS_PRESENCA = {
   FOLGA_COMP_BH: 'Folga Compensação (BH)',
   FOLGA: 'Folga',
   FERIAS: 'Férias',
+  AFASTAMENTO_INSS: 'Afastamento INSS',
+  TURNOVER: 'Turnover',
 };
 
 // Status desconhecido (ex.: o servidor passou a aceitar um novo e a tela ainda não) nunca derruba a tela: mostra o código legível.
@@ -81,4 +83,40 @@ const legivel = (codigo) => String(codigo || '').toLowerCase().replace(/_/g, ' '
 export const rotuloPresenca = (status) => ROTULO_STATUS_PRESENCA[status] || legivel(status);
 export const siglaPresenca = (status) => SIGLA_PRESENCA[status] || String(status || '').slice(0, 2).toUpperCase();
 
-export const SIGLA_PRESENCA = { PRESENTE: 'P', FALTA: 'F', FALTA_JUSTIFICADA: 'FJ', ATESTADO: 'AT', SERVICO_EXTERNO: 'SE', DAY_OFF: 'DO', FOLGA_COMP_BH: 'FB', FOLGA: 'FL', FERIAS: 'FE' };
+export const SIGLA_PRESENCA = { PRESENTE: 'P', FALTA: 'F', FALTA_JUSTIFICADA: 'FJ', ATESTADO: 'AT', SERVICO_EXTERNO: 'SE', DAY_OFF: 'DO', FOLGA_COMP_BH: 'FB', FOLGA: 'FL', FERIAS: 'FE', AFASTAMENTO_INSS: 'INSS', TURNOVER: 'TO' };
+
+// Status de presença da operação (V078): sistema + personalizados, vindos do servidor. Sem resposta (servidor antigo, erro),
+// valem as constantes acima. `categoria` diz como o status entra nas contas: TO e "fora do cálculo" saem do "X de Y".
+const CATEGORIA_SISTEMA = { PRESENTE: 'PRESENTE', SERVICO_EXTERNO: 'PRESENTE', FALTA: 'FALTA', FALTA_JUSTIFICADA: 'JUSTIFICADA', ATESTADO: 'JUSTIFICADA', DAY_OFF: 'AUSENCIA_PLANEJADA', FOLGA_COMP_BH: 'AUSENCIA_PLANEJADA', FOLGA: 'AUSENCIA_PLANEJADA', FERIAS: 'AUSENCIA_PLANEJADA', AFASTAMENTO_INSS: 'AUSENCIA_PLANEJADA', TURNOVER: 'FORA_CALCULO' };
+const STATUS_PADRAO = Object.keys(SIGLA_PRESENCA).map((codigo) => ({ codigo, sigla: SIGLA_PRESENCA[codigo], rotulo: ROTULO_STATUS_PRESENCA[codigo], categoria: CATEGORIA_SISTEMA[codigo], sistema: true, ativo: true }));
+
+export function useStatusPresenca(operacao) {
+  const [itens, setItens] = useState(STATUS_PADRAO);
+  useEffect(() => {
+    let ativo = true;
+    setItens(STATUS_PADRAO);
+    if (operacao) {
+      listarStatusPresencaWfm(operacao)
+        .then((r) => { if (ativo && Array.isArray(r?.itens) && r.itens.length) setItens(r.itens); })
+        .catch(() => {});
+    }
+    return () => { ativo = false; };
+  }, [operacao]);
+  return catalogoPresenca(itens);
+}
+
+// Mesmas consultas do hook, a partir de uma lista já carregada (ex.: o Painel do dia lê a lista junto com o dia).
+export function catalogoPresenca(lista) {
+  const itens = Array.isArray(lista) && lista.length ? lista : STATUS_PADRAO;
+  const porCodigo = Object.fromEntries(itens.map((s) => [s.codigo, s]));
+  return {
+    // Para lançar: só os ativos (um personalizado desativado continua aparecendo nos dias já lançados).
+    lancaveis: itens.filter((s) => s.ativo !== false),
+    sigla: (c) => porCodigo[c]?.sigla || siglaPresenca(c),
+    rotulo: (c) => porCodigo[c]?.rotulo || rotuloPresenca(c),
+    categoria: (c) => porCodigo[c]?.categoria || CATEGORIA_SISTEMA[c] || '',
+    foraDoCalculo: (c) => (porCodigo[c]?.categoria || CATEGORIA_SISTEMA[c]) === 'FORA_CALCULO',
+    // Igual ao servidor: conta como presente o PRESENTE e o personalizado da categoria Presente (Serviço Externo não entra).
+    presente: (c) => c === 'PRESENTE' || (!!porCodigo[c] && !porCodigo[c].sistema && porCodigo[c].categoria === 'PRESENTE'),
+  };
+}

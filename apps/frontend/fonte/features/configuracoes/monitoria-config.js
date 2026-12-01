@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261126-senha';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-duplicar';
 import {
   lerVinculosUsuarioMonitoria,
   listarCatalogoMonitoria,
@@ -14,7 +14,7 @@ import {
   transferirSupervisao,
 } from '../../services/api/monitoria.js?v=20261126-senha';
 import { SelectMultiplo, SelectOperacao, formatarDataHoraCurta, useContextoMonitoria } from '../monitoria/comum.js?v=20261126-senha';
-import { lerContratoOperadorWfm, listarContratosWfm } from '../../services/api/wfm.js?v=20261126-senha';
+import { lerContratoOperadorWfm, listarContratosWfm } from '../../services/api/wfm.js?v=20261201-duplicar';
 
 // Administração da vertente Monitoria dentro de Configurações (função do Administrador):
 // equipes e catálogos, logs de auditoria, vínculos do usuário (operação, equipe, turno e

@@ -25,6 +25,7 @@ from ..services import wfm_dias_semana as dias_semana
 from ..services import wfm_scope
 from ..services import wfm_trocas as troca_regras
 from ..services.helpers import normalize_text, rows_to_dicts
+from .wfm_schema import schema_exclusao_escala_statements
 from .wfm_schema_v066 import ensure_wfm_v066
 
 CATEGORIAS_SKILL = ("IDIOMA", "PRODUTO", "RETENCAO", "OUTRO")
@@ -179,12 +180,18 @@ class WfmRepositoryMixin:
             ),
         )
 
-    def _wfm_exigir_operacao(self, cursor, user, operacao: str, *, escrita: bool = False, permitir_inativa: bool = False, escala: bool = False) -> str:
+    def _wfm_exigir_operacao(self, cursor, user, operacao: str, *, escrita: bool = False, permitir_inativa: bool = False, escala: bool = False,
+                             permitir_excluida: bool = False) -> str:
         # `escala=True`: operação de escala (editar/publicar/fechar). A escala principal desativada/excluída só trava aí;
         # cadastros, jornadas e presença da operação continuam funcionando.
         """Valida escopo e existência. `operacao` pode ser a chave de um tipo de escala do TI (`TI::SOBREAVISO`):
-        o escopo vale para a operação-base e a chave virtual é a que indexa as tabelas wfm_*."""
+        o escopo vale para a operação-base e a chave virtual é a que indexa as tabelas wfm_*.
+
+        `permitir_excluida=True` (SÓ leitura de histórico: relatórios e histórico): escala excluída logicamente continua consultável,
+        o escopo continua valendo e nada é semeado nem gravado. Com `escrita=True` a escala excluída segue bloqueada (404)."""
+        permitir_excluida = permitir_excluida and not escrita
         operacao = normalize_text(operacao)
+        excluida_leitura = False
         if not operacao:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Informe a operação.")
         if not wfm_scope.pode_ver(user, operacao):
@@ -192,7 +199,9 @@ class WfmRepositoryMixin:
         if wfm_scope.eh_tipo_escala(operacao) or escala:
             cursor.execute("SELECT TOP 1 1 FROM dbo.wfm_operacao_config WHERE operacao = ? AND excluida = 1", (operacao,))
             if cursor.fetchone():
-                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Esta escala foi excluída.")
+                if not permitir_excluida:
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Esta escala foi excluída.")
+                excluida_leitura = True
         cursor.execute("SELECT ativo FROM dbo.operacoes WHERE chave = ?", (wfm_scope.operacao_base(operacao),))
         row = cursor.fetchone()
         if not row:
@@ -212,9 +221,23 @@ class WfmRepositoryMixin:
             cfg = cursor.fetchone()
             if cfg and not bool(cfg[0]):
                 raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Esta escala está desativada: ative-a nas configurações para alterar.")
+        if excluida_leitura:  # histórico de escala excluída: só leitura, sem semear contratos/turnos nem rodar DDL
+            return operacao
         self._wfm_garantir_v066(cursor)
         self._wfm_garantir_padroes(cursor, operacao)
         return operacao
+
+    def _wfm_garantir_exclusao_em(self, cursor) -> None:
+        """Se a V079 (excluida_em/excluida_por em wfm_operacao_config) ainda não rodou neste ambiente, aplica (idempotente) na
+        primeira necessidade, em vez de quebrar a lista de escalas, a exclusão e o restaurar."""
+        if getattr(type(self), "_wfm_v079_ok", False):
+            return
+        cursor.execute("SELECT COL_LENGTH('dbo.wfm_operacao_config', 'excluida_em'), COL_LENGTH('dbo.wfm_operacao_config', 'excluida_por')")
+        if any(v is None for v in cursor.fetchone()):
+            for instrucao in schema_exclusao_escala_statements():
+                cursor.execute(instrucao)
+            cursor.connection.commit()
+        type(self)._wfm_v079_ok = True
 
     def _wfm_garantir_v066(self, cursor) -> None:
         """Se a V066 (turno especial, limite de escalas, serviço no feriado) ainda não rodou neste ambiente, aplica
@@ -315,10 +338,16 @@ class WfmRepositoryMixin:
             cfg_fora = [(normalize_text(r[0]), bool(r[2])) for r in cursor.fetchall()]
             principais_inativas = {chave for chave, _ in cfg_fora}
             excluidas = {chave for chave, exc in cfg_fora if exc}
+            # Escalas excluídas (lógica) ficam disponíveis só para consulta de histórico: não entram em `operacoes` (as telas de
+            # trabalho seguem sem elas), vão em `escalas_excluidas` para o seletor dos relatórios ("(excluída)").
+            self._wfm_garantir_exclusao_em(cursor)
+            cursor.execute("SELECT operacao, excluida_em, atualizado_em FROM dbo.wfm_operacao_config WHERE excluida = 1")
+            quando_excluida = {normalize_text(r[0]): r[1] or r[2] for r in cursor.fetchall()}
         finally:
             conn.close()
         permitidas = wfm_scope.operacoes_do_usuario(user)
         operacoes = []
+        escalas_excluidas = []
         for o in todas:
             if permitidas is not None and o["chave"] not in permitidas:
                 continue
@@ -333,11 +362,25 @@ class WfmRepositoryMixin:
                 {"chave": chave, "nome": f"{o['nome']} · {nome}", "tipo_escala": True}
                 for base, chave, nome, ativo in tipos if base.upper() == o["chave"].upper() and ativo and chave not in excluidas
             ]
+            if alcance(user.perfil).wfm == PROPRIO:  # quem só é escalado não consulta histórico de escala excluída
+                continue
+            if o["chave"] in excluidas and o["chave"].upper() not in wfm_scope.OPERACOES_SO_TIPOS:
+                escalas_excluidas.append({"chave": o["chave"], "nome": o["nome"], "operacao_base": o["chave"], "excluida": True,
+                                          "excluida_em": quando_excluida.get(o["chave"])})
+            escalas_excluidas += [
+                {"chave": chave, "nome": f"{o['nome']} · {nome}", "operacao_base": o["chave"], "tipo_escala": True, "excluida": True,
+                 "excluida_em": quando_excluida.get(chave)}
+                for base, chave, nome, ativo in tipos if base.upper() == o["chave"].upper() and chave in excluidas
+            ]
+        for item in escalas_excluidas:
+            item["excluida_em"] = item["excluida_em"].isoformat() if hasattr(item["excluida_em"], "isoformat") else None
         return {
             "perfil": user.perfil,
             "global": wfm_scope.operacoes_permitidas(user.perfil, user.operacoes) is None,
             "modulo_aberto": user.modulo_aberto,
             "operacoes": operacoes,
+            "escalas_excluidas": escalas_excluidas,
+            "pode_restaurar_escala": wfm_scope.pode_restaurar_escala(user.perfil) and user.has_permission("wfm.escala.restaurar"),
             "id_usuario": user.id_usuario,
             "categorias_skill": list(CATEGORIAS_SKILL),
             "tipos_contrato": list(TIPOS_CONTRATO),

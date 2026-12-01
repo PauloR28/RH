@@ -1,5 +1,5 @@
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261126-senha';
+import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261201-duplicar';
 import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261126-senha';
 import { listarMural } from '../../services/api/mural.js?v=20261126-senha';
 import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261126-senha';
@@ -92,15 +92,15 @@ import {
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
 } from '../../shared/helpers-visuais.js?v=20261126-senha';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261126-senha';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261201-duplicar';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-duplicar';
 import {
   ModalCompartilharVaga,
   REQUISITOS_PUBLICOS_PADRAO,
   RESPONSABILIDADES_PUBLICAS_PADRAO,
   montarItensPublicosPadrao,
   montarTextoCompartilhamentoVaga,
-} from '../../shared/components/share-job-modal.js?v=20261126-senha';
+} from '../../shared/components/share-job-modal.js?v=20261201-duplicar';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
 import {
@@ -139,7 +139,7 @@ import {
   SectionCard,
   WizardStepper,
   WizardSummaryStrip,
-} from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import { TourGuiado } from '../../ui/tour-guiado.js?v=20261126-senha';
 
 const MENSAGEM_EMAIL_NAO_CONFIGURADO =
@@ -1994,7 +1994,7 @@ export function TelaInicio({ controlador }) {
       .catch(() => {});
     // Mesmas "sessões" da Início por sessões (Treinamentos, Monitoria...), para o
     // bloco "Suas áreas" — mesma URL de módulo usada em aplicacao-raiz.js.
-    import('../monitoria/index.js?v=20261126-senha')
+    import('../monitoria/index.js?v=20261201-duplicar')
       .then((modulo) => { if (ativo) setSessoesUsuario(modulo.sessoesDoUsuario(controlador)); })
       .catch(() => {});
     return () => { ativo = false; };

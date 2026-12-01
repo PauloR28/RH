@@ -8,10 +8,10 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261126-senha';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261201-duplicar';
 import {
   atualizarAmbienteSharePoint,
   excluirAmbienteSharePoint,
@@ -24,7 +24,7 @@ import {
   testarAmbienteSharePoint,
 } from '../../services/api/sistema.js?v=20261126-senha';
 import { listarOperacoes } from '../../services/api/operations.js?v=20261126-senha';
-import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261126-senha';
+import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261201-duplicar';
 
 // Redesign 10/set/2026 (achado transversal nº3): mesmo padrão contorno+
 // ponto (rh-status-pill) usado em administracao/novo-ambiente.js.

@@ -3,7 +3,7 @@ import {
   atualizarCategoriaChamado, atualizarEmailChamados, criarCategoriaChamado, criarEmailChamados, lerConfigChamados, listarEmailsChamados,
   removerEmailChamados, salvarConfigChamados,
 } from '../../../services/api/chamados.js?v=20261126-senha';
-import { DataTable, FormGrid, Section, SettingsLayout } from '../../../ui/components/layout-primitivas.js?v=20261126-senha';
+import { DataTable, FormGrid, Section, SettingsLayout } from '../../../ui/components/layout-primitivas.js?v=20261201-duplicar';
 import { EstadoErro, Icone } from './comum.js?v=20261126-senha';
 
 // Configurações (`chamados.configurar`): subnavegação à esquerda e uma seção por assunto. Nada fica fixo no código.

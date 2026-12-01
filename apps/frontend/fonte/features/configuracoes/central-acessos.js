@@ -2,10 +2,10 @@
 // Rebranding: só peças c- (conecta-ds.css) e tokens; estilos próprios em estilos/central-acessos.css.
 // Fluxo: escolher o módulo > "Vale para" (todos, uma unidade do módulo ou uma pessoa) > clicar nas células > Salvar.
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { definirModuloAtivo } from '../../services/api/modulos.js?v=20261126-senha';
 import { lerAcessos, lerEscoposAcessos, padronizarAcessos, salvarAcessos } from '../../services/api/central-acessos.js?v=20261126-senha';
-import { JanelaPerfis } from './perfis-janela.js?v=20261126-senha';
+import { JanelaPerfis } from './perfis-janela.js?v=20261201-duplicar';
 import { obterEstadoModulos } from '../../modulos/estado.js?v=20261126-senha';
 
 const POR_PAGINA = 5;

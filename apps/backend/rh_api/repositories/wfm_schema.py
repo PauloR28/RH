@@ -253,7 +253,7 @@ def schema_statements() -> list[str]:
 
 
 def ensure_wfm_schema(cursor) -> None:
-    for instrucao in schema_statements() + schema_trocas_statements() + schema_ajustes_statements() + schema_pausas_statements() + schema_horarios_statements() + schema_aprovacao_ti_statements() + schema_config_escala_statements() + schema_gestao_escalas_statements() + schema_troca_antecedencia_statements():
+    for instrucao in schema_statements() + schema_trocas_statements() + schema_ajustes_statements() + schema_pausas_statements() + schema_horarios_statements() + schema_aprovacao_ti_statements() + schema_config_escala_statements() + schema_gestao_escalas_statements() + schema_troca_antecedencia_statements() + schema_exclusao_escala_statements():
         cursor.execute(instrucao)
 
 
@@ -608,3 +608,49 @@ def render_migration_gestao_escalas_sql() -> str:
         + "-- Aditiva e idempotente. Gerada de rh_api/repositories/wfm_schema.py." + nl + nl
     )
     return cabecalho + (nl * 2).join(schema_gestao_escalas_statements()) + nl
+
+
+# ---------------------------------------------------------------------------
+# V079: janela de 15 dias para restaurar escala excluída. A exclusão continua LÓGICA (excluida=1, ativa=0); estas colunas
+# guardam quando e por quem. Escalas excluídas antes da V079 ficam com NULL: o restaurar usa `atualizado_em` como data da
+# exclusão. Aditiva e idempotente (nenhum dado existente é alterado).
+# ---------------------------------------------------------------------------
+def schema_exclusao_escala_statements() -> list[str]:
+    nl = chr(10)
+    return [
+        "IF OBJECT_ID('dbo.wfm_operacao_config', 'U') IS NOT NULL AND COL_LENGTH('dbo.wfm_operacao_config', 'excluida_em') IS NULL" + nl
+        + "BEGIN" + nl + "    ALTER TABLE dbo.wfm_operacao_config ADD excluida_em DATETIME2(0) NULL;" + nl + "END;",
+        "IF OBJECT_ID('dbo.wfm_operacao_config', 'U') IS NOT NULL AND COL_LENGTH('dbo.wfm_operacao_config', 'excluida_por') IS NULL" + nl
+        + "BEGIN" + nl + "    ALTER TABLE dbo.wfm_operacao_config ADD excluida_por NVARCHAR(180) NULL;" + nl + "END;",
+    ]
+
+
+def render_migration_exclusao_escala_sql() -> str:
+    from ..rbac import PERMISSOES_WFM_V079
+    from .wfm_schema_v078 import _permissao_sql
+
+    nl = chr(10)
+    cabecalho = (
+        "-- Conecta - WFM V079: janela de 15 dias para restaurar escala excluida (excluida_em / excluida_por) e permissao wfm.escala.restaurar." + nl
+        + "-- Aditiva e idempotente. Gerada de rh_api/repositories/wfm_schema.py. Nao altera dados existentes:" + nl
+        + "-- escalas ja excluidas ficam com excluida_em NULL (o restaurar usa atualizado_em como data da exclusao)." + nl + nl
+    )
+    blocos = [*schema_exclusao_escala_statements(), *[_permissao_sql(*p) for p in PERMISSOES_WFM_V079]]
+    return cabecalho + (nl * 2).join(blocos) + nl
+
+
+def render_rollback_exclusao_escala_sql() -> str:
+    from ..rbac import PERMISSOES_WFM_V079
+
+    nl = chr(10)
+    chaves = ", ".join(f"'{p[0]}'" for p in PERMISSOES_WFM_V079)
+    return (
+        "-- Rollback da V079. Remove a permissao e as colunas excluida_em/excluida_por (a exclusao logica excluida/ativa continua como esta)." + nl
+        + "-- ATENCAO: perde-se a data/autor da exclusao; escalas excluidas deixam de poder ser restauradas pela tela." + nl
+        + f"IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL DELETE FROM dbo.perfil_permissoes WHERE chave_permissao IN ({chaves});" + nl  # nosec B608
+        + f"IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL DELETE FROM dbo.permissoes WHERE chave IN ({chaves});" + nl  # nosec B608
+        + "IF OBJECT_ID('dbo.wfm_operacao_config', 'U') IS NOT NULL AND COL_LENGTH('dbo.wfm_operacao_config', 'excluida_em') IS NOT NULL" + nl
+        + "    ALTER TABLE dbo.wfm_operacao_config DROP COLUMN excluida_em;" + nl
+        + "IF OBJECT_ID('dbo.wfm_operacao_config', 'U') IS NOT NULL AND COL_LENGTH('dbo.wfm_operacao_config', 'excluida_por') IS NOT NULL" + nl
+        + "    ALTER TABLE dbo.wfm_operacao_config DROP COLUMN excluida_por;" + nl
+    )

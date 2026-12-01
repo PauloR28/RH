@@ -45,7 +45,7 @@ class WfmHistoricoRepositoryMixin:
     def _hist_escopo(self, cursor, user, filtro: hist.FiltroHistorico) -> list[str] | None:
         """Mesmo controle da Auditoria de hoje: operação pedida precisa estar no escopo; sem operação, só as permitidas."""
         if filtro.operacao:
-            filtro.operacao = self._wfm_exigir_operacao(cursor, user, filtro.operacao)
+            filtro.operacao = self._wfm_exigir_operacao(cursor, user, filtro.operacao, permitir_excluida=True)
             return None
         return wfm_scope.operacoes_do_usuario(user)
 

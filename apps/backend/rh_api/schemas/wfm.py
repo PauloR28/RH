@@ -77,6 +77,17 @@ class SkillRequest(BaseSchema):
     ativo: bool = True
 
 
+class StatusPresencaRequest(BaseSchema):
+    """Status de presença personalizado da operação (V078). `codigo` só vale na criação (depois é imutável)."""
+
+    operacao: str = Field(max_length=60)
+    codigo: str = Field(default="", max_length=20)
+    sigla: str = Field(default="", max_length=4)
+    rotulo: str = Field(default="", max_length=60)
+    categoria: str = Field(default="", max_length=20)
+    ativo: bool = True
+
+
 class SkillsOperadorRequest(BaseSchema):
     operacao: str = Field(default="", max_length=60)
     ids_skill: list[int] = Field(default_factory=list, max_length=50)
@@ -172,6 +183,8 @@ class DuplicarEscalaRequest(BaseSchema):
 class DuplicarEscalaMesRequest(BaseSchema):
     operacao: str = Field(max_length=60)
     ano_mes: str = Field(max_length=7)
+    ano_mes_destino: str | None = Field(default=None, max_length=7)  # sem valor = mês seguinte (comportamento anterior)
+    manter_pausas: bool = False
 
 
 class FecharRequest(BaseSchema):

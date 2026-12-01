@@ -2,7 +2,7 @@
 // CONECTA_REBRANDING/27_SENHA_E_ACESSO/amostra_notificacao_avancada.html). Quem recebe (cada e-mail marca o que
 // recebe, sem limite, 4 por vez), quais eventos avisam (na hora / resumo do dia / não avisar + sino) e o horário do resumo.
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { Estado, Esqueleto, Faixa, Ic, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { Estado, Esqueleto, Faixa, Ic, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { lerNotificacaoTi, salvarNotificacaoTi, testarNotificacaoTi } from '../../services/api/settings.js?v=20261126-senha';
 
 const COLUNAS = [['logins', 'Logins'], ['senhas', 'Senhas'], ['sessoes', 'Sessões']];

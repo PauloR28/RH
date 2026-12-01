@@ -2,7 +2,7 @@
 // métricas, forma de mostrar, ordem, de quanto em quanto tempo atualiza e quais perfis podem ver.
 // Rebranding: só peças c- e tokens (estilos/painel.css). Regras e validação ficam no servidor (/painel/config).
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261126-senha';
+import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { lerConfigPaineis, salvarConfigPainel } from '../../services/api/painel.js?v=20261126-senha';
 
 const NOME_INTERVALO = { 60: '1 minuto', 300: '5 minutos', 900: '15 minutos' };

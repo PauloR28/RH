@@ -2,7 +2,7 @@
 // Uma janela, não uma página: lista os perfis (funciona como, pessoas), cria, renomeia e apaga. As ações ficam no botão ⋯
 // (MenuAcoes, como nas outras áreas); o perfil fixo mostra só o cadeado. As permissões continuam só na tabela de Acessos.
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { Ic, Janela, JanelaForm, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { Ic, Janela, JanelaForm, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { apagarPerfil, criarPerfil, editarPerfil, listarPerfisAtualizados } from '../../services/api/settings.js?v=20261126-senha';
 
 const AJUDA_FUNCIONA = 'Diz como o Conecta trata as pessoas deste perfil: quem pode liderar equipe, quem é avaliado na Monitoria, quem entra na escala.';

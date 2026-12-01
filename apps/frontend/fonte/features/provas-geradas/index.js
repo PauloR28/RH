@@ -35,12 +35,12 @@ import {
 import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261126-senha';
 import { listarOperacoes } from '../../services/api/operations.js?v=20261126-senha';
 import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261126-senha';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261126-senha';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261201-duplicar';
 import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261126-senha';
-import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261126-senha';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261126-senha';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261126-senha';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261126-senha';
+import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261201-duplicar';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261201-duplicar';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261201-duplicar';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261201-duplicar';
 import { copiarTexto } from '../../shared/browser-utils.js?v=20261126-senha';
 import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261126-senha';
 import {
@@ -55,7 +55,7 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261126-senha';
+} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
 

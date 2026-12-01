@@ -1,5 +1,5 @@
 import { html } from '../../infraestrutura-react.js?v=20261126-senha';
-import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { formatarDataHoraCurta, formatarNota } from './comum.js?v=20261126-senha';
 
 // Peças compartilhadas pela lista de formulários e pela tela do formulário (redesign Fase 15, fatia 4, amostras Q2 e Q3

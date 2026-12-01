@@ -18,10 +18,10 @@ import {
   salvarParcialDiario,
   salvarTurnoDiario,
 } from '../../../services/api/diario.js?v=20261126-senha';
-import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
-import { JanelaAbs, JanelaIntercorrencia, JanelaMotivo, JanelaParcial, JanelaRemoverTipo, JanelaTipoDemanda } from './janelas.js?v=20261126-senha';
-import { JanelaFechamento } from './fechamento.js?v=20261126-senha';
-import { GavetaAlteracoes, descreverAlteracao } from './historico.js?v=20261126-senha';
+import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
+import { JanelaAbs, JanelaIntercorrencia, JanelaMotivo, JanelaParcial, JanelaRemoverTipo, JanelaTipoDemanda } from './janelas.js?v=20261201-duplicar';
+import { JanelaFechamento } from './fechamento.js?v=20261201-duplicar';
+import { GavetaAlteracoes, descreverAlteracao } from './historico.js?v=20261201-duplicar';
 import {
   ENCERRAMENTOS, ROTULO_CANAL, ROTULO_TURNO, ROTULO_TURNO_CURTO, TURNOS, avisosDoTurno, consolidar, dataHoraBr, nsConsolidado, diaCurto, hhmm, nf,
   numeroOuVazio, pct, pctCampo, pctOuVazio, somarDias, tratadas,

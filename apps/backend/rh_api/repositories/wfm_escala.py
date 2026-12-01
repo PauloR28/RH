@@ -26,7 +26,7 @@ from fastapi import HTTPException, status
 
 from ..alcance import EQUIPE, PROPRIO, alcance
 from ..services import wfm_dias_semana as dias_semana
-from ..services import wfm_scope
+from ..services import wfm_presenca_status, wfm_scope
 from ..services.helpers import normalize_text, rows_to_dicts
 from ..services.monitoria_export import gerar_csv, gerar_xlsx
 from ..services.wfm_montagem import (
@@ -46,8 +46,10 @@ from ..services.wfm_regras import (
 logger = logging.getLogger(__name__)
 
 # Os cinco últimos são ausências previstas/autorizadas: não contam como falta nem entram no absenteísmo (códigos cabem em NVARCHAR(20)).
-STATUS_PRESENCA = ("PRESENTE", "FALTA", "FALTA_JUSTIFICADA", "ATESTADO", "SERVICO_EXTERNO", "DAY_OFF", "FOLGA_COMP_BH", "FOLGA", "FERIAS")
-PRESENCA_AUTOMATICA = "Automática (1º login)"
+# Status de SISTEMA (os 9 de sempre + TURNOVER e AFASTAMENTO_INSS, V078). Os personalizados da operação vêm do cadastro
+# (wfm_presenca_status) e são validados no lançamento por `_wfm_exigir_status_presenca`.
+STATUS_PRESENCA = wfm_presenca_status.CODIGOS_SISTEMA
+PRESENCA_AUTOMATICA = wfm_presenca_status.PRESENCA_AUTOMATICA  # "Automática (1º login)"
 _PRESENCA_AUTOMATICA_FEITA: set[tuple[int, date]] = set()
 TIPOS_ATESTADO = ("MEDICO", "ACOMPANHAMENTO", "DOACAO_SANGUE", "OUTRO")
 _RE_ANO_MES = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
@@ -992,12 +994,21 @@ class WfmEscalaRepositoryMixin:
             )
             # O operador não sabe que existe presença automática: o texto e a origem ficam só para quem gere a escala.
             ocultar = alcance(user.perfil).wfm == PROPRIO
-            return [
-                {"id_operador": int(r[0]), "data": r[1].isoformat(), "status": normalize_text(r[2]),
-                 "observacao": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[3]) or None),
-                 "lancado_por": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[4]) or None)}
-                for r in cursor.fetchall()
-            ]
+            linhas = cursor.fetchall()
+            # TO vale daquele dia em diante: os dias seguintes aparecem como TO "herdado" (derivado na leitura, nada gravado);
+            # uma presença automática num desses dias é substituída pelo TO.
+            herdado = self._wfm_turnover_herdado(cursor, operacao, dias[0], dias[-1], ids)
+            itens = []
+            for r in linhas:
+                chave = (int(r[0]), r[1])
+                if chave in herdado:
+                    continue
+                itens.append({"id_operador": int(r[0]), "data": r[1].isoformat(), "status": normalize_text(r[2]),
+                              "observacao": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[3]) or None),
+                              "lancado_por": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[4]) or None)})
+            itens += [{"id_operador": i, "data": d.isoformat(), "status": wfm_presenca_status.TURNOVER, "observacao": None,
+                       "lancado_por": None, "herdado": True} for i, d in sorted(herdado)]
+            return itens
         finally:
             conn.close()
 
@@ -1024,7 +1035,10 @@ class WfmEscalaRepositoryMixin:
                 f"ORDER BY i.data, i.id_operador",
                 (operacao, ini, fim, *ids),
             )
-            itens = [{"id_operador": int(r[0]), "nome": operadores[int(r[0])], "data": r[1].isoformat()} for r in cursor.fetchall()]
+            linhas = cursor.fetchall()
+            herdado = self._wfm_turnover_herdado(cursor, operacao, ini, fim, ids)  # TO herdado não é pendência
+            itens = [{"id_operador": int(r[0]), "nome": operadores[int(r[0])], "data": r[1].isoformat()} for r in linhas
+                     if (int(r[0]), r[1]) not in herdado]
             return {"total": len(itens), "itens": itens}
         finally:
             conn.close()
@@ -1080,12 +1094,13 @@ class WfmEscalaRepositoryMixin:
         self._wfm_exigir_chave(user, "wfm.presenca.lancar")
         data = _parse_data(data)
         status_presenca = normalize_text(status_presenca).upper()
-        if status_presenca not in STATUS_PRESENCA:
+        if not status_presenca or len(status_presenca) > wfm_presenca_status.MAX_CODIGO:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Status de presença inválido.")
         conn = self._connect()
         try:
             cursor = conn.cursor()
             operacao = self._wfm_exigir_operacao(cursor, user, operacao, escrita=True)
+            self._wfm_exigir_status_presenca(cursor, operacao, status_presenca)
             self._wfm_operador_da_operacao(cursor, operacao, id_operador)
             self._wfm_exigir_edicao_do_operador(cursor, user, operacao, id_operador)
             cursor.execute(
@@ -1144,7 +1159,11 @@ class WfmEscalaRepositoryMixin:
                 """,
                 (int(user.id_usuario),),
             )
+            hoje = date.today()
             for (operacao,) in cursor.fetchall():
+                # TO lançado em dia anterior vale até hoje: quem está desligado não ganha presença automática.
+                if hasattr(self, "_wfm_turnover_herdado") and self._wfm_turnover_herdado(cursor, operacao, hoje, hoje, [int(user.id_usuario)]):
+                    continue
                 cursor.execute(
                     "INSERT INTO dbo.wfm_presencas (operacao, id_operador, data, status, observacao, lancado_por) "
                     "VALUES (?, ?, CAST(GETDATE() AS DATE), 'PRESENTE', ?, ?)",
@@ -1392,13 +1411,14 @@ class WfmEscalaRepositoryMixin:
         self._wfm_exigir_chave(user, "wfm.presenca.lancar")
         data = _parse_data(data)
         status_presenca = normalize_text(status_presenca).upper()
-        if status_presenca not in STATUS_PRESENCA:
+        if not status_presenca or len(status_presenca) > wfm_presenca_status.MAX_CODIGO:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Status de presença inválido.")
         excecoes_set = {int(i) for i in (excecoes or [])}
         conn = self._connect()
         try:
             cursor = conn.cursor()
             operacao = self._wfm_exigir_operacao(cursor, user, operacao, escrita=True)
+            self._wfm_exigir_status_presenca(cursor, operacao, status_presenca)
             equipe = self._wfm_equipe_ids(cursor, user.id_usuario, operacao) if alcance(user.perfil).wfm == EQUIPE else set()
             cursor.execute(
                 "SELECT DISTINCT i.id_operador FROM dbo.wfm_escala_itens i JOIN dbo.wfm_turnos t ON t.id_turno = i.id_turno "
@@ -1406,9 +1426,14 @@ class WfmEscalaRepositoryMixin:
                 (operacao, data),
             )
             escalados = [int(r[0]) for r in cursor.fetchall()]
+            # Quem já está com status "fora do cálculo" no dia (ex.: TO = desligado) não é sobrescrito pelo lote.
+            mapa = self._wfm_mapa_categorias(cursor, operacao)
+            cursor.execute("SELECT id_operador, status FROM dbo.wfm_presencas WHERE operacao = ? AND data = ?", (operacao, data))
+            fora = {int(r[0]) for r in cursor.fetchall() if wfm_presenca_status.fora_do_calculo(normalize_text(r[1]), mapa)}
+            fora |= {i for i, _d in self._wfm_turnover_herdado(cursor, operacao, data, data, escalados)}  # TO de dia anterior
             alvos = [
                 i for i in escalados
-                if i not in excecoes_set
+                if i not in excecoes_set and i not in fora
                 and wfm_scope.pode_editar_escala_de(
                     perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=user.operacoes,
                     operacao=operacao, id_operador=i, equipe_supervisor=equipe,
@@ -1425,6 +1450,6 @@ class WfmEscalaRepositoryMixin:
             self.wfm_audit(cursor, user, operacao=operacao, acao="lancar_presenca_lote", entidade="presenca", entidade_id=data.isoformat(),
                            depois={"status": status_presenca, "operadores": len(alvos), "excecoes": sorted(excecoes_set)}, ip=ip)
             conn.commit()
-            return {"success": True, "aplicados": len(alvos), "ignorados": len(excecoes_set & set(escalados))}
+            return {"success": True, "aplicados": len(alvos), "ignorados": len(excecoes_set & set(escalados)), "fora_do_calculo": len(fora & set(escalados))}
         finally:
             conn.close()

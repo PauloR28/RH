@@ -14,11 +14,11 @@ import {
   reanalisarContestacao,
   replicarContestacao,
 } from '../../services/api/monitoria.js?v=20261126-senha';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Segmento, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { baixarArquivo, formatarData, formatarDataHoraCurta, formatarNota } from './comum.js?v=20261126-senha';
-import { Gabarito, JanelaContestar, SeloSituacao } from './redesign-listas.js?v=20261126-senha';
-import { JanelaPlano } from './redesign-feedback-planos.js?v=20261126-senha';
-import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261126-senha';
+import { Gabarito, JanelaContestar, SeloSituacao } from './redesign-listas.js?v=20261201-duplicar';
+import { JanelaPlano } from './redesign-feedback-planos.js?v=20261201-duplicar';
+import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261201-duplicar';
 
 // Detalhe de UMA monitoria (redesign Fase 15, fatia 4, amostra Q1 do lote 2): painel lateral de 640 px (padrão c-diario da
 // Fase 14) em todas as listas. Cabeçalho com ID + situação, linha curta operador · operação · data · avaliador e ⋯ (Exportar,
