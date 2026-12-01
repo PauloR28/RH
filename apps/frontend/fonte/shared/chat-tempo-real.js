@@ -1,6 +1,8 @@
 import { useEffect, useState } from '../infraestrutura-react.js';
 import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
-import { listarCanaisChat } from '../services/api/chat.js';
+import { listarCanaisChat } from '../services/api/chat.js?v=20261201-chat-r10';
+import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261201-chat-r10';
+import { limparImagensChat } from './chat-imagens.js?v=20261201-chat-r10';
 
 // Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
 // O servidor decide tudo (quem vê cada canal, quem envia); aqui só guardamos a lista de canais e as não lidas.
@@ -13,6 +15,8 @@ const FECHA_SEM_SESSAO = 4401;
 const FECHA_SEM_PERMISSAO = 4403;
 // Chat desligado em todas as Unidades da pessoa: sem conexão; confere de novo de tempos em tempos (a Unidade pode ligar).
 const RECHECAR_DESLIGADO_MS = 5 * 60000;
+// Releitura pedida pelo tempo real (canal mudou, conversa desconhecida): junta os pedidos de 1 s numa leitura só.
+const RELEITURA_MS = 1000;
 
 const estado = { canais: [], diretas: [], dmDisponivel: false, eu: null, carregado: false, conectado: false, erro: '' };
 const ouvintes = new Set();
@@ -26,6 +30,12 @@ let timerPing = null;
 let canalAberto = null;
 let timerRechecar = null;
 let tituloBase = '';
+// Sobe a cada pararChat (sair/trocar de login): resposta atrasada da sessão anterior é descartada.
+let geracao = 0;
+const jaContadas = new Set();
+let leituraEmCurso = null;
+let lerDeNovo = false;
+let timerReleitura = null;
 
 function avisar() {
   const copia = { ...estado, canais: [...estado.canais], diretas: [...estado.diretas] };
@@ -53,9 +63,38 @@ function atualizarTitulo() {
   if (document.title !== novo) document.title = novo;
 }
 
-export async function recarregarCanais() {
+// Uma releitura por vez: quem pede durante uma leitura espera a próxima (que já traz o que mudou), sem empilhar pedidos.
+export function recarregarCanais() {
+  if (leituraEmCurso) {
+    lerDeNovo = true;
+    return leituraEmCurso;
+  }
+  const minha = geracao;
+  const leitura = (async () => {
+    do {
+      lerDeNovo = false;
+      await lerCanais();
+    } while (lerDeNovo && minha === geracao);
+  })().finally(() => {
+    if (leituraEmCurso === leitura) leituraEmCurso = null;
+  });
+  leituraEmCurso = leitura;
+  return leitura;
+}
+
+function agendarReleitura() {
+  clearTimeout(timerReleitura);
+  timerReleitura = setTimeout(() => {
+    timerReleitura = null;
+    recarregarCanais();
+  }, RELEITURA_MS);
+}
+
+async function lerCanais() {
+  const minha = geracao;
   try {
     const resposta = await listarCanaisChat();
+    if (minha !== geracao) return;
     const ajustar = (canal) => ({
       ...canal,
       nao_lidas: canal.id === canalAberto && document.visibilityState === 'visible' ? 0 : canal.nao_lidas,
@@ -66,6 +105,7 @@ export async function recarregarCanais() {
     estado.eu = resposta?.eu || null;
     estado.erro = '';
   } catch (erro) {
+    if (minha !== geracao) return;
     estado.erro = erro?.message || 'Não foi possível carregar o Chat.';
   }
   estado.carregado = true;
@@ -109,7 +149,7 @@ function aoReceber(evento) {
   }
   if (dado?.tipo === 'canais') {
     // A configuração de algum canal mudou: relê a lista e pede ao servidor para recalcular os canais desta conexão.
-    recarregarCanais();
+    agendarReleitura();
     if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ tipo: 'sync' }));
     ouvintesMensagem.forEach((fn) => fn(dado));
     return;
@@ -125,9 +165,30 @@ function aoReceber(evento) {
   if (dado?.tipo !== 'mensagem' || !dado.mensagem) return;
   const minha = estado.eu && dado.mensagem.autor_login === estado.eu.login;
   const vendo = dado.id_canal === canalAberto && document.visibilityState === 'visible';
-  if (!minha && !vendo) {
-    mudarConversa(dado.id_canal, (canal) => ({ ...canal, nao_lidas: (Number(canal.nao_lidas) || 0) + 1 }));
-    avisar();
+  const conversa = [...estado.canais, ...estado.diretas].find((c) => c.id === dado.id_canal);
+  // A mesma mensagem chegando de novo (reenvio do servidor/reconexão) não conta duas vezes.
+  const repetida = jaContadas.has(dado.mensagem.id);
+  jaContadas.add(dado.mensagem.id);
+  if (jaContadas.size > 200) jaContadas.delete(jaContadas.values().next().value);
+  if (!minha && !vendo && !repetida) {
+    if (conversa) {
+      mudarConversa(dado.id_canal, (canal) => ({ ...canal, nao_lidas: (Number(canal.nao_lidas) || 0) + 1 }));
+      avisar();
+    } else {
+      // Conversa que esta aba ainda não conhece (ex.: DM recém-aberta por outra pessoa): antes o +1 se perdia e a bolinha
+      // não acendia; agora relê a lista, que já vem com as não lidas contadas pelo servidor (30/11/2026).
+      agendarReleitura();
+    }
+  }
+  if (!minha && estado.eu) {
+    avisarMensagemChat({
+      login: estado.eu.login,
+      idMensagem: dado.mensagem.id,
+      autor: dado.mensagem.autor_nome,
+      nomeConversa: conversa ? (conversa.tipo === 'direta' ? 'conversa direta' : conversa.nome) : 'uma conversa nova',
+      vendo,
+      aoClicar: () => ouvintesMensagem.forEach((fn) => fn({ tipo: 'abrir', id_canal: dado.id_canal })),
+    });
   }
   ouvintesMensagem.forEach((fn) => fn(dado));
 }
@@ -187,6 +248,7 @@ function agendarReconexao() {
 export function iniciarChat() {
   if (iniciado) return;
   iniciado = true;
+  prepararSomChat();
   verificarELigar();
 }
 
@@ -204,10 +266,18 @@ async function verificarELigar() {
 
 export function pararChat() {
   iniciado = false;
+  geracao += 1;
   clearTimeout(timerReconectar);
   clearTimeout(timerRechecar);
+  clearTimeout(timerReleitura);
+  timerReleitura = null;
+  leituraEmCurso = null; // leitura da sessão anterior não segura a do próximo login (a resposta dela é descartada)
+  lerDeNovo = false;
   clearInterval(timerPing);
   pararConsulta();
+  cancelarAvisosChat();
+  limparImagensChat();
+  jaContadas.clear();
   if (socket) {
     const antigo = socket;
     socket = null;

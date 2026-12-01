@@ -71,6 +71,7 @@ export const ROTAS_POR_TELA = {
   'screen-settings-monitoria-logs': 'configuracoes/logs-monitoria',
   'screen-tecnologia': 'administracao-ti',
   'screen-tecnologia-modulos': 'administracao-ti/modulos',
+  'screen-tecnologia-chat': 'administracao-ti/chat',
   'screen-equipes-controle': 'equipes-turnos',
   'screen-relatorios': 'relatorios-historicos',
   'screen-painel': 'painel',

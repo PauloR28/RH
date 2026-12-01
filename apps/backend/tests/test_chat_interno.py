@@ -1049,6 +1049,34 @@ def test_rota_de_download_doc_sempre_baixa_nosniff_e_auditoria():
     assert [a["acao"] for a in auditoria] == ["anexo_baixado", "anexo_baixado"] and auditoria[0]["modulo"] == "Chat"
 
 
+def test_rota_de_anexo_miniatura_audita_visualizado_e_baixar_audita_baixado():
+    from rh_api.dependencies import get_current_user, get_repository
+    from rh_api.main import app
+
+    auditoria = []
+
+    class Repo:
+        def chat_anexo_para_baixar(self, _u, id_anexo):
+            mime = "image/png" if id_anexo == 1 else "application/pdf"
+            return {"nome": "foto.png" if id_anexo == 1 else "escala.pdf", "mime": mime, "tamanho": 3, "id_canal": 1,
+                    "inline": True, "arquivo": _io.BytesIO(b"abc")}
+
+        def record_audit_log(self, **k):
+            auditoria.append(k)
+
+    app.dependency_overrides[get_current_user] = lambda: _user(**SUP)
+    app.dependency_overrides[get_repository] = lambda: Repo()
+    try:
+        cli = TestClient(app)
+        assert cli.get("/chat/anexos/1?miniatura=1").status_code == 200  # miniatura/visor da imagem
+        assert cli.get("/chat/anexos/1").status_code == 200  # botão Baixar
+        assert cli.get("/chat/anexos/2?miniatura=1").status_code == 200  # não é imagem: conta como baixado
+    finally:
+        app.dependency_overrides.clear()
+    assert [a["acao"] for a in auditoria] == ["anexo_visualizado", "anexo_baixado", "anexo_baixado"]
+    assert all(a["entidade"] == "chat_anexo" and a["modulo"] == "Chat" for a in auditoria)
+
+
 def test_rota_de_envio_com_anexo_dispara_a_analise_e_avisa(monkeypatch):
     from rh_api.dependencies import get_current_user, get_repository
     from rh_api.main import app

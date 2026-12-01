@@ -7,11 +7,12 @@ import {
   useControladorAplicacao,
 } from './controlador-aplicacao.js';
 import { LoadingState, ModalPadrao } from '../ui/componentes-compartilhados.js';
-import { BarraLateral, CartaoUsuarioTopo } from '../ui/components/layout.js?v=20261116-hml-chat';
-import { obterEstadoModulos, selecionarModulo, useModulos } from '../modulos/estado.js?v=20261112-modulo-unico2';
-import { moduloParaAbrir } from '../modulos/registro.js?v=20261112-modulo-unico2';
-import { TELA_INICIO_TECNOLOGIA } from '../modulos/registro.js?v=20261112-modulo-unico2';
+import { BarraLateral, CartaoUsuarioTopo } from '../ui/components/layout.js?v=20261201-chat-r10';
+import { obterEstadoModulos, selecionarModulo, useModulos } from '../modulos/estado.js?v=20261201-chat-r10';
+import { moduloParaAbrir } from '../modulos/registro.js?v=20261201-chat-r10';
+import { TELA_INICIO_TECNOLOGIA } from '../modulos/registro.js?v=20261201-chat-r10';
 import { TemaOperacao, TrocaSenhaObrigatoria } from '../features/monitoria/global.js?v=20260920-monitoria2';
+import { useChatEstado } from '../shared/chat-tempo-real.js?v=20261201-chat-r10';
 import {
   buscarPoliticaPendente,
   confirmarLeituraPolitica,
@@ -110,7 +111,7 @@ const TelaResultadosAnaliticosProcesso = carregarTela(
   'TelaResultadosAnaliticosProcesso',
 );
 const TelaConfiguracoesSistema = carregarTela(
-  () => import('../features/configuracoes/index.js?v=20261116-hml-chat'),
+  () => import('../features/configuracoes/index.js?v=20261201-chat-r10'),
   'TelaConfiguracoesSistema',
 );
 const importarMonitoria = () => import('../features/monitoria/index.js?v=20261112-modulo-unico2');
@@ -120,11 +121,22 @@ const TelaInicioPorSessoes = carregarTela(importarMonitoria, 'TelaInicioPorSesso
 const TelaRelatoriosHub = carregarTela(() => import('../features/relatorios-hub/index.js?v=20261116-diario2'), 'TelaRelatoriosHub');
 const TelaEquipesControle = carregarTela(() => import('../modulos/operacao/equipes/index.js?v=20261112-modulo-unico2'), 'TelaEquipesControle');
 const TelaDiario = carregarTela(() => import('../modulos/operacao/diario/index.js?v=20261116-diario'), 'TelaDiario');
-const TelaPainel = carregarTela(() => import('../modulos/painel/index.js?v=20261116-grade-larga'), 'TelaPainel');
-const TelaChat = carregarTela(() => import('../features/chat/index.js?v=20261114-chat10'), 'TelaChatPagina');
+const TelaPainel = carregarTela(() => import('../modulos/painel/index.js?v=20261201-chat-r10'), 'TelaPainel');
+const TelaChat = carregarTela(() => import('../features/chat/index.js?v=20261201-chat-r10'), 'TelaChatPagina');
+const ChatFlutuante = carregarTela(() => import('../features/chat/flutuante.js?v=20261201-chat-r10'), 'ChatFlutuante');
+const TelaChatAdmin = carregarTela(() => import('../features/chat/admin.js?v=20261201-chat-r10'), 'TelaChatAdmin');
+
+// Lista lateral fixa + janela flutuante do Chat (27/11/2026): mesma regra do ícone do topo (chat.usar e algum canal
+// ligado); some na tela cheia do chat e nas telas sem a moldura (prova, login). O código só é baixado quando aparece.
+function PortaChatFlutuante({ controlador, tela, comShell }) {
+  const chat = useChatEstado();
+  const pode = comShell && Boolean(controlador?.possuiPermissao?.('chat.usar'));
+  if (!pode || !chat.canais.length || tela === 'screen-chat') return null;
+  return html`<${Suspense} fallback=${null}><${ChatFlutuante} controlador=${controlador} tela=${tela} /></${Suspense}>`;
+}
 const TelaWfm = carregarTela(() => import('../modulos/operacao/wfm/index.js?v=20261112-modulo-unico2'), 'TelaWfm');
 const TelaChamados = carregarTela(() => import('../modulos/tecnologia/chamados/index.js?v=20261112-modulo-unico2'), 'TelaChamados');
-const TelaTecnologia = carregarTela(() => import('../modulos/tecnologia/index.js?v=20261112-modulo-unico2'), 'TelaTecnologia');
+const TelaTecnologia = carregarTela(() => import('../modulos/tecnologia/index.js?v=20261201-chat-r10'), 'TelaTecnologia');
 const TelaCalendario = carregarTela(() => import('../features/calendario/index.js?v=20260930-processo-individual'), 'TelaCalendario');
 const TelaMural = carregarTela(() => import('../features/mural/index.js?v=20261109-telas-antigas'), 'TelaMural');
 const TelaOnboarding = carregarTela(() => import('../features/onboarding/index.js?v=20260904-identidade-conecta'), 'TelaOnboarding');
@@ -416,6 +428,10 @@ function ConteudoAplicacao({ controlador, telaAtual, telaResolvida }) {
     return html`<${TelaChamados} controlador=${controlador} telaAtual=${telaResolvida} />`;
   }
 
+  if (telaResolvida === 'screen-tecnologia-chat') {
+    return html`<${TelaChatAdmin} controlador=${controlador} />`;
+  }
+
   if (telaResolvida.startsWith('screen-tecnologia')) {
     return html`<${TelaTecnologia} controlador=${controlador} telaAtual=${telaResolvida} />`;
   }
@@ -662,6 +678,7 @@ export function Aplicacao() {
           telaResolvida=${telaResolvida}
         />
       </${Suspense}>
+      <${PortaChatFlutuante} controlador=${controlador} tela=${telaResolvida} comShell=${usaShellFixo} />
       <${TemaOperacao} controlador=${controlador} />
       <${TrocaSenhaObrigatoria} controlador=${controlador} />
     </${React.Fragment}>

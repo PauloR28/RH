@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261106-wfm';
-import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js';
+import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261201-chat-r10';
 
 // Configurar canal (Etapa 2, tela aprovada pelo Paulo em 13/11/2026). Só aparece para quem tem chat.administrar.
 // O servidor confere tudo de novo (escopo da Unidade, perfis, regras do Geral); aqui só montamos o pedido.
@@ -8,13 +8,50 @@ import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminCh
 const TODOS = 'todos';
 const ALGUNS = 'alguns';
 
-function CaixasDePerfis({ perfis, marcados, aoMudar, rotulo }) {
-  return html`<div class="c-chat-cfg-perfis" role="group" aria-label=${rotulo}>
-    ${perfis.map((p) => html`<label key=${p.id} class="c-marcar">
-      <input type="checkbox" checked=${marcados.has(p.id)}
-        onChange=${(e) => { const novo = new Set(marcados); if (e.target.checked) novo.add(p.id); else novo.delete(p.id); aoMudar(novo); }} />
-      ${p.nome}
-    </label>`)}
+// "Só estes perfis" (visual aprovado em 30/11/2026): seleção múltipla compacta. O botão mostra o resumo e abre a lista
+// de caixas logo abaixo (no fluxo da janela, não por cima); Esc ou clique fora fecham e o foco volta ao botão.
+function resumoPerfis(nomes) {
+  if (!nomes.length) return 'Selecione…';
+  if (nomes.length <= 2) return nomes.join(', ');
+  return `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}`;
+}
+
+function SelecaoPerfis({ perfis, marcados, aoMudar, rotulo }) {
+  const [aberta, setAberta] = useState(false);
+  const caixa = useRef(null);
+  const botao = useRef(null);
+  const fechar = (devolverFoco = true) => {
+    setAberta(false);
+    if (devolverFoco) botao.current?.focus();
+  };
+  useEffect(() => {
+    if (!aberta) return undefined;
+    const fora = (e) => { if (caixa.current && !caixa.current.contains(e.target)) setAberta(false); };
+    document.addEventListener('mousedown', fora);
+    return () => document.removeEventListener('mousedown', fora);
+  }, [aberta]);
+  // Esc com a lista aberta fecha só a lista (a janela de configurar continua aberta).
+  const aoTeclar = (e) => {
+    if (e.key !== 'Escape' || !aberta) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.nativeEvent?.stopImmediatePropagation?.();
+    fechar();
+  };
+  const nomes = perfis.filter((p) => marcados.has(p.id)).map((p) => p.nome);
+  return html`<div class="c-chat-selecao" ref=${caixa} onKeyDown=${aoTeclar}>
+    <button type="button" class="c-entrada c-chat-selecao-botao" ref=${botao} aria-haspopup="true" aria-expanded=${aberta ? 'true' : 'false'}
+      aria-label=${`${rotulo}: ${resumoPerfis(nomes)}`} onClick=${() => setAberta(!aberta)}>
+      <span class=${nomes.length ? '' : 'c-chat-selecao-vazio'}>${resumoPerfis(nomes)}</span><${Ic} nome="caret-down" /></button>
+    ${aberta
+      ? html`<div class="c-menu c-menu--colunas c-chat-selecao-menu" role="group" aria-label=${rotulo}>
+          ${perfis.map((p) => html`<label key=${p.id} class="c-menu-item">
+            <input type="checkbox" checked=${marcados.has(p.id)}
+              onChange=${(e) => { const novo = new Set(marcados); if (e.target.checked) novo.add(p.id); else novo.delete(p.id); aoMudar(novo); }} />
+            ${p.nome}
+          </label>`)}
+        </div>`
+      : null}
   </div>`;
 }
 
@@ -115,7 +152,7 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
     ? html`<span class="c-esq"><span class="c-ajuda">Arquivar "${canal.nome}"? Ele some da lista; as mensagens ficam guardadas.</span></span>
         <button type="button" class="c-botao c-botao--secundario" onClick=${() => setConfirmarArquivo(false)}>Voltar</button>
         <button type="button" class="c-botao c-botao--principal" disabled=${salvando || null} onClick=${arquivar}><${Ic} nome="tray-arrow-down" />${salvando ? 'Arquivando…' : 'Arquivar'}</button>`
-    : html`${editando && !geral
+    : html`${editando && !geral && !canal.arquivado
         ? html`<span class="c-esq"><button type="button" class="c-botao c-botao--texto" onClick=${() => setConfirmarArquivo(true)}><${Ic} nome="tray-arrow-down" />Arquivar canal</button></span>`
         : null}
         <button type="button" class="c-botao c-botao--secundario" onClick=${aoFechar}>Cancelar</button>
@@ -154,20 +191,23 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
         ${geral
           ? html`<span class="c-ajuda">Todos da Unidade.</span>`
           : html`<${Opcoes} nome="chat-ve" valor=${veModo} aoMudar=${setVeModo} opcoes=${[[TODOS, 'Todos da Unidade'], [ALGUNS, 'Só estes perfis']]} />
-              ${veModo === ALGUNS ? html`<${CaixasDePerfis} perfis=${perfis} marcados=${veQuem} aoMudar=${setVeQuem} rotulo="Perfis que veem o canal" />` : null}`}
+              ${veModo === ALGUNS ? html`<${SelecaoPerfis} perfis=${perfis} marcados=${veQuem} aoMudar=${setVeQuem} rotulo="Perfis que veem o canal" />` : null}`}
         <span class="c-ajuda">Quem não está aqui nem enxerga o canal na lista.</span>
       </div>
 
       <div class="c-campo">
-        <span class="c-rotulo">Quem envia</span>
+        <span class="c-rotulo">${tipo === 'comunicados' && !geral ? 'Quem envia · Só estes perfis' : 'Quem envia'}</span>
         ${geral
           ? html`<span class="c-ajuda">Todos que veem. O Geral não vira só-leitura.</span>`
-          : html`<${Opcoes} nome="chat-envia" valor=${enviaModo} aoMudar=${setEnviaModo}
-                opcoes=${tipo === 'comunicados' ? [[ALGUNS, 'Só estes perfis (os outros só leem)']] : [[TODOS, 'Todos que veem'], [ALGUNS, 'Só estes perfis (os outros só leem)']]} />
+          : html`${tipo === 'comunicados'
+                ? null /* uma opção só: vira texto no rótulo, sem rádio sozinho */
+                : html`<${Opcoes} nome="chat-envia" valor=${enviaModo} aoMudar=${setEnviaModo}
+                    opcoes=${[[TODOS, 'Todos que veem'], [ALGUNS, 'Só estes perfis (os outros só leem)']]} />`}
               ${enviaModo === ALGUNS
-                ? html`<${CaixasDePerfis} perfis=${veModo === ALGUNS ? perfis.filter((p) => veQuem.has(p.id)) : perfis} marcados=${enviaQuem}
+                ? html`<${SelecaoPerfis} perfis=${veModo === ALGUNS ? perfis.filter((p) => veQuem.has(p.id)) : perfis} marcados=${enviaQuem}
                     aoMudar=${setEnviaQuem} rotulo="Perfis que enviam" />`
-                : null}`}
+                : null}
+              ${tipo === 'comunicados' ? html`<span class="c-ajuda">Os outros só leem.</span>` : null}`}
       </div>
 
       <div class="c-campo">

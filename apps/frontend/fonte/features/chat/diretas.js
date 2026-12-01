@@ -1,6 +1,6 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
 import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261106-wfm';
-import { abrirDmChat, definirRegraDmChat, listarPessoasDmChat, listarUnidadesRegraDmChat } from '../../services/api/chat.js';
+import { abrirDmChat, definirRegraDmChat, listarPessoasDmChat, listarUnidadesRegraDmChat } from '../../services/api/chat.js?v=20261201-chat-r10';
 
 // Nova conversa direta (Etapa 4): lista simples das pessoas com quem a regra da Unidade permite conversar
 // (so_supervisor, livre). Só peças já aprovadas: janela do DS e itens da faixa do chat (avatar, nome, cargo).
@@ -59,7 +59,7 @@ export function NovaConversa({ aoFechar, aoAbrir }) {
 
 // Regra da conversa direta por Unidade (Quadro 4 da amostra v6, aprovado em 13/11/2026). Só para chat.administrar;
 // o servidor confere a permissão e o escopo da Unidade, grava na auditoria e avisa as telas abertas (evento "canais").
-const REGRAS_DM = [
+export const REGRAS_DM = [
   ['so_supervisor', 'Só com o supervisor', 'Operador fala só com o supervisor dele. Supervisor, Gestor e Control Desk falam com a equipe e entre si.'],
   ['livre', 'Livre', 'Qualquer pessoa da Unidade fala com qualquer outra.'],
   ['desligada', 'Desligada', 'Ninguém conversa direto. A seção "Mensagens diretas" some.'],

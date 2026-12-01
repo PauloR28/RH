@@ -5,8 +5,8 @@ import { ModalPadrao } from '../../ui/componentes-compartilhados.js';
 import { useToast } from '../../shared/hooks/use-toast.js';
 import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261005-redesign16';
 import { montarHashDaTela } from '../../rotas.js';
-import { TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261112-modulo-unico2';
-import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261112-modulo-unico2';
+import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261201-chat-r10';
+import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261201-chat-r10';
 
 // Módulo Tecnologia: centro de administração do Conecta. Início = 2 números + atalhos agrupados por assunto; Módulos = funções por
 // módulo e atribuição. 100% administração: usuários, perfis, operações, módulos, parâmetros, auditoria e a tela "Escalas e Plantões" do WFM.
@@ -32,6 +32,7 @@ const GRUPOS_ATALHOS = [
     itens: [
       { tela: TELA_MODULOS_TECNOLOGIA, icone: 'grid_view', titulo: 'Módulos', texto: 'Funções de cada módulo e atribuição de acesso.' },
       { tela: 'screen-settings-administracao', icone: 'verified_user', titulo: 'Parâmetros e integrações', texto: 'Microsoft 365, SharePoint e e-mail.' },
+      { tela: TELA_CHAT_TECNOLOGIA, icone: 'chat-circle', titulo: 'Chat', texto: 'Canais, conversa direta e prazo de guarda.' },
       { tela: 'screen-settings-modelos-email', icone: 'tune', titulo: 'Catálogos e modelos', texto: 'Modelos de e-mail, motivos e etapas.' },
     ],
   },

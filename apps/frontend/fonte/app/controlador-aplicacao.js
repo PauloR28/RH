@@ -1,6 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js';
 import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js';
-import { useModulos } from '../modulos/estado.js?v=20261112-modulo-unico2';
+import { useModulos } from '../modulos/estado.js?v=20261201-chat-r10';
 import {
   baixarBlob,
   gerarIdResultado,
@@ -151,6 +151,8 @@ import {
 } from '../shared/process-flow.js';
 import { encontrarProcessoPorReferencia } from '../shared/process-reference.js';
 import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js';
+import { pararChat } from '../shared/chat-tempo-real.js?v=20261201-chat-r10';
+import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261201-chat-r10';
 
 const CHAVE_ESTADO = 'rh_react_state_v1';
 const CHAVE_BARRA_LATERAL = 'rh_sidebar_collapsed_v1';
@@ -225,6 +227,8 @@ export const PERMISSOES_TELAS = {
   // Módulo Tecnologia (centro de administração)
   'screen-tecnologia': 'configuracoes.visualizar',
   'screen-tecnologia-modulos': 'configuracoes.visualizar',
+  // Tecnologia > Chat (30/11/2026): mesma permissão de antes para configurar canais e a regra da conversa direta.
+  'screen-tecnologia-chat': 'chat.administrar',
   'screen-equipes-controle': 'equipes.controle.visualizar',
   'screen-relatorios': 'sessao.relatorios.acessar',
   // Painel (14/11/2026): quem assiste e quem monta (Tecnologia).
@@ -1387,6 +1391,9 @@ export function useControladorAplicacao() {
   };
 
   const sair = () => {
+    // Chat (27/11/2026): fecha a conexão e esquece a janela da pessoa que saiu; o próximo login reinicia do zero.
+    pararChat();
+    zerarJanelaChat();
     encerrarSessaoApi().catch(() => null);
     limparSessaoAutenticacao();
     limparEstadoPersistido();

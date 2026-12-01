@@ -36,8 +36,8 @@
 .c-chat-item[aria-current='true'] { background: var(--cor-fundo-selecionado); box-shadow: inset 3px 0 0 var(--cor-marca-traco-menu); font-weight: var(--fonte-peso-semi); }
 .c-chat-item .c-ic { color: var(--cor-texto-secundario); }
 .c-chat-item-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.c-chat-nao-lidas { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--raio-cheio); background: var(--cor-acao-fundo); color: var(--cor-acao-texto); font-size: var(--texto-rotulo-tamanho); font-weight: var(--fonte-peso-negrito); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
-.c-chat-item .c-avatar { width: 24px; height: 24px; margin: 0; font-size: 10px; }
+.c-chat-nao-lidas { min-width: 20px; height: 20px; padding: 0 var(--espaco-1); border-radius: var(--raio-cheio); background: var(--cor-status-perigo-texto); color: var(--cor-neutro-branco); font-size: var(--texto-rotulo-tamanho); font-weight: var(--fonte-peso-negrito); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+.c-chat-item .c-avatar { width: 24px; height: 24px; margin: 0; font-size: var(--texto-rotulo-tamanho); }
 .c-chat-centro { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--cor-fundo-pagina); }
 .c-chat-cab { display: flex; align-items: center; gap: var(--espaco-2); padding: var(--espaco-4) var(--espaco-5); background: var(--cor-fundo-painel); border-bottom: var(--borda-fina) solid var(--cor-linha-divisoria); }
 .c-chat-cab h1 { margin: 0; font-size: var(--texto-titulo-secao-tamanho); line-height: var(--texto-titulo-secao-altura-linha); font-weight: var(--fonte-peso-negrito); }
@@ -45,8 +45,8 @@
 .c-chat-lista { flex: 1; overflow: auto; padding: var(--espaco-4) var(--espaco-5); display: flex; flex-direction: column; gap: var(--espaco-4); }
 .c-chat-dia { align-self: center; font-size: var(--texto-rotulo-tamanho); font-weight: var(--fonte-peso-semi); color: var(--cor-texto-secundario); }
 .c-chat-msg { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: var(--espaco-2); align-items: start; max-width: 920px; }
-.c-chat-msg > div { padding: var(--espaco-2) var(--espaco-3); background: var(--cor-fundo-painel); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-medio); min-width: 0; }
-.c-chat-msg--minha > div { background: var(--cor-fundo-selecionado); border-color: var(--cor-fundo-selecionado); }
+.c-chat-balao { padding: var(--espaco-2) var(--espaco-3); background: var(--cor-fundo-painel); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-medio); min-width: 0; }
+.c-chat-msg--minha .c-chat-balao { background: var(--cor-fundo-selecionado); border-color: var(--cor-fundo-selecionado); }
 .c-chat-msg .c-avatar { margin: 0; }
 .c-chat-meta { display: flex; align-items: baseline; gap: var(--espaco-2); flex-wrap: wrap; }
 .c-chat-quem { font-weight: var(--fonte-peso-negrito); }
@@ -92,20 +92,12 @@
 
 /* ── Etapa 2 (aprovada em 13/11/2026): configurar canais ── */
 .c-chat-novo { margin: var(--espaco-1) var(--espaco-3); }
-.c-chat-cfg-engr { display: inline-grid; place-items: center; color: var(--cor-texto-secundario); }
 .c-chat-cfg { display: flex; flex-direction: column; gap: var(--espaco-4); }
 .c-chat-cfg-linha { display: flex; gap: var(--espaco-4); flex-wrap: wrap; }
 .c-chat-cfg-opcoes { display: flex; gap: var(--espaco-4); flex-wrap: wrap; }
-.c-chat-cfg-perfis { display: flex; flex-wrap: wrap; gap: var(--espaco-1) var(--espaco-4); padding: var(--espaco-2) var(--espaco-3); background: var(--cor-fundo-sutil); border-radius: var(--raio-pequeno); }
-/* Encaixe: Nome cresce, Unidade com 200 px; a engrenagem aparece no hover/foco do canal e sempre no toque. */
+/* Encaixe: Nome cresce, Unidade com 200 px. */
 .c-chat-cfg-linha .c-cheio { flex: 1 1 200px; }
 .c-chat-cfg-unidade { flex: 0 0 200px; max-width: 100%; }
-.c-chat-cfg-engr { cursor: pointer; opacity: 0; }
-.c-chat-item:hover .c-chat-cfg-engr, .c-chat-item:focus-visible .c-chat-cfg-engr, .c-chat-item[aria-current='true'] .c-chat-cfg-engr { opacity: 1; }
-@media (hover: none) { .c-chat-cfg-engr { opacity: 1; } }
-.c-chat-cfg-engr:hover { color: var(--cor-texto-padrao); }
-/* Cabeçalho: engrenagem do canal aberto (caminho pelo teclado) no canto direito. */
-.c-chat-cab-cfg { margin-left: auto; }
 /* Citação clicável leva à mensagem original. */
 .c-chat-cita[role='button'] { cursor: pointer; }
 .c-chat-cita[role='button']:hover b { text-decoration: underline; }
@@ -141,10 +133,6 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 }
 
 /* ── Regra da conversa direta (Quadro 4 da amostra v6, aprovado em 13/11/2026) ── */
-.c-chat-grupo--acao { display: flex; align-items: center; gap: var(--espaco-2); }
-.c-chat-grupo--acao .c-chat-cfg-engr { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; margin-left: auto; opacity: 1; cursor: pointer; color: var(--cor-texto-secundario); border-radius: var(--raio-pequeno); }
-.c-chat-grupo--acao .c-chat-cfg-engr:hover { color: var(--cor-texto-padrao); }
-.c-chat-grupo--acao .c-chat-cfg-engr:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: 2px; }
 .c-chat-cfg-dm-opcoes { display: flex; flex-direction: column; gap: var(--espaco-3); }
 .c-chat-cfg-dm .c-marcar { align-items: flex-start; }
 .c-chat-cfg-dm .c-marcar input { margin-top: var(--espaco-1); }
@@ -161,9 +149,8 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-curtir:hover { color: var(--cor-texto-link); border-color: var(--cor-borda-padrao); }
 .c-chat-curtir:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: var(--borda-foco-afastamento); }
 .c-chat-curtir[aria-pressed='true'] { background: var(--cor-acao-fundo); border-color: var(--cor-acao-fundo); color: var(--cor-acao-texto); }
-.c-chat-curtir--minha { cursor: default; background: transparent; }
 .c-chat-msg--pendente .c-chat-curtir { border-color: var(--cor-status-atencao-texto); color: var(--cor-status-atencao-texto); }
-.c-chat-msg--pendente > div { border-color: var(--cor-status-atencao-texto); }
+.c-chat-msg--pendente .c-chat-balao { border-color: var(--cor-status-atencao-texto); }
 
 /* ── "Quem leu" (Quadro 5 da amostra v7): a lista rola dentro da janela; tabela vira cartão no celular (conecta-responsivo) ── */
 .c-chat-leitura { display: flex; flex-direction: column; gap: var(--espaco-3); min-height: 0; }
@@ -181,4 +168,212 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 /* Encaixe: o rodapé dos resultados fica no meio; a mensagem aberta pela busca ganha o fundo selecionado por ~2 s. */
 .c-chat-res-fim { align-self: center; text-align: center; }
 .c-chat-res .c-avatar { margin: 0; }
-.c-chat-msg--destaque > div { background: var(--cor-fundo-selecionado); border-color: var(--cor-foco-anel); }
+.c-chat-msg--destaque .c-chat-balao { background: var(--cor-fundo-selecionado); border-color: var(--cor-foco-anel); }
+
+/* ═══ Janela flutuante, lista lateral fixa, tela grande e busca na conversa (amostra aprovada pelo Paulo em 27/11/2026) ═══
+ * Só tokens; ícones Phosphor de icones-svg.js. Lista e janela ficam fora da tela cheia do chat e somem no celular (< 600 px),
+ * onde o ícone do topo continua levando à tela cheia. */
+
+/* Balão: hora abaixo, no canto direito; sem cargo. */
+.c-chat-coluna { display: flex; flex-direction: column; gap: var(--espaco-1); min-width: 0; }
+.c-chat-hora--baixo { align-self: flex-end; }
+
+
+/* Busca dentro da conversa (cabeçalho). */
+.c-chat-busca-conversa { margin-left: auto; display: flex; align-items: center; gap: var(--espaco-1); flex: none; }
+.c-chat-busca-conversa .c-busca { display: flex; }
+.c-chat-busca-conversa .c-entrada { width: 200px; }
+/* Sem o X do navegador dentro do campo: o fechar fica só ao lado das setas. */
+.c-chat-busca-conversa input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.c-chat-busca-conversa > .c-ajuda { margin-left: var(--espaco-1); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.c-chat-cab > .c-ajuda { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-chat-msg--destaque .c-chat-balao { background: var(--cor-fundo-selecionado); border-color: var(--cor-foco-anel); }
+
+/* Tela cheia em tela grande: o chat inteiro vira um painel centralizado (até 1280 px) sobre o fundo da página. */
+@media (min-width: 1180px) {
+  .rh-modern-page:has(> .c-chat) { padding: var(--espaco-6); background: var(--cor-fundo-pagina); }
+  .rh-modern-page > .c-chat { width: 100%; max-width: 1280px; margin-inline: auto; background: var(--cor-fundo-painel); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--janela-raio); box-shadow: var(--sombra-menu); overflow: hidden; }
+  .rh-modern-page > .c-chat .c-chat-centro { background: var(--cor-fundo-painel); }
+  .rh-modern-page > .c-chat .c-chat-msg { max-width: none; }
+  .rh-modern-page > .c-chat .c-chat-escrever, .rh-modern-page > .c-chat .c-chat-so-le { max-width: none; margin-inline: var(--espaco-4); }
+}
+
+/* Lista lateral fixa (à esquerda das telas, abaixo do topo). As telas andam para a direita na largura da lista. */
+.c-chat-fixa { display: none; }
+@media (min-width: 600px) {
+  body:has(.rh-modern-shell) .c-chat-fixa { position: fixed; top: var(--altura-topo); left: 0; bottom: 0; z-index: 20; width: 264px; display: flex; flex-direction: column; min-height: 0; background: var(--cor-fundo-painel); border-right: var(--borda-fina) solid var(--cor-linha-divisoria); font-family: var(--fonte-familia-texto); font-size: var(--texto-padrao-tamanho); line-height: var(--texto-padrao-altura-linha); color: var(--cor-texto-padrao); box-sizing: border-box; }
+  body:has(.rh-modern-shell) .c-chat-fixa--recolhida { width: 56px; }
+  body:has(.c-chat-fixa) .rh-modern-shell > .rh-modern-main, body:has(.c-chat-fixa) .rh-modern-shell > .c-subbarra { margin-left: 264px; width: auto; }
+  body:has(.c-chat-fixa--recolhida) .rh-modern-shell > .rh-modern-main, body:has(.c-chat-fixa--recolhida) .rh-modern-shell > .c-subbarra { margin-left: 56px; }
+  /* O botão Voltar (fixo, canto inferior esquerdo) fica onde sempre esteve, agora sobre o pé da lista: a lista reserva o espaço dele. */
+  body:has(.rh-modern-shell) .c-chat-fixa .c-chat-lado-corpo { padding-bottom: calc(var(--rh-back-btn-size, 34px) + var(--espaco-6)); }
+  /* Botão redondo/janela no canto inferior direito: o fim da página ganha espaço para não cobrir a última linha. */
+  body:has(.c-chat-flutua-botao, .c-chat-flutua) .rh-modern-shell > .rh-modern-main { padding-bottom: calc(72px + var(--espaco-4)); }
+}
+.c-chat-fixa *, .c-chat-flutua * { box-sizing: border-box; }
+.c-chat-fixa .c-ic, .c-chat-flutua .c-ic { display: inline-block; width: var(--icone-pequeno); height: var(--icone-pequeno); flex: none; }
+.c-chat-fixa .c-ic > svg, .c-chat-flutua .c-ic > svg { display: block; width: 100%; height: 100%; }
+.c-chat-fixa-cab { display: flex; align-items: center; justify-content: space-between; padding: var(--espaco-2) var(--espaco-4); }
+.c-chat-fixa--recolhida .c-chat-fixa-cab { padding: var(--espaco-2); justify-content: center; }
+.c-chat-fixa-busca { padding: var(--espaco-2) var(--espaco-4); }
+.c-chat-fixa-busca .c-busca, .c-chat-fixa-busca .c-entrada { display: flex; width: 100%; }
+.c-chat-fixa--recolhida .c-chat-item, .c-chat-flutua-abas .c-chat-item { justify-content: center; position: relative; padding-inline: 0; }
+.c-chat-fixa--recolhida .c-chat-nao-lidas, .c-chat-flutua-abas .c-chat-nao-lidas { position: absolute; top: 2px; right: 2px; }
+
+/* Janela flutuante (440 px, canto inferior direito, não trava a tela; abaixo dos painéis laterais e das janelas do DS). */
+.c-chat-flutua { position: fixed; right: var(--espaco-4); bottom: var(--espaco-4); z-index: 35; width: 440px; height: min(600px, calc(100vh / var(--c-zoom, 1) - var(--altura-topo) - 32px));
+  max-width: calc(100vw / var(--c-zoom, 1) - 32px); max-height: calc(100vh / var(--c-zoom, 1) - var(--altura-topo) - 32px);
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); background: var(--cor-fundo-painel); border: var(--borda-fina) solid var(--cor-linha-divisoria);
+  border-radius: var(--janela-raio); box-shadow: var(--janela-sombra); overflow: hidden; font-family: var(--fonte-familia-texto); font-size: var(--texto-padrao-tamanho); line-height: var(--texto-padrao-altura-linha); color: var(--cor-texto-padrao); }
+.c-chat-flutua-abas { display: flex; flex-direction: column; gap: var(--espaco-1); padding-block: var(--espaco-2); overflow-y: auto; border-right: var(--borda-fina) solid var(--cor-linha-divisoria); background: var(--cor-fundo-sutil); }
+.c-chat-flutua-abas .c-chat-item { flex: none; }
+.c-chat-flutua-conversa { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--cor-fundo-painel); }
+.c-chat-flutua-cab { padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4); }
+.c-chat-flutua-cab h1 { flex: 1; min-width: 0; font-size: var(--texto-padrao-tamanho); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-chat-flutua-acoes { margin-left: auto; display: flex; flex: none; }
+.c-chat-busca-conversa--linha { margin: 0; padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4); border-bottom: var(--borda-fina) solid var(--cor-linha-divisoria); }
+.c-chat-busca-conversa--linha .c-busca { flex: 1; min-width: 0; }
+.c-chat-busca-conversa--linha .c-entrada { width: 100%; }
+.c-chat-flutua .c-chat-lista { flex: 1; min-height: 0; overflow: auto; gap: var(--espaco-4); padding: var(--espaco-4); }
+.c-chat-flutua .c-chat-escrever { margin: var(--espaco-2); max-width: none; }
+.c-chat-flutua .c-chat-so-le, .c-chat-flutua .c-chat-pendente { margin: var(--espaco-2); max-width: none; }
+.c-chat-flutua .c-chat-meta-acoes, .c-chat-flutua .c-chat-escrever-barra .c-ajuda { display: none; }
+.c-chat-flutua .c-chat-escrever-barra { justify-content: space-between; }
+.c-chat-flutua .c-chat-escrever textarea { min-height: 40px; }
+.c-chat-flutua .c-chat-msg { max-width: none; }
+.c-chat-flutua-alca { position: absolute; top: 0; left: 0; width: 16px; height: 16px; cursor: nwse-resize; z-index: 1; touch-action: none;
+  background: linear-gradient(135deg, var(--cor-borda-padrao) 0 2px, transparent 2px 5px, var(--cor-borda-padrao) 5px 7px, transparent 7px); border-top-left-radius: var(--janela-raio); }
+/* Minimizada: botão redondo de 72 px, ícone de 36 px no centro, contador vermelho de 28 px. */
+.c-chat-flutua-botao { all: unset; box-sizing: border-box; position: fixed; right: var(--espaco-4); bottom: var(--espaco-4); z-index: 35; width: 72px; height: 72px; display: grid; place-items: center; border-radius: var(--raio-cheio);
+  background: var(--botao-primario-fundo); color: var(--cor-neutro-branco); box-shadow: var(--janela-sombra); cursor: pointer; font-family: var(--fonte-familia-texto); }
+.c-chat-flutua-botao:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: var(--borda-foco-afastamento); }
+.c-chat-flutua-botao .c-ic { display: grid; place-items: center; width: 36px; height: 36px; line-height: 0; }
+.c-chat-flutua-botao .c-ic svg { width: 36px; height: 36px; display: block; }
+.c-chat-flutua-botao .c-chat-nao-lidas { position: absolute; top: -4px; right: -4px; min-width: 28px; height: 28px; font-size: var(--texto-padrao-tamanho); box-shadow: 0 0 0 2px var(--cor-fundo-pagina); }
+@media (max-width: 599px) {
+  .c-chat-flutua, .c-chat-flutua-botao { display: none; }
+}
+.c-chat-flutua:focus { outline: none; }
+
+/* ═══ Imagem anexada: miniatura no balão e visor em modal (amostra aprovada pelo Paulo em 30/11/2026) ═══
+ * O balão fica do tamanho da imagem; hora e curtir ficam colados a ele. Só tokens. */
+.c-chat-miniatura { all: unset; box-sizing: border-box; display: block; width: fit-content; margin-top: var(--espaco-2); max-width: min(240px, 100%); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-pequeno); overflow: hidden; cursor: zoom-in; background: var(--cor-fundo-sutil); }
+/* Sem cortar imagem em pé nem ampliar imagem pequena: tamanho natural, limitado a 240×160. */
+.c-chat-miniatura img { display: block; width: auto; height: auto; max-width: 100%; max-height: 160px; object-fit: contain; }
+.c-chat-miniatura:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: var(--borda-foco-afastamento); }
+.c-chat-miniatura--carregando { width: 240px; height: 160px; cursor: progress; }
+.c-chat-miniatura--carregando .c-esqueleto { height: 100%; border-radius: 0; }
+.c-chat-miniatura-info { display: block; margin-top: var(--espaco-1); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--texto-rotulo-tamanho); color: var(--cor-texto-secundario); }
+.c-chat-coluna--imagem { align-items: stretch; }
+.c-chat-coluna--imagem .c-chat-balao { width: fit-content; max-width: 100%; }
+/* Visor: Janela grande do DS; o cabeçalho vira grade (nome | quem · hora · tamanho + Baixar | X). */
+.c-janela:has(> .c-chat-visor-corpo) { width: auto; min-width: min(560px, 100%); max-width: min(1200px, 92vw); display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr); }
+.c-janela:has(> .c-chat-visor-corpo) > .c-janela-cab { display: contents; }
+.c-janela:has(> .c-chat-visor-corpo) > .c-janela-cab h2 { grid-column: 1; grid-row: 1; min-width: 0; margin: 0; padding: var(--espaco-4) var(--espaco-2) var(--espaco-2) var(--espaco-5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-janela:has(> .c-chat-visor-corpo) > .c-janela-cab .c-janela-fechar { grid-column: 3; grid-row: 1; align-self: start; margin: var(--espaco-4) var(--espaco-2) 0 0; }
+.c-chat-visor-acoes { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: var(--espaco-2); padding-top: var(--espaco-4); min-width: 0; }
+.c-chat-visor-acoes .c-ajuda { white-space: nowrap; }
+.c-chat-visor-corpo { grid-column: 1 / -1; grid-row: 2; display: grid; place-items: center; min-height: 0; overflow: auto; padding: var(--espaco-4); background: var(--cor-fundo-sutil); border-radius: 0 0 var(--janela-raio) var(--janela-raio); }
+.c-chat-visor-corpo img { display: block; max-width: 100%; max-height: calc(100vh / var(--c-zoom, 1) - 200px); object-fit: contain; border-radius: var(--raio-pequeno); }
+@media (max-width: 599px) {
+  .c-janela:has(> .c-chat-visor-corpo) { min-width: 0; max-width: none; }
+  .c-chat-visor-acoes .c-ajuda { display: none; }
+}
+
+/* ═══ Rodada de 30/11/2026 (visual aprovado pelo Paulo, amostras 12 a 17) ═══ Só tokens; ícones de icones-svg.js. */
+
+/* Balões: minhas mensagens à esquerda (com avatar); as dos outros à direita, sem avatar, com o curtir à esquerda do balão. */
+.c-chat-msg { grid-template-columns: 32px minmax(0, 80%); grid-template-areas: "av col"; justify-content: start; max-width: none; }
+.c-chat-msg > .c-avatar { grid-area: av; }
+.c-chat-msg > .c-chat-coluna { grid-area: col; width: 100%; max-width: none; }
+.c-chat-msg > .c-chat-coluna--imagem { width: fit-content; max-width: 100%; }
+.c-chat-msg:not(.c-chat-msg--minha) { grid-template-columns: max-content minmax(0, 80%); grid-template-areas: "cur col"; justify-content: end; }
+.c-chat-msg:not(.c-chat-msg--minha) > .c-chat-coluna { justify-self: end; }
+.c-chat-msg > .c-chat-curtir { grid-area: cur; align-self: start; justify-self: end; }
+/* Debaixo do balão: na minha, olho + quantos leram à esquerda e a hora à direita; nas outras, só a hora à direita. */
+.c-chat-pe { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-2); }
+.c-chat-lidas { display: inline-flex; align-items: center; gap: var(--espaco-1); font-size: var(--texto-rotulo-tamanho); color: var(--cor-texto-secundario); font-variant-numeric: tabular-nums; }
+/* Clique no balão abre a conversa inteira num modal. */
+.c-chat-balao--abre { cursor: zoom-in; }
+
+/* Grupos de conversas (Canais, Mensagens diretas) em bloco com fundo, na tela cheia e na lista lateral. */
+.c-chat-grupo-caixa { margin: 0 var(--espaco-2) var(--espaco-2); padding-block: var(--espaco-1); background: var(--cor-fundo-sutil); border-radius: var(--raio-medio); display: flex; flex-direction: column; gap: var(--espaco-1); padding-inline: var(--espaco-1); }
+.c-chat-grupo-caixa .c-chat-item { border-radius: var(--raio-pequeno); }
+.c-chat-grupo-caixa .c-chat-item:hover:not([aria-current='true']) { background: var(--cor-fundo-painel); }
+@media (max-width: 599px) {
+  .c-chat-grupo-caixa { display: contents; }
+}
+
+/* Lista lateral fixa: acompanha a borda de baixo do topo (--chat-fixa-topo, medida em flutuante.js). */
+@media (min-width: 600px) {
+  body:has(.rh-modern-shell) .c-chat-fixa { top: var(--chat-fixa-topo, var(--altura-topo)); }
+}
+
+/* Conversa inteira no modal (Janela grande do DS): título, ajuda e lupa na mesma linha do X; a lista rola por dentro. */
+.c-janela:has(> .c-chat-modal) { max-width: min(640px, 92vw); height: min(720px, calc(100vh / var(--c-zoom, 1) - var(--espaco-6) * 2)); display: grid; overflow: hidden;
+  grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; }
+.c-janela:has(> .c-chat-modal) > .c-janela-cab { display: contents; }
+.c-janela:has(> .c-chat-modal) > .c-janela-cab h2 { grid-column: 1; grid-row: 1; min-width: 0; max-width: 40ch; margin: 0; padding: var(--espaco-4) var(--espaco-2) var(--espaco-2) var(--espaco-5);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-janela:has(> .c-chat-modal) > .c-janela-cab .c-janela-fechar { grid-column: 3; grid-row: 1; align-self: start; margin: var(--espaco-4) var(--espaco-2) 0 0; }
+.c-chat-modal { display: contents; }
+.c-chat-modal-acoes { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: var(--espaco-2); min-width: 0; padding-top: var(--espaco-4); align-self: start; height: calc(var(--espaco-4) + var(--espaco-7)); }
+.c-chat-modal-acoes .c-ajuda { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-chat-modal > .c-chat-busca-conversa { grid-column: 1 / -1; grid-row: 2; }
+.c-chat-modal > .c-chat-pendente { grid-column: 1 / -1; grid-row: 3; margin: var(--espaco-2) var(--espaco-5) 0; }
+.c-chat-modal > .c-chat-lista { grid-column: 1 / -1; grid-row: 5; min-height: 0; overflow: auto; background: var(--cor-fundo-painel); border-top: var(--borda-fina) solid var(--cor-linha-divisoria); }
+.c-chat-modal > .c-chat-escrever, .c-chat-modal > .c-chat-so-le { grid-column: 1 / -1; grid-row: 6; max-width: none; margin: var(--espaco-2) var(--espaco-4) var(--espaco-4); }
+.c-chat-modal .c-ic { display: inline-block; width: var(--icone-pequeno); height: var(--icone-pequeno); flex: none; }
+.c-chat-modal .c-ic > svg { display: block; width: 100%; height: 100%; }
+.c-janela:has(> .c-chat-modal) * { box-sizing: border-box; }
+@media (max-width: 599px) {
+  .c-janela:has(> .c-chat-modal) { height: calc(100vh / var(--c-zoom, 1) - var(--espaco-6)); }
+  .c-chat-modal-acoes .c-ajuda { display: none; }
+}
+
+/* Editar canal (e as outras janelas de configurar do chat): no máximo 768 px de altura; o corpo rola por dentro e o
+ * rodapé (Cancelar/Salvar) fica sempre à vista. */
+.c-janela:has(> .c-chat-cfg) { max-height: min(768px, calc(100vh / var(--c-zoom, 1) - var(--espaco-6))); }
+.c-janela > .c-janela-corpo.c-chat-cfg { flex: 1 1 auto; min-height: 0; overflow: auto; }
+
+/* Separador de dia ("Hoje") preso no alto da lista enquanto se rola aquele dia: faixa da largura da lista, com o fundo
+ * dela (herdado), para o separador do dia seguinte cobrir o anterior por inteiro. */
+.c-chat-lista { background: inherit; }
+.c-chat-lista > .c-chat-dia { position: sticky; top: calc(var(--espaco-4) * -1); z-index: 1; align-self: stretch; text-align: center; padding-block: var(--espaco-2); background: inherit; }
+/* Tela cheia: a busca começa recolhida; a lupa fica no canto direito do cabeçalho. */
+.c-chat-cab-lupa { margin-left: auto; display: inline-flex; }
+
+/* Editar canal: "Só estes perfis" vira seleção múltipla compacta; a lista abre logo abaixo, dentro da janela. */
+.c-chat-selecao { display: flex; flex-direction: column; }
+.c-chat-selecao-botao { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-2); width: 100%; cursor: pointer; text-align: left; font: inherit; color: var(--cor-texto-padrao); }
+.c-chat-selecao-botao > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-chat-selecao-vazio { color: var(--cor-texto-secundario); }
+.c-chat-selecao-botao .c-ic { flex: none; color: var(--cor-texto-secundario); }
+.c-chat-selecao-botao[aria-expanded='true'] { border-color: var(--cor-foco-anel); }
+.c-chat-selecao-menu { position: static; min-width: 0; margin-top: var(--espaco-1); max-height: 240px; overflow: auto; box-shadow: var(--sombra-menu); }
+.c-chat-selecao-menu .c-menu-item { cursor: pointer; }
+
+/* Tecnologia > Chat: filtros compactos, tabela densa e o bloco do prazo de guarda. */
+.c-chat-admin-aba { display: flex; flex-direction: column; gap: var(--espaco-4); }
+.c-chat-admin .c-filtros .c-busca { flex: 0 1 240px; }
+.c-chat-admin .c-filtros > select.c-entrada { width: 200px; flex: none; }
+.c-chat-admin .c-tabela td .c-selo { margin-left: var(--espaco-1); }
+.c-chat-admin-prazo { display: flex; flex-direction: column; gap: var(--espaco-2); max-width: 640px; padding: var(--espaco-4) 0; }
+.c-chat-admin-prazo p { margin: 0; }
+
+/* Configurações de Perfil > Notificações: bloco Chat, com as mesmas linhas/interruptores da lista da aba. */
+.c-chat-bloco-avisos > .c-faixa { max-width: 640px; margin-top: var(--espaco-4); }
+.c-chat-bloco-avisos .c-ic { display: inline-block; width: var(--icone-pequeno); height: var(--icone-pequeno); flex: none; }
+.c-chat-bloco-avisos .c-ic > svg { display: block; width: 100%; height: 100%; }
+
+/* Tela cheia (ajuste do Paulo, 30/11): coluna de mensagens e campo de envio com até 760 px, centralizados no painel. */
+.c-chat > .c-chat-centro > .c-chat-lista { padding-inline: max(var(--espaco-5), calc((100% - 760px) / 2)); }
+.c-chat > .c-chat-centro > .c-chat-escrever, .c-chat > .c-chat-centro > .c-chat-so-le, .c-chat > .c-chat-centro > .c-chat-faixa-avisos,
+.rh-modern-page > .c-chat > .c-chat-centro > .c-chat-escrever, .rh-modern-page > .c-chat > .c-chat-centro > .c-chat-so-le {
+  width: calc(100% - var(--espaco-4) * 2); max-width: 760px; margin-inline: auto; }
+/* 01/12: divisória discreta entre conversas da lista; texto de quem fala alinhado à direita no balão dele */
+.c-chat-grupo-caixa .c-chat-item + .c-chat-item { box-shadow: inset 0 var(--borda-fina) 0 var(--cor-linha-divisoria); }
+.c-chat-grupo-caixa { gap: var(--espaco-1); }
+.c-chat-msg:not(.c-chat-msg--minha) .c-chat-balao { text-align: right; }
+.c-chat-msg:not(.c-chat-msg--minha) .c-chat-meta { justify-content: flex-end; }
+.c-chat-msg:not(.c-chat-msg--minha) .c-chat-texto { margin-left: auto; }

@@ -1,6 +1,6 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
 import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261106-wfm';
-import { buscarMensagensChat } from '../../services/api/chat.js';
+import { buscarMensagensChat } from '../../services/api/chat.js?v=20261201-chat-r10';
 
 // Resultados da busca de mensagens (Quadro 6 da amostra v8, aprovado em 14/11/2026). Ocupa o lugar da conversa enquanto
 // há termo; o servidor só devolve o que a pessoa vê. O termo destacado é montado aqui com as posições do servidor:

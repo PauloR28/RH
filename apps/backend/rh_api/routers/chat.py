@@ -124,11 +124,17 @@ async def enviar_com_anexo(
 
 
 @router.get("/anexos/{id_anexo}", dependencies=[Depends(require_permissions(_USAR))])
-def baixar_anexo(id_anexo: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+def baixar_anexo(id_anexo: int, request: Request, miniatura: bool = False, user: AuthenticatedUser = Depends(get_current_user),
                  repository: DatabaseRepository = Depends(get_repository)):
-    """Só quem vê o canal (senão 404) e só depois do antivírus. PDF e imagem abrem no navegador; DOC/DOCX sempre baixam."""
+    """Só quem vê o canal (senão 404) e só depois do antivírus. PDF e imagem abrem no navegador; DOC/DOCX sempre baixam.
+
+    `?miniatura=1` (30/11/2026): a imagem mostrada no balão/visor do chat é auditada como "anexo_visualizado"; o botão
+    Baixar continua "anexo_baixado". Vale só para imagem: outro tipo pedido como miniatura conta como baixado.
+    """
     dados = repository.chat_anexo_para_baixar(user, id_anexo)
-    audit_action(repository, user, modulo="Chat", acao="anexo_baixado", entidade="chat_anexo", entidade_id=str(id_anexo),
+    visualizado = miniatura and str(dados.get("mime") or "").startswith("image/")
+    audit_action(repository, user, modulo="Chat", acao="anexo_visualizado" if visualizado else "anexo_baixado",
+                 entidade="chat_anexo", entidade_id=str(id_anexo),
                  valor_novo={"nome": dados["nome"], "id_canal": dados["id_canal"], "tamanho": dados["tamanho"]}, request=request)
     disposicao = "inline" if dados["inline"] else "attachment"
     return StreamingResponse(

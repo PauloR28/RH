@@ -30,7 +30,7 @@ import { baixarBlob, obterItensPaginados } from '../../utilitarios.js';
 import { excluirItemConfiguracao, lerModulosUsuario, redefinirMfaUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261116-modulos';
 import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261116-modulos';
 import { definirModuloDaPermissao } from '../../services/api/modulos.js';
-import { NOMES_MODULOS } from '../../modulos/registro.js?v=20261112-modulo-unico2';
+import { NOMES_MODULOS } from '../../modulos/registro.js?v=20261201-chat-r10';
 import { listarOperacoes } from '../../services/api/operations.js';
 import { PainelTelaInicialPerfil } from './tela-inicial-config.js?v=20261111-atalhos-ocultos';
 import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js';
@@ -66,9 +66,10 @@ import { SelectMultiplo } from '../monitoria/comum.js';
 import { Campo, Estado, Faixa, Ic, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js';
 import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261112-modulo-unico2';
 import { PerfisPermissoes } from './perfis-permissoes.js?v=20261116-modulos';
-import { obterEstadoModulos } from '../../modulos/estado.js?v=20261112-modulo-unico2';
-import { CentralAcessos } from './central-acessos.js?v=20261112-acessos2';
+import { obterEstadoModulos } from '../../modulos/estado.js?v=20261201-chat-r10';
+import { CentralAcessos } from './central-acessos.js?v=20261201-chat-r10';
 import { ConfigPaineis } from './paineis.js?v=20261115-painel-v6';
+import { BlocoAvisosChat } from '../chat/avisos.js?v=20261201-chat-r10';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];
@@ -3925,6 +3926,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
       )}
                 </div>
               </div>
+              ${controlador.possuiPermissao('chat.usar') ? html`<${BlocoAvisosChat} controlador=${controlador} />` : null}
             `
       : null}
       </section>

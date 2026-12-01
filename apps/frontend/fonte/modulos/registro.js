@@ -59,7 +59,9 @@ export const OPERACAO_BASE_TI = 'TI';
 
 export const TELA_INICIO_TECNOLOGIA = 'screen-tecnologia';
 export const TELA_MODULOS_TECNOLOGIA = 'screen-tecnologia-modulos';
-export const TELAS_TECNOLOGIA = [TELA_INICIO_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA];
+// Chat (30/11/2026): canais, conversa direta e prazo de guarda saíram das telas de conversa e vieram para a Tecnologia.
+export const TELA_CHAT_TECNOLOGIA = 'screen-tecnologia-chat';
+export const TELAS_TECNOLOGIA = [TELA_INICIO_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, TELA_CHAT_TECNOLOGIA];
 // Suporte TI (Chamados): item do menu de Tecnologia; quem só abre/acompanha chamados (ex.: Supervisor) cai aqui ao entrar no módulo.
 export const TELA_SUPORTE_TI = 'screen-chamados';
 export const TELAS_SUPORTE_TI = ['screen-chamados', 'screen-chamados-fila', 'screen-chamados-dashboard', 'screen-chamados-config'];
@@ -92,6 +94,7 @@ export const MENU_TECNOLOGIA = [
     itens: [
       { tela: TELA_MODULOS_TECNOLOGIA, label: 'Módulos', icone: 'grid_view', permissao: 'configuracoes.visualizar' },
       { tela: 'screen-settings-paineis', label: 'Painéis', icone: 'chart-bar', permissao: 'painel.configurar' },
+      { tela: TELA_CHAT_TECNOLOGIA, label: 'Chat', icone: 'chat-circle', permissao: 'chat.administrar' },
       { tela: 'screen-settings-administracao', label: 'Parâmetros e integrações', icone: 'verified_user', permissao: 'configuracoes.visualizar' },
       { tela: 'screen-settings-etapas', label: 'Etapas do Processo', icone: 'checklist', permissao: 'configuracoes.visualizar' },
       { tela: 'screen-settings-motivos-eliminacao', label: 'Motivos de Eliminação', icone: 'person_remove', permissao: 'configuracoes.visualizar' },

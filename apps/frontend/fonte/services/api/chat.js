@@ -31,6 +31,8 @@ export const enviarAnexoChat = (idCanal, arquivo, texto = '', respondeA = null) 
   return requisitar(`/chat/canais/${q(idCanal)}/mensagens/anexo`, { method: 'POST', body: corpo });
 };
 export const baixarAnexoChat = (idAnexo) => requisitarArquivo(`/chat/anexos/${q(idAnexo)}`, { method: 'GET' });
+// Imagem mostrada no balão/visor do chat (30/11/2026): o servidor audita como "anexo_visualizado" (Baixar = "anexo_baixado").
+export const verImagemAnexoChat = (idAnexo) => requisitarArquivo(`/chat/anexos/${q(idAnexo)}?miniatura=1`, { method: 'GET' });
 
 // Conversa direta (Etapa 4): só pessoas da mesma Unidade, pela regra da Unidade (o servidor decide quem aparece).
 export const listarPessoasDmChat = () => requisitar('/chat/diretas/pessoas', { method: 'GET' });
@@ -55,7 +57,8 @@ export const relatorioLeituraChat = (idMensagem) => requisitar(`/chat/mensagens/
 export const exportarLeituraChat = (idMensagem) => requisitarArquivo(`/chat/mensagens/${q(idMensagem)}/leitura/exportar`, { method: 'GET' });
 
 // Busca de mensagens (Etapa 6): só no que a pessoa vê, 20 por página; e abrir a conversa em volta de uma mensagem.
-export const buscarMensagensChat = (termo, antesDe = null) =>
-  requisitar(`/chat/busca?q=${q(termo)}${antesDe ? `&antes_de=${q(antesDe)}` : ''}`, { method: 'GET' });
+// `canal` (opcional) restringe a uma conversa: usado pela busca dentro da conversa (27/11/2026).
+export const buscarMensagensChat = (termo, antesDe = null, canal = null) =>
+  requisitar(`/chat/busca?q=${q(termo)}${antesDe ? `&antes_de=${q(antesDe)}` : ''}${canal ? `&canal=${q(canal)}` : ''}`, { method: 'GET' });
 export const listarMensagensEmVoltaChat = (idCanal, idMensagem) =>
   requisitar(`/chat/canais/${q(idCanal)}/mensagens?em_volta_de=${q(idMensagem)}`, { method: 'GET' });

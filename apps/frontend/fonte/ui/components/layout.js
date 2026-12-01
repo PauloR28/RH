@@ -6,12 +6,12 @@ import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js';
 import { resolverAvatarUrl } from '../../shared/avatares.js';
 import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261111-notif';
 import { IconeSvg } from '../icone.js';
-import { useModulos } from '../../modulos/estado.js?v=20261112-modulo-unico2';
+import { useModulos } from '../../modulos/estado.js?v=20261201-chat-r10';
 import { telaEmAreaInativa } from '../../shared/areas.js';
-import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261112-modulo-unico2';
-import { NavTecnologia, SeletorModulo, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261112-modulo-unico2';
+import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261201-chat-r10';
+import { NavTecnologia, SeletorModulo, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261201-chat-r10';
 import { MolduraConecta } from './moldura.js?v=20261116-hml-chat';
-import { BotaoChatTopo } from './chat-topo.js?v=20261114-chat10';
+import { BotaoChatTopo } from './chat-topo.js?v=20261201-chat-r10';
 
 const TEMA_ROTULO = { claro: 'Claro', escuro: 'Escuro' };
 const TEMA_ICONE = { claro: 'light_mode', escuro: 'dark_mode' };
