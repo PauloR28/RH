@@ -625,7 +625,7 @@ class WfmRelatoriosRepositoryMixin:
         conn = self._connect()
         try:
             cursor = conn.cursor()
-            operacao = self._wfm_exigir_operacao(cursor, user, operacao)  # escalas desativadas continuam consultáveis (histórico)
+            operacao = self._wfm_exigir_operacao(cursor, user, operacao, permitir_excluida=True)  # desativadas e excluídas (lógica) continuam consultáveis (histórico)
             conn.commit()
             # Escalados: o Supervisor vê a escala completa (todas as equipes), como na exportação da escala.
             dado = self._wfm_rel_coletar(cursor, user, operacao, ini, fim, id_operador, todos_da_escala=tipo == "escalados" and alcance(user.perfil).wfm == EQUIPE)

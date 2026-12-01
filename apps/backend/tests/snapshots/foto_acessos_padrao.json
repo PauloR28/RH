@@ -210,6 +210,7 @@
      "wfm.cadastros.editar",
      "wfm.cadastros.visualizar",
      "wfm.contratos.editar",
+     "wfm.escala.restaurar",
      "wfm.escala.visualizar",
      "wfm.presenca_status.editar",
      "wfm.relatorios",
@@ -288,7 +289,7 @@
     "vagas.visualizar"
    ],
    "perfil": "administrador",
-   "total_permissoes": 132
+   "total_permissoes": 133
   },
   "analista_ti": {
    "funcoes": {

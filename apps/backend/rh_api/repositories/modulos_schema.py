@@ -93,6 +93,7 @@ PERMISSOES_POSTERIORES_A_V056 = frozenset({
     "painel.configurar", "painel.visualizar", "sessao.painel.acessar",  # V072
     "relhub.diario.alteracoes", "relhub.diario.demandas", "relhub.diario.dias", "relhub.diario.intercorrencias",  # 16/nov
     "wfm.presenca_status.editar",  # V078
+    "wfm.escala.restaurar",  # V079
 })
 
 

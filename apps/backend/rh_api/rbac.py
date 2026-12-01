@@ -425,6 +425,7 @@ PERMISSION_DEFINITIONS: dict[str, PermissionDefinition] = {
         _permission("wfm.escala.visualizar", "WFM", "Consultar a escala dentro do escopo de operação/equipe do perfil."),
         _permission("wfm.escala.editar", "WFM", "Editar a escala mensal (Supervisor: própria equipe; Control Desk: operações vinculadas).", critical=True),
         _permission("wfm.escala.criar", "WFM", "Criar, configurar, ativar/desativar, duplicar e excluir escalas (nome, aprovadores, jornada).", critical=True),
+        _permission("wfm.escala.restaurar", "WFM", "Restaurar uma escala excluída em até 15 dias (somente perfis da Tecnologia).", critical=True),
         _permission("wfm.escala.publicar", "WFM", "Validar e publicar a escala (gera nova versão). Exige escala aprovada.", critical=True),
         _permission("wfm.escala.aprovar", "WFM", "Aprovar ou declinar (com justificativa) a escala enviada para aprovação antes da publicação.", critical=True),
         _permission("wfm.tipos_escala.editar", "WFM", "Cadastrar, editar e excluir tipos de escala do setor de TI (plantão de sábado, sobreaviso...).", critical=True),
@@ -827,6 +828,11 @@ for _chave, _desc, _critica, _perfis in PERMISSOES_WFM_V078:
     for _perfil in _perfis:
         if _perfil != ROLE_ADMIN:  # o Administrador já tem o catálogo inteiro
             _WFM_ROLE_PERMISSIONS[_perfil] |= {_chave}
+# V079 (01/dez/2026): restaurar escala excluída (janela de 15 dias). Valor inicial: só o Administrador (catálogo inteiro). Os perfis
+# de TI ligam em Perfis e Permissões; além da chave, o servidor exige perfil da Tecnologia (`wfm_scope.pode_restaurar_escala`).
+PERMISSOES_WFM_V079: tuple[tuple[str, str, bool, tuple[str, ...]], ...] = (
+    ("wfm.escala.restaurar", "Restaurar uma escala excluída em até 15 dias (somente perfis da Tecnologia).", True, (ROLE_ADMIN,)),
+)
 # Relatórios (somente leitura): quem gere as escalas.
 for _papel in (ROLE_SUPERVISOR, ROLE_CONTROL_DESK, ROLE_MANAGER, ROLE_ANALISTA_TI):
     _WFM_ROLE_PERMISSIONS[_papel] |= {"wfm.relatorios"}

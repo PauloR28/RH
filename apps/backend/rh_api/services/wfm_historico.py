@@ -77,6 +77,7 @@ ROTULO_ACAO = {
     'personalizar_turno': 'Personalizou o turno',
     'remover_turno_personalizado': 'Removeu turno personalizado',
     'excluir_escala': 'Excluiu a escala',
+    'restaurar_escala': 'Restaurou a escala',
     'exportar_relatorio': 'Exportou relatório',
 }
 

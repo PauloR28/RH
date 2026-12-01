@@ -9,7 +9,8 @@ os tipos de escala (`wfm_tipos_escala`, chave virtual `OPERACAO::SLUG`). Ativar/
 from __future__ import annotations
 
 import json
-from datetime import date
+import math
+from datetime import date, datetime, timedelta
 
 from fastapi import HTTPException, status
 
@@ -23,6 +24,7 @@ from .wfm_escala import _exigir_ano_mes
 from .wfm_pausas_repo import TIPOS_PAUSA_PROGRAMADA
 
 MESES_DESTINO_MAX = 12  # "Duplicar para outro mês": até 12 meses depois do mês de origem
+JANELA_RESTAURAR_DIAS = 15  # escala excluída (lógica) pode ser restaurada em até 15 dias
 
 
 def _somar_meses(ano_mes: str, meses: int) -> str:
@@ -136,6 +138,17 @@ def _data_de_origem(destino, origem_por_dia_semana: dict[int, list]):
 
 def _http(codigo: int, detalhe: str) -> HTTPException:
     return HTTPException(status_code=codigo, detail=detalhe)
+
+
+def _situacao_restauro(excluida_em: datetime | None, atualizado_em: datetime | None, agora: datetime) -> dict:
+    """Janela de 15 dias para restaurar. A data da exclusão é `excluida_em` (V079); escalas excluídas antes da V079 não a têm e
+    usam `atualizado_em` (a exclusão foi a última alteração da linha). Sem nenhuma das duas, não dá para provar a janela: bloqueia."""
+    base = excluida_em or atualizado_em
+    if base is None:
+        return {"excluida_em": None, "prazo_ate": None, "dias_restantes": 0, "restauravel": False}
+    limite = base + timedelta(days=JANELA_RESTAURAR_DIAS)
+    restantes = (limite - agora).total_seconds() / 86400
+    return {"excluida_em": base, "prazo_ate": limite, "dias_restantes": max(0, math.ceil(restantes)), "restauravel": agora <= limite}
 
 
 class WfmGestaoRepositoryMixin:
@@ -254,13 +267,128 @@ class WfmGestaoRepositoryMixin:
                 "INSERT INTO dbo.wfm_operacao_config (operacao, atualizado_por) VALUES (?, ?)",
                 (chave, chave, autor),
             )
-            cursor.execute("UPDATE dbo.wfm_operacao_config SET excluida = 1, ativa = 0, atualizado_por = ?, atualizado_em = GETDATE() WHERE operacao = ?", (autor, chave))
+            self._wfm_garantir_exclusao_em(cursor)
+            cursor.execute(
+                "UPDATE dbo.wfm_operacao_config SET excluida = 1, ativa = 0, excluida_em = GETDATE(), excluida_por = ?, atualizado_por = ?, atualizado_em = GETDATE() WHERE operacao = ?",
+                (autor, autor, chave),
+            )
             if wfm_scope.eh_tipo_escala(chave):
                 cursor.execute("UPDATE dbo.wfm_tipos_escala SET ativo = 0, atualizado_em = GETDATE() WHERE chave = ?", (chave,))
             self.wfm_audit(cursor, user, operacao=chave, acao="excluir_escala", entidade="tipo_escala", entidade_id=chave,
                            antes={"excluida": False}, depois={"excluida": True, "logica": True}, ip=ip)
             conn.commit()
             return {"success": True, "logica": True}
+        finally:
+            conn.close()
+
+    # ------------------------------------------------------------------
+    # Restaurar escala excluída (janela de 15 dias) — só Tecnologia + chave wfm.escala.restaurar
+    # ------------------------------------------------------------------
+    def _wfm_exigir_restaurar(self, user) -> None:
+        if not (wfm_scope.pode_restaurar_escala(user.perfil) and user.has_permission("wfm.escala.restaurar")):
+            raise _http(status.HTTP_403_FORBIDDEN, "Somente a Tecnologia, com a permissão específica, pode restaurar escalas excluídas.")
+
+    @staticmethod
+    def _wfm_agora_sql(cursor) -> datetime:
+        """Relógio do SQL Server (o mesmo que grava `excluida_em` com GETDATE()): a janela de 15 dias não depende do relógio do app."""
+        cursor.execute("SELECT GETDATE()")
+        return cursor.fetchone()[0]
+
+    def wfm_escalas_excluidas(self, user, *, agora: datetime | None = None) -> dict:
+        """Escalas excluídas (lógica) no escopo do usuário, com a data da exclusão e o prazo para restaurar. Só leitura."""
+        self._wfm_exigir_restaurar(user)
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            self._wfm_garantir_exclusao_em(cursor)
+            agora = agora or self._wfm_agora_sql(cursor)
+            cursor.execute(
+                "SELECT oc.operacao, oc.nome_escala, oc.excluida_em, oc.excluida_por, oc.atualizado_em, t.nome, t.operacao_base, o.nome "
+                "FROM dbo.wfm_operacao_config oc LEFT JOIN dbo.wfm_tipos_escala t ON t.chave = oc.operacao "
+                "LEFT JOIN dbo.operacoes o ON o.chave = ISNULL(t.operacao_base, oc.operacao) WHERE oc.excluida = 1 ORDER BY oc.operacao"
+            )
+            itens = []
+            for r in cursor.fetchall():
+                chave = normalize_text(r[0])
+                if not wfm_scope.pode_ver(user, chave):
+                    continue
+                sit = _situacao_restauro(r[2], r[4], agora)
+                nome_operacao = normalize_text(r[7]) or wfm_scope.operacao_base(chave)
+                nome = normalize_text(r[5]) or normalize_text(r[1]) or nome_operacao
+                itens.append({
+                    "chave": chave, "nome": f"{nome_operacao} · {nome}" if wfm_scope.eh_tipo_escala(chave) else nome_operacao,
+                    "operacao_base": wfm_scope.operacao_base(chave), "excluida_por": normalize_text(r[3]) or None,
+                    "excluida_em": sit["excluida_em"].isoformat() if sit["excluida_em"] else None,
+                    "prazo_ate": sit["prazo_ate"].isoformat() if sit["prazo_ate"] else None,
+                    "dias_restantes": sit["dias_restantes"], "restauravel": sit["restauravel"],
+                    "data_aproximada": r[2] is None,  # excluída antes da V079: data = última alteração da linha
+                })
+            return {"itens": itens, "janela_dias": JANELA_RESTAURAR_DIAS}
+        finally:
+            conn.close()
+
+    def wfm_restaurar_escala(self, user, chave: str, *, ip: str = "", agora: datetime | None = None) -> dict:
+        """Desfaz a exclusão lógica: excluida=0, ativa=1 e (escala criada) tipo ativo=1. Só dentro de 15 dias da exclusão; nenhum dado
+        histórico (itens, versões, presenças, trocas) é tocado. Auditado (`restaurar_escala`)."""
+        self._wfm_exigir_restaurar(user)
+        chave = normalize_text(chave)
+        if not chave:
+            raise _http(status.HTTP_400_BAD_REQUEST, "Informe a escala.")
+        if not wfm_scope.pode_ver(user, chave):
+            raise _http(status.HTTP_403_FORBIDDEN, "Esta operação está fora do seu escopo de acesso.")
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            self._wfm_garantir_exclusao_em(cursor)
+            agora = agora or self._wfm_agora_sql(cursor)
+            cursor.execute("SELECT excluida, excluida_em, atualizado_em FROM dbo.wfm_operacao_config WHERE operacao = ?", (chave,))
+            cfg = cursor.fetchone()
+            if not cfg:
+                raise _http(status.HTTP_404_NOT_FOUND, "Escala não encontrada.")
+            if not bool(cfg[0]):
+                raise _http(status.HTTP_409_CONFLICT, "Esta escala não está excluída.")
+            sit = _situacao_restauro(cfg[1], cfg[2], agora)
+            if not sit["restauravel"]:
+                prazo = sit["prazo_ate"].strftime("%d/%m/%Y") if sit["prazo_ate"] else None
+                raise _http(
+                    status.HTTP_409_CONFLICT,
+                    f"O prazo de {JANELA_RESTAURAR_DIAS} dias para restaurar esta escala terminou" + (f" em {prazo}." if prazo else ".")
+                    + " Ela segue disponível apenas para consulta de histórico.",
+                )
+            cursor.execute("SELECT ativo FROM dbo.operacoes WHERE chave = ?", (wfm_scope.operacao_base(chave),))
+            op = cursor.fetchone()
+            if not op or not bool(op[0]):
+                raise _http(status.HTTP_409_CONFLICT, "A operação desta escala está inativa ou não existe: reative-a antes de restaurar a escala.")
+            if wfm_scope.eh_tipo_escala(chave):
+                cursor.execute("SELECT nome, operacao_base FROM dbo.wfm_tipos_escala WHERE chave = ?", (chave,))
+                tipo = cursor.fetchone()
+                if not tipo:
+                    raise _http(status.HTTP_404_NOT_FOUND, "Tipo de escala não encontrado.")
+                cursor.execute(
+                    "SELECT TOP 1 1 FROM dbo.wfm_tipos_escala t WHERE t.nome = ? AND t.operacao_base = ? AND t.chave <> ? "
+                    "AND NOT EXISTS (SELECT 1 FROM dbo.wfm_operacao_config oc WHERE oc.operacao = t.chave AND oc.excluida = 1)",
+                    (normalize_text(tipo[0]), normalize_text(tipo[1]), chave),
+                )
+                if cursor.fetchone():
+                    raise _http(status.HTTP_409_CONFLICT, "Já existe uma escala ativa com este nome nesta operação: renomeie-a antes de restaurar esta.")
+            autor = normalize_text(user.nome) or user.username
+            cursor.execute(
+                "UPDATE dbo.wfm_operacao_config SET excluida = 0, ativa = 1, excluida_em = NULL, excluida_por = NULL, atualizado_por = ?, atualizado_em = GETDATE() "
+                "WHERE operacao = ? AND excluida = 1",
+                (autor, chave),
+            )
+            if cursor.rowcount == 0:  # outra pessoa restaurou entre a leitura e o UPDATE: nada gravado, sem auditoria
+                conn.rollback()
+                raise _http(status.HTTP_409_CONFLICT, "Esta escala já foi restaurada.")
+            if wfm_scope.eh_tipo_escala(chave):
+                cursor.execute("UPDATE dbo.wfm_tipos_escala SET ativo = 1, atualizado_em = GETDATE() WHERE chave = ?", (chave,))
+            self.wfm_audit(
+                cursor, user, operacao=chave, acao="restaurar_escala", entidade="tipo_escala", entidade_id=chave,
+                antes={"excluida": True, "excluida_em": sit["excluida_em"].isoformat() if sit["excluida_em"] else None},
+                depois={"excluida": False, "ativa": True}, ip=ip,
+            )
+            conn.commit()
+            return {"success": True, "chave": chave}
         finally:
             conn.close()
 

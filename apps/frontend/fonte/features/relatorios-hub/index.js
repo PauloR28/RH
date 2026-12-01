@@ -8,7 +8,7 @@ import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=202
 import { CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261126-senha';
 import { useModulos } from '../../modulos/estado.js?v=20261126-senha';
 import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261126-senha';
-import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261201-duplicar';
+import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261201-relexcl';
 
 // Relatórios e Históricos (23/out/2026): todos os relatórios e históricos do Conecta num ambiente só. Cada relatório só
 // aparece se o perfil tem a chave `relhub.*` (Perfis e Permissões); o servidor continua aplicando escopo e permissão de

@@ -550,6 +550,16 @@ def duplicar_escala_mes(payload: DuplicarEscalaMesRequest, request: Request, use
                                               manter_pausas=payload.manter_pausas, ip=client_ip(request))
 
 
+@router.get("/escalas/excluidas", dependencies=[Depends(require_permissions("wfm.escala.restaurar"))])
+def escalas_excluidas(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_escalas_excluidas(user)
+
+
+@router.post("/escalas/{chave}/restaurar", dependencies=[Depends(require_permissions("wfm.escala.restaurar"))])
+def restaurar_escala(chave: str, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_restaurar_escala(user, chave, ip=client_ip(request))
+
+
 @router.delete("/escalas", dependencies=[Depends(require_permissions("wfm.escala.criar"))])
 def excluir_escala(operacao: str, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
     return repository.wfm_excluir_escala(user, operacao, ip=client_ip(request))

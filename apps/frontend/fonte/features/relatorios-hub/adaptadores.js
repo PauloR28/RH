@@ -64,11 +64,17 @@ async function lerTudo(proxima) {
 }
 
 // ------------------------------------------------------------------ contextos (opções do filtro de operação)
+// Escalas consultáveis nos relatórios (histórico): as ativas e as EXCLUÍDAS (exclusão lógica), estas marcadas "(excluída)".
+// Escala desativada (não excluída) segue fora, como antes. O servidor só libera a leitura: escrita em escala excluída continua bloqueada.
+export function escalasDosRelatorios(ctx) {
+  const ativas = (ctx?.operacoes || []).filter((o) => o.escala_ativa !== false).map((o) => [o.chave, o.nome]);
+  const excluidas = (ctx?.escalas_excluidas || []).map((o) => [o.chave, `${o.nome} (excluída)`]);
+  return [...ativas, ...excluidas];
+}
+
 export async function carregarOperacoes(area) {
   if (area === 'wfm') {
-    const ctx = await lerContextoWfm();
-    // Escala desativada ou excluída não entra nos relatórios (não existe mais para a operação).
-    return (ctx?.operacoes || []).filter((o) => o.escala_ativa !== false).map((o) => [o.chave, o.nome]);
+    return escalasDosRelatorios(await lerContextoWfm());
   }
   if (area === 'monitoria') {
     const ctx = await lerContextoMonitoria();
@@ -91,9 +97,9 @@ const SO_WFM_RELATORIO = (tipo, rotulo, descricao, totais = false, filtrosExtras
       const r = await consulta(f.operacao);
       return { colunas: r.colunas || [], linhas: r.linhas || [], resumo: r.resumo || [], operadores: (r.operadores || []).map((o) => [String(o.id_usuario), o.nome]) };
     }
-    // Só as escalas que existem (ativas): a principal desativada/excluída não aparece nem soma linhas zeradas.
-    const escalas = ((await lerContextoWfm())?.operacoes || []).filter((o) => o.escala_ativa !== false);
-    const respostas = (await Promise.all(escalas.map((o) => consulta(o.chave).then((r) => ({ ...r, escala: o.nome }), () => null)))).filter(Boolean);
+    // Ativas + excluídas (histórico preservado). A principal apenas desativada não aparece nem soma linhas zeradas.
+    const escalas = escalasDosRelatorios(await lerContextoWfm());
+    const respostas = (await Promise.all(escalas.map(([chave, nome]) => consulta(chave).then((r) => ({ ...r, escala: nome }), () => null)))).filter(Boolean);
     if (!respostas.length) throw new Error('Não foi possível carregar os relatórios das escalas.');
     const colunas = [col('_escala', 'Escala'), ...(respostas[0].colunas || [])];
     const linhas = respostas.flatMap((r) => (r.linhas || []).map((l) => ({ _escala: r.escala, ...l })));
