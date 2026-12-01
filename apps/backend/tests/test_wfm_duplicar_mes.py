@@ -6,6 +6,7 @@ banco de DESENVOLVIMENTO e é pulado sem ele (mesma regra dos demais testes WFM)
 
 from __future__ import annotations
 
+import json
 from datetime import date
 
 import pytest
@@ -17,6 +18,7 @@ from rh_api.auth import AuthenticatedUser
 from rh_api.rbac import ROLE_CONTROL_DESK, ROLE_SUPERVISOR, get_role_permissions
 from rh_api.repositories.wfm_gestao import (
     WfmGestaoRepositoryMixin,
+    _desfazer_trocas,
     _meses_destino,
     _planejar_copia,
     _planejar_pausas,
@@ -106,7 +108,11 @@ class _Cursor:
         elif sql.startswith("SELECT id_operador, data FROM dbo.wfm_escala_itens"):
             self.rows = [(i, d) for (i, d) in r.itens if _mes(d) == params[1]]
         elif sql.startswith("SELECT id_turno FROM dbo.wfm_turnos"):
-            self.rows = [(TURNO,)]
+            self.rows = [(t,) for t in sorted(r.turnos_ativos)]
+        elif "FROM dbo.wfm_trocas" in sql:
+            op, estado, ini, fim = params[0], params[1], params[2], params[3]
+            self.rows = [(t["id_a"], t["id_b"], json.dumps(t["base"])) for t in sorted(r.trocas, key=lambda t: t["ordem"])
+                         if t["operacao"] == op and t["estado"] == estado and (ini <= t["data_a"] <= fim or ini <= t["data_b"] <= fim)]
         elif "FROM dbo.wfm_pausas" in sql and sql.startswith("SELECT"):
             _, ini, fim = params
             self.rows = sorted((i, d, o, *v) for (i, d, o), v in r.pausas.items() if ini <= d <= fim)
@@ -137,12 +143,14 @@ class _Conn:
 
 
 class RepoFalso(WfmGestaoRepositoryMixin):
-    def __init__(self, itens, pausas=None, fechados=(), operadores=(1, 2), equipe=()):
+    def __init__(self, itens, pausas=None, fechados=(), operadores=(1, 2), equipe=(), trocas=(), turnos_ativos=(TURNO,)):
         self.itens = dict(itens)          # (id_operador, data) -> id_turno
         self.pausas = dict(pausas or {})  # (id_operador, data, ordem) -> (tipo, inicio, duracao, origem)
         self.fechados = set(fechados)
         self.operadores = operadores
         self.equipe = set(equipe)
+        self.trocas = list(trocas)                # dicts: operacao, estado, id_a, id_b, data_a, data_b, base, ordem
+        self.turnos_ativos = set(turnos_ativos)
         self.salvos: list[tuple[str, list]] = []
         self.auditoria: list[dict] = []
 
@@ -277,3 +285,88 @@ def test_integracao_dev_duplicar_maio_com_pausas(ctx):  # noqa: F811 (ctx = fixt
     item = next(i for i in dia["operadores"] if i["id_operador"] == c.id_a)
     assert [p["inicio"] for p in item["pausas"]] == ["09:00", "11:00", "13:00"]
     assert _erro(c.repo.wfm_duplicar_escala_mes, c.cd, c.op, MES_TROCA, ano_mes_destino="2027-05").status_code == 409
+
+
+# ---------------------------------------------------------------- duplicação parte da escala ORIGINAL, sem as trocas (01/12/2026)
+# Bug em produção: trocas aprovadas deixavam o colaborador com MAN e INT no mesmo mês e a cópia reproduzia isso (422 de
+# turnos repetidos). Regra do Paulo: a duplicada é aplicada sobre a escala original, sem assumir as trocas.
+MAN, INT = 21, 22
+PAUSAS_B = (("DESCANSO", "11:00", 10, "MANUAL"), ("REFEICAO", "13:00", 20, "MANUAL"), ("DESCANSO", "15:00", 10, "MANUAL"))
+
+
+def _troca(dia, estado="APROVADA", operacao=OP, ordem=1, base_a=MAN, base_b=INT):
+    d = date(2027, 3, dia) if isinstance(dia, int) else dia
+    return {"operacao": operacao, "estado": estado, "id_a": 1, "id_b": 2, "data_a": d, "data_b": d, "ordem": ordem,
+            "base": [{"id_operador": 1, "data": d.isoformat(), "id_turno": base_a, "versao_linha": 1},
+                     {"id_operador": 2, "data": d.isoformat(), "id_turno": base_b, "versao_linha": 1}]}
+
+
+def _cenario_trocas(trocas):
+    # Original: operador 1 = MAN e operador 2 = INT, de segunda a sexta de março. A troca aprovada de 10/03 (quarta) já foi
+    # aplicada: hoje 1 tem INT e 2 tem MAN nesse dia, e as pausas foram trocadas junto.
+    itens = {}
+    for d in range(1, 32):
+        dia = date(2027, 3, d)
+        if dia.weekday() < 5:
+            itens[(1, dia)], itens[(2, dia)] = MAN, INT
+    itens[(1, date(2027, 3, 10))], itens[(2, date(2027, 3, 10))] = INT, MAN
+    pausas = {}
+    for ordem, v in enumerate(PAUSAS_B, start=1):
+        pausas[(1, date(2027, 3, 10), ordem)] = v           # eram do operador 2
+    for ordem, v in enumerate(PAUSAS_OK, start=1):
+        pausas[(2, date(2027, 3, 10), ordem)] = v           # eram do operador 1
+    return RepoFalso(itens, pausas, trocas=trocas, turnos_ativos=(MAN, INT))
+
+
+def _turnos_no_destino(repo, id_op):
+    return {t for (i, d), t in repo.itens.items() if i == id_op and d.month == 4}
+
+
+def test_troca_aprovada_e_desconsiderada_turnos_e_pausas_originais():
+    repo = _cenario_trocas([_troca(10)])
+    antes_origem = {k: v for k, v in repo.itens.items() if k[1].month == 3}
+    r = repo.wfm_duplicar_escala_mes(_user(ROLE_CONTROL_DESK), OP, ORIGEM, ano_mes_destino="2027-04", manter_pausas=True)
+    assert _turnos_no_destino(repo, 1) == {MAN} and _turnos_no_destino(repo, 2) == {INT}
+    assert repo.itens[(1, date(2027, 4, 14))] == MAN and repo.itens[(2, date(2027, 4, 14))] == INT  # 14/04 copia 10/03
+    assert r["pausas_copiadas"] == 6
+    assert [repo.pausas[(1, date(2027, 4, 14), o)][1] for o in (1, 2, 3)] == ["10:00", "12:00", "14:00"]  # pausas originais do 1
+    assert [repo.pausas[(2, date(2027, 4, 14), o)][1] for o in (1, 2, 3)] == ["11:00", "13:00", "15:00"]
+    assert {k: v for k, v in repo.itens.items() if k[1].month == 3} == antes_origem   # a origem não é alterada
+
+
+def test_previa_usa_a_escala_original():
+    p = _cenario_trocas([_troca(10)]).wfm_previa_duplicar_escala_mes(_user(ROLE_CONTROL_DESK), OP, ORIGEM, "2027-04")
+    assert p["colaboradores"] == 2 and p["tem_pausas_origem"] is True
+
+
+def test_troca_desfeita_de_outra_operacao_ou_de_outro_mes_e_ignorada():
+    # Sem a troca aprovada de 10/03 entre elas, a cópia assume o estado atual (1 com INT em 10/03 -> 14/04).
+    outras = [_troca(10, estado="DESFEITA"), _troca(10, operacao="OUTRA"), _troca(date(2027, 2, 24), ordem=2)]
+    repo = _cenario_trocas(outras)
+    repo.wfm_duplicar_escala_mes(_user(ROLE_CONTROL_DESK), OP, ORIGEM, ano_mes_destino="2027-04")
+    assert repo.itens[(1, date(2027, 4, 14))] == INT and repo.itens[(2, date(2027, 4, 14))] == MAN
+
+
+def test_desfazer_trocas_vale_a_mais_antiga_e_ignora_dias_fora_do_mes():
+    dias = [date(2027, 3, d) for d in range(1, 32)]
+    d = date(2027, 3, 10)
+    origem = {(1, d): (1, d, INT, "09:00", "17:00", False), (2, d): (2, d, MAN, "07:00", "15:00", False)}
+    pausas = {(1, d): ["p_de_2"], (2, d): ["p_de_1"]}
+    primeira = _troca(10, ordem=1)
+    segunda = _troca(10, ordem=2, base_a=INT, base_b=MAN)                      # base de uma troca posterior: não vale
+    fora = {**_troca(10), "base": [{"id_operador": 1, "data": "2027-04-01", "id_turno": None}]}
+    nova, novas_p = _desfazer_trocas(origem, pausas, [(t["id_a"], t["id_b"], t["base"]) for t in (primeira, segunda, fora)], dias)
+    assert nova[(1, d)] == (1, d, MAN, "07:00", "15:00", False) and nova[(2, d)] == (2, d, INT, "09:00", "17:00", False)
+    assert novas_p == {(1, d): ["p_de_1"], (2, d): ["p_de_2"]}
+    assert origem[(1, d)][2] == INT                                               # entrada não é alterada
+
+
+def test_desfazer_trocas_sem_escala_no_original_e_parceiro_divergente():
+    dias = [date(2027, 3, d) for d in range(1, 32)]
+    d = date(2027, 3, 10)
+    # 1 estava de folga (None) e recebeu MAN de 2, mas depois foi editado para o turno 99; 2 tinha MAN. O parceiro (1) não
+    # está mais com MAN: o 2 volta só com o turno, sem horário ajustado e sem pausas.
+    origem = {(1, d): (1, d, 99, None, None, False), (2, d): (2, d, INT, "09:00", "17:00", False)}
+    base = [{"id_operador": 1, "data": d.isoformat(), "id_turno": None}, {"id_operador": 2, "data": d.isoformat(), "id_turno": MAN}]
+    nova, novas_p = _desfazer_trocas(origem, {(1, d): ["x"]}, [(1, 2, base)], dias)
+    assert (1, d) not in nova and nova[(2, d)] == (2, d, MAN, None, None, False) and novas_p == {}

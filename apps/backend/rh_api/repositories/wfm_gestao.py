@@ -8,6 +8,7 @@ os tipos de escala (`wfm_tipos_escala`, chave virtual `OPERACAO::SLUG`). Ativar/
 
 from __future__ import annotations
 
+import json
 from datetime import date
 
 from fastapi import HTTPException, status
@@ -15,6 +16,7 @@ from fastapi import HTTPException, status
 from ..alcance import EQUIPE, alcance
 from ..services import wfm_pausas as regras_pausas
 from ..services import wfm_scope
+from ..services import wfm_trocas as regras_trocas
 from ..services.helpers import normalize_text
 from ..services.wfm_montagem import dias_do_mes
 from .wfm_escala import _exigir_ano_mes
@@ -69,6 +71,46 @@ def _planejar_copia(origem: dict, ocupados: set, turnos_ativos: set[int], valido
                 item.update({"ajustar_horario": True, "entrada": normalize_text(linha[3]), "saida": normalize_text(linha[4])})
             copias.append((item, fonte))
     return copias
+
+
+def _desfazer_trocas(origem: dict, pausas: dict, trocas: list[tuple[int, int, list[dict]]], dias: list[date]) -> tuple[dict, dict]:
+    """Escala ORIGINAL do mês, sem as trocas aprovadas (a duplicação não assume trocas). Só leitura: devolve cópias.
+    `origem`: (id_operador, data) -> linha (id_operador, data, id_turno, entrada_ajuste, saida_ajuste, manual);
+    `pausas`: (id_operador, data) -> pausas; `trocas`: (id_solicitante, id_alvo, base) em ordem de aplicação, onde `base` é o
+    base_json da troca (células ANTES dela). Vale o base da troca MAIS ANTIGA que tocou a célula; id_turno None = sem escala.
+    A troca é 100% (turno + horário + pausas): o horário e as pausas originais de (A, d) estão hoje com o parceiro em d, e só
+    são reaproveitados quando o turno atual do parceiro é o turno original esperado; senão fica só o turno, sem ajuste/pausas."""
+    no_mes = set(dias)
+    originais: dict[tuple[int, date], tuple[int | None, int]] = {}
+    for id_a, id_b, base in trocas:
+        try:  # base_json corrompido: ignora só essa troca (a célula fica como está hoje), sem derrubar a duplicação
+            celulas = [((int(b["id_operador"]), date.fromisoformat(str(b["data"])[:10])), None if b.get("id_turno") is None else int(b["id_turno"]))
+                       for b in base]
+        except (TypeError, ValueError, KeyError, AttributeError):
+            continue
+        for celula, id_turno_base in celulas:
+            if celula[1] not in no_mes or celula in originais:
+                continue
+            parceiro = int(id_b) if celula[0] == int(id_a) else int(id_a)
+            originais[celula] = (id_turno_base, parceiro)
+    if not originais:
+        return origem, pausas
+    nova_origem, novas_pausas = dict(origem), dict(pausas)
+    for (id_op, dia), (id_turno, parceiro) in originais.items():
+        nova_origem.pop((id_op, dia), None)
+        novas_pausas.pop((id_op, dia), None)
+        if id_turno is None:
+            continue
+        atual = origem.get((id_op, dia))
+        manual = bool(atual[5]) if atual else False
+        do_parceiro = origem.get((parceiro, dia))
+        if do_parceiro and int(do_parceiro[2]) == id_turno:
+            nova_origem[(id_op, dia)] = (id_op, dia, id_turno, do_parceiro[3], do_parceiro[4], manual)
+            if (parceiro, dia) in pausas:
+                novas_pausas[(id_op, dia)] = pausas[(parceiro, dia)]
+        else:
+            nova_origem[(id_op, dia)] = (id_op, dia, id_turno, None, None, manual)
+    return nova_origem, novas_pausas
 
 
 def _planejar_pausas(copiados: list[tuple[int, date, date]], pausas_origem: dict, ja_com_pausa: set) -> dict[date, dict[int, list[dict]]]:
@@ -237,6 +279,21 @@ class WfmGestaoRepositoryMixin:
             (operacao, ano_mes),
         )
         origem = {(int(r[0]), r[1]): r for r in cursor.fetchall()}
+        # A duplicação parte da escala ORIGINAL: desconsidera as trocas aprovadas (as desfeitas já voltaram na própria escala).
+        dias = dias_do_mes(ano_mes)
+        cursor.execute(
+            "SELECT id_solicitante, id_alvo, base_json FROM dbo.wfm_trocas WHERE operacao = ? AND estado = ? "
+            "AND ((data_a BETWEEN ? AND ?) OR (data_b BETWEEN ? AND ?)) ORDER BY decidido_em, criado_em, id_troca",
+            (operacao, regras_trocas.APROVADA, dias[0], dias[-1], dias[0], dias[-1]),
+        )
+        trocas = []
+        for r in cursor.fetchall():
+            try:
+                base = json.loads(r[2] or "[]")
+            except ValueError:
+                base = []
+            trocas.append((int(r[0]), int(r[1]), base if isinstance(base, list) else []))
+        origem, pausas_origem = _desfazer_trocas(origem, self._wfm_pausas_do_mes(cursor, operacao, ano_mes), trocas, dias)
         cursor.execute("SELECT id_operador, data FROM dbo.wfm_escala_itens WHERE operacao = ? AND ano_mes = ?", (operacao, destino_mes))
         ocupados = {(int(r[0]), r[1]) for r in cursor.fetchall()}
         cursor.execute("SELECT id_turno FROM dbo.wfm_turnos WHERE operacao = ? AND ativo = 1", (operacao,))
@@ -249,6 +306,7 @@ class WfmGestaoRepositoryMixin:
             "copias": _planejar_copia(origem, ocupados, turnos_ativos, validos, ano_mes, destino_mes),
             # Dias do destino que já têm lançamento (no escopo do usuário): ficam como estão.
             "dias_lancados": len({d for (i, d) in ocupados if i in validos}),
+            "pausas_origem": pausas_origem,  # pausas da escala original (sem as trocas)
         }
 
     def _wfm_pausas_do_mes(self, cursor, operacao: str, ano_mes: str) -> dict[tuple[int, date], list[dict]]:
@@ -287,7 +345,7 @@ class WfmGestaoRepositoryMixin:
             else:
                 destino = permitidos[0] if permitidos else None
             plano = self._wfm_plano_duplicar_mes(cursor, user, operacao, ano_mes, destino) if destino else None
-            pausas = self._wfm_pausas_do_mes(cursor, operacao, ano_mes) if plano and plano["copias"] else {}
+            pausas = plano["pausas_origem"] if plano and plano["copias"] else {}
         finally:
             conn.close()
         copias = plano["copias"] if plano else []
@@ -358,7 +416,9 @@ class WfmGestaoRepositoryMixin:
         try:
             cursor = conn.cursor()
             if manter_pausas and gravados:
-                pausas_copiadas, pausas_ignoradas = self._wfm_copiar_pausas_duplicadas(cursor, user, operacao, ano_mes, destino_mes, gravados)
+                pausas_copiadas, pausas_ignoradas = self._wfm_copiar_pausas_duplicadas(
+                    cursor, user, operacao, ano_mes, destino_mes, gravados, pausas_origem=plano["pausas_origem"]
+                )
             self.wfm_audit(
                 cursor, user, operacao=operacao, acao="duplicar_escala_mes", entidade="escala", entidade_id=f"{ano_mes}>{destino_mes}",
                 antes={"origem": ano_mes},
@@ -379,10 +439,14 @@ class WfmGestaoRepositoryMixin:
             "manter_pausas": bool(manter_pausas), "pausas_copiadas": pausas_copiadas, "pausas_ignoradas": pausas_ignoradas,
         }
 
-    def _wfm_copiar_pausas_duplicadas(self, cursor, user, operacao: str, ano_mes: str, destino_mes: str, gravados) -> tuple[int, int]:
+    def _wfm_copiar_pausas_duplicadas(
+        self, cursor, user, operacao: str, ano_mes: str, destino_mes: str, gravados, *, pausas_origem: dict | None = None
+    ) -> tuple[int, int]:
         """Grava no destino as pausas do dia de origem correspondente (mesmo horário). Nunca apaga nem substitui pausa existente;
-        a pausa que não cabe no turno do dia de destino é ignorada (mesma validação de wfm_aplicar_pausas)."""
-        pausas_origem = self._wfm_pausas_do_mes(cursor, operacao, ano_mes)
+        a pausa que não cabe no turno do dia de destino é ignorada (mesma validação de wfm_aplicar_pausas).
+        `pausas_origem`: pausas da escala original (sem as trocas), vindas do plano da duplicação."""
+        if pausas_origem is None:
+            pausas_origem = self._wfm_pausas_do_mes(cursor, operacao, ano_mes)
         ja_com_pausa = set(self._wfm_pausas_do_mes(cursor, operacao, destino_mes))
         plano = _planejar_pausas(gravados, pausas_origem, ja_com_pausa)
         autor = normalize_text(user.nome) or user.username
