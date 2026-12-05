@@ -787,7 +787,10 @@ class WfmEscalaRepositoryMixin:
             "WHERE i.id_operador = ? AND i.operacao <> ? AND i.data BETWEEN ? AND ? "
             # escalas excluídas ou desativadas não participam do conflito (o histórico delas não bloqueia a agenda)
             "AND NOT EXISTS (SELECT 1 FROM dbo.wfm_operacao_config oc WHERE oc.operacao = i.operacao AND (oc.excluida = 1 OR oc.ativa = 0)) "
-            "AND NOT EXISTS (SELECT 1 FROM dbo.wfm_tipos_escala t WHERE t.chave = i.operacao AND t.ativo = 0)",
+            "AND NOT EXISTS (SELECT 1 FROM dbo.wfm_tipos_escala t WHERE t.chave = i.operacao AND t.ativo = 0) "
+            # só escalas da operação a que a pessoa pertence HOJE: quem mudou de operação deixa os dias da antiga como histórico
+            "AND EXISTS (SELECT 1 FROM dbo.usuarios_operacoes uo WHERE uo.id_usuario = i.id_operador "
+            "AND (uo.operacao = i.operacao OR LEFT(i.operacao, LEN(uo.operacao) + 2) = uo.operacao + '::'))",
             (id_operador, operacao, data - timedelta(days=1), data + timedelta(days=1)),
         )
         for op_outra, dia_outro, id_turno_outro, aj_ent, aj_sai in cursor.fetchall():
@@ -800,7 +803,7 @@ class WfmEscalaRepositoryMixin:
             o_ini, o_fim = intervalo(dia_outro, ent, sai)
             if ini < o_fim and o_ini < fim:
                 return (
-                    f"{nome} já está escalado em {self._wfm_nome_escala(cursor, op_outra)} em {dia_outro.strftime('%d/%m/%Y')}, "
+                    f"{nome} já está escalado em {self._wfm_nome_escala(cursor, op_outra) or op_outra} em {dia_outro.strftime('%d/%m/%Y')}, "
                     f"das {ent} às {sai}. Ajuste o horário para não coincidir."
                 )
         return None
