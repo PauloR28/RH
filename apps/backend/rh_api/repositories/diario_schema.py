@@ -229,7 +229,7 @@ def _create_table_sql(nome: str, corpo: str) -> str:
 
 def _index_sql(nome: str, tabela: str, colunas: str) -> str:
     return (
-        f"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '{nome}' AND object_id = OBJECT_ID('dbo.{tabela}'))\n"
+        f"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '{nome}' AND object_id = OBJECT_ID('dbo.{tabela}'))\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
         f"BEGIN\n    CREATE INDEX {nome} ON dbo.{tabela}({colunas});\nEND;"
     )
 
@@ -283,7 +283,7 @@ def _permissoes_sql(chaves: frozenset[str] | None = None) -> list[str]:
         dono = modulo_dono_padrao(d.key, d.module)
         abre = 1 if abre_modulo_padrao(d.key) else 0
         instrucoes.append(
-            "IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"
+            "IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             "BEGIN\n"
             f"    IF NOT EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = '{d.key}')\n"
             "        INSERT INTO dbo.permissoes (chave, modulo, descricao, critica, criado_em)\n"
@@ -291,13 +291,13 @@ def _permissoes_sql(chaves: frozenset[str] | None = None) -> list[str]:
             "END;"
         )
         instrucoes.append(
-            "IF COL_LENGTH('dbo.permissoes', 'modulo_dono') IS NOT NULL\n"
+            "IF COL_LENGTH('dbo.permissoes', 'modulo_dono') IS NOT NULL\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             f"    EXEC(N'UPDATE dbo.permissoes SET modulo_dono = ''{dono}'', abre_modulo = {abre} "
             f"WHERE chave = ''{d.key}'' AND modulo_dono IS NULL;');"
         )
     for perfil, chave in _perfis_iniciais(chaves):
         instrucoes.append(
-            "IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"
+            "IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             "BEGIN\n"
             f"    IF EXISTS (SELECT 1 FROM dbo.perfis WHERE id_perfil = '{perfil}')\n"
             f"       AND EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = '{chave}')\n"
@@ -315,7 +315,7 @@ def schema_statements() -> list[str]:
     for tipo, nome, chave, ordem in CADASTROS_PADRAO:
         chave_sql = f"'{chave}'" if chave else "NULL"
         instrucoes.append(
-            f"IF NOT EXISTS (SELECT 1 FROM dbo.diario_cadastro WHERE operacao = '{OPERACAO_INICIAL}' AND tipo = '{tipo}' AND nome = {_nstr(nome)})\n"
+            f"IF NOT EXISTS (SELECT 1 FROM dbo.diario_cadastro WHERE operacao = '{OPERACAO_INICIAL}' AND tipo = '{tipo}' AND nome = {_nstr(nome)})\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             f"    INSERT INTO dbo.diario_cadastro (operacao, tipo, nome, chave_prototipo, ordem, ativo, criado_por)\n"
             f"    VALUES ('{OPERACAO_INICIAL}', '{tipo}', {_nstr(nome)}, {chave_sql}, {ordem}, 1, N'V068');"
         )
@@ -334,7 +334,7 @@ def schema_statements_v073() -> list[str]:
     instrucoes = []
     for nome, chave in TIPOS_DEMANDA_V073:
         instrucoes.append(
-            "IF OBJECT_ID('dbo.diario_cadastro', 'U') IS NOT NULL\n"
+            "IF OBJECT_ID('dbo.diario_cadastro', 'U') IS NOT NULL\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             "    INSERT INTO dbo.diario_cadastro (operacao, tipo, nome, chave_prototipo, ordem, ativo, criado_por)\n"
             f"    SELECT o.operacao, 'demanda', {_nstr(nome)}, '{chave}',\n"
             "           (SELECT ISNULL(MAX(x.ordem), 0) + 10 FROM dbo.diario_cadastro x WHERE x.operacao = o.operacao AND x.tipo = 'demanda'), 1, N'V073'\n"

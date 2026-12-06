@@ -37,12 +37,12 @@ def schema_statements() -> list[str]:
         f"IF {_T} AND OBJECT_ID('dbo.CK_operacoes_modulo', 'C') IS NULL\n"
         "    EXEC sp_executesql N'ALTER TABLE dbo.operacoes ADD CONSTRAINT CK_operacoes_modulo CHECK (modulo <> ''core'');';",
         # Semente: a operação técnica TI é setor da Tecnologia. Só mexe enquanto ainda está no padrão (não desfaz escolha manual).
-        f"IF {_T}\n"
+        f"IF {_T}\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
         f"    EXEC sp_executesql N'UPDATE dbo.operacoes SET tipo = ''setor'', modulo = ''{MODULO_TECNOLOGIA}'' "
         f"WHERE chave = ''{OPERACAO_TI}'' AND tipo = ''operacao'' AND modulo = ''{MODULO_OPERACAO}'';';",
         f"IF {_T} AND OBJECT_ID('dbo.modulos_sistema', 'U') IS NOT NULL AND OBJECT_ID('dbo.FK_operacoes_modulo', 'F') IS NULL\n"
         "    EXEC sp_executesql N'ALTER TABLE dbo.operacoes ADD CONSTRAINT FK_operacoes_modulo FOREIGN KEY (modulo) REFERENCES dbo.modulos_sistema (chave);';",
-        f"IF {_T} AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_operacoes_modulo' AND object_id = OBJECT_ID('dbo.operacoes'))\n"
+        f"IF {_T} AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_operacoes_modulo' AND object_id = OBJECT_ID('dbo.operacoes'))\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
         "    EXEC sp_executesql N'CREATE INDEX IX_operacoes_modulo ON dbo.operacoes (modulo, ativo) INCLUDE (chave, nome, tipo);';",
     ]
 

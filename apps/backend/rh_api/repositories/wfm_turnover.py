@@ -81,7 +81,7 @@ class WfmTurnoverRepositoryMixin:
                 if "Integrity" in type(exc).__name__ or "UNIQUE" in str(exc).upper() or "2627" in str(exc) or "2601" in str(exc):
                     try:
                         conn.rollback()
-                    except Exception:  # noqa: BLE001
+                    except Exception:  # noqa: BLE001  # nosec B110 - rollback best-effort
                         pass
                     raise _http(status.HTTP_409_CONFLICT, "Turnover já registrado para este colaborador.")
                 raise

@@ -205,7 +205,7 @@ class WfmEscalaRepositoryMixin:
             base = wfm_scope.operacao_base(operacao)
             extras = self._wfm_ids_com_registro_no_periodo(cursor, operacao, ini, fim)
             cond_vinculo = (
-                "(uo.id_usuario IS NOT NULL"
+                "(uo.id_usuario IS NOT NULL"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 " OR EXISTS (SELECT 1 FROM dbo.wfm_escala_itens hv WHERE hv.operacao = ? AND hv.id_operador = u.id_usuario AND hv.data BETWEEN ? AND ?)"
                 " OR EXISTS (SELECT 1 FROM dbo.wfm_presencas hw WHERE hw.operacao = ? AND hw.id_operador = u.id_usuario AND hw.data BETWEEN ? AND ?)"
                 " OR EXISTS (SELECT 1 FROM dbo.monitorias hm WHERE hm.operacao = ? AND hm.id_operador = u.id_usuario"

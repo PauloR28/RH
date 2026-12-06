@@ -45,16 +45,16 @@ _CREATE = (
 def schema_statements() -> list[str]:
     return [
         _CREATE,
-        f"IF {_T} AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_acesso_excecoes' AND object_id = OBJECT_ID('dbo.acesso_excecoes'))\n"
+        f"IF {_T} AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_acesso_excecoes' AND object_id = OBJECT_ID('dbo.acesso_excecoes'))\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
         "    EXEC sp_executesql N'CREATE UNIQUE INDEX UX_acesso_excecoes ON dbo.acesso_excecoes "
         "(alvo_tipo, id_perfil, id_usuario, unidade_chave, chave_permissao);';",
         # Cópia dos acessos extras a módulo de hoje (V060). Só insere o que falta; nunca apaga as tabelas antigas.
-        f"IF {_T} AND OBJECT_ID('dbo.modulos_acesso_perfil', 'U') IS NOT NULL\n"
+        f"IF {_T} AND OBJECT_ID('dbo.modulos_acesso_perfil', 'U') IS NOT NULL\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
         "    EXEC sp_executesql N'INSERT INTO dbo.acesso_excecoes (alvo_tipo, id_perfil, chave_permissao, efeito, motivo, criado_por) "
         "SELECT N''perfil'', a.id_perfil, N''modulo.'' + a.modulo + N''.abrir'', N''conceder'', N''Copiado de modulos_acesso_perfil (V060)'', N''V071'' "
         "FROM dbo.modulos_acesso_perfil a WHERE NOT EXISTS (SELECT 1 FROM dbo.acesso_excecoes e WHERE e.alvo_tipo = N''perfil'' "
         "AND e.id_perfil = a.id_perfil AND e.unidade IS NULL AND e.chave_permissao = N''modulo.'' + a.modulo + N''.abrir'');';",
-        f"IF {_T} AND OBJECT_ID('dbo.modulos_acesso_usuario', 'U') IS NOT NULL\n"
+        f"IF {_T} AND OBJECT_ID('dbo.modulos_acesso_usuario', 'U') IS NOT NULL\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
         "    EXEC sp_executesql N'INSERT INTO dbo.acesso_excecoes (alvo_tipo, id_usuario, chave_permissao, efeito, motivo, criado_por) "
         "SELECT N''usuario'', a.id_usuario, N''modulo.'' + a.modulo + N''.abrir'', N''conceder'', N''Copiado de modulos_acesso_usuario (V060)'', N''V071'' "
         "FROM dbo.modulos_acesso_usuario a WHERE NOT EXISTS (SELECT 1 FROM dbo.acesso_excecoes e WHERE e.alvo_tipo = N''usuario'' "
