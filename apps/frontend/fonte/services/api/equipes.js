@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261126-senha';
+import { requisitar, requisitarArquivo } from './core.js?v=20261126-senha';
 
 // Controle de Equipes e Turnos. Presença, escala e horários usam as rotas do WFM; aqui só a equipe, as monitorias e o Mural da operação.
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -9,9 +9,19 @@ export const lerContextoEquipes = (idSupervisor = '') =>
   requisitar(`/equipes/contexto${idSupervisor ? `?id_supervisor=${encodeURIComponent(idSupervisor)}` : ''}`, { method: 'GET' });
 export const listarCandidatosEquipe = () => requisitar('/equipes/candidatos', { method: 'GET' });
 export const listarSupervisoresDestinoEquipe = () => requisitar('/equipes/supervisores-destino', { method: 'GET' });
+export const listarSupervisoresOperacaoEquipe = (operacao) => requisitar(`/equipes/operacoes/${encodeURIComponent(operacao)}/supervisores`, { method: 'GET' });
 export const adicionarOperadorEquipe = (idOperador) => enviar('/equipes/operadores', 'POST', { id_operador: idOperador });
 export const removerOperadorEquipe = (idOperador, idNovoSupervisor = null) =>
   enviar(`/equipes/operadores/${encodeURIComponent(idOperador)}/remover`, 'POST', { id_novo_supervisor: idNovoSupervisor });
+// Janela de resumo do operador (etapa 7): leitura, histórico paginado, exportação e férias. Escopo e permissões no servidor.
+const idOp = (id) => encodeURIComponent(id);
+export const lerResumoOperadorEquipe = (idOperador, pagina = 1, limite = 5) =>
+  requisitar(`/equipes/operadores/${idOp(idOperador)}/resumo?pagina=${encodeURIComponent(pagina)}&limite=${encodeURIComponent(limite)}`, { method: 'GET' });
+export const lerPresencasOperadorEquipe = (idOperador, pagina = 1, limite = 5) =>
+  requisitar(`/equipes/operadores/${idOp(idOperador)}/presencas?pagina=${encodeURIComponent(pagina)}&limite=${encodeURIComponent(limite)}`, { method: 'GET' });
+export const exportarPresencaOperadorEquipe = (idOperador, dataIni, dataFim, formato = 'xlsx') =>
+  requisitarArquivo(`/equipes/operadores/${idOp(idOperador)}/presencas/exportar?data_ini=${encodeURIComponent(dataIni)}&data_fim=${encodeURIComponent(dataFim)}&formato=${encodeURIComponent(formato)}`, { method: 'GET' });
+export const atribuirFeriasOperadorEquipe = (idOperador, dados) => enviar(`/equipes/operadores/${idOp(idOperador)}/ferias`, 'POST', dados);
 export const lerMonitoriasEquipe = (idSupervisor = '', dias = 90) =>
   requisitar(`/equipes/monitorias?dias=${encodeURIComponent(dias)}${idSupervisor ? `&id_supervisor=${encodeURIComponent(idSupervisor)}` : ''}`, { method: 'GET' });
 

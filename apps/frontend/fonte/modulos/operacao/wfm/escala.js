@@ -11,13 +11,13 @@ import {
   publicarEscalaWfm,
   salvarItensEscalaWfm,
   validarEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261201-duplicar';
-import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261201-duplicar';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261201-duplicar';
-import { ModalConfigEscala } from './configuracao.js?v=20261201-duplicar';
-import { OutrasEscalas } from './outras.js?v=20261201-duplicar';
-import { GavetaAjusteDia } from './ajuste.js?v=20261201-duplicar';
-import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261201-duplicar';
+} from '../../../services/api/wfm.js?v=20261206-escala-operador';
+import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261206-escala-operador';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261206-escala-operador';
+import { ModalConfigEscala } from './configuracao.js?v=20261206-escala-operador';
+import { OutrasEscalas } from './outras.js?v=20261206-escala-operador';
+import { GavetaAjusteDia } from './ajuste.js?v=20261206-escala-operador';
+import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261206-escala-operador';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 

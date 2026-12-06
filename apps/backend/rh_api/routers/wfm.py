@@ -48,6 +48,7 @@ from ..schemas.wfm import (
     TrocaResponderRequest,
     TrocaSolicitarRequest,
     TurnoRequest,
+    TurnoverRequest,
 )
 from ..services import wfm_historico as historico
 
@@ -417,6 +418,15 @@ def excluir_status_presenca(id_status: int, operacao: str, request: Request, use
     return repository.wfm_excluir_status_presenca(user, id_status, operacao, ip=client_ip(request))
 
 
+# Turnover (V081): desligamento irreversível do operador na data X. Chave própria; o repositório confere escopo (equipe/operação)
+# e o nome digitado em `confirmar_nome`.
+@router.post("/turnover", dependencies=[Depends(require_permissions("wfm.turnover.registrar"))])
+def registrar_turnover(payload: TurnoverRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_registrar_turnover(
+        user, payload.operacao, payload.id_operador, payload.data, payload.confirmar_nome, payload.motivo, ip=client_ip(request)
+    )
+
+
 @router.put("/presencas/lote", dependencies=[Depends(require_permissions("wfm.presenca.lancar"))])
 def lancar_presenca_lote(payload: PresencaLoteRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
     return repository.wfm_lancar_presenca_lote(user, payload.operacao, payload.data, payload.status, payload.excecoes, ip=client_ip(request))
@@ -521,6 +531,11 @@ def salvar_config_escala(payload: ConfigEscalaRequest, request: Request, user: A
 @router.get("/escalas/gestao", dependencies=[Depends(require_permissions("wfm.escala.visualizar"))])
 def gestao_escalas(ano_mes: str, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
     return repository.wfm_gestao_escalas(user, ano_mes)
+
+
+@router.get("/escalas/para-operador", dependencies=[Depends(require_permissions("wfm.escala.editar"))])
+def escalas_para_operador(operacao: str, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_escalas_para_operador(user, operacao)
 
 
 @router.get("/escalas/aprovacoes-pendentes", dependencies=[Depends(require_permissions("wfm.escala.aprovar"))])

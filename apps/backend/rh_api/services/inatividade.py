@@ -5,8 +5,8 @@ Os números vêm da tela (services/seguranca_config.py). Não vale para o Admini
 
 * Conta a partir do último acesso; quem nunca entrou conta a partir da criação.
 * Bloquear = status "Bloqueado" (desbloqueia em Usuários, como hoje).
-* Excluir = a mesma exclusão definitiva da tela Usuários. Quem tem histórico na Monitoria (imutável) não pode ser
-  excluído: fica bloqueado, e o histórico continua.
+* Excluir = a mesma exclusão da tela Usuários, que é lógica desde 05/dez/2026 (status "Excluido"; o histórico, inclusive
+  o da Monitoria, continua apontando para a pessoa e o Administrador pode reativá-la).
 * Aviso: notificação no sino N dias antes do bloqueio, uma vez só.
 """
 
@@ -122,7 +122,7 @@ def executar(repository, *, agora: datetime | None = None) -> dict:
                 justificativa=f"Sem acesso há {u['dias']} dias (política de inatividade). Exclusão automática.",
             )
             excluidos += 1
-        except HTTPException:  # histórico da Monitoria (imutável) ou outra trava: fica bloqueado
+        except HTTPException:  # outra trava (ex.: já excluído): fica bloqueado
             mantidos += 1
     resultado = {"executado": True, "bloqueados": bloqueados, "excluidos": excluidos, "mantidos_bloqueados": mantidos, "avisados": avisados}
     logger.info("Política de inatividade: %s", resultado)

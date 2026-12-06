@@ -214,7 +214,8 @@
      "wfm.escala.visualizar",
      "wfm.presenca_status.editar",
      "wfm.relatorios",
-     "wfm.tipos_escala.editar"
+     "wfm.tipos_escala.editar",
+     "wfm.turnover.registrar"
     ]
    },
    "modulo_padrao": "tecnologia",
@@ -289,7 +290,7 @@
     "vagas.visualizar"
    ],
    "perfil": "administrador",
-   "total_permissoes": 133
+   "total_permissoes": 134
   },
   "analista_ti": {
    "funcoes": {
@@ -765,7 +766,8 @@
      "wfm.relatorios",
      "wfm.troca.aprovar",
      "wfm.troca.desfazer",
-     "wfm.troca.visualizar"
+     "wfm.troca.visualizar",
+     "wfm.turnover.registrar"
     ]
    },
    "modulo_padrao": "operacao",
@@ -804,7 +806,7 @@
     "vagas.visualizar"
    ],
    "perfil": "gestor",
-   "total_permissoes": 68
+   "total_permissoes": 69
   },
   "operador": {
    "funcoes": {
@@ -1082,7 +1084,8 @@
      "wfm.relatorios",
      "wfm.troca.aprovar",
      "wfm.troca.desfazer",
-     "wfm.troca.visualizar"
+     "wfm.troca.visualizar",
+     "wfm.turnover.registrar"
     ]
    },
    "modulo_padrao": "operacao",
@@ -1101,7 +1104,7 @@
     "sessao.treinamentos.acessar"
    ],
    "perfil": "supervisor",
-   "total_permissoes": 62
+   "total_permissoes": 63
   },
   "tecnico_junior": {
    "funcoes": {

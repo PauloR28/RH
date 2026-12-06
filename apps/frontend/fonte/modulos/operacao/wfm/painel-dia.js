@@ -7,8 +7,8 @@ import {
   listarPresencasWfm,
   listarStatusPresencaWfm,
   listarTrocasWfm,
-} from '../../../services/api/wfm.js?v=20261201-duplicar';
-import { catalogoPresenca } from './comum.js?v=20261201-duplicar';
+} from '../../../services/api/wfm.js?v=20261206-escala-operador';
+import { catalogoPresenca } from './comum.js?v=20261206-escala-operador';
 import { Esqueleto, Estado, Ic, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { pedirFocoPessoa, tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 import { FaixaDiarioPainel } from '../diario/ligacoes.js?v=20261201-duplicar';

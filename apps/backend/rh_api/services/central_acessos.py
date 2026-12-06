@@ -114,7 +114,7 @@ def escopos(modulo: str) -> dict:
             cursor = conn.cursor()
             marcas = ",".join("?" for _ in chaves)
             linhas = _ler(cursor,
-                "SELECT DISTINCT u.id_usuario, LTRIM(RTRIM(ISNULL(u.nome,'') + ' ' + ISNULL(u.sobrenome,''))), u.perfil_id "
+                "SELECT DISTINCT u.id_usuario, LTRIM(RTRIM(ISNULL(u.nome,'') + ' ' + ISNULL(u.sobrenome,''))), u.perfil_id "  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 f"FROM dbo.usuarios_operacoes uo JOIN dbo.usuarios u ON u.id_usuario = uo.id_usuario "
                 f"WHERE uo.operacao IN ({marcas}) AND u.status = 'Ativo' ORDER BY 2", tuple(chaves))
         finally:
@@ -255,7 +255,7 @@ def salvar_lote(modulo: str, escopo: str, mudancas: list[dict], *, autor: str) -
                     filtro, params = "alvo_tipo = 'perfil' AND id_perfil = ? AND unidade = ? AND chave_permissao = ?", (perfil, alvo, chave)
                 else:
                     filtro, params = "alvo_tipo = 'usuario' AND id_usuario = ? AND unidade IS NULL AND chave_permissao = ?", (alvo, chave)
-                cursor.execute(f"DELETE FROM dbo.acesso_excecoes WHERE {filtro}", params)
+                cursor.execute(f"DELETE FROM dbo.acesso_excecoes WHERE {filtro}", params)  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 if valor != padrao:  # igual ao padrão não vira exceção
                     if tipo == "unidade":
                         cursor.execute(
@@ -298,7 +298,7 @@ def padronizar(modulo: str, escopo: str = "padrao", *, autor: str) -> dict:
                 return {"apagadas": 0}
             marcas = ",".join("?" for _ in chaves)
             cursor.execute(
-                f"DELETE FROM dbo.acesso_excecoes WHERE unidade IN ({marcas}) OR (alvo_tipo = 'usuario' AND id_usuario IN "
+                f"DELETE FROM dbo.acesso_excecoes WHERE unidade IN ({marcas}) OR (alvo_tipo = 'usuario' AND id_usuario IN "  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 f"(SELECT id_usuario FROM dbo.usuarios_operacoes WHERE operacao IN ({marcas})))", tuple(chaves) * 2)
         apagadas = cursor.rowcount
         conn.commit()

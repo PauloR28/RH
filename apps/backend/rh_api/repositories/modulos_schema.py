@@ -94,6 +94,7 @@ PERMISSOES_POSTERIORES_A_V056 = frozenset({
     "relhub.diario.alteracoes", "relhub.diario.demandas", "relhub.diario.dias", "relhub.diario.intercorrencias",  # 16/nov
     "wfm.presenca_status.editar",  # V078
     "wfm.escala.restaurar",  # V079
+    "wfm.turnover.registrar",  # V081
 })
 
 

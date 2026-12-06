@@ -259,7 +259,9 @@ class PainelRepositoryMixin(PainelMetricasMixin):
     def _pn_coletar(self, cursor, user, operacao: str, ini: date, fim: date, id_operador: int | None = None) -> dict:
         """A escala do mês pode estar numa escala própria da operação ("CRF::ESCALA-CRF") e não na chave da operação:
         o painel soma a operação e todas as escalas dela, como o Diário de bordo. `dado["chaves"]` lista as chaves usadas."""
-        base = self._wfm_exigir_operacao(cursor, user, operacao)
+        # Período já encerrado (passado): escala excluída (lógica) entra, só leitura, como nos relatórios WFM. Período em curso: fica fora.
+        passado = fim < _hoje()
+        base = self._wfm_exigir_operacao(cursor, user, operacao, permitir_excluida=passado)
         cursor.connection.commit()
         partes = [self._wfm_rel_coletar(cursor, user, base, ini, fim, id_operador)]
         chaves = [base]
@@ -267,10 +269,10 @@ class PainelRepositoryMixin(PainelMetricasMixin):
             cursor.execute("SELECT chave FROM dbo.wfm_tipos_escala WHERE chave LIKE ? ORDER BY chave", (like_escalas(base),))
             for (chave,) in cursor.fetchall():
                 try:
-                    chave = self._wfm_exigir_operacao(cursor, user, normalize_text(chave))
+                    chave = self._wfm_exigir_operacao(cursor, user, normalize_text(chave), permitir_excluida=passado)
                     cursor.connection.commit()
                 except HTTPException:
-                    continue  # escala excluída: fica fora, como nas telas de Turnos e Plantões
+                    continue  # escala excluída em período em curso: fica fora, como nas telas de Turnos e Plantões
                 partes.append(self._wfm_rel_coletar(cursor, user, chave, ini, fim, id_operador))
                 chaves.append(chave)
         return {**juntar_coletas(partes), "chaves": chaves}
@@ -379,7 +381,7 @@ class PainelRepositoryMixin(PainelMetricasMixin):
         if contestadas:
             ids_m = [int(l["id_monitoria"]) for l in contestadas]
             cursor.execute(
-                f"SELECT id_monitoria, motivo FROM dbo.monitoria_contestacoes WHERE id_monitoria IN ({','.join('?' for _ in ids_m)}) ORDER BY data_contestacao",
+                f"SELECT id_monitoria, motivo FROM dbo.monitoria_contestacoes WHERE id_monitoria IN ({','.join('?' for _ in ids_m)}) ORDER BY data_contestacao",  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 tuple(ids_m),
             )
             for r in cursor.fetchall():
@@ -575,7 +577,7 @@ class PainelRepositoryMixin(PainelMetricasMixin):
         try:
             paineis = self._pn_paineis(cursor)
             col_modulo = "modulo" if self._pn_tem_coluna(cursor, "operacoes", "modulo") else "NULL"
-            cursor.execute(f"SELECT chave, nome, ativo, {col_modulo} FROM dbo.operacoes ORDER BY nome")
+            cursor.execute(f"SELECT chave, nome, ativo, {col_modulo} FROM dbo.operacoes ORDER BY nome")  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             unidades = [{"chave": normalize_text(r[0]), "nome": normalize_text(r[1]), "ativo": bool(r[2]), "modulo": normalize_text(r[3]) or regras.MODULO_OPERACAO}
                         for r in cursor.fetchall()]
             cursor.execute("SELECT id_perfil, nome FROM dbo.perfis WHERE ativo = 1 ORDER BY nome")
@@ -624,7 +626,7 @@ class PainelRepositoryMixin(PainelMetricasMixin):
             if not cursor.fetchone():
                 raise _http(status.HTTP_404_NOT_FOUND, "Unidade não encontrada.")
             if perfis:
-                cursor.execute(f"SELECT id_perfil FROM dbo.perfis WHERE id_perfil IN ({','.join('?' for _ in perfis)})", tuple(perfis))
+                cursor.execute(f"SELECT id_perfil FROM dbo.perfis WHERE id_perfil IN ({','.join('?' for _ in perfis)})", tuple(perfis))  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 existentes = {normalize_text(r[0]) for r in cursor.fetchall()}
                 faltam = [p for p in perfis if p not in existentes]
                 if faltam:

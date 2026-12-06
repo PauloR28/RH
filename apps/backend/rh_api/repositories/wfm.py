@@ -25,6 +25,7 @@ from ..services import wfm_dias_semana as dias_semana
 from ..services import wfm_scope
 from ..services import wfm_trocas as troca_regras
 from ..services.helpers import normalize_text, rows_to_dicts
+from .usuarios_status import SQL_USUARIO_ATIVO
 from .wfm_schema import schema_exclusao_escala_statements
 from .wfm_schema_v066 import ensure_wfm_v066
 
@@ -181,7 +182,7 @@ class WfmRepositoryMixin:
         )
 
     def _wfm_exigir_operacao(self, cursor, user, operacao: str, *, escrita: bool = False, permitir_inativa: bool = False, escala: bool = False,
-                             permitir_excluida: bool = False) -> str:
+                             permitir_excluida: bool = False, vinculo_historico: bool = False) -> str:
         # `escala=True`: operação de escala (editar/publicar/fechar). A escala principal desativada/excluída só trava aí;
         # cadastros, jornadas e presença da operação continuam funcionando.
         """Valida escopo e existência. `operacao` pode ser a chave de um tipo de escala do TI (`TI::SOBREAVISO`):
@@ -194,7 +195,9 @@ class WfmRepositoryMixin:
         excluida_leitura = False
         if not operacao:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Informe a operação.")
-        if not wfm_scope.pode_ver(user, operacao):
+        if not wfm_scope.pode_ver(user, operacao) and not (
+            vinculo_historico and not escrita and self._wfm_leitura_por_vinculo_antigo(cursor, user, operacao)
+        ):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Esta operação está fora do seu escopo de acesso.")
         if wfm_scope.eh_tipo_escala(operacao) or escala:
             cursor.execute("SELECT TOP 1 1 FROM dbo.wfm_operacao_config WHERE operacao = ? AND excluida = 1", (operacao,))
@@ -226,6 +229,28 @@ class WfmRepositoryMixin:
         self._wfm_garantir_v066(cursor)
         self._wfm_garantir_padroes(cursor, operacao)
         return operacao
+
+    @staticmethod
+    def _wfm_teve_vinculo(cursor, id_usuario: int | None, operacao: str) -> bool:
+        if not id_usuario:
+            return False
+        try:
+            cursor.execute(
+                "SELECT TOP 1 1 FROM dbo.usuarios_operacoes_historico WHERE id_usuario = ? AND operacao = ? AND acao = 'desvincular'",
+                (int(id_usuario), wfm_scope.operacao_base(operacao)),
+            )
+            return cursor.fetchone() is not None
+        except Exception:  # noqa: BLE001 - sem a tabela de vínculos, vale o escopo atual
+            return False
+
+    def _wfm_leitura_por_vinculo_antigo(self, cursor, user, operacao: str) -> bool:
+        """Só LEITURA de relatórios: Operador/Supervisor desvinculado da operação por migração ainda lê o próprio histórico nela
+        (a visibilidade por pessoa é resolvida em `_wfm_operadores_visiveis`). Respeita o módulo aberto; nunca vale para escrita."""
+        if alcance(user.perfil).wfm not in (PROPRIO, EQUIPE):
+            return False
+        if not wfm_scope.unidade_no_modulo(operacao, getattr(user, "modulo_aberto", "")):
+            return False
+        return self._wfm_teve_vinculo(cursor, user.id_usuario, operacao)
 
     def _wfm_garantir_exclusao_em(self, cursor) -> None:
         """Se a V079 (excluida_em/excluida_por em wfm_operacao_config) ainda não rodou neste ambiente, aplica (idempotente) na
@@ -1046,13 +1071,16 @@ class WfmRepositoryMixin:
     # ------------------------------------------------------------------
     # Operadores: contrato vigente e skills
     # ------------------------------------------------------------------
-    def _wfm_operador_da_operacao(self, cursor, operacao: str, id_operador: int) -> dict:
+    def _wfm_operador_da_operacao(self, cursor, operacao: str, id_operador: int, *, somente_ativo: bool = False) -> dict:
+        """`somente_ativo=True` nas ações que valem para a frente (contrato, skills, troca). Presença, hora extra e atestado
+        de dias já vividos continuam aceitando quem foi desativado/excluído depois."""
+        filtro_ativo = f" AND {SQL_USUARIO_ATIVO}" if somente_ativo else ""
         cursor.execute(
             """
             SELECT u.id_usuario, u.nome, u.sobrenome FROM dbo.usuarios u
             JOIN dbo.usuarios_operacoes uo ON uo.id_usuario = u.id_usuario AND uo.operacao = ?
-            WHERE u.id_usuario = ? AND u.perfil_id IN (%s)
-            """ % ",".join("?" for _ in self._wfm_perfis_participantes(operacao)),
+            WHERE u.id_usuario = ? AND u.perfil_id IN (%s)%s
+            """ % (",".join("?" for _ in self._wfm_perfis_participantes(operacao)), filtro_ativo),
             (wfm_scope.operacao_base(operacao), int(id_operador), *self._wfm_perfis_participantes(operacao)),
         )
         row = cursor.fetchone()
@@ -1089,7 +1117,7 @@ class WfmRepositoryMixin:
         try:
             cursor = conn.cursor()
             operacao = self._wfm_exigir_operacao(cursor, user, operacao, escrita=True)
-            self._wfm_operador_da_operacao(cursor, operacao, id_operador)
+            self._wfm_operador_da_operacao(cursor, operacao, id_operador, somente_ativo=True)
             if not alcance(user.perfil).total:
                 self._wfm_exigir_edicao_do_operador(cursor, user, operacao, id_operador)
             cursor.execute("SELECT codigo FROM dbo.wfm_contratos WHERE id_contrato = ? AND operacao = ? AND ativo = 1", (int(id_contrato), operacao))
@@ -1129,7 +1157,7 @@ class WfmRepositoryMixin:
         try:
             cursor = conn.cursor()
             operacao = self._wfm_exigir_operacao(cursor, user, operacao, escrita=True)
-            self._wfm_operador_da_operacao(cursor, operacao, id_operador)
+            self._wfm_operador_da_operacao(cursor, operacao, id_operador, somente_ativo=True)
             if not alcance(user.perfil).total:
                 self._wfm_exigir_edicao_do_operador(cursor, user, operacao, id_operador)
             ids = sorted({int(i) for i in ids_skill})

@@ -137,7 +137,7 @@ class RepoFalso(WfmRelatoriosRepositoryMixin, WfmGestaoRepositoryMixin, WfmRepos
     def _wfm_garantir_padroes(self, cursor, operacao):
         self.sqls.append(("GARANTIR_PADROES", ()))
 
-    def _wfm_rel_coletar(self, cursor, user, operacao, ini, fim, id_operador, *, todos_da_escala=False):
+    def _wfm_rel_coletar(self, cursor, user, operacao, ini, fim, id_operador, *, todos_da_escala=False, so_proprio=False):
         self.coletas += 1
         return {"operadores": [], "nomes": {}, "dias_escala": [], "presencas": {}, "extras": {}, "pausas": {}, "monitorias": None,
                 "versoes": [], "trocas": [], "aprovacoes": []}

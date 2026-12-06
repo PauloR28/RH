@@ -1,6 +1,6 @@
 import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { useVisaoEquipes } from './escala-ui.js?v=20261201-duplicar';
-import { lerEscalaWfm } from '../../../services/api/wfm.js?v=20261201-duplicar';
+import { useVisaoEquipes } from './escala-ui.js?v=20261206-escala-operador';
+import { lerEscalaWfm } from '../../../services/api/wfm.js?v=20261206-escala-operador';
 import { Esqueleto, Estado, Ic, Navegar, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 
 // Equipes › Escala (redesign Fase 15, fatia 4, amostra Q4 do lote 2): calendário do mês (c-cal) em que cada dia mostra quantos

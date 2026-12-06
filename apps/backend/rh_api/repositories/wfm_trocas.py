@@ -378,7 +378,7 @@ class WfmTrocasRepositoryMixin:
             cursor = conn.cursor()
             operacao = self._wfm_exigir_operacao(cursor, user, operacao, escrita=True)
             self._wfm_expirar_trocas(cursor, operacao)
-            self._wfm_operador_da_operacao(cursor, operacao, id_b)
+            self._wfm_operador_da_operacao(cursor, operacao, id_b, somente_ativo=True)
             agora = self._wfm_agora()
             if any(self._tr_contrato_tipo(cursor, operacao, i, d) == regras.TIPO_CONTRATO_APRENDIZ for i in (id_a, id_b) for d in datas):
                 raise _http(status.HTTP_422_UNPROCESSABLE_ENTITY, "Jovem aprendiz não participa de trocas.")
@@ -679,7 +679,7 @@ class WfmTrocasRepositoryMixin:
                 params.append(normalize_text(estado).upper())
             cursor.execute(sql + " ORDER BY id_troca DESC", tuple(params))
             ids = [int(r[0]) for r in cursor.fetchall()][:200]
-            nomes = {o["id_usuario"]: o["nome"] for o in self._wfm_todos_operadores(cursor, operacao)}
+            nomes = {o["id_usuario"]: o["nome"] for o in self._wfm_todos_operadores(cursor, operacao, incluir_inativos=True)}
             modelos = self._wfm_turnos_modelo(cursor, operacao)
             equipe = self._wfm_equipe_ids(cursor, user.id_usuario, operacao) if alcance(user.perfil).wfm == EQUIPE else set()
             sups = {s["id_usuario"]: s for s in self._wfm_supervisores_da_operacao(cursor, operacao)}

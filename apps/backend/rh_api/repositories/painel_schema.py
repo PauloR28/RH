@@ -73,7 +73,7 @@ def _create_table_sql(nome: str, corpo: str) -> str:
 
 def _index_sql(nome: str, tabela: str, colunas: str) -> str:
     return (
-        f"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '{nome}' AND object_id = OBJECT_ID('dbo.{tabela}'))\n"
+        f"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '{nome}' AND object_id = OBJECT_ID('dbo.{tabela}'))\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
         f"BEGIN\n    CREATE INDEX {nome} ON dbo.{tabela}({colunas});\nEND;"
     )
 
@@ -118,7 +118,7 @@ def schema_statements() -> list[str]:
         dono = modulo_dono_padrao(d.key, d.module)
         abre = 1 if abre_modulo_padrao(d.key) else 0
         instrucoes.append(
-            "IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"
+            "IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             "BEGIN\n"
             f"    IF NOT EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = '{d.key}')\n"
             "        INSERT INTO dbo.permissoes (chave, modulo, descricao, critica, criado_em)\n"
@@ -126,13 +126,13 @@ def schema_statements() -> list[str]:
             "END;"
         )
         instrucoes.append(
-            "IF COL_LENGTH('dbo.permissoes', 'modulo_dono') IS NOT NULL\n"
+            "IF COL_LENGTH('dbo.permissoes', 'modulo_dono') IS NOT NULL\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             f"    EXEC(N'UPDATE dbo.permissoes SET modulo_dono = ''{dono}'', abre_modulo = {abre} "
             f"WHERE chave = ''{d.key}'' AND modulo_dono IS NULL;');"
         )
     for perfil, chave in _perfis_iniciais():
         instrucoes.append(
-            "IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"
+            "IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             "BEGIN\n"
             f"    IF EXISTS (SELECT 1 FROM dbo.perfis WHERE id_perfil = '{perfil}')\n"
             f"       AND EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = '{chave}')\n"

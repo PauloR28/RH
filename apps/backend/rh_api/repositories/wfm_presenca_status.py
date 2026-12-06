@@ -12,6 +12,7 @@ from fastapi import HTTPException, status
 from ..services import wfm_presenca_status as ps
 from ..services import wfm_scope
 from ..services.helpers import normalize_text
+from .usuarios_desligamento import desligamentos_da_operacao
 from .wfm_schema_v078 import ensure_wfm_v078
 
 PERMISSAO_EDITAR = "wfm.presenca_status.editar"
@@ -70,6 +71,9 @@ class WfmPresencaStatusRepositoryMixin:
                 (ini, base, like, fim, *ids),
             )
             com_to = {int(r[0]): r[1] for r in cursor.fetchall()}
+            deslig = desligamentos_da_operacao(cursor, base, fim, ids)  # V081: irreversível, vale de X em diante
+            for id_op, x in deslig.items():
+                com_to.setdefault(id_op, x if x < ini else None)
             if not com_to:
                 return set()
             desde = min([ini, *(d for d in com_to.values() if d is not None)])
@@ -85,7 +89,7 @@ class WfmPresencaStatusRepositoryMixin:
             ]
         except Exception:  # noqa: BLE001 - WFM ausente no ambiente
             return set()
-        return ps.dias_turnover_herdado(linhas, ini, fim)
+        return ps.dias_turnover_herdado(linhas, ini, fim, deslig)
 
     def _wfm_exigir_status_presenca(self, cursor, operacao: str, codigo: str) -> None:
         """Lançamento aceita os de sistema e os personalizados ATIVOS da operação (os de outra operação, não)."""

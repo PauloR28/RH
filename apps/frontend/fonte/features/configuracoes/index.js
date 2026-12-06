@@ -53,13 +53,13 @@ import {
   PERFIS_MONITORIA,
   VINCULOS_INICIAIS,
   validarVinculosMonitoria,
-} from './monitoria-config.js?v=20261201-duplicar';
-import { vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261201-duplicar';
+} from './monitoria-config.js?v=20261206-escala-operador';
+import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261206-escala-operador';
 import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261126-senha';
 import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261201-duplicar';
 import { SelectMultiplo } from '../monitoria/comum.js?v=20261126-senha';
-import { Campo, Estado, Faixa, Ic, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
-import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261201-duplicar';
+import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
+import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261206-escala-operador';
 import { obterEstadoModulos } from '../../modulos/estado.js?v=20261126-senha';
 import { CentralAcessos } from './central-acessos.js?v=20261201-duplicar';
 import { AbaEquipesAdmin } from './equipes-admin.js?v=20261201-duplicar';
@@ -266,6 +266,7 @@ function usuarioParado30(usuario) {
 
 function situacaoUsuario(usuario) {
   const status = String(usuario?.status || 'Ativo').trim().toLowerCase();
+  if (status === 'excluido') return { chave: 'excluido', rotulo: 'Excluído', tom: 'neutro', icone: 'trash' };
   if (status === 'bloqueado') return { chave: 'bloqueado', rotulo: 'Bloqueado', tom: 'perigo', icone: 'lock' };
   if (status === 'inativo') return { chave: 'inativo', rotulo: 'Inativo', tom: 'neutro', icone: 'prohibit' };
   if (usuarioParado30(usuario)) return { chave: 'parado30', rotulo: 'Sem acesso há 30 dias', tom: 'atencao', icone: 'warning' };
@@ -534,6 +535,8 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
   const [feedback, setFeedback] = useState('');
   const [ultimaAtualizacao, setUltimaAtualizacao] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
+  // Exclusão lógica (05/dez/2026): os excluídos ficam à parte e só aparecem com o filtro "Excluídos".
+  const [usuariosExcluidos, setUsuariosExcluidos] = useState([]);
   const [operacoesDisponiveis, setOperacoesDisponiveis] = useState([]);
   const [perfis, setPerfis] = useState([]);
   // Perfis mantidos por compatibilidade (ex.: Funcionário, do app) não aparecem nas listas.
@@ -640,6 +643,8 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
   const [drawerUsuarioAberto, setDrawerUsuarioAberto] = useState(false);
   const [modoEdicaoUsuario, setModoEdicaoUsuario] = useState(false);
   const [confirmandoExclusaoUsuario, setConfirmandoExclusaoUsuario] = useState(false);
+  const [motivoExclusaoUsuario, setMotivoExclusaoUsuario] = useState('');
+  const [erroExclusaoUsuario, setErroExclusaoUsuario] = useState('');
   // Bloco "Módulos" do cadastro (16/nov/2026): o que veio do servidor e o que está marcado no formulário.
   const [modulosUsuario, setModulosUsuario] = useState({ itens: [], valores: {}, carregando: false, erro: '' });
 
@@ -748,7 +753,12 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     try {
       const tarefas = [];
       if (aba === 'usuarios' && controlador.possuiPermissao('usuarios.visualizar')) {
-        tarefas.push(listarUsuarios().then((valor) => setUsuarios(normalizarLista(valor))));
+        tarefas.push(listarUsuarios({ status_usuario: 'todos' }).then((valor) => {
+          const lista = normalizarLista(valor);
+          const ehExcluido = (usuario) => normalizarBusca(usuario?.status) === 'excluido';
+          setUsuarios(lista.filter((usuario) => !ehExcluido(usuario)));
+          setUsuariosExcluidos(lista.filter(ehExcluido));
+        }));
         tarefas.push(
           listarOperacoes().then((valor) =>
             setOperacoesDisponiveis(Array.isArray(valor) ? valor : valor?.itens || []),
@@ -804,11 +814,12 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
   useEffect(() => {
     if (!drawerUsuarioAberto) return undefined;
     const fecharComEsc = (event) => {
-      if (event.key === 'Escape') fecharDrawerUsuario();
+      // Com a confirmação de exclusão aberta, o Esc fecha só ela (a própria janela cuida disso).
+      if (event.key === 'Escape' && !confirmandoExclusaoUsuario) fecharDrawerUsuario();
     };
     document.addEventListener('keydown', fecharComEsc);
     return () => document.removeEventListener('keydown', fecharComEsc);
-  }, [drawerUsuarioAberto]);
+  }, [drawerUsuarioAberto, confirmandoExclusaoUsuario]);
 
   useEffect(() => {
     if (!menuUsuarioAbertoId) return undefined;
@@ -931,6 +942,21 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
         if (!idUsuario || !Object.keys(mudouModulos).length) return;
         await salvarModulosUsuario(idUsuario, mudouModulos, formUsuario.justificativa || 'Módulos alterados no cadastro do usuário.');
       };
+      // Escala opcional do Operador novo: só depois de usuário, vínculos e contrato. Falha aqui não desfaz o cadastro.
+      const lancarEscalaInicial = async (idUsuario) => {
+        const plano = formUsuario.perfil === 'operador' ? vinculosMon.escala_plano : null;
+        if (!plano || !operacoesSelecionadas[0]) return '';
+        const falhou = (plano.bloqueados || []).length > 0;
+        for (const mes of plano.meses || []) {
+          await salvarItensEscalaWfm({
+            operacao: plano.chave, ano_mes: mes.ano_mes,
+            itens: mes.itens.map((i) => ({ id_operador: idUsuario, data: i.data, id_turno: i.id_turno })),
+            justificativa: 'Escala inicial lançada no cadastro do usuário.',
+          });
+        }
+        if (falhou && !(plano.meses || []).length) return 'Usuário criado. A escala não foi lançada: monte pela tela de Escalas.';
+        return falhou ? `Usuário criado. A escala de ${(plano.bloqueados || []).join(', ')} não foi lançada (já publicada, fechada ou em aprovação): monte pela tela de Escalas.` : '';
+      };
       if (formUsuario.id_usuario) {
         await atualizarUsuario(formUsuario.id_usuario, payload);
         await gravarModulos(formUsuario.id_usuario);
@@ -968,6 +994,21 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
             setErro(`Usuário criado, mas os vínculos da Monitoria (turno, canais, equipe) não foram salvos: ${falhaVinculos?.message || 'erro desconhecido'}. Abra o usuário para completar.`);
             return;
           }
+        }
+        let avisoEscala = '';
+        if (criado?.id_usuario && vinculosMon.escala_plano) {
+          try {
+            avisoEscala = await lancarEscalaInicial(criado.id_usuario);
+          } catch (falhaEscala) {
+            avisoEscala = `Usuário criado. A escala não foi lançada: ${falhaEscala?.message || 'erro desconhecido'}. Monte pela tela de Escalas.`;
+          }
+        }
+        if (avisoEscala) {
+          setCriandoUsuario(false);
+          setDrawerUsuarioAberto(false);
+          await carregarAba(abaRenderizada);
+          setErro(avisoEscala);
+          return;
         }
         setFeedback('Usuário criado com sucesso.');
       }
@@ -1093,21 +1134,35 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     }
   };
 
-  const excluirUsuarioSelecionado = async () => {
+  const abrirExclusaoUsuario = () => {
+    setMotivoExclusaoUsuario('');
+    setErroExclusaoUsuario('');
+    setConfirmandoExclusaoUsuario(true);
+  };
+
+  const excluirUsuarioSelecionado = async (event) => {
+    event?.preventDefault?.();
     if (!formUsuario.id_usuario || !controlador.possuiPermissao('usuarios.excluir')) return;
+    const motivo = motivoExclusaoUsuario.trim();
+    if (!motivo) {
+      setErroExclusaoUsuario('Informe o motivo da exclusão.');
+      return;
+    }
     setSalvando(true);
     setErro('');
+    setErroExclusaoUsuario('');
     setFeedback('');
     try {
-      await excluirUsuario(formUsuario.id_usuario, 'Exclusão solicitada em Configurações.');
-      setFeedback('Usuário excluído com sucesso.');
+      await excluirUsuario(formUsuario.id_usuario, motivo);
+      setConfirmandoExclusaoUsuario(false);
+      setFeedback('Usuário excluído. O histórico foi mantido.');
       fecharDrawerUsuario();
       setCriandoUsuario(false);
       setUsuarioSelecionadoId('');
       setFormUsuario(FORM_USUARIO_INICIAL);
       await carregarAba(abaRenderizada);
     } catch (error) {
-      setErro(error?.message || 'Não foi possível excluir o usuário.');
+      setErroExclusaoUsuario(error?.message || 'Não foi possível excluir o usuário.');
     } finally {
       setSalvando(false);
     }
@@ -1491,7 +1546,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     const area = normalizarBusca(filtrosUsuarios.area);
     const acesso = filtrosUsuarios.acesso;
     const agora = Date.now();
-    return usuarios.filter((usuario) => {
+    return (status === 'excluido' ? usuariosExcluidos : usuarios).filter((usuario) => {
       const texto = textoCampos(
         textoSeguro(usuario?.nome, ''),
         textoSeguro(usuario?.email, ''),
@@ -1527,7 +1582,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
       }
       return true;
     });
-  }, [usuarios, filtrosUsuarios]);
+  }, [usuarios, usuariosExcluidos, filtrosUsuarios]);
 
   const paginacaoUsuarios = useMemo(
     () => obterItensPaginados(usuariosFiltrados, paginaUsuarios, tamanhoPaginaUsuarios),
@@ -1712,7 +1767,11 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     const podeRedefinirSenha = controlador.possuiPermissao('usuarios.redefinir_senha');
     const podeBloquear = controlador.possuiPermissao('usuarios.bloquear');
     const podeDesbloquear = controlador.possuiPermissao('usuarios.desbloquear');
-    const podeSalvar = formUsuario.id_usuario ? podeEditar : podeCriar;
+    // Exclusão lógica: excluir e reativar um excluído são só do Administrador (o servidor também confere).
+    const podeExcluirUsuario = podeExcluir && ehAdministrador;
+    const podeReativar = ehAdministrador && controlador.possuiPermissao('usuarios.ativar');
+    const statusExcluido = normalizarBusca(formUsuario.status) === 'excluido';
+    const podeSalvar = statusExcluido ? false : (formUsuario.id_usuario ? podeEditar : podeCriar);
     const totalUsuarios = usuariosFiltrados.length;
     const statusAtivo = normalizarBusca(formUsuario.status) === 'ativo';
     const statusBloqueado = normalizarBusca(formUsuario.status) === 'bloqueado';
@@ -1741,6 +1800,12 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     };
     const menuLinha = (usuario) => {
       const status = normalizarBusca(usuario.status);
+      if (status === 'excluido') {
+        return [
+          { label: 'Abrir', icon: 'pencil-simple', onClick: () => selecionarUsuario(usuario) },
+          podeReativar ? { label: 'Reativar', icon: 'arrow-counter-clockwise', onClick: () => alterarStatus(usuario, 'ativar') } : null,
+        ];
+      }
       return [
         { label: 'Abrir', icon: 'pencil-simple', onClick: () => selecionarUsuario(usuario) },
         status === 'bloqueado'
@@ -1841,6 +1906,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
               <option value="inativo">Inativos</option>
               <option value="bloqueado">Bloqueados</option>
               <option value="parado30">Sem acesso há 30 dias</option>
+              <option value="excluido">Excluídos</option>
             </select>
             ${filtrosUsuariosAtivos
       ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${limparFiltrosUsuarios}>Limpar</button>`
@@ -1992,7 +2058,9 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                       </div>
                       <div class="c-campo">
                         <span class="c-rotulo">Situação</span>
-                        ${normalizarBusca(formUsuario.status) === 'bloqueado'
+                        ${statusExcluido
+            ? html`<span><${Selo} tom="neutro" icone="trash">Excluído<//></span>`
+            : normalizarBusca(formUsuario.status) === 'bloqueado'
             ? html`<span><${Selo} tom="perigo" icone="lock">Bloqueado<//></span>`
             : html`<label class="c-interruptor">
                               <input type="checkbox" role="switch" checked=${statusAtivo} onChange=${() => setFormUsuario({ ...formUsuario, status: statusAtivo ? 'Inativo' : 'Ativo' })} />
@@ -2016,20 +2084,18 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                     ${erro ? html`<div class="c-faixa c-faixa--perigo c-usuario-erro" role="alert"><${Ic} nome="warning" /><div class="c-faixa-txt"><p>${erro}</p></div></div>` : null}
                   </div>
                   <div class="c-janela-rodape">
-                    ${formUsuario.id_usuario
+                    ${formUsuario.id_usuario && statusExcluido
+            ? html`<div class="c-esq">
+                          ${podeReativar ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => alterarStatus(formUsuario, 'ativar')}><${Ic} nome="arrow-counter-clockwise" />Reativar</button>` : null}
+                        </div>`
+            : formUsuario.id_usuario
             ? html`<div class="c-esq">
                           ${statusBloqueado
                 ? (podeDesbloquear ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => alterarStatus(formUsuario, 'desbloquear')}><${Ic} nome="lock-open" />Desbloquear</button>` : null)
                 : (podeBloquear ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => alterarStatus(formUsuario, 'bloquear')}><${Ic} nome="lock" />Bloquear</button>` : null)}
                           ${podeRedefinirSenha ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => redefinirMfa(formUsuario)}>Redefinir MFA</button>` : null}
-                          ${podeExcluir
-                ? (confirmandoExclusaoUsuario
-                  ? html`<span class="c-usuario-excluir">
-                                  <span>Excluir de vez?</span>
-                                  <button type="button" class="c-botao c-botao--texto c-botao--compacto" disabled=${salvando || null} onClick=${() => setConfirmandoExclusaoUsuario(false)}>Não</button>
-                                  <button type="button" class="c-botao c-botao--perigo c-botao--compacto" disabled=${salvando || null} onClick=${excluirUsuarioSelecionado}>Sim, excluir</button>
-                                </span>`
-                  : html`<button type="button" class="c-botao c-botao--texto c-botao--compacto c-usuario-excluir-btn" disabled=${salvando || null} onClick=${() => setConfirmandoExclusaoUsuario(true)}>Excluir</button>`)
+                          ${podeExcluirUsuario
+                ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto c-usuario-excluir-btn" disabled=${salvando || null} onClick=${abrirExclusaoUsuario}>Excluir</button>`
                 : null}
                         </div>`
             : null}
@@ -2039,6 +2105,23 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                 </form>
               </div>
             `
+      : null}
+
+        ${drawerUsuarioAberto && confirmandoExclusaoUsuario
+      ? html`<${Janela} titulo=${`Excluir ${nomeDrawer}?`} tamanho="pequena" onClose=${() => { if (!salvando) setConfirmandoExclusaoUsuario(false); }}>
+              <form class="c-janela-form" noValidate onSubmit=${excluirUsuarioSelecionado}>
+                <div class="c-janela-corpo">
+                  <p>O acesso termina agora. O histórico fica guardado e o usuário pode ser reativado.</p>
+                  <${Campo} rotulo="Motivo da exclusão" erro=${erroExclusaoUsuario} cheio=${true}>
+                    <textarea class="c-entrada" rows="3" aria-required="true" value=${motivoExclusaoUsuario} onInput=${(event) => setMotivoExclusaoUsuario(event.target.value)}></textarea>
+                  <//>
+                </div>
+                <div class="c-janela-rodape">
+                  <button type="button" class="c-botao c-botao--secundario" disabled=${salvando || null} onClick=${() => setConfirmandoExclusaoUsuario(false)}>Cancelar</button>
+                  <button type="submit" class="c-botao c-botao--perigo" aria-busy=${salvando ? 'true' : null} disabled=${salvando || null}>${salvando ? 'Excluindo…' : 'Excluir'}</button>
+                </div>
+              </form>
+            <//>`
       : null}
 
         <${ModalPadrao}

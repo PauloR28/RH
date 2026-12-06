@@ -7,8 +7,9 @@ import {
   listarPresencasWfm,
   pendenciasPresencaWfm,
   registrarAtestadoWfm,
-} from '../../../services/api/wfm.js?v=20261201-duplicar';
-import { useStatusPresenca } from './comum.js?v=20261201-duplicar';
+  registrarTurnoverWfm,
+} from '../../../services/api/wfm.js?v=20261206-escala-operador';
+import { useStatusPresenca } from './comum.js?v=20261206-escala-operador';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 
@@ -46,8 +47,11 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
   const [verLote, setVerLote] = useState(false);
   const [verAtestados, setVerAtestados] = useState(false);
   const [verPendencias, setVerPendencias] = useState(false);
+  const [verTurnover, setVerTurnover] = useState(false);
+  const [turnover, setTurnover] = useState({ id_operador: '', data: '', confirmar_nome: '', motivo: '' });
   const listaRef = useRef(null);
   const pode = controlador.possuiPermissao('wfm.presenca.lancar');
+  const podeTurnover = controlador.possuiPermissao('wfm.turnover.registrar');
   // Status da operação (sistema + personalizados ativos, V078); sem resposta do servidor, valem os fixos.
   const st = useStatusPresenca(operacao);
 
@@ -88,9 +92,10 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
   const pagina = (conteudo, extra = {}) => (embutido ? html`<div class="c-embutido" aria-busy=${extra.ocupado ? 'true' : null}>${conteudo}</div>` : html`<main class="c-pagina c-conteudo c-tela-cheia" aria-busy=${extra.ocupado ? 'true' : null}>${conteudo}</main>`);
   const cabecalho = html`<div class="c-cab-linha">${embutido ? null : html`<h1>Presença</h1>`}
     ${opcoesEscala && opcoesEscala.length > 1 && aoTrocarEscala ? html`<select class="c-entrada c-entrada--compacta c-trocar-escala" aria-label="Trocar de escala" value=${operacao} onChange=${(e) => aoTrocarEscala(e.target.value)}>${opcoesEscala.map(([v, r]) => html`<option key=${v} value=${v}>${r}</option>`)}</select>` : null}
-    ${pode && dados ? html`<div class="c-cab-dir">
-      <button type="button" class="c-botao c-botao--secundario" aria-expanded=${verAtestados ? 'true' : 'false'} onClick=${() => { setVerAtestados(true); setVerLote(false); }}><${Ic} nome="file-text" />Atestados${atestados.length ? ` (${atestados.length})` : ''}</button>
-      <button type="button" class="c-botao c-botao--principal" aria-expanded=${verLote ? 'true' : 'false'} onClick=${() => { setVerLote(true); setVerAtestados(false); }}><${Ic} nome="list-checks" />Presença em lote</button>
+    ${(pode || podeTurnover) && dados ? html`<div class="c-cab-dir">
+      ${podeTurnover ? html`<button type="button" class="c-botao c-botao--secundario" aria-expanded=${verTurnover ? 'true' : 'false'} onClick=${() => { setTurnover({ id_operador: '', data: paraIso(new Date()), confirmar_nome: '', motivo: '' }); setVerTurnover(true); }}><${Ic} nome="user-minus" />Registrar Turnover</button>` : null}
+      ${pode ? html`<button type="button" class="c-botao c-botao--secundario" aria-expanded=${verAtestados ? 'true' : 'false'} onClick=${() => { setVerAtestados(true); setVerLote(false); }}><${Ic} nome="file-text" />Atestados${atestados.length ? ` (${atestados.length})` : ''}</button>
+      <button type="button" class="c-botao c-botao--principal" aria-expanded=${verLote ? 'true' : 'false'} onClick=${() => { setVerLote(true); setVerAtestados(false); }}><${Ic} nome="list-checks" />Presença em lote</button>` : null}
     </div>` : null}</div>`;
   if (erro) return pagina(html`${cabecalho}<div class="c-tabela-caixa"><${Estado} titulo=${erro} rotuloAcao="Tentar de novo" aoAcao=${carregar} /></div>`);
   if (!dados) return pagina(html`${cabecalho}<div class="c-tabela-caixa"><${Esqueleto} linhas=${8} /></div>`, { ocupado: true });
@@ -143,6 +148,21 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
       setLote({ ...lote, excecoes: {}, marcar: '' });
       await carregar();
     } catch (e) { showToast?.(e?.message || 'Não foi possível aplicar a presença.', 'error'); } finally { setOcupado(false); }
+  };
+  const operadorTurnover = dados.operadores.find((o) => String(o.id_usuario) === String(turnover.id_operador));
+  // Só habilita o botão quando o nome confere (o servidor confere de novo; sem acento/caixa).
+  const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const nomeConfere = Boolean(operadorTurnover) && Boolean(turnover.data) && semAcento(turnover.confirmar_nome) === semAcento(operadorTurnover.nome);
+  const confirmarTurnover = async (e) => {
+    e.preventDefault();
+    if (!nomeConfere) return;
+    setOcupado(true);
+    try {
+      const r = await registrarTurnoverWfm({ operacao, id_operador: Number(turnover.id_operador), data: turnover.data, confirmar_nome: turnover.confirmar_nome, motivo: turnover.motivo.trim() });
+      showToast?.(r.desativado ? 'Turnover registrado. O perfil foi desativado.' : `Turnover registrado. O perfil será desativado em ${br(turnover.data)}.`, 'success');
+      setVerTurnover(false);
+      await carregar();
+    } catch (err) { showToast?.(err?.message || 'Não foi possível registrar o Turnover.', 'error'); } finally { setOcupado(false); }
   };
   const registrarAtestado = async (e) => {
     e.preventDefault();
@@ -245,6 +265,24 @@ export function TelaPresenca({ controlador, operacao, showToast, aoMudarPendenci
             <div class="c-lote-lista">${escaladosDoDia.map((o) => html`<label key=${o.id_usuario} class="c-marcar"><input type="checkbox" checked=${!!lote.excecoes[o.id_usuario]} onChange=${() => setLote({ ...lote, excecoes: { ...lote.excecoes, [o.id_usuario]: !lote.excecoes[o.id_usuario] } })} /><span>${o.nome}</span>${statusDe(o.id_usuario, lote.data) ? html`<span class=${`c-sigla c-selo--${TOM_SIGLA[statusDe(o.id_usuario, lote.data)] || 'neutro'}`}>${st.sigla(statusDe(o.id_usuario, lote.data))}</span>` : null}</label>`)}</div>
           </fieldset>` : html`<p class="c-ajuda">Ninguém da sua equipe está escalado em ${br(lote.data)}.</p>`}
       </div>
+    <//>` : null}
+
+    ${podeTurnover && verTurnover ? html`<${Janela} titulo="Registrar Turnover" tamanho="pequena" onClose=${() => { if (!ocupado) setVerTurnover(false); }}>
+      <form class="c-janela-form" noValidate onSubmit=${confirmarTurnover}>
+        <div class="c-janela-corpo">
+          <p><b>Irreversível:</b> o perfil será desativado em ${turnover.data ? br(turnover.data) : 'X'}; o histórico fica guardado.</p>
+          <${Campo} rotulo="Colaborador" cheio=${true}><select class="c-entrada" value=${turnover.id_operador} onChange=${(e) => setTurnover({ ...turnover, id_operador: e.target.value, confirmar_nome: '' })}>
+            <option value="">Selecione</option>${dados.operadores.map((o) => html`<option key=${o.id_usuario} value=${o.id_usuario}>${o.nome}</option>`)}
+          </select><//>
+          <${Campo} rotulo="Data do desligamento" cheio=${true}><input class="c-entrada" type="date" value=${turnover.data} onChange=${(e) => setTurnover({ ...turnover, data: e.target.value })} /><//>
+          <${Campo} rotulo="Motivo" opcional=${true} ajuda="Não registre dados de saúde ou processos." cheio=${true}><textarea class="c-entrada" rows="2" maxlength="300" value=${turnover.motivo} onInput=${(e) => setTurnover({ ...turnover, motivo: e.target.value })}></textarea><//>
+          <${Campo} rotulo=${operadorTurnover ? `Digite o nome para confirmar: ${operadorTurnover.nome}` : 'Digite o nome do colaborador para confirmar'} cheio=${true}><input class="c-entrada" type="text" autocomplete="off" disabled=${!operadorTurnover || null} value=${turnover.confirmar_nome} onInput=${(e) => setTurnover({ ...turnover, confirmar_nome: e.target.value })} /><//>
+        </div>
+        <div class="c-janela-rodape">
+          <button type="button" class="c-botao c-botao--secundario" disabled=${ocupado || null} onClick=${() => setVerTurnover(false)}>Cancelar</button>
+          <button type="submit" class="c-botao c-botao--perigo" aria-busy=${ocupado ? 'true' : null} disabled=${!nomeConfere || ocupado || null}>${ocupado ? 'Registrando…' : 'Registrar Turnover'}</button>
+        </div>
+      </form>
     <//>` : null}
 
     ${pode && verAtestados ? html`<${Janela} titulo="Atestados" tamanho="grande" onClose=${() => setVerAtestados(false)}>

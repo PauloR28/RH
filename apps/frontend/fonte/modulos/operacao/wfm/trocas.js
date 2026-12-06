@@ -5,8 +5,8 @@ import {
   desfazerTrocaWfm,
   listarTrocasWfm,
   responderTrocaWfm,
-} from '../../../services/api/wfm.js?v=20261201-duplicar';
-import { dataHora } from './comum.js?v=20261201-duplicar';
+} from '../../../services/api/wfm.js?v=20261206-escala-operador';
+import { dataHora } from './comum.js?v=20261206-escala-operador';
 import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261201-duplicar';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
