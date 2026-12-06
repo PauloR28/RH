@@ -84,42 +84,25 @@
 .c-db-sep { height: 1px; background: var(--tabela-linha); margin: var(--espaco-2) 0; }
 
 /* A imagem que vai para o grupo: cartão em pé, lido no celular (1080 px de largura na exportação) */
-/* Prévia proporcional à imagem gerada (400 px lógicos; tudo em em: 1em = 11 px na largura cheia) */
-.c-db-previa { container-type: inline-size; }
-.c-db-img { width: min(100%, 400px); flex: none; background: #fff; color: var(--cor-marinho-900); border-radius: var(--raio-medio); overflow: hidden; box-shadow: var(--sombra-aviso); font-size: min(11px, 2.75cqw); line-height: 1.4545em; }
-.c-db-img-cab { display: flex; align-items: center; gap: 0.7273em; height: 3.6364em; padding: 0 1.4545em; background: var(--cor-marinho-800); color: #fff; border-bottom: 0.1818em solid var(--cor-marca-ouro); box-sizing: content-box; }
-.c-db-img-cab svg, .c-db-img-cab img { height: 1.2727em; width: auto; }
-.c-db-img-cab span { margin-left: auto; text-align: right; font-size: 0.9091em; line-height: 1.4em; }
-.c-db-img-cab b { display: block; font-size: 1.1em; }
-.c-db-img-rasc { padding: 0 1.4545em; background: var(--cor-status-atencao-fundo); color: var(--cor-status-atencao-texto); font-size: 0.9091em; line-height: 1.6em; font-weight: 700; letter-spacing: .06em; }
-.c-db-img-sec { padding: 0.7273em 1.4545em 0.3636em; border-bottom: 1px solid var(--cor-marinho-100); }
-.c-db-img-sec h4 { margin: 0; height: 1.6em; font-size: 0.9091em; line-height: 1.6em; letter-spacing: .04em; text-transform: uppercase; color: var(--cor-marinho-600); }
-.c-db-img-kpi { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding-bottom: 0.7273em; }
-.c-db-img-kpi > div + div { border-left: 1px solid var(--cor-marinho-100); }
-.c-db-img-kpi b { display: block; font-size: 1.4545em; line-height: 1.1em; font-variant-numeric: tabular-nums; color: var(--cor-marinho-900); }
-.c-db-img-kpi span { display: block; font-size: 0.9091em; line-height: 1.6em; color: var(--cor-marinho-600); }
-.c-db-img-sem-pad { padding-left: 0; padding-right: 0; }
-.c-db-img-sem-pad h4 { padding: 0 1.6em; }
+.c-db-img { width: 340px; flex: none; background: #fff; color: var(--cor-marinho-900); border-radius: var(--raio-medio); overflow: hidden; box-shadow: var(--sombra-aviso); font-size: 12px; line-height: 16px; }
+.c-db-img-cab { display: flex; align-items: center; gap: var(--espaco-2); padding: var(--espaco-3) var(--espaco-4); background: var(--cor-marinho-800); color: #fff; border-bottom: 3px solid var(--cor-marca-ouro); }
+.c-db-img-cab svg { height: 18px; width: auto; }
+.c-db-img-cab span { margin-left: auto; text-align: right; font-size: 11px; line-height: 14px; opacity: .9; }
+.c-db-img-cab b { display: block; font-size: 13px; opacity: 1; }
+.c-db-img-rasc { padding: 2px var(--espaco-4); background: var(--cor-status-atencao-fundo); color: var(--cor-status-atencao-texto); font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+.c-db-img-sec { padding: var(--espaco-2) var(--espaco-4); border-bottom: 1px solid var(--cor-marinho-100); }
+.c-db-img-sec h4 { margin: 0 0 var(--espaco-1); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--cor-marinho-600); }
+.c-db-img-kpi { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.c-db-img-kpi b { display: block; font-size: 22px; line-height: 28px; font-variant-numeric: tabular-nums; color: var(--cor-marinho-900); }
+.c-db-img-kpi span { font-size: 11px; color: var(--cor-marinho-600); }
 .c-db-img table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.c-db-img td, .c-db-img th { height: 1.4545em; padding: 0; text-align: right; width: 15%; }
-.c-db-img td:first-child, .c-db-img th:first-child { text-align: left; width: auto; padding-left: 1.4545em; }
-.c-db-img td:last-child, .c-db-img th:last-child { padding-right: 1.4545em; }
-.c-db-img tbody tr + tr td, .c-db-img tbody tr td { border-bottom: 1px solid color-mix(in srgb, var(--cor-marinho-100) 50%, transparent); }
-.c-db-img th { font-size: 0.9091em; font-weight: 600; color: var(--cor-marinho-600); background: var(--cor-marinho-50); }
-.c-db-img-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
-.c-db-img-duas > div { padding-right: 1.4545em; }
-.c-db-img-duas > div + div { padding: 0 0 0 1.4545em; border-left: 1px solid var(--cor-marinho-100); }
-.c-db-img-uma { grid-template-columns: 1fr; }
-.c-db-img-uma > div, .c-db-img-uma > div + div { padding: 0; border: 0; }
-.c-db-img-duas > div > div { display: flex; justify-content: space-between; }
-.c-db-img-duas > div > div > b { font-variant-numeric: tabular-nums; }
-.c-db-img-leve > b { font-weight: 400; }
-.c-db-img-forte { font-weight: 700; }
-.c-db-img-int { display: grid; grid-template-columns: 7.6364em 1fr auto; }
-.c-db-img-int em { font-style: normal; color: var(--cor-marinho-600); }
-.c-db-img-alerta, .c-db-img-alerta em { color: var(--cor-status-perigo-texto); }
-.c-db-img-alerta em { font-weight: 700; }
-.c-db-img-rod { padding: 0.5em 1.4545em; font-size: 0.8182em; line-height: 1.5em; color: var(--cor-marinho-600); background: var(--cor-marinho-50); }
+.c-db-img td, .c-db-img th { padding: 2px 0; text-align: right; }
+.c-db-img td:first-child, .c-db-img th:first-child { text-align: left; }
+.c-db-img th { font-size: 10px; font-weight: 600; color: var(--cor-marinho-600); }
+.c-db-img-duas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-3); }
+.c-db-img-duas b { font-size: 16px; }
+.c-db-img-alerta { color: #9A3412; }
+.c-db-img-rod { padding: var(--espaco-2) var(--espaco-4); font-size: 10px; color: var(--cor-marinho-600); background: var(--cor-marinho-50); }
 
 /* ── Histórico ── */
 .c-db-tres { display: inline-flex; gap: 2px; }
@@ -159,6 +142,7 @@
 .c-db-bloco-corpo > .c-db-origem { align-self: flex-start; }
 .c-db-fech-esq, .c-db-fech-dir { display: flex; flex-direction: column; gap: var(--espaco-2); min-width: 0; }
 .c-db-fech-dir h3 { margin: 0; }
+.c-db-img-cab img { height: 18px; width: auto; }
 .c-db-legenda { display: inline-flex; align-items: center; gap: var(--espaco-1); }
 .c-db-termos { max-width: 760px; }
 .c-db-termos-lista { margin: 0; padding-left: var(--espaco-5); display: flex; flex-direction: column; gap: var(--espaco-2); font-size: 13px; line-height: 20px; }
