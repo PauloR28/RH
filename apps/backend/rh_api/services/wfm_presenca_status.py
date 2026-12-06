@@ -141,7 +141,9 @@ def validar_personalizado(dados: Mapping[str, Any], *, novo: bool) -> dict:
 
 
 # ------------------------------------------------------------------ TO vale daquele dia em diante (regra do Paulo, 30/nov/2026)
-def dias_turnover_herdado(linhas: Iterable[tuple[int, date, str, bool]], ini: date, fim: date) -> set[tuple[int, date]]:
+def dias_turnover_herdado(
+    linhas: Iterable[tuple[int, date, str, bool]], ini: date, fim: date, desligamentos: Mapping[int, date] | None = None
+) -> set[tuple[int, date]]:
     """Dias de [ini, fim] em que o operador está em TO HERDADO (sem lançar dia a dia; nada é gravado no banco).
 
     `linhas` = (id_operador, data, status, manual) dos lançamentos da operação-base (todas as escalas dela) que importam:
@@ -149,12 +151,19 @@ def dias_turnover_herdado(linhas: Iterable[tuple[int, date, str, bool]], ini: da
     menos que exista um lançamento MANUAL diferente de TO depois da data do TO e <= D (readmissão/correção). Lançamento
     automático (1º login) não desfaz o TO e, no dia em TO, é substituído por ele. Só o TURNOVER propaga: status
     personalizados "fora do cálculo" valem só no dia lançado. O próprio dia do TO lançado não entra (já é TO explícito).
+    `desligamentos` (id -> X, V081): desligamento irreversível; vale como TO em X e nenhum lançamento manual de X em diante o desfaz.
     """
     eventos: dict[int, dict[date, int]] = {}  # 2 = TO, 1 = manual (outro status), 0 = automático
+    desligamentos = {int(k): v for k, v in (desligamentos or {}).items()}
     for id_operador, data, status_dia, manual in linhas:
         nivel = 2 if str(status_dia or "").strip().upper() == TURNOVER else (1 if manual else 0)
+        x = desligamentos.get(int(id_operador))
+        if nivel == 1 and x is not None and data >= x:
+            nivel = 0  # Turnover registrado (V081) é irreversível: lançamento manual que "readmite" a partir de X é ignorado
         ev = eventos.setdefault(int(id_operador), {})
         ev[data] = max(ev.get(data, -1), nivel)
+    for id_operador, x in desligamentos.items():  # o evento vale como TO em X mesmo que o lançamento tenha sido apagado
+        eventos.setdefault(id_operador, {})[x] = 2
     saida: set[tuple[int, date]] = set()
     um_dia = timedelta(days=1)
     for id_operador, ev in eventos.items():

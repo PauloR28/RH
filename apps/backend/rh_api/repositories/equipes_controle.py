@@ -22,6 +22,8 @@ from ..services import monitoria_indicadores as indicadores
 from ..services.helpers import normalize_text, rows_to_dicts
 from ..services.monitoria_scope import MAX_SUPERVISORES_OPERADOR, operacoes_permitidas
 from ..services.wfm_historico import FUSO_BRASIL
+from .usuarios_status import SQL_USUARIO_ATIVO
+from .usuarios_status import situacao as situacao_usuario
 
 _JANELA_PADRAO_DIAS = 90
 
@@ -110,7 +112,7 @@ class EquipesControleRepositoryMixin:
                 "email": normalize_text(sup[0].get("email")),
                 "turno": self._eq_turnos_da_escala(cursor, [alvo]).get(alvo) or normalize_text(sup[0].get("turno")),
             }
-            contexto["operadores"] = self._eq_operadores(cursor, alvo)
+            contexto["operadores"] = self._eq_operadores(cursor, alvo, somente_ativos=True)
             # Nome da equipe (Equipes da Tecnologia): a equipe ativa em que ele é o supervisor responsável.
             cursor.execute(
                 "SELECT TOP 1 nome FROM dbo.equipes_operacao WHERE id_supervisor = ? AND ativo = 1 ORDER BY nome",
@@ -122,7 +124,9 @@ class EquipesControleRepositoryMixin:
         finally:
             conn.close()
 
-    def _eq_operadores(self, cursor, id_supervisor: int) -> list[dict]:
+    def _eq_operadores(self, cursor, id_supervisor: int, *, somente_ativos: bool = False) -> list[dict]:
+        """`somente_ativos=True` na lista da equipe (desativado/excluído some); os indicadores de monitoria da equipe
+        continuam contando o histórico de quem saiu."""
         cursor.execute(
             """
             SELECT u.id_usuario, u.nome, u.sobrenome, u.email, u.status, u.turno, u.id_equipe, e.nome AS equipe_nome,
@@ -136,6 +140,8 @@ class EquipesControleRepositoryMixin:
             (int(id_supervisor),),
         )
         linhas = rows_to_dicts(cursor, cursor.fetchall())
+        if somente_ativos:
+            linhas = [r for r in linhas if situacao_usuario(r.get("status")) == "ativo"]
         if not linhas:
             return []
         cursor.execute(
@@ -330,13 +336,11 @@ class EquipesControleRepositoryMixin:
     def _eq_colegas(self, cursor, id_supervisor: int) -> list[dict]:
         """Supervisores que dividem ao menos uma operação com o supervisor (destino possível de uma remoção)."""
         cursor.execute(
-            """
-            SELECT DISTINCT u.id_usuario, u.nome, u.sobrenome, u.perfil_id
-            FROM dbo.usuarios_operacoes a
-            JOIN dbo.usuarios_operacoes b ON b.operacao = a.operacao AND b.id_usuario <> a.id_usuario
-            JOIN dbo.usuarios u ON u.id_usuario = b.id_usuario
-            WHERE a.id_usuario = ?
-            """,
+            "SELECT DISTINCT u.id_usuario, u.nome, u.sobrenome, u.perfil_id "  # nosec B608 - só o filtro constante de situação
+            "FROM dbo.usuarios_operacoes a "
+            "JOIN dbo.usuarios_operacoes b ON b.operacao = a.operacao AND b.id_usuario <> a.id_usuario "
+            "JOIN dbo.usuarios u ON u.id_usuario = b.id_usuario "
+            f"WHERE a.id_usuario = ? AND {SQL_USUARIO_ATIVO}",
             (int(id_supervisor),),
         )
         return [
@@ -353,6 +357,33 @@ class EquipesControleRepositoryMixin:
             return self._eq_colegas(cursor, alvo)
         finally:
             conn.close()
+
+    def eq_supervisores_operacao(self, user, operacao: str) -> list[dict]:
+        """Supervisores ATIVOS vinculados à operação (destino de "Mudar de operação" na janela do operador).
+
+        Fica em /equipes porque GET /monitoria/usuarios não devolve supervisor para quem é supervisor. Só devolve id e nome,
+        e só para operação dentro do escopo de quem consulta."""
+        operacao = normalize_text(operacao)
+        permitidas = operacoes_permitidas(user.perfil, user.operacoes)
+        if not operacao or (permitidas is not None and operacao not in permitidas):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Esta operação está fora do seu escopo de acesso.")
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT DISTINCT u.id_usuario, u.nome, u.sobrenome, u.perfil_id "  # nosec B608 - só o filtro constante de situação
+                "FROM dbo.usuarios_operacoes b JOIN dbo.usuarios u ON u.id_usuario = b.id_usuario "
+                f"WHERE b.operacao = ? AND {SQL_USUARIO_ATIVO}",
+                (operacao,),
+            )
+            itens = [
+                {"id_usuario": int(r["id_usuario"]), "nome": _nome_completo(r)}
+                for r in rows_to_dicts(cursor, cursor.fetchall())
+                if papel(r["perfil_id"]) == ROLE_SUPERVISOR
+            ]
+        finally:
+            conn.close()
+        return sorted(itens, key=lambda i: i["nome"].lower())
 
     # ------------------------------------------------------------------
     # Monitorias da equipe (motor único de indicadores)

@@ -21,6 +21,8 @@ from .documentos_biblioteca import DocumentosBibliotecaRepositoryMixin
 from .email_inbox import EmailInboxRepositoryMixin
 from .equipes_admin import EquipesAdminRepositoryMixin
 from .equipes_controle import EquipesControleRepositoryMixin
+from .equipes_ferias import EquipesFeriasRepositoryMixin
+from .equipes_operador import EquipesOperadorRepositoryMixin
 from .exam_analytics import ExamAnalyticsRepositoryMixin
 from .fit_cultural import FitCulturalRepositoryMixin
 from .generated_exams import GeneratedExamRepositoryMixin
@@ -58,6 +60,7 @@ from .wfm_personalizacao import WfmPersonalizacaoRepositoryMixin
 from .wfm_presenca_status import WfmPresencaStatusRepositoryMixin
 from .wfm_relatorios import WfmRelatoriosRepositoryMixin
 from .wfm_trocas import WfmTrocasRepositoryMixin
+from .wfm_turnover import WfmTurnoverRepositoryMixin
 
 
 class DatabaseRepository(
@@ -95,6 +98,8 @@ class DatabaseRepository(
     MonitoriaOrgRepositoryMixin,
     EquipesControleRepositoryMixin,
     EquipesAdminRepositoryMixin,
+    EquipesOperadorRepositoryMixin,
+    EquipesFeriasRepositoryMixin,
     DiarioRepositoryMixin,
     PainelRepositoryMixin,
     TelaInicialRepositoryMixin,
@@ -106,6 +111,7 @@ class DatabaseRepository(
     WfmEscalaRepositoryMixin,
     WfmPersonalizacaoRepositoryMixin,
     WfmPresencaStatusRepositoryMixin,
+    WfmTurnoverRepositoryMixin,
     WfmAprovacaoRepositoryMixin,
     WfmGestaoRepositoryMixin,
     WfmHistoricoRepositoryMixin,

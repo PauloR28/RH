@@ -121,8 +121,11 @@ class WfmRelatoriosRepositoryMixin:
     # ------------------------------------------------------------------
     # Coleta (uma vez por pedido) — respeita o escopo do usuário
     # ------------------------------------------------------------------
-    def _wfm_rel_coletar(self, cursor, user, operacao: str, ini: date, fim: date, id_operador: int | None, *, todos_da_escala: bool = False) -> dict:
-        operadores = self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=todos_da_escala)
+    def _wfm_rel_coletar(self, cursor, user, operacao: str, ini: date, fim: date, id_operador: int | None, *, todos_da_escala: bool = False, so_proprio: bool = False) -> dict:
+        # `so_proprio`: leitura só pelo vínculo antigo (ex-membro da operação): nunca a escala inteira, versões nem aprovações.
+        todos_da_escala = todos_da_escala and not so_proprio
+        # Período lido: entra também quem foi desativado/excluído e tem escala/presença nele (nome marcado).
+        operadores = self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=todos_da_escala, historico=(ini, fim))
         if id_operador is not None:
             operadores = [o for o in operadores if o["id_usuario"] == id_operador]
         ids = [o["id_usuario"] for o in operadores]
@@ -152,10 +155,11 @@ class WfmRelatoriosRepositoryMixin:
                     itens = json.loads(r[5] or "{}").get("itens", [])
                 except ValueError:
                     itens = []
-                versoes.append({
-                    "ano_mes": ano_mes, "versao": int(r[0]), "vigente": n == 0, "publicado_em": r[1], "publicado_por": normalize_text(r[2]),
-                    "com_violacao": bool(r[3]), "justificativa": normalize_text(r[4]), "aprovado_por": normalize_text(r[6]), "itens": len(itens),
-                })
+                if not so_proprio:
+                    versoes.append({
+                        "ano_mes": ano_mes, "versao": int(r[0]), "vigente": n == 0, "publicado_em": r[1], "publicado_por": normalize_text(r[2]),
+                        "com_violacao": bool(r[3]), "justificativa": normalize_text(r[4]), "aprovado_por": normalize_text(r[6]), "itens": len(itens),
+                    })
                 if n != 0:
                     continue
                 for i in itens:
@@ -231,12 +235,13 @@ class WfmRelatoriosRepositoryMixin:
             (operacao, ini, fim, ini, fim, ini, fim),
         )
         equipe = self._wfm_equipe_ids(cursor, user.id_usuario, operacao) if alcance(user.perfil).wfm == EQUIPE else set()
+        ops_usuario = self._wfm_ops_leitura(cursor, user, operacao, (ini, fim))
         trocas = []
         for r in cursor.fetchall():
             id_a, id_b = int(r[1]), int(r[2])
             # O Administrador não lê o detalhe da troca na tela de pedidos, mas o histórico de relatórios é de leitura geral.
             # `todos_da_escala` (relatório Escalados do Supervisor): a escala inteira, como na exportação da escala.
-            if not alcance(user.perfil).total and not todos_da_escala and not wfm_scope.pode_ver_troca(perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=user.operacoes, operacao=operacao, id_a=id_a, id_b=id_b, equipe_supervisor=equipe):
+            if not alcance(user.perfil).total and not todos_da_escala and not wfm_scope.pode_ver_troca(perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=ops_usuario, operacao=operacao, id_a=id_a, id_b=id_b, equipe_supervisor=equipe):
                 continue
             if id_operador is not None and id_operador not in (id_a, id_b):
                 continue
@@ -260,7 +265,7 @@ class WfmRelatoriosRepositoryMixin:
             {"quando": r[0], "quem": normalize_text(r[1]), "perfil": normalize_text(r[2]), "acao": normalize_text(r[3]), "ano_mes": normalize_text(r[4])[:7],
              "justificativa": normalize_text(r[5]), "depois": normalize_text(r[6])}
             for r in cursor.fetchall()
-            if normalize_text(r[4])[:7] in meses
+            if normalize_text(r[4])[:7] in meses and not so_proprio
         ]
         return {
             "operadores": operadores, "nomes": nomes, "dias_escala": dias_escala, "presencas": presencas, "extras": extras,
@@ -625,17 +630,20 @@ class WfmRelatoriosRepositoryMixin:
         conn = self._connect()
         try:
             cursor = conn.cursor()
-            operacao = self._wfm_exigir_operacao(cursor, user, operacao, permitir_excluida=True)  # desativadas e excluídas (lógica) continuam consultáveis (histórico)
+            operacao = self._wfm_exigir_operacao(cursor, user, operacao, permitir_excluida=True, vinculo_historico=True)  # desativadas e excluídas (lógica) continuam consultáveis (histórico)
             conn.commit()
+            # Leitura só pelo vínculo antigo (ex-membro): vê apenas o próprio dado, sem escala inteira, comparação entre equipes,
+            # versões publicadas nem aprovações da operação.
+            so_proprio = not wfm_scope.pode_ver(user, operacao)
             # Escalados: o Supervisor vê a escala completa (todas as equipes), como na exportação da escala.
-            dado = self._wfm_rel_coletar(cursor, user, operacao, ini, fim, id_operador, todos_da_escala=tipo == "escalados" and alcance(user.perfil).wfm == EQUIPE)
+            dado = self._wfm_rel_coletar(cursor, user, operacao, ini, fim, id_operador, todos_da_escala=tipo == "escalados" and alcance(user.perfil).wfm == EQUIPE and not so_proprio, so_proprio=so_proprio)
             anterior = None
             dado_equipes = None
-            if tipo == "painel" and id_operador is None:  # comparação entre equipes: todas as equipes da escala, mesmo para o Supervisor
+            if tipo == "painel" and id_operador is None and not so_proprio:  # comparação entre equipes: todas as equipes da escala, mesmo para o Supervisor
                 dado_equipes = dado if alcance(user.perfil).wfm != EQUIPE else self._wfm_rel_coletar(cursor, user, operacao, ini, fim, None, todos_da_escala=True)
             if tipo in ("resumo", "painel"):  # comparação com o período imediatamente anterior, de mesma duração
                 dias_periodo = (fim - ini).days + 1
-                anterior = self._wfm_rel_coletar(cursor, user, operacao, ini - timedelta(days=dias_periodo), ini - timedelta(days=1), id_operador)
+                anterior = self._wfm_rel_coletar(cursor, user, operacao, ini - timedelta(days=dias_periodo), ini - timedelta(days=1), id_operador, so_proprio=so_proprio)
             if auditar:
                 self.wfm_audit(cursor, user, operacao=operacao, acao="exportar_relatorio", entidade="relatorio", entidade_id=tipo,
                                depois={"formato": auditar, "periodo": f"{ini.isoformat()}..{fim.isoformat()}"}, ip="")

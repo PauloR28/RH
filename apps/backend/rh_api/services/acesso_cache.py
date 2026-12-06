@@ -54,6 +54,7 @@ class FotoAcessos:
     unidades: dict[str, "Unidade"] = field(default_factory=dict)  # chave da operação/setor -> unidade (V070)
     excecoes: tuple["Excecao", ...] = ()  # V071 (Etapa 5)
     perfil_do_usuario: dict[int, str] = field(default_factory=dict)  # perfil ATUAL de cada usuário (troca sem relogin)
+    status_nao_ativo: dict[int, str] = field(default_factory=dict)  # quem NÃO está Ativo (Inativo/Bloqueado/Excluido)
     ok: bool = False  # False = leitura falhou; ninguém deve trocar o token por isto
 
 
@@ -86,6 +87,18 @@ def _carregar_do_banco() -> FotoAcessos:
         mod_usuario = _ler_tabela(cursor, "SELECT id_usuario, modulo FROM dbo.modulos_acesso_usuario")
         excecoes = _ler_tabela(cursor, "SELECT alvo_tipo, id_perfil, id_usuario, unidade, chave_permissao, efeito FROM dbo.acesso_excecoes")
         perfis_usuarios = _ler_tabela(cursor, "SELECT id_usuario, perfil_id FROM dbo.usuarios WHERE perfil_id IS NOT NULL")
+        # Desativado, bloqueado ou excluído: o token antigo deixa de valer (get_current_user), sem consulta por pedido.
+        # Turnover agendado (V081): na recarga do cache (TTL curto) o perfil de quem tem X <= hoje é desativado — sem scheduler.
+        try:
+            from ..repositories.usuarios_desligamento import aplicar_vencidos
+
+            aplicar_vencidos(cursor)  # conexão em autocommit
+        except Exception as exc:  # noqa: BLE001 - nunca derruba a foto de acessos (a união abaixo já barra o acesso)
+            logger.info("Acessos: desligamentos vencidos não aplicados agora (%s).", exc)
+        nao_ativos = _ler_tabela(cursor, "SELECT id_usuario, status FROM dbo.usuarios WHERE ISNULL(status, 'Ativo') <> 'Ativo'")
+        # Mesmo sem o UPDATE acima ter rodado, desligamento vencido = sem acesso.
+        nao_ativos += [(i, "Inativo") for (i,) in _ler_tabela(
+            cursor, "SELECT id_usuario FROM dbo.usuarios_desligamento WHERE data_desligamento <= CAST(GETDATE() AS DATE)")]
         # V070 pode não estar aplicada: sem as colunas, toda unidade é operação do módulo Operação (o que vale hoje).
         unidades = _ler_tabela(cursor, "SELECT chave, nome, tipo, modulo, ativo FROM dbo.operacoes WHERE chave IS NOT NULL") or [
             (c, n, "operacao", "operacao", a) for c, n, a in _ler_tabela(cursor, "SELECT chave, nome, ativo FROM dbo.operacoes WHERE chave IS NOT NULL")
@@ -116,6 +129,7 @@ def _carregar_do_banco() -> FotoAcessos:
             for t, p, u, un, c, e in excecoes
         ),
         perfil_do_usuario={int(i): normalize_role_id(str(p)) for i, p in perfis_usuarios},
+        status_nao_ativo={int(i): str(st).strip() for i, st in nao_ativos if str(st or "").strip().lower() not in ("", "ativo")},
         ok=True,
     )
 
@@ -204,6 +218,16 @@ def perfil_atual(id_usuario: int | None) -> str | None:
         return None
     atual = foto()
     return atual.perfil_do_usuario.get(int(id_usuario)) if atual.ok else None
+
+
+def status_sem_acesso(id_usuario: int | None) -> str | None:
+    """Status (Inativo/Bloqueado/Excluido) de quem não pode mais usar o token; None = ativo ou não sabe (vale o token)."""
+    if not id_usuario:
+        return None
+    atual = foto()
+    if not atual.ok:
+        return None
+    return atual.status_nao_ativo.get(int(id_usuario))
 
 
 def unidade(chave: str | None) -> Unidade | None:

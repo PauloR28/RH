@@ -259,7 +259,9 @@ class PainelRepositoryMixin(PainelMetricasMixin):
     def _pn_coletar(self, cursor, user, operacao: str, ini: date, fim: date, id_operador: int | None = None) -> dict:
         """A escala do mês pode estar numa escala própria da operação ("CRF::ESCALA-CRF") e não na chave da operação:
         o painel soma a operação e todas as escalas dela, como o Diário de bordo. `dado["chaves"]` lista as chaves usadas."""
-        base = self._wfm_exigir_operacao(cursor, user, operacao)
+        # Período já encerrado (passado): escala excluída (lógica) entra, só leitura, como nos relatórios WFM. Período em curso: fica fora.
+        passado = fim < _hoje()
+        base = self._wfm_exigir_operacao(cursor, user, operacao, permitir_excluida=passado)
         cursor.connection.commit()
         partes = [self._wfm_rel_coletar(cursor, user, base, ini, fim, id_operador)]
         chaves = [base]
@@ -267,10 +269,10 @@ class PainelRepositoryMixin(PainelMetricasMixin):
             cursor.execute("SELECT chave FROM dbo.wfm_tipos_escala WHERE chave LIKE ? ORDER BY chave", (like_escalas(base),))
             for (chave,) in cursor.fetchall():
                 try:
-                    chave = self._wfm_exigir_operacao(cursor, user, normalize_text(chave))
+                    chave = self._wfm_exigir_operacao(cursor, user, normalize_text(chave), permitir_excluida=passado)
                     cursor.connection.commit()
                 except HTTPException:
-                    continue  # escala excluída: fica fora, como nas telas de Turnos e Plantões
+                    continue  # escala excluída em período em curso: fica fora, como nas telas de Turnos e Plantões
                 partes.append(self._wfm_rel_coletar(cursor, user, chave, ini, fim, id_operador))
                 chaves.append(chave)
         return {**juntar_coletas(partes), "chaves": chaves}

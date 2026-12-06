@@ -20,7 +20,7 @@ import {
 } from '../../../services/api/diario.js?v=20261126-senha';
 import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { JanelaAbs, JanelaIntercorrencia, JanelaMotivo, JanelaParcial, JanelaRemoverTipo, JanelaTipoDemanda } from './janelas.js?v=20261201-duplicar';
-import { JanelaFechamento } from './fechamento.js?v=20261201-duplicar';
+import { JanelaFechamento } from './fechamento.js?v=20261206-diario-resumo';
 import { GavetaAlteracoes, descreverAlteracao } from './historico.js?v=20261201-duplicar';
 import {
   ENCERRAMENTOS, ROTULO_CANAL, ROTULO_TURNO, ROTULO_TURNO_CURTO, TURNOS, avisosDoTurno, consolidar, dataHoraBr, nsConsolidado, diaCurto, hhmm, nf,

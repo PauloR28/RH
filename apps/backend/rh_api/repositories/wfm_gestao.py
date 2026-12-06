@@ -14,12 +14,14 @@ from datetime import date, datetime, timedelta
 
 from fastapi import HTTPException, status
 
-from ..alcance import EQUIPE, alcance
+from ..alcance import EQUIPE, PROPRIO, alcance
+from ..services import wfm_dias_semana as dias_semana
 from ..services import wfm_pausas as regras_pausas
 from ..services import wfm_scope
 from ..services import wfm_trocas as regras_trocas
 from ..services.helpers import normalize_text
 from ..services.wfm_montagem import dias_do_mes
+from .usuarios_desligamento import desligamentos_da_operacao
 from .wfm_escala import _exigir_ano_mes
 from .wfm_pausas_repo import TIPOS_PAUSA_PROGRAMADA
 
@@ -227,6 +229,70 @@ class WfmGestaoRepositoryMixin:
         return {"itens": itens, "pode_criar": pode_criar, "operacoes_criacao": operacoes if pode_criar else []}
 
     # ------------------------------------------------------------------
+    # Escalas disponíveis para lançar um operador novo (cadastro de usuário)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _wfm_motivo_mes_bloqueado(item: dict) -> str | None:
+        """Mês que a criação de usuário NÃO pode mexer: publicado, fechado ou em/após aprovação. `None` = liberado."""
+        if item.get("fechada"):
+            return "fechada"
+        if int(item.get("versao_publicada") or 0) > 0:
+            return "publicada"
+        if item.get("aprovacao") in ("EM_APROVACAO", "APROVADA"):
+            return "em_aprovacao"
+        return None
+
+    def wfm_escalas_para_operador(self, user, operacao: str, *, hoje: date | None = None) -> dict:
+        """Escalas ativas da operação (principal + criadas) com turnos de trabalho ativos e o estado do mês corrente e do seguinte.
+
+        Só leitura. O lançamento em si usa `PUT /wfm/escala/itens`, que revalida permissão, escopo, conflitos e limites."""
+        operacao = normalize_text(operacao)
+        if not operacao:
+            raise _http(status.HTTP_400_BAD_REQUEST, "Informe a operação.")
+        if not user.has_permission("wfm.escala.editar") or alcance(user.perfil).wfm == PROPRIO:
+            return {"hoje": None, "escalas": []}
+        if not wfm_scope.pode_ver(user, operacao):
+            raise _http(status.HTTP_403_FORBIDDEN, "Esta operação está fora do seu escopo de acesso.")
+        hoje = hoje or date.today()
+        mes_atual = f"{hoje.year:04d}-{hoje.month:02d}"
+        prox = date(hoje.year + (hoje.month == 12), hoje.month % 12 + 1, 1)
+        meses = [mes_atual, f"{prox.year:04d}-{prox.month:02d}"]
+        por_mes = {m: {i["chave"]: i for i in self.wfm_gestao_escalas(user, m)["itens"]} for m in meses}
+        escalas = [i for i in por_mes[mes_atual].values() if i["operacao_base"] == operacao and i["ativa"]]
+        if not escalas:
+            return {"hoje": hoje.isoformat(), "escalas": []}
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            saida = []
+            for esc in escalas:
+                cursor.execute(
+                    "SELECT id_turno, codigo, nome, entrada, saida, weekdays FROM dbo.wfm_turnos "
+                    "WHERE operacao = ? AND ativo = 1 AND excluido = 0 AND tipo = 'TRABALHO' AND ISNULL(especial, 0) = 0 ORDER BY codigo",
+                    (esc["chave"],),
+                )
+                turnos = [
+                    {
+                        "id_turno": int(r[0]), "codigo": normalize_text(r[1]), "nome": normalize_text(r[2]),
+                        "entrada": str(r[3])[:5] if r[3] else None, "saida": str(r[4])[:5] if r[4] else None,
+                        "weekdays": list(dias_semana.dias_de_texto(r[5])),
+                    }
+                    for r in cursor.fetchall()
+                ]
+                if not turnos:
+                    continue
+                saida.append({
+                    "chave": esc["chave"], "nome": esc["nome"], "principal": bool(esc["principal"]), "turnos": turnos,
+                    "meses": [
+                        {"ano_mes": m, "motivo_bloqueio": self._wfm_motivo_mes_bloqueado(por_mes[m].get(esc["chave"]) or {})}
+                        for m in meses
+                    ],
+                })
+        finally:
+            conn.close()
+        return {"hoje": hoje.isoformat(), "escalas": saida}
+
+    # ------------------------------------------------------------------
     # Criar / excluir / duplicar
     # ------------------------------------------------------------------
     def wfm_criar_escala(self, user, operacao_base: str, nome: str, *, ip: str = "") -> dict:
@@ -427,6 +493,8 @@ class WfmGestaoRepositoryMixin:
         cursor.execute("SELECT id_turno FROM dbo.wfm_turnos WHERE operacao = ? AND ativo = 1", (operacao,))
         turnos_ativos = {int(r[0]) for r in cursor.fetchall()}
         validos = {op["id_usuario"] for op in self._wfm_todos_operadores(cursor, operacao)}
+        # Turnover (V081): quem tem X antes do mês de destino não entra (X futura: ainda Ativo, mas já desligado naquele mês).
+        validos -= set(desligamentos_da_operacao(cursor, wfm_scope.operacao_base(operacao), dias_do_mes(destino_mes)[0] - timedelta(days=1)))
         if alcance(user.perfil).wfm == EQUIPE:
             validos &= set(self._wfm_equipe_ids(cursor, user.id_usuario, operacao))
         return {

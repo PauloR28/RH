@@ -41,6 +41,8 @@ export const definirSkillsOperadorWfm = (idOperador, dados) => enviar(`/wfm/oper
 export const listarStatusPresencaWfm = (operacao) => requisitar(`/wfm/presencas/status${consulta({ operacao })}`, { method: 'GET' });
 export const salvarStatusPresencaWfm = (dados, id) => enviar(id ? `/wfm/presencas/status/${id}` : '/wfm/presencas/status', id ? 'PUT' : 'POST', dados);
 export const excluirStatusPresencaWfm = (id, operacao) => requisitar(`/wfm/presencas/status/${id}${consulta({ operacao })}`, { method: 'DELETE' });
+// Escalas ativas da operação com turnos de trabalho e o estado do mês corrente e do seguinte (cadastro de operador novo).
+export const escalasParaOperadorWfm = (operacao) => requisitar(`/wfm/escalas/para-operador${consulta({ operacao })}`, { method: 'GET' });
 export const vincularContratoOperadorWfm = (idOperador, dados) => enviar(`/wfm/operadores/${idOperador}/contrato`, 'PUT', dados);
 
 export const listarCalendarioWfm = (operacao, anoMes = '') => requisitar(`/wfm/calendario${consulta({ operacao, ano_mes: anoMes })}`, { method: 'GET' });
@@ -56,6 +58,8 @@ export const listarVersoesEscalaWfm = (operacao, anoMes) => requisitar(`/wfm/esc
 export const listarPresencasWfm = (operacao, anoMes, todasEquipes = false) => requisitar(`/wfm/presencas${consulta({ operacao, ano_mes: anoMes, ...(todasEquipes ? { todas_equipes: true } : {}) })}`, { method: 'GET' });
 export const pendenciasPresencaWfm = (operacao, dataIni, dataFim) => requisitar(`/wfm/presencas/pendencias${consulta({ operacao, data_ini: dataIni, data_fim: dataFim })}`, { method: 'GET' });
 export const lancarPresencaWfm =(dados) => enviar('/wfm/presencas', 'PUT', dados);
+// Turnover (V081): desligamento IRREVERSÍVEL na data X. dados = { operacao, id_operador, data, confirmar_nome, motivo? }. Exige wfm.turnover.registrar.
+export const registrarTurnoverWfm = (dados) => enviar('/wfm/turnover', 'POST', dados);
 export const listarAtestadosWfm = (operacao, anoMes) => requisitar(`/wfm/atestados${consulta({ operacao, ano_mes: anoMes })}`, { method: 'GET' });
 export const registrarAtestadoWfm = (dados) => enviar('/wfm/atestados', 'POST', dados);
 

@@ -68,18 +68,18 @@ export function textoWhatsapp(f) {
 
 // ── Prévia em tela (mesmo desenho da imagem) ──
 function CartaoImagem({ f }) {
-  const s = f.secoes;
+  const s = f.secoes; const temAbs = s.has('abs') && f.abs; const duas = s.has('ns') && temAbs;
   return html`<div class="c-db-img" role="img" aria-label="Prévia da imagem do fechamento">
     <div class="c-db-img-cab"><img src="/estilos/marca/conecta_branco.svg" alt="" /><span><b>${f.titulo}</b>${f.subtitulo}</span></div>
     ${f.rascunho ? html`<div class="c-db-img-rasc">${f.rascunho}</div>` : null}
-    ${s.has('totais') ? html`<div class="c-db-img-sec"><div class="c-db-img-kpi"><div><b>${nf(f.totais.inicio)}</b><span>${f.rotulosTotais[0]}</span></div><div><b>${nf(f.totais.tratadas)}</b><span>${f.rotulosTotais[1]}</span></div><div><b>${nf(f.totais.pendente)}</b><span>${f.rotulosTotais[2]}</span></div></div></div>` : null}
-    ${s.has('demandas') ? html`<div class="c-db-img-sec"><h4>Demandas</h4><table><thead><tr><th>Tipo</th><th>Início</th><th>Trat.</th><th>Pend.</th></tr></thead>
-      <tbody>${f.demandas.map((d) => html`<tr key=${d.nome}><td>${d.nome}</td><td>${nf(d.inicio)}</td><td>${nf(d.tratadas)}</td><td>${nf(d.pendente)}</td></tr>`)}</tbody></table></div>` : null}
-    ${s.has('ns') || s.has('abs') ? html`<div class="c-db-img-sec c-db-img-duas">
-      ${s.has('ns') ? html`<div><h4>Nível de serviço</h4>${f.ns.map((n, i) => html`<span key=${n.nome}>${i ? html`<br />` : null}${n.nome} <b>${pct(n.valor)}</b></span>`)}</div>` : html`<div></div>`}
-      ${s.has('abs') && f.abs ? html`<div><h4>ABS</h4><b>${pct(f.abs.abs)}</b><br />${f.abs.faltas} faltas · ${f.abs.justificadas} justificadas</div>` : null}</div>` : null}
+    ${s.has('totais') ? html`<div class="c-db-img-sec c-db-img-kpi"><div><b>${nf(f.totais.inicio)}</b><span>${f.rotulosTotais[0]}</span></div><div><b>${nf(f.totais.tratadas)}</b><span>${f.rotulosTotais[1]}</span></div><div><b>${nf(f.totais.pendente)}</b><span>${f.rotulosTotais[2]}</span></div></div>` : null}
+    ${s.has('demandas') ? html`<div class="c-db-img-sec c-db-img-sem-pad"><h4>Demandas</h4><table><thead><tr><th>Tipo</th><th>Início</th><th>Trat.</th><th>Pend.</th></tr></thead>
+      <tbody>${f.demandas.map((d) => html`<tr key=${d.nome}><td>${d.nome}</td><td>${nf(d.inicio)}</td><td><b>${nf(d.tratadas)}</b></td><td>${nf(d.pendente)}</td></tr>`)}</tbody></table></div>` : null}
+    ${s.has('ns') || temAbs ? html`<div class=${`c-db-img-sec c-db-img-duas${duas ? '' : ' c-db-img-uma'}`}>
+      ${s.has('ns') ? html`<div><h4>Nível de serviço</h4>${f.ns.map((n) => html`<div key=${n.nome} class=${n.nome === 'Consolidado' ? 'c-db-img-forte' : null}><span>${n.nome}</span><b>${pct(n.valor)}</b></div>`)}</div>` : null}
+      ${temAbs ? html`<div><h4>ABS</h4><div class="c-db-img-forte"><span>Taxa</span><b>${pct(f.abs.abs)}</b></div><div class="c-db-img-leve"><span>Faltas</span><b>${f.abs.faltas}</b></div><div class="c-db-img-leve"><span>Justificadas</span><b>${f.abs.justificadas}</b></div></div>` : null}</div>` : null}
     ${s.has('parciais') && f.parciais.length ? html`<div class="c-db-img-sec"><h4>Parciais</h4>${f.parciais.map((p) => html`<div key=${p.hora}>${p.hora} · ${p.texto} · <b>${nf(p.total)}</b></div>`)}</div>` : null}
-    ${s.has('interc') ? html`<div class="c-db-img-sec"><h4>Intercorrências</h4>${f.interc.length ? f.interc.map((i) => html`<div key=${i.quando + i.ferramenta} class=${i.aberta ? 'c-db-img-alerta' : null}>${i.quando} · <b>${i.ferramenta}</b> · ${i.aberta ? 'em aberto' : 'encerrada'}</div>`) : html`<div>Nenhuma</div>`}</div>` : null}
+    ${s.has('interc') ? html`<div class="c-db-img-sec"><h4>Intercorrências</h4>${f.interc.length ? f.interc.map((i) => html`<div key=${i.quando + i.ferramenta} class=${`c-db-img-int${i.aberta ? ' c-db-img-alerta' : ''}`}><span>${i.quando}</span><b>${i.ferramenta}</b><em>${i.aberta ? 'em aberto' : 'encerrada'}</em></div>`) : html`<div>Nenhuma</div>`}</div>` : null}
     ${s.has('passagem') && f.passagem ? html`<div class="c-db-img-sec"><h4>Passagem</h4>${f.passagem}</div>` : null}
     <div class="c-db-img-rod">${f.rodape}</div></div>`;
 }
@@ -96,58 +96,80 @@ function cores() {
 }
 const carregarImagem = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
 
+const LARG_IMG = 400; // largura lógica da imagem (resumo no celular: texto 11 px, linhas de 16 px)
+
 function desenhar(ctx, f, c, logo) {
-  const W = 340; const P = 16; const s = f.secoes;
+  const W = LARG_IMG; const P = 16; const s = f.secoes;
   const fonte = (peso, tam) => `${peso} ${tam}px "Nunito Sans", sans-serif`;
   let y = 0;
-  const texto = (t, x, yy, { peso = 400, tam = 12, cor = c.m900, alinhar = 'left' } = {}) => { ctx.font = fonte(peso, tam); ctx.fillStyle = cor; ctx.textAlign = alinhar; ctx.fillText(String(t), x, yy); };
-  const quebrar = (t, larg, tam = 12) => {
+  const texto = (t, x, yy, { peso = 400, tam = 11, cor = c.m900, alinhar = 'left' } = {}) => { ctx.font = fonte(peso, tam); ctx.fillStyle = cor; ctx.textAlign = alinhar; ctx.fillText(String(t), x, yy); };
+  const quebrar = (t, larg, tam = 11) => {
     ctx.font = fonte(400, tam); const linhas = []; let atual = '';
     String(t).split(/\s+/).forEach((p) => { const prova = atual ? `${atual} ${p}` : p; if (ctx.measureText(prova).width > larg && atual) { linhas.push(atual); atual = p; } else atual = prova; });
     if (atual) linhas.push(atual); return linhas;
   };
   const linhaSep = () => { ctx.fillStyle = c.m100; ctx.fillRect(0, y, W, 1); y += 1; };
-  const tituloSec = (t) => { y += 8; texto(t.toUpperCase(), P, y + 10, { peso: 700, tam: 11, cor: c.m600 }); y += 16; };
-  // Cabeçalho
+  const tituloSec = (t) => { y += 8; texto(t.toUpperCase(), P, y + 11, { peso: 700, tam: 10, cor: c.m600 }); y += 16; };
+  // Cabeçalho (40 px + filete dourado)
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, 4000);
-  ctx.fillStyle = c.m800; ctx.fillRect(0, 0, W, 46); ctx.fillStyle = c.ouro; ctx.fillRect(0, 46, W, 3);
-  if (logo) { const h = 18; const w = (logo.width / logo.height) * h || 80; ctx.drawImage(logo, P, 14, w, h); }
-  texto(f.titulo, W - P, 20, { peso: 700, tam: 12, cor: '#fff', alinhar: 'right' });
-  texto(f.subtitulo, W - P, 35, { tam: 11, cor: '#fff', alinhar: 'right' });
-  y = 49;
+  ctx.fillStyle = c.m800; ctx.fillRect(0, 0, W, 40); ctx.fillStyle = c.ouro; ctx.fillRect(0, 40, W, 2);
+  if (logo) { const h = 14; const w = (logo.width / logo.height) * h || 64; ctx.drawImage(logo, P, 13, w, h); }
+  texto(f.titulo, W - P, 17, { peso: 700, tam: 11, cor: '#fff', alinhar: 'right' });
+  texto(f.subtitulo, W - P, 31, { tam: 10, cor: '#fff', alinhar: 'right' });
+  y = 42;
   if (f.rascunho) { ctx.fillStyle = c.atencaoFundo; ctx.fillRect(0, y, W, 16); texto(f.rascunho, P, y + 12, { peso: 700, tam: 10, cor: c.atencaoTexto }); y += 16; }
   if (s.has('totais')) {
     y += 8; const col = (W - 2 * P) / 3;
     [[f.totais.inicio, f.rotulosTotais[0]], [f.totais.tratadas, f.rotulosTotais[1]], [f.totais.pendente, f.rotulosTotais[2]]].forEach(([n, r], i) => {
-      const x = P + col * i + col / 2; texto(nf(n), x, y + 22, { peso: 700, tam: 22, alinhar: 'center' }); texto(r, x, y + 38, { tam: 11, cor: c.m600, alinhar: 'center' });
+      const x = P + col * i + col / 2; texto(nf(n), x, y + 16, { peso: 700, tam: 16, alinhar: 'center' }); texto(r, x, y + 30, { tam: 10, cor: c.m600, alinhar: 'center' });
+      if (i) { ctx.fillStyle = c.m100; ctx.fillRect(P + col * i, y + 2, 1, 28); }
     });
-    y += 46; linhaSep();
+    y += 40; linhaSep();
   }
   if (s.has('demandas')) {
     tituloSec('Demandas');
-    const cols = [W - P - 96, W - P - 48, W - P];
-    texto('Tipo', P, y + 9, { peso: 600, tam: 10, cor: c.m600 }); ['Início', 'Trat.', 'Pend.'].forEach((h, i) => texto(h, cols[i], y + 9, { peso: 600, tam: 10, cor: c.m600, alinhar: 'right' })); y += 14;
-    f.demandas.forEach((d) => { texto(d.nome, P, y + 12); [d.inicio, d.tratadas, d.pendente].forEach((v, i) => texto(nf(v), cols[i], y + 12, { alinhar: 'right' })); y += 18; });
+    const cols = [W - P - 120, W - P - 60, W - P];
+    ctx.fillStyle = c.m50; ctx.fillRect(0, y, W, 16);
+    texto('Tipo', P, y + 11, { peso: 600, tam: 10, cor: c.m600 }); ['Início', 'Trat.', 'Pend.'].forEach((h, i) => texto(h, cols[i], y + 11, { peso: 600, tam: 10, cor: c.m600, alinhar: 'right' })); y += 16;
+    f.demandas.forEach((d) => {
+      texto(d.nome, P, y + 12); [d.inicio, d.tratadas, d.pendente].forEach((v, i) => texto(nf(v), cols[i], y + 12, { alinhar: 'right', peso: i === 1 ? 700 : 400 })); y += 16;
+      ctx.fillStyle = c.m100; ctx.globalAlpha = 0.5; ctx.fillRect(P, y - 1, W - 2 * P, 1); ctx.globalAlpha = 1;
+    });
     y += 4; linhaSep();
   }
-  if (s.has('ns') || (s.has('abs') && f.abs)) {
-    const y0 = y; let yE = y; let yD = y; const meio = W / 2;
-    if (s.has('ns')) { y = y0; tituloSec('Nível de serviço'); f.ns.forEach((n) => { texto(`${n.nome}`, P, y + 14); ctx.font = fonte(400, 12); const w = ctx.measureText(`${n.nome} `).width; texto(pct(n.valor), P + w, y + 14, { peso: 700, tam: 16 }); y += 20; }); yE = y; }
-    if (s.has('abs') && f.abs) {
-      y = y0; ctx.save(); ctx.translate(meio - P, 0); tituloSec('ABS'); texto(pct(f.abs.abs), P, y + 14, { peso: 700, tam: 16 }); y += 20;
-      texto(`${f.abs.faltas} faltas · ${f.abs.justificadas} justificadas`, P, y + 12); y += 18; ctx.restore(); yD = y;
+  const temAbs = s.has('abs') && f.abs;
+  if (s.has('ns') || temAbs) {
+    const y0 = y; const meio = W / 2; const duas = s.has('ns') && temAbs;
+    const xDir = duas ? meio + P : P; const fimDir = W - P; const fimEsq = duas ? meio - P : W - P;
+    let yE = y0; let yD = y0;
+    if (s.has('ns')) {
+      y = y0; tituloSec('Nível de serviço');
+      f.ns.forEach((n) => { const ult = n.nome === 'Consolidado'; texto(n.nome, P, y + 12, { peso: ult ? 700 : 400 }); texto(pct(n.valor), fimEsq, y + 12, { peso: 700, alinhar: 'right' }); y += 16; });
+      yE = y;
     }
+    if (temAbs) {
+      const ya = y0 + 24; texto('ABS', xDir, y0 + 19, { peso: 700, tam: 10, cor: c.m600 });
+      [['Taxa', pct(f.abs.abs), true], ['Faltas', String(f.abs.faltas), false], ['Justificadas', String(f.abs.justificadas), false]].forEach(([r, v, neg], i) => {
+        texto(r, xDir, ya + 12 + 16 * i); texto(v, fimDir, ya + 12 + 16 * i, { peso: neg ? 700 : 400, alinhar: 'right' });
+      });
+      yD = ya + 48;
+    }
+    if (duas) { ctx.fillStyle = c.m100; ctx.fillRect(meio, y0 + 8, 1, Math.max(yE, yD) - y0 - 8); }
     y = Math.max(yE, yD) + 4; linhaSep();
   }
   if (s.has('parciais') && f.parciais.length) { tituloSec('Parciais'); f.parciais.forEach((p) => { quebrar(`${p.hora} · ${p.texto} · ${nf(p.total)}`, W - 2 * P).forEach((ln) => { texto(ln, P, y + 12); y += 16; }); }); y += 4; linhaSep(); }
   if (s.has('interc')) {
     tituloSec('Intercorrências');
     if (!f.interc.length) { texto('Nenhuma', P, y + 12); y += 16; }
-    f.interc.forEach((i) => { texto(`${i.quando} · ${i.ferramenta} · ${i.aberta ? 'em aberto' : 'encerrada'}`, P, y + 12, { cor: i.aberta ? c.alerta : c.m900, peso: i.aberta ? 600 : 400 }); y += 16; });
+    f.interc.forEach((i) => {
+      const cor = i.aberta ? c.alerta : c.m900;
+      texto(i.quando, P, y + 12, { cor }); texto(i.ferramenta, P + 84, y + 12, { peso: 700, cor });
+      texto(i.aberta ? 'em aberto' : 'encerrada', W - P, y + 12, { alinhar: 'right', cor: i.aberta ? c.alerta : c.m600, peso: i.aberta ? 700 : 400 }); y += 16;
+    });
     y += 4; linhaSep();
   }
   if (s.has('passagem') && f.passagem) { tituloSec('Passagem'); quebrar(f.passagem, W - 2 * P).forEach((ln) => { texto(ln, P, y + 12); y += 16; }); y += 4; linhaSep(); }
-  ctx.fillStyle = c.m50; ctx.fillRect(0, y, W, 24); texto(f.rodape, P, y + 16, { tam: 10, cor: c.m600 }); y += 24;
+  ctx.fillStyle = c.m50; ctx.fillRect(0, y, W, 24); texto(f.rodape, P, y + 15, { tam: 9, cor: c.m600 }); y += 24;
   return y;
 }
 
@@ -155,7 +177,7 @@ export async function gerarPng(f) {
   try { await document.fonts?.load('700 12px "Nunito Sans"'); await document.fonts?.load('400 12px "Nunito Sans"'); } catch { /* usa a letra que houver */ }
   const logo = await carregarImagem('/estilos/marca/conecta_branco.svg');
   const c = cores();
-  const escala = 1080 / 340;
+  const escala = 1080 / LARG_IMG;
   const medida = document.createElement('canvas').getContext('2d');
   const altura = desenhar(medida, f, c, null);
   const canvas = document.createElement('canvas');

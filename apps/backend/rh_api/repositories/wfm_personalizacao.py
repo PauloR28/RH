@@ -13,6 +13,7 @@ from fastapi import HTTPException, status
 
 from ..services import wfm_scope
 from ..services.helpers import normalize_text
+from .usuarios_status import SQL_USUARIO_ATIVO
 
 _HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
@@ -48,7 +49,7 @@ class WfmPersonalizacaoRepositoryMixin:
             filtro, params = ("", (operacao,)) if id_turno is None else (" AND p.id_turno = ?", (operacao, int(id_turno)))
             cursor.execute(
                 "SELECT p.id_turno, p.id_operador, LTRIM(RTRIM(ISNULL(u.nome,'') + ' ' + ISNULL(u.sobrenome,''))), p.entrada, p.saida, p.atualizado_por, p.atualizado_em "
-                f"FROM dbo.wfm_turno_personalizacoes p JOIN dbo.usuarios u ON u.id_usuario = p.id_operador WHERE p.operacao = ?{filtro} ORDER BY 3",
+                f"FROM dbo.wfm_turno_personalizacoes p JOIN dbo.usuarios u ON u.id_usuario = p.id_operador WHERE p.operacao = ?{filtro} AND {SQL_USUARIO_ATIVO} ORDER BY 3",
                 params,
             )
             return [{"id_turno": int(r[0]), "id_operador": int(r[1]), "operador": normalize_text(r[2]), "entrada": normalize_text(r[3]),

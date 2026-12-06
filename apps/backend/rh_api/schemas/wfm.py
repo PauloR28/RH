@@ -200,6 +200,16 @@ class PresencaRequest(BaseSchema):
     observacao: str = Field(default="", max_length=300)
 
 
+class TurnoverRequest(BaseSchema):
+    """Registrar Turnover (V081): irreversível. `confirmar_nome` é conferido no servidor contra o nome do operador."""
+
+    operacao: str = Field(max_length=60)
+    id_operador: int
+    data: str = Field(max_length=10)
+    confirmar_nome: str = Field(max_length=180)
+    motivo: str = Field(default="", max_length=300)
+
+
 class HoraExtraRequest(BaseSchema):
     operacao: str = Field(max_length=60)
     id_operador: int

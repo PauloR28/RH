@@ -661,6 +661,32 @@ class EquipesAdminRepositoryMixin:
             )
         return len(itens)
 
+    def eqa_retirar_escala_da_operacao(self, cursor, user, id_usuario: int, origem: str, destino: str, *, ip: str = "") -> int:
+        """Quem sai da operação A (migração) deixa de ser escalado nela: apaga os dias de AMANHÃ em diante, SÓ nas escalas da
+        operação de origem (`A` e `A::...`), e invalida as trocas em aberto desses dias. Hoje, o passado, versões publicadas,
+        presenças e as demais operações ficam como estão. Devolve quantos dias foram retirados."""
+        origem = normalize_text(origem)
+        amanha = date.fromordinal(_hoje().toordinal() + 1)
+        padrao = origem.replace("[", "[[]").replace("%", "[%]").replace("_", "[_]") + "::%"
+        cursor.execute(
+            "SELECT id_item, operacao, data FROM dbo.wfm_escala_itens WHERE id_operador = ? AND data >= ? AND (operacao = ? OR operacao LIKE ?)",
+            (int(id_usuario), amanha, origem, padrao),
+        )
+        itens = cursor.fetchall()
+        por_escala: dict[str, int] = {}
+        for id_item, op, dia in itens:
+            op = normalize_text(op)
+            cursor.execute("DELETE FROM dbo.wfm_escala_itens WHERE id_item = ?", (int(id_item),))
+            self._wfm_invalidar_trocas(cursor, user, op, int(id_usuario), dia)
+            por_escala[op] = por_escala.get(op, 0) + 1
+        for op, dias in por_escala.items():
+            self.wfm_audit(
+                cursor, user, operacao=op, acao="retirar_escala_migracao", entidade="escala_item", entidade_id=str(id_usuario),
+                antes={"dias": dias, "desde": amanha.isoformat()}, depois={"dias": 0},
+                justificativa=f"Transferido de {origem} para {destino}: escala de amanhã em diante retirada da operação de origem.", ip=ip,
+            )
+        return len(itens)
+
     def _eqa_migrar_aberto(self, cursor, user, ids: list[int], id_sup: int, sup_nome: str, equipe_nome: str, mapa: dict[int, int], *, autor: str, ip: str = "") -> int:
         """Passa para o novo supervisor o que está EM ABERTO dos operadores: planos de ação não concluídos e a escala de
         amanhã em diante (turno antigo -> turno de `mapa`). Monitorias e trocas pendentes seguem o vínculo atual sozinhas.

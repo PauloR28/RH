@@ -14,6 +14,16 @@ class EquipeRemoverRequest(BaseSchema):
     id_novo_supervisor: int | None = None
 
 
+class OperadorFeriasRequest(BaseSchema):
+    """Férias do operador: dias de `saida` até a véspera de `volta` (a volta é o primeiro dia de retorno)."""
+
+    saida: str
+    volta: str
+    operacao: str = ""  # escala; vazio = a escala principal do operador no mês da saída
+    id_turno: int | None = None  # turno de Férias (se a escala tiver mais de um)
+    justificativa: str = ""
+
+
 # ---- Equipes na Tecnologia (V076) ----
 class EquipeAdminSalvarRequest(BaseSchema):
     nome: str

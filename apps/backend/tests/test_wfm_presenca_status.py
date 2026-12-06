@@ -326,8 +326,8 @@ def test_heranca_em_dois_passos_sem_correlacao_e_isola_a_operacao_base():
     cur = _Cursor(_regras_to([(1, None)], [(1, _d(10), "TURNOVER", "Sup"), (1, _d(12), "PRESENTE", ps.PRESENCA_AUTOMATICA)]))
     herdado = _Repo(cur)._wfm_turnover_herdado(cur, "OP_A::ESCALA-1", _d(1), _d(14), [1, 2])
     assert herdado == {(1, _d(11)), (1, _d(12)), (1, _d(13)), (1, _d(14))}
-    assert len(cur.executados) == 2
-    (sql1, p1), (sql2, p2) = cur.executados
+    assert len(cur.executados) == 3 and "usuarios_desligamento" in cur.executados[1][0]  # V081: 1 consulta a mais (desligamento irreversível)
+    (sql1, p1), _deslig, (sql2, p2) = cur.executados
     for sql in (sql1, sql2):
         assert "INSERT" not in sql.upper() and "UPDATE" not in sql.upper()  # derivado: nada é gravado
         assert sql.upper().count("SELECT") == 1  # sem subconsulta correlacionada
@@ -338,13 +338,14 @@ def test_heranca_em_dois_passos_sem_correlacao_e_isola_a_operacao_base():
 def test_heranca_le_desde_o_ultimo_to_anterior_ao_periodo():
     cur = _Cursor(_regras_to([(1, _d(2)), (3, None)], [(1, _d(2), "TURNOVER", "Sup"), (3, _d(21), "TURNOVER", "Sup")]))
     assert _Repo(cur)._wfm_turnover_herdado(cur, "OPA", _d(20), _d(22)) == {(1, _d(20)), (1, _d(21)), (1, _d(22)), (3, _d(22))}
-    assert cur.executados[1][1] == ("OPA", "OPA::%", _d(2), _d(22), 1, 3)
+    assert cur.executados[2][1] == ("OPA", "OPA::%", _d(2), _d(22), 1, 3)  # [1] é a consulta de desligamentos (V081)
 
 
 def test_heranca_sem_to_para_na_primeira_consulta():
     cur = _Cursor(_regras_to([], [(1, _d(10), "TURNOVER", "Sup")]))
     assert _Repo(cur)._wfm_turnover_herdado(cur, "OPA", _d(1), _d(14)) == set()
-    assert len(cur.executados) == 1  # caso comum: ninguém em TO, nenhuma segunda consulta
+    assert len(cur.executados) == 2  # caso comum: ninguém em TO: a consulta de TO + a de desligamentos (V081), nenhuma segunda de lançamentos
+    assert "usuarios_desligamento" in cur.executados[1][0]
 
 
 def test_diario_tira_o_to_herdado_mesmo_com_presenca_automatica():

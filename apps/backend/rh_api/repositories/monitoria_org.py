@@ -12,7 +12,7 @@ from typing import Any
 
 from fastapi import HTTPException, status
 
-from ..alcance import alcance
+from ..alcance import EQUIPE, alcance
 from ..rbac import ROLE_CONTROL_DESK, ROLE_OPERATOR, ROLE_QUALIDADE, ROLE_SUPERVISOR, get_role_definition, papel
 from ..services.helpers import normalize_text, rows_to_dicts
 from ..services.monitoria_engine import config_padrao
@@ -22,6 +22,7 @@ from ..services.monitoria_scope import (
     pode_gerenciar_perfil,
     validar_vinculos,
 )
+from .usuarios_status import eh_excluido
 
 TURNOS_PADRAO = ("Manhã", "Tarde", "Noite")
 CANAIS_PADRAO = ("Telefone", "Chat", "E-mail", "WhatsApp")
@@ -295,7 +296,7 @@ class MonitoriaOrgRepositoryMixin:
             cursor.execute(
                 """
                 SELECT e.id_equipe, e.operacao, o.nome AS operacao_nome, e.nome, e.ativo,
-                       (SELECT COUNT(*) FROM dbo.usuarios u WHERE u.id_equipe = e.id_equipe) AS membros
+                       (SELECT COUNT(*) FROM dbo.usuarios u WHERE u.id_equipe = e.id_equipe AND ISNULL(u.status, 'Ativo') = 'Ativo') AS membros
                 FROM dbo.equipes_operacao e
                 LEFT JOIN dbo.operacoes o ON o.chave = e.operacao
                 ORDER BY o.nome, e.nome
@@ -742,6 +743,11 @@ class MonitoriaOrgRepositoryMixin:
             for chave in (origem, destino):
                 self._mon_exigir_operacao_no_escopo(actor, chave)
                 self._mon_exigir_operacao_ativa(cursor, chave)
+            if alcance(actor.perfil).monitoria == EQUIPE and papel(perfil) == ROLE_OPERATOR:
+                # Etapa 7: o Supervisor só muda de operação quem é da equipe dele (antes valia qualquer operador do escopo).
+                cursor.execute("SELECT TOP 1 1 FROM dbo.usuarios_supervisores WHERE id_operador = ? AND id_supervisor = ?", (int(id_usuario), int(actor.id_usuario or 0)))
+                if not cursor.fetchone():
+                    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Este operador não está na sua equipe.")
 
             anterior = self._mon_vinculos(cursor, id_usuario)
             if origem not in anterior["operacoes"]:
@@ -840,12 +846,17 @@ class MonitoriaOrgRepositoryMixin:
                 "INSERT INTO dbo.usuarios_operacoes_historico (id_usuario, operacao, acao, detalhe, por) VALUES (?, ?, 'vincular', ?, ?)",
                 (int(id_usuario), destino, f"transferido de {origem}", normalize_text(actor.nome)),
             )
+            # Saiu da origem: não continua escalado nela de amanhã em diante (hoje/passado intactos) e o que estava em aberto
+            # (planos de ação) passa ao novo responsável, como no fluxo de editar vínculos.
+            dias_retirados = self.eqa_retirar_escala_da_operacao(cursor, actor, id_usuario, origem, destino, ip=ip)
+            self.eqa_sincronizar_operadores(cursor, actor, {int(id_usuario): {
+                "id_equipe": anterior.get("id_equipe"), "supervisores": [s["id_usuario"] for s in anterior["supervisores"]]}}, ip=ip)
             novo = self._mon_vinculos(cursor, id_usuario)
             self.mon_log(
                 cursor, actor, acao="transferir_operacao", operacao=destino, entidade="usuario", entidade_id=id_usuario,
                 anterior=anterior, posterior=novo,
                 detalhes={"origem": origem, "destino": destino, "substituto": id_substituto, "operadores_reatribuidos": reatribuidos,
-                          "justificativa": justificativa},
+                          "dias_escala_retirados": dias_retirados, "justificativa": justificativa},
                 ip=ip,
             )
             conn.commit()
@@ -914,7 +925,8 @@ class MonitoriaOrgRepositoryMixin:
                 ORDER BY u.nome
                 """
             )
-            usuarios = rows_to_dicts(cursor, cursor.fetchall())
+            # Exclusão lógica: o excluído some da lista (Inativo/Bloqueado continuam, com o status, como antes).
+            usuarios = [r for r in rows_to_dicts(cursor, cursor.fetchall()) if not eh_excluido(r.get("status"))]
             cursor.execute("SELECT id_usuario, operacao FROM dbo.usuarios_operacoes")
             ops: dict[int, list[str]] = {}
             for id_usuario, operacao in cursor.fetchall():
@@ -1049,6 +1061,8 @@ class MonitoriaOrgRepositoryMixin:
         cursor.execute("SELECT id_usuario, nome, sobrenome, perfil_id, status FROM dbo.usuarios ORDER BY nome")
         itens = []
         for row in rows_to_dicts(cursor, cursor.fetchall()):
+            if eh_excluido(row["status"]):
+                continue  # exclusão lógica: some daqui (Inativo continua aparecendo com ativo=False, como antes)
             perfil = papel(row["perfil_id"])  # perfil criado pela tela entra como o perfil com que funciona (Etapa 9)
             if perfil in perfis:
                 nome = normalize_text(row["nome"])

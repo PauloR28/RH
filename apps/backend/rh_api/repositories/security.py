@@ -43,6 +43,9 @@ from ..services import notificacao_ti, senha_politica, sessao_unica
 from ..services.helpers import normalize_compare_text, normalize_text, rows_to_dicts, safe_json_loads
 from .bootstrap import ensure_email_change_requests_table, ensure_notifications_table
 from .senha_acesso import SenhaAcessoRepositoryMixin
+from .usuarios_desligamento import exigir_sem_desligamento, usuario_sem_acesso
+from .usuarios_status import STATUS_ATIVO, STATUS_EXCLUIDO, eh_excluido, ensure_usuarios_exclusao_schema
+from .usuarios_status import situacao as situacao_usuario
 
 AUTH_PROVIDER_LOCAL = "local"
 AUTH_PROVIDER_MICROSOFT = "microsoft"
@@ -138,6 +141,16 @@ def _garantir_fronteira_administrador(actor, *perfis_alvo: str | None) -> None:
         )
 
 
+def _exigir_administrador(actor, mensagem: str) -> None:
+    """Exclusão lógica (05/dez/2026): excluir e reativar um excluído são exclusivos do perfil Administrador, mesmo que outro
+    perfil tenha `usuarios.excluir`. Sem ator (chamada interna) = sem trava."""
+    if actor is None:
+        return
+    perfil_ator = actor.get("perfil") if isinstance(actor, dict) else getattr(actor, "perfil", None)
+    if normalize_role_id(perfil_ator) != ROLE_ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=mensagem)
+
+
 def _actor_payload(user: AuthenticatedUser | dict | None) -> dict:
     if isinstance(user, AuthenticatedUser):
         return {
@@ -179,6 +192,11 @@ def _display_audit_module(value: str) -> str:
 MENSAGEM_LOGIN_INVALIDO = (
     "Usuário ou senha inválidos. Se a sua conta usa acesso Microsoft, "
     "entre pelo botão \"Entrar com a Microsoft\" com o seu e-mail corporativo."
+)
+
+
+TABELAS_COM_HISTORICO_DA_OPERACAO = (
+    "wfm_escala_itens", "wfm_presencas", "wfm_escala_versoes", "diario_dia", "wfm_operacao_config", "wfm_auditoria",
 )
 
 
@@ -423,7 +441,7 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
 
             user_row = rows_to_dicts(cursor, [row])[0]
             user_context = self._serialize_system_user(user_row)
-            if normalize_text(user_row.get("status")).lower() != "ativo":
+            if usuario_sem_acesso(cursor, user_row):
                 self._insert_audit_log(
                     cursor,
                     user=user_context,
@@ -625,7 +643,7 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                     detail="Este e-mail não está liberado para o aplicativo. Fale com o RH.",
                 )
 
-            if normalize_text(user_row.get("status")).lower() != "ativo":
+            if usuario_sem_acesso(cursor, user_row):
                 self._insert_audit_log(
                     cursor,
                     user=user_context,
@@ -811,7 +829,7 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                 first_link = True
 
             user_context = self._serialize_system_user(user_row)
-            if normalize_text(user_row.get("status")).lower() != "ativo":
+            if usuario_sem_acesso(cursor, user_row):
                 self._insert_audit_log(
                     cursor,
                     user=user_context,
@@ -936,7 +954,7 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
         try:
             cursor = conn.cursor()
             user_row = self._get_system_user_by_id(cursor, id_usuario)
-            if normalize_text(user_row.get("status")).lower() != "ativo":
+            if usuario_sem_acesso(cursor, user_row):
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Seu acesso ao Conecta está desativado.",
@@ -1559,9 +1577,12 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
             ]
         if safe_role:
             users = [item for item in users if item["perfil"] == safe_role]
+        # Excluído (exclusão lógica) some da lista por padrão; "excluido" lista só eles e "todos" traz tudo (Configurações).
+        if safe_status == "todos":
+            return users
         if safe_status:
-            users = [item for item in users if item["status"].lower() == safe_status]
-        return users
+            return [item for item in users if situacao_usuario(item["status"]) == situacao_usuario(safe_status)]
+        return [item for item in users if not eh_excluido(item["status"])]
 
     @staticmethod
     def _ensure_user_identity_available(
@@ -1589,6 +1610,15 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
         existing_name = " ".join(part for part in (normalize_text(row[1]), normalize_text(row[2])) if part) or "sem nome"
         existing_status = normalize_text(row[5]) or "sem status"
         conflict_on_email = (normalize_text(row[3]).lower() == email.lower()) or (normalize_text(row[4]).lower() == email.lower())
+        if eh_excluido(row[5]):
+            # Exclusão lógica: e-mail e login do excluído continuam ocupados (índices únicos).
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    f"Já existe um usuário excluído com este {'e-mail' if conflict_on_email else 'login'}: "
+                    "reative-o em Configurações > Usuários."
+                ),
+            )
         subject = f"o e-mail {email}" if conflict_on_email else f"o login {login}"
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -1722,11 +1752,16 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
         conn = self._connect()
         try:
             cursor = conn.cursor()
-            cursor.execute("SELECT id_usuario FROM usuarios WHERE LOWER(email) = LOWER(?)", (safe_email,))
-            if cursor.fetchone():
+            cursor.execute("SELECT id_usuario, status FROM usuarios WHERE LOWER(email) = LOWER(?)", (safe_email,))
+            existente = cursor.fetchone()
+            if existente:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
-                    detail="Já existe um usuário cadastrado com este e-mail.",
+                    detail=(
+                        "Já existe um usuário excluído com este e-mail: reative-o em Configurações > Usuários."
+                        if eh_excluido(existente[1])
+                        else "Já existe um usuário cadastrado com este e-mail."
+                    ),
                 )
         finally:
             conn.close()
@@ -1802,9 +1837,23 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
 
     def update_system_user(self, id_usuario: int, data: dict, *, actor: AuthenticatedUser | dict | None = None) -> dict:
         conn = self._connect()
+        sid_encerrada = ""
         try:
             cursor = conn.cursor()
             previous = self._serialize_system_user(self._get_system_user_by_id(cursor, id_usuario))
+            # Exclusão lógica: excluir e reativar têm fluxo próprio (motivo, só Administrador); a edição não muda isso.
+            if eh_excluido(previous.get("status")):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Usuário excluído: reative-o antes de editar.",
+                )
+            if eh_excluido(data.get("status")):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Para excluir, use o botão Excluir (pede o motivo).",
+                )
+            if situacao_usuario(previous.get("status")) != "ativo" and situacao_usuario(data.get("status") or previous.get("status")) == "ativo":
+                exigir_sem_desligamento(cursor, int(id_usuario))  # reativar pela edição também é barrado (Turnover irreversível)
             pedido = data.get("perfil") or data.get("perfil_id")
             role = _perfil_valido(pedido) if pedido and normalize_role_id(pedido) != normalize_role_id(previous["perfil"]) else get_role_definition(previous["perfil"])
             _garantir_fronteira_administrador(actor, previous["perfil"], role.id)
@@ -1865,6 +1914,9 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
             )
             if data.get("operacoes") is not None:
                 self._sync_user_operacoes(cursor, id_usuario, data.get("operacoes"))
+            status_mudou = situacao_usuario(previous["status"]) != situacao_usuario(new_values["status"])
+            if status_mudou and situacao_usuario(new_values["status"]) != "ativo":
+                sid_encerrada = self._encerrar_sessao_usuario(cursor, int(id_usuario))  # desativado pela edição: sai na hora
             if previous["provedor_autenticacao"] != new_values["provedor_autenticacao"]:
                 action = "alterar_tipo_autenticacao"
             elif previous["perfil"] != role.id:
@@ -1884,9 +1936,11 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                 sucesso=True,
             )
             conn.commit()
-            return {"success": True}
         finally:
             conn.close()
+        if status_mudou:
+            self._depois_de_mudar_status(int(id_usuario), sid_encerrada)
+        return {"success": True}
 
     def reset_system_user_password(self, id_usuario: int, data: dict, *, actor: AuthenticatedUser | dict | None = None) -> dict:
         """Botão "Redefinir senha" (fluxo de senha 26/nov/2026): senha temporária que a pessoa troca no próximo acesso.
@@ -1960,11 +2014,22 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Ação de status inválida.")
 
         conn = self._connect()
+        sid_encerrada = ""
         try:
             cursor = conn.cursor()
             previous = self._serialize_system_user(self._get_system_user_by_id(cursor, id_usuario))
             _garantir_fronteira_administrador(actor, previous["perfil"])
             new_status = status_by_action[action]
+            if new_status == STATUS_ATIVO:
+                exigir_sem_desligamento(cursor, int(id_usuario))  # Turnover é irreversível (V081): 409
+            if eh_excluido(previous.get("status")):
+                # Excluído (exclusão lógica): só volta pela reativação, e só o Administrador reativa.
+                if action != "ativar":
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail="Usuário excluído: só é possível reativá-lo.",
+                    )
+                _exigir_administrador(actor, "Somente o Administrador pode reativar um usuário excluído.")
             actor_info = _actor_payload(actor)
             cursor.execute(
                 """
@@ -1985,6 +2050,9 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                     int(id_usuario),
                 ),
             )
+            if new_status != STATUS_ATIVO:
+                # Desativar/bloquear derruba a sessão aberta (o token antigo deixa de valer no próximo pedido).
+                sid_encerrada = self._encerrar_sessao_usuario(cursor, int(id_usuario))
             self._insert_audit_log(
                 cursor,
                 user=actor,
@@ -1998,46 +2066,56 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                 sucesso=True,
             )
             conn.commit()
-            return {"success": True}
         finally:
             conn.close()
+        self._depois_de_mudar_status(int(id_usuario), sid_encerrada)
+        return {"success": True}
 
-    # Tabelas de vínculo/pendência do usuário que são apagadas junto com ele.
-    _USER_LINK_TABLES = (
-        ("usuarios_operacoes", "id_usuario"),
-        ("usuarios_operacoes_historico", "id_usuario"),
-        ("usuarios_canais", "id_usuario"),
-        ("usuarios_supervisores", "id_operador"),
-        ("usuarios_supervisores", "id_supervisor"),
-        ("solicitacoes_alteracao_email", "id_usuario"),
-        ("politicas_confirmacoes", "id_usuario"),
-        ("monitoria_rascunhos", "id_avaliador"),
-    )
-    # Histórico de Monitoria é imutável (regra de domínio): quem aparece nele só pode ser desativado.
-    _USER_MONITORIA_HISTORY = (
-        ("monitorias", "id_operador", "como operador"),
-        ("monitorias", "id_avaliador", "como avaliador"),
-        ("monitoria_contestacoes", "id_operador", "em contestações"),
-        ("monitoria_planos_acao", "id_operador", "em planos de ação"),
-        ("monitoria_planos_acao", "id_responsavel", "como responsável de plano de ação"),
-        ("monitoria_reanalises", "id_supervisor", "em reanálises"),
-    )
+    @staticmethod
+    def _encerrar_sessao_usuario(cursor, id_usuario: int) -> str:
+        """Grava uma sessão "encerrada" (nenhum token tem esse número). Sem a coluna (V077 ausente) = nada a encerrar."""
+        sid = sessao_unica.id_encerrada()
+        cursor.execute(
+            "IF COL_LENGTH('dbo.usuarios', 'sessao_web_id') IS NOT NULL "
+            "EXEC sp_executesql N'UPDATE dbo.usuarios SET sessao_web_id = @sid WHERE id_usuario = @id', "
+            "N'@sid NVARCHAR(40), @id INT', @sid = ?, @id = ?",
+            (sid, int(id_usuario)),
+        )
+        return sid
+
+    @staticmethod
+    def _depois_de_mudar_status(id_usuario: int, sid_encerrada: str) -> None:
+        """Vale na hora neste processo (nos outros, em até o TTL dos caches)."""
+        from ..services import acesso_cache
+
+        if sid_encerrada:
+            sessao_unica.registrar(id_usuario, sid_encerrada)
+        acesso_cache.invalidar()
 
     def delete_system_user(self, id_usuario: int, *, actor: AuthenticatedUser | dict | None = None, justificativa: str = "") -> dict:
-        """Exclusão DEFINITIVA do usuário (linha em `usuarios` + vínculos).
+        """Exclusão LÓGICA do usuário (05/dez/2026): status 'Excluido' + excluido_em/excluido_por; a linha fica.
 
-        Logs de auditoria são mantidos (guardam nome/e-mail). Recusa excluir a si
-        mesmo, o último administrador ativo e quem tem histórico de Monitoria.
+        O histórico (Monitoria, WFM, auditoria) continua apontando para a pessoa; login e e-mail seguem ocupados; o
+        Administrador pode reativá-la (ação "ativar"). Nenhum vínculo é apagado (operações, supervisores, canais, equipe,
+        módulos e exceções) para a reativação devolver o acesso como estava; o acesso cai pelo status (login e cada pedido).
+        Travas: motivo obrigatório, só o Administrador (ator), não exclui a si mesmo nem o último administrador ativo.
         """
         target_id = int(id_usuario)
+        motivo = normalize_text(justificativa)
+        if not motivo:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Informe o motivo da exclusão.")
         actor_id = getattr(actor, "id_usuario", None) if not isinstance(actor, dict) else actor.get("id_usuario")
         if actor_id is not None and int(actor_id) == target_id:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Você não pode excluir o próprio usuário.")
+        _exigir_administrador(actor, "Somente o Administrador pode excluir usuários.")
 
         conn = self._connect()
+        sid_encerrada = ""
         try:
             cursor = conn.cursor()
             previous = self._serialize_system_user(self._get_system_user_by_id(cursor, target_id))
+            if eh_excluido(previous.get("status")):
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Este usuário já está excluído.")
 
             if previous.get("perfil") == ROLE_ADMIN:
                 cursor.execute(
@@ -2053,27 +2131,18 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
             # Depois da checagem do último administrador (mantém o 409 existente); ver modularização, decisão 2.
             _garantir_fronteira_administrador(actor, previous.get("perfil"))
 
-            for table, column, label in self._USER_MONITORIA_HISTORY:
-                cursor.execute("SELECT OBJECT_ID(?)", (f"dbo.{table}",))
-                if cursor.fetchone()[0] is None:
-                    continue
-                cursor.execute(f"SELECT COUNT(*) FROM dbo.{table} WHERE {column} = ?", (target_id,))
-                total = int(cursor.fetchone()[0])
-                if total:
-                    raise HTTPException(
-                        status_code=status.HTTP_409_CONFLICT,
-                        detail=(
-                            f"Este usuário aparece {label} no histórico da Monitoria ({total} registro(s)), "
-                            "que é imutável e não pode ficar sem o usuário. Desative o usuário em vez de excluir."
-                        ),
-                    )
-
-            for table, column in self._USER_LINK_TABLES:
-                cursor.execute("SELECT OBJECT_ID(?)", (f"dbo.{table}",))
-                if cursor.fetchone()[0] is not None:
-                    cursor.execute(f"DELETE FROM dbo.{table} WHERE {column} = ?", (target_id,))
-
-            cursor.execute("DELETE FROM usuarios WHERE id_usuario = ?", (target_id,))
+            ensure_usuarios_exclusao_schema(cursor)
+            actor_info = _actor_payload(actor) if actor is not None else {}
+            feito_por = actor_info.get("email") or actor_info.get("nome") or "sistema"
+            cursor.execute(
+                """
+                UPDATE usuarios
+                SET status = ?, excluido_em = GETDATE(), excluido_por = ?, atualizado_por = ?, atualizado_em = GETDATE()
+                WHERE id_usuario = ?
+                """,
+                (STATUS_EXCLUIDO, feito_por, feito_por, target_id),
+            )
+            sid_encerrada = self._encerrar_sessao_usuario(cursor, target_id)
             self._insert_audit_log(
                 cursor,
                 user=actor,
@@ -2082,13 +2151,15 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                 entidade="usuario",
                 entidade_id=str(target_id),
                 valor_anterior=previous,
-                justificativa=normalize_text(justificativa) or "Exclusão definitiva solicitada.",
+                valor_novo={"status": STATUS_EXCLUIDO},
+                justificativa=motivo,
                 sucesso=True,
             )
             conn.commit()
-            return {"success": True}
         finally:
             conn.close()
+        self._depois_de_mudar_status(target_id, sid_encerrada)
+        return {"success": True}
 
     def deactivate_system_user(self, id_usuario: int, *, actor: AuthenticatedUser | dict | None = None, justificativa: str = "") -> dict:
         return self.set_system_user_status(
@@ -2230,7 +2301,17 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
         if cursor.fetchone():
             return True
         cursor.execute("SELECT TOP 1 1 FROM dbo.monitorias WHERE operacao = ?", (chave,))
-        return bool(cursor.fetchone())
+        if cursor.fetchone():
+            return True
+        # Histórico de outras vertentes também é amarrado à chave (texto): escala, presença, versões publicadas, diário, configuração
+        # e auditoria do WFM. Tabela que ainda não existe neste ambiente não conta (nem quebra a validação).
+        for tabela in TABELAS_COM_HISTORICO_DA_OPERACAO:
+            cursor.execute(f"SELECT CASE WHEN OBJECT_ID('dbo.{tabela}', 'U') IS NULL THEN 0 ELSE 1 END")  # nosec B608 - nomes fixos
+            if cursor.fetchone()[0]:
+                cursor.execute(f"SELECT TOP 1 1 FROM dbo.{tabela} WHERE operacao = ? OR operacao LIKE ?", (chave, chave.replace("[", "[[]").replace("%", "[%]").replace("_", "[_]") + "::%"))  # nosec B608
+                if cursor.fetchone():
+                    return True
+        return False
 
     def _definir_tipo_modulo_unidade(self, cursor, id_item: int, data: dict) -> dict:
         """Unidade (V070): grava tipo ('operacao'|'setor') e o ÚNICO módulo da operação/setor, quando enviados.
@@ -2279,7 +2360,7 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
         if values.get("chave") != chave_anterior and self._operacao_em_uso_monitoria(cursor, chave_anterior):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="Esta operação já possui matriz/monitorias: a chave não pode ser alterada.",
+                detail="Esta operação já possui histórico (matriz, monitorias, escala, presenças ou diário): a chave não pode ser alterada.",
             )
         return values
 
@@ -2289,7 +2370,7 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=(
-                    "Esta operação possui matriz/monitorias e não pode ser excluída: o histórico da Monitoria é imutável. "
+                    "Esta operação possui histórico (monitorias, escala, presenças ou diário) e não pode ser excluída: o histórico é imutável. "
                     + ("Ela já está inativa e permanece apenas para consulta." if ja_inativa else "Desative-a para tirá-la das seleções.")
                 ),
             )

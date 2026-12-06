@@ -18,7 +18,8 @@ PERFIS_APROVADOS = frozenset(m.PERFIS_TI)
 TELAS_REMOVIDAS = frozenset({"screen-settings-profiles"})
 _NOVAS = ("chamados.", "equipes.", "sessao.equipe.", "ambiente.seguranca", "relhub.", "sessao.relatorios.", "diario.", "sessao.diario.", "painel.", "sessao.painel.",  # Painel (14/nov/2026): chaves NOVAS, só adicionadas
           "wfm.presenca_status.",  # Status de presença da operação (V078, 30/nov/2026): chave NOVA, só adicionada
-          "wfm.escala.restaurar")  # Restaurar escala excluída (V079, 01/dez/2026): chave NOVA, só adicionada (Administrador)
+          "wfm.escala.restaurar",  # Restaurar escala excluída (V079, 01/dez/2026): chave NOVA, só adicionada (Administrador)
+          "wfm.turnover.registrar")  # Registrar Turnover (V081, 06/dez/2026): chave NOVA, só adicionada (Supervisor, Gestor, Administrador)
 
 
 def _esperado_para_ti(antes: set[str]) -> set[str]:

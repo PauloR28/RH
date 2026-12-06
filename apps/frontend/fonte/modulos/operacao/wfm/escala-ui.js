@@ -1,6 +1,6 @@
 import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
 import { IconeSvg } from '../../../ui/icone.js?v=20261126-senha';
-import { textoLegivel } from './compartilhar.js?v=20261201-duplicar';
+import { textoLegivel } from './compartilhar.js?v=20261206-escala-operador';
 import { ContextField, Stepper } from '../../../ui/components/modulo-primitivas.js?v=20261126-senha';
 
 // Peças compartilhadas da administração de escala (Escala do dia, Escala mensal e gaveta "Ajustar dia").

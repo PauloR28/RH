@@ -426,6 +426,7 @@ PERMISSION_DEFINITIONS: dict[str, PermissionDefinition] = {
         _permission("wfm.escala.editar", "WFM", "Editar a escala mensal (Supervisor: própria equipe; Control Desk: operações vinculadas).", critical=True),
         _permission("wfm.escala.criar", "WFM", "Criar, configurar, ativar/desativar, duplicar e excluir escalas (nome, aprovadores, jornada).", critical=True),
         _permission("wfm.escala.restaurar", "WFM", "Restaurar uma escala excluída em até 15 dias (somente perfis da Tecnologia).", critical=True),
+        _permission("wfm.turnover.registrar", "WFM", "Registrar o Turnover (desligamento irreversível) de um operador na data informada: desativa o perfil e mantém o histórico.", critical=True),
         _permission("wfm.escala.publicar", "WFM", "Validar e publicar a escala (gera nova versão). Exige escala aprovada.", critical=True),
         _permission("wfm.escala.aprovar", "WFM", "Aprovar ou declinar (com justificativa) a escala enviada para aprovação antes da publicação.", critical=True),
         _permission("wfm.tipos_escala.editar", "WFM", "Cadastrar, editar e excluir tipos de escala do setor de TI (plantão de sábado, sobreaviso...).", critical=True),
@@ -833,6 +834,16 @@ for _chave, _desc, _critica, _perfis in PERMISSOES_WFM_V078:
 PERMISSOES_WFM_V079: tuple[tuple[str, str, bool, tuple[str, ...]], ...] = (
     ("wfm.escala.restaurar", "Restaurar uma escala excluída em até 15 dias (somente perfis da Tecnologia).", True, (ROLE_ADMIN,)),
 )
+# V081 (06/dez/2026): registrar Turnover (desligamento irreversível). Valor inicial: Supervisor (equipe) e Gestor/RH (operação); o
+# Administrador recebe o catálogo inteiro. Além da chave, o servidor confere o escopo do operador (equipe/operação).
+PERMISSOES_WFM_V081: tuple[tuple[str, str, bool, tuple[str, ...]], ...] = (
+    ("wfm.turnover.registrar", "Registrar o Turnover (desligamento irreversível) de um operador na data informada: desativa o perfil e mantém o histórico.",
+     True, (ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_MANAGER)),
+)
+for _chave, _desc, _critica, _perfis in PERMISSOES_WFM_V081:
+    for _perfil in _perfis:
+        if _perfil != ROLE_ADMIN:
+            _WFM_ROLE_PERMISSIONS[_perfil] |= {_chave}
 # Relatórios (somente leitura): quem gere as escalas.
 for _papel in (ROLE_SUPERVISOR, ROLE_CONTROL_DESK, ROLE_MANAGER, ROLE_ANALISTA_TI):
     _WFM_ROLE_PERMISSIONS[_papel] |= {"wfm.relatorios"}

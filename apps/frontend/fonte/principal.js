@@ -60,7 +60,7 @@ const root = createRoot(container);
 
 async function iniciarAplicacao() {
   try {
-    const { Aplicacao } = await import('./aplicacao.js?v=20261201-duplicar');
+    const { Aplicacao } = await import('./aplicacao.js?v=20261206-diario-resumo');
 
     root.render(html`
       <${ErrorBoundary}>

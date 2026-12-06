@@ -2,22 +2,22 @@ import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20
 import { EmptyState, LoadingState, PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261201-duplicar';
 import { PageShell } from '../../../ui/components/layout-primitivas.js?v=20261201-duplicar';
 import { ModuleHeader } from '../../../ui/components/modulo-primitivas.js?v=20261126-senha';
-import { usePendenciasAprovacao, usePendenciasPresenca } from './pendencias.js?v=20261201-duplicar';
+import { usePendenciasAprovacao, usePendenciasPresenca } from './pendencias.js?v=20261206-escala-operador';
 import { useToast } from '../../../shared/hooks/use-toast.js?v=20261201-duplicar';
 import { definirSelos } from '../../../ui/components/selos-subbarra.js?v=20261126-senha';
 import { Segmento } from '../../../ui/components/ds.js?v=20261201-duplicar';
-import { SeletorPeriodo, mesAtual, useContextoWfm } from './comum.js?v=20261201-duplicar';
-import { TelaEscala } from './escala.js?v=20261201-duplicar';
-import { TelaPresenca } from './presenca.js?v=20261201-duplicar';
-import { TelaCadastros } from './cadastros.js?v=20261201-duplicar';
-import { TelaEscalaPausas } from './pausas.js?v=20261201-duplicar';
-import { TelaEscalaTabela } from './tabela.js?v=20261201-duplicar';
-import { TelaMinhaEscala } from './minha.js?v=20261201-duplicar';
-import { ListaEscalas } from './escalas.js?v=20261201-duplicar';
-import { ModalConfigEscala } from './configuracao.js?v=20261201-duplicar';
-import { TelaTrocas } from './trocas.js?v=20261201-duplicar';
-import { TelaRelatorios } from './relatorios.js?v=20261201-duplicar';
-import { TelaPainelDia } from './painel-dia.js?v=20261201-duplicar';
+import { SeletorPeriodo, mesAtual, useContextoWfm } from './comum.js?v=20261206-escala-operador';
+import { TelaEscala } from './escala.js?v=20261206-escala-operador';
+import { TelaPresenca } from './presenca.js?v=20261206-escala-operador';
+import { TelaCadastros } from './cadastros.js?v=20261206-escala-operador';
+import { TelaEscalaPausas } from './pausas.js?v=20261206-escala-operador';
+import { TelaEscalaTabela } from './tabela.js?v=20261206-escala-operador';
+import { TelaMinhaEscala } from './minha.js?v=20261206-escala-operador';
+import { ListaEscalas } from './escalas.js?v=20261206-escala-operador';
+import { ModalConfigEscala } from './configuracao.js?v=20261206-escala-operador';
+import { TelaTrocas } from './trocas.js?v=20261206-escala-operador';
+import { TelaRelatorios } from './relatorios.js?v=20261206-escala-operador';
+import { TelaPainelDia } from './painel-dia.js?v=20261206-escala-operador';
 
 // WFM — Turnos e Plantões. Um módulo de telas, cada uma com sua rota (screen-wfm*).
 // Toda restrição (operação, equipe, perfil, conflito de interesse) é aplicada no backend;
