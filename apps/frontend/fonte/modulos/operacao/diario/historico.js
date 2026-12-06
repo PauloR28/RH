@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
 import { exportarAlteracoesDiario, exportarHistoricoDiario, lerAlteracoesDiario, lerHistoricoDiario } from '../../../services/api/diario.js?v=20261126-senha';
 import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261201-duplicar';
-import { SinalTurno } from './hoje.js?v=20261201-duplicar';
+import { SinalTurno } from './hoje.js?v=20261206-fechamento';
 import { ROTULO_ENCERRAMENTO, ROTULO_TURNO, diaHist, nf, pct, rotuloMes, somarMes } from './regras.js?v=20261126-senha';
 
 // Diário de bordo › Histórico (amostra quadro 5): 1 linha por dia e a gaveta com tudo o que mudou no dia (antes → depois).
