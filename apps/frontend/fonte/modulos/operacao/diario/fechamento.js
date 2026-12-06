@@ -1,6 +1,6 @@
 import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
 import { registrarEnvioDiario } from '../../../services/api/diario.js?v=20261126-senha';
-import { Ic, Janela, Segmento } from '../../../ui/components/ds.js?v=20261201-duplicar';
+import { Ic, Janela, Segmento } from '../../../ui/components/ds.js?v=20261202-fix';
 import { avisosDoTurno, consolidar, diaLongo, hhmm, nf, pct } from './regras.js?v=20261126-senha';
 
 // Fechamento para o grupo (D9, amostra quadro 3): imagem em pé (PNG de 1080 px gerado no navegador) e texto no formato do
@@ -119,9 +119,9 @@ function desenhar(ctx, f, c, logo) {
   if (s.has('totais')) {
     y += 8; const col = (W - 2 * P) / 3;
     [[f.totais.inicio, f.rotulosTotais[0]], [f.totais.tratadas, f.rotulosTotais[1]], [f.totais.pendente, f.rotulosTotais[2]]].forEach(([n, r], i) => {
-      const x = P + col * i + col / 2; texto(nf(n), x, y + 22, { peso: 700, tam: 22, alinhar: 'center' }); texto(r, x, y + 38, { tam: 11, cor: c.m600, alinhar: 'center' });
+      const x = P + col * i + col / 2; texto(nf(n), x, y + 22, { peso: 700, tam: 20, alinhar: 'center' }); texto(r, x, y + 36, { tam: 11, cor: c.m600, alinhar: 'center' });
     });
-    y += 46; linhaSep();
+    y += 44; linhaSep();
   }
   if (s.has('demandas')) {
     tituloSec('Demandas');
@@ -132,10 +132,10 @@ function desenhar(ctx, f, c, logo) {
   }
   if (s.has('ns') || (s.has('abs') && f.abs)) {
     const y0 = y; let yE = y; let yD = y; const meio = W / 2;
-    if (s.has('ns')) { y = y0; tituloSec('Nível de serviço'); f.ns.forEach((n) => { texto(`${n.nome}`, P, y + 14); ctx.font = fonte(400, 12); const w = ctx.measureText(`${n.nome} `).width; texto(pct(n.valor), P + w, y + 14, { peso: 700, tam: 16 }); y += 20; }); yE = y; }
+    if (s.has('ns')) { y = y0; tituloSec('Nível de serviço'); f.ns.forEach((n) => { texto(`${n.nome}`, P, y + 12); texto(pct(n.valor), meio - P, y + 12, { peso: 700, alinhar: 'right' }); y += 16; }); yE = y; }
     if (s.has('abs') && f.abs) {
-      y = y0; ctx.save(); ctx.translate(meio - P, 0); tituloSec('ABS'); texto(pct(f.abs.abs), P, y + 14, { peso: 700, tam: 16 }); y += 20;
-      texto(`${f.abs.faltas} faltas · ${f.abs.justificadas} justificadas`, P, y + 12); y += 18; ctx.restore(); yD = y;
+      y = y0; ctx.save(); ctx.translate(meio - P, 0); tituloSec('ABS'); texto(pct(f.abs.abs), P, y + 12, { peso: 700 }); y += 16;
+      texto(`${f.abs.faltas} faltas · ${f.abs.justificadas} justificadas`, P, y + 12); y += 16; ctx.restore(); yD = y;
     }
     y = Math.max(yE, yD) + 4; linhaSep();
   }
