@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261207-login';
+import { requisitar } from './core.js?v=20261207-mfa';
 
 function queryString(params = {}) {
   const query = new URLSearchParams();

@@ -1,6 +1,6 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { Ic } from '../../ui/components/ds.js?v=20261207-login';
-import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261207-login';
+import { Ic } from '../../ui/components/ds.js?v=20261207-mfa';
+import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261207-mfa';
 import {
   abrirNaJanela,
   fecharJanela,
@@ -10,9 +10,9 @@ import {
   pedirNovoCanal,
   restaurarJanela,
   useJanelaChat,
-} from '../../shared/chat-janela.js?v=20261207-login';
-import { Conversa } from './index.js?v=20261207-login';
-import { NovaConversa } from './diretas.js?v=20261207-login';
+} from '../../shared/chat-janela.js?v=20261207-mfa';
+import { Conversa } from './index.js?v=20261207-mfa';
+import { NovaConversa } from './diretas.js?v=20261207-mfa';
 
 // Chat fora da tela cheia (amostra aprovada pelo Paulo em 27/11/2026):
 // - lista lateral fixa de conversas à esquerda das telas (264 px aberta / 56 px recolhida, preferência de cada pessoa);

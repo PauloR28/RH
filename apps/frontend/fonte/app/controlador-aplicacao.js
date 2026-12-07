@@ -1,11 +1,11 @@
-﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261207-login';
-import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261207-login';
-import { useModulos } from '../modulos/estado.js?v=20261207-login';
+﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261207-mfa';
+import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261207-mfa';
+import { useModulos } from '../modulos/estado.js?v=20261207-mfa';
 import {
   baixarBlob,
   gerarIdResultado,
   sanitizarNomeArquivo,
-} from '../utilitarios.js?v=20261207-login';
+} from '../utilitarios.js?v=20261207-mfa';
 import {
   EVENTO_AUTENTICACAO_EXPIRADA,
   agendarEntrevista,
@@ -126,12 +126,14 @@ import {
   registrarSolicitacaoLgpd,
   retomarProcesso,
   cancelarProcesso,
-} from '../servico-api.js?v=20261207-login';
-import { criarLogger } from '../logger.js?v=20261207-login';
+  salvarSessaoAutenticacao,
+} from '../servico-api.js?v=20261207-mfa';
+import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261207-mfa';
+import { criarLogger } from '../logger.js?v=20261207-mfa';
 import {
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../perguntas.js?v=20261207-login';
+} from '../perguntas.js?v=20261207-mfa';
 import {
   baixarPacoteDaProva,
   converterBase64ParaUint8Array,
@@ -140,7 +142,7 @@ import {
   montarPayloadGabarito,
   montarResumoRegrasDoCandidato,
   validarEntregaObrigatoriaDaProva,
-} from '../regras-prova.js?v=20261207-login';
+} from '../regras-prova.js?v=20261207-mfa';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_ELIMINATED,
@@ -148,11 +150,11 @@ import {
   CANDIDATE_STATUS_WITHDREW,
   canonicalizeCandidateStatus,
   getCandidateVisibleStatus,
-} from '../shared/process-flow.js?v=20261207-login';
-import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261207-login';
-import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261207-login';
-import { pararChat } from '../shared/chat-tempo-real.js?v=20261207-login';
-import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261207-login';
+} from '../shared/process-flow.js?v=20261207-mfa';
+import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261207-mfa';
+import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261207-mfa';
+import { pararChat } from '../shared/chat-tempo-real.js?v=20261207-mfa';
+import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261207-mfa';
 
 const CHAVE_ESTADO = 'rh_react_state_v1';
 const CHAVE_BARRA_LATERAL = 'rh_sidebar_collapsed_v1';
@@ -1355,44 +1357,59 @@ export function useControladorAplicacao() {
     }));
   };
 
+  // MFA: o servidor pede o código (`mfaCodigo`) ou devolve um token restrito para configurar (`mfaConfigurar`).
+  const falhaLogin = (error, padrao) => {
+    const mensagem = String(error?.message || padrao);
+    if (mensagem.startsWith('MFA_CODIGO_NECESSARIO')) return { ok: false, mfaCodigo: true, mensagem: '' };
+    return { ok: false, mensagem: mensagem.replace(/^MFA_[A-Z_]+:\s*/, '') };
+  };
+
+  const entrarComSessao = (sessao, usuarioFallback = '') => {
+    salvarSessaoAutenticacao(sessao.access_token, sessao);
+    aplicarSessaoAutenticada(sessao, usuarioFallback);
+    navegarParaTela('screen-menu', { replace: true });
+    return { ok: true };
+  };
+
   const fazerLogin = async (usuario, senha, mfaCode = '') => {
     try {
       const sessao = await fazerLoginApi(usuario, senha, mfaCode);
+      if (sessao?.mfa_pendente) return { ok: false, mfaConfigurar: sessao.access_token, mensagem: '' };
       aplicarSessaoAutenticada(sessao, usuario);
       navegarParaTela('screen-menu');
       return { ok: true };
     } catch (error) {
-      return {
-        ok: false,
-        mensagem: error?.message || 'Usuário ou senha inválidos.',
-      };
+      return falhaLogin(error, 'Usuário ou senha inválidos.');
     }
   };
 
   const concluirLoginMicrosoft = async () => {
     try {
       const sessao = await concluirLoginMicrosoftApi();
-      aplicarSessaoAutenticada(sessao);
-      navegarParaTela('screen-menu', { replace: true });
-      return { ok: true };
+      if (sessao?.mfa_pendente) return { ok: false, mfaConfigurar: sessao.access_token, mensagem: '' };
+      return entrarComSessao(sessao);
     } catch (error) {
-      return {
-        ok: false,
-        mensagem: error?.message || 'A autenticação Microsoft não foi concluída.',
-      };
+      return falhaLogin(error, 'A autenticação Microsoft não foi concluída.');
+    }
+  };
+
+  const confirmarMfaMicrosoft = async (codigo) => {
+    try {
+      return entrarComSessao(await confirmarMfaMicrosoftApi(codigo));
+    } catch (error) {
+      return falhaLogin(error, 'Código MFA inválido.');
     }
   };
 
   const autenticarAcessoAdministrativo = async (usuario, senha) => {
     try {
       const sessao = await fazerLoginApi(usuario, senha);
+      if (sessao?.mfa_pendente) throw new Error('Configure o MFA entrando pela tela de login.');
       aplicarSessaoAutenticada(sessao, usuario, { acessoRhLiberadoAposProva: true });
       return { ok: true };
     } catch (error) {
-      return {
-        ok: false,
-        mensagem: error?.message || 'Usuário ou senha inválidos.',
-      };
+      const falha = falhaLogin(error, 'Usuário ou senha inválidos.');
+      return falha.mfaCodigo ? { ok: false, mensagem: 'Esta conta usa MFA: entre pela tela de login.' } : falha;
     }
   };
 
@@ -1966,6 +1983,8 @@ export function useControladorAplicacao() {
     regrasCandidato: montarResumoRegrasDoCandidato(blueprint, estado.candidato),
     fazerLogin,
     concluirLoginMicrosoft,
+    confirmarMfaMicrosoft,
+    entrarComSessao,
     autenticarAcessoAdministrativo,
     sair,
     exigirNovoLogin,

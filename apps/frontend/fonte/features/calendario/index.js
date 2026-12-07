@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-login';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
 import {
   atualizarDataComemorativa,
   buscarEnderecoEmpresaCalendario,
@@ -8,20 +8,20 @@ import {
   listarEventosCalendario,
   removerDataComemorativa,
   uploadImagemCalendario,
-} from '../../servico-api.js?v=20261207-login';
+} from '../../servico-api.js?v=20261207-mfa';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-login';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-login';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-login';
-import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261207-login';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-login';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-login';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-mfa';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-mfa';
+import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261207-mfa';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-mfa';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
 
 const MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',

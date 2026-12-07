@@ -7,7 +7,7 @@ from dataclasses import replace
 from urllib.parse import urlparse
 
 from conecta.infrastructure.security.rate_limit import InMemoryRateLimiter
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 
 from ..auth import (
@@ -28,7 +28,11 @@ from ..schemas.auth import (
     LoginRequest,
     LoginResponse,
     MfaCodeRequest,
+    MfaEnableResponse,
+    MfaRecoveryCodesResponse,
+    MfaSetupRequest,
     MfaSetupResponse,
+    MfaStatusResponse,
     RecuperarSenhaConcluirRequest,
     RecuperarSenhaIniciarRequest,
     RecuperarSenhaIniciarResponse,
@@ -42,6 +46,7 @@ from ..schemas.auth import (
     UpdateSurnameRequest,
 )
 from ..schemas.common import SuccessResponse
+from ..services import mfa_politica
 from ..services.microsoft_auth_service import (
     MicrosoftAuthConfigurationError,
     create_microsoft_client,
@@ -54,6 +59,8 @@ MICROSOFT_FLOW_SESSION_KEY = "microsoft_auth_flow"
 MICROSOFT_USER_SESSION_KEY = "microsoft_user_id"
 MICROSOFT_ERROR_SESSION_KEY = "microsoft_auth_error"
 MICROSOFT_PROVIDER_SESSION_KEY = "auth_provider"
+# Conta Microsoft já validada, esperando o código do MFA (nenhuma sessão do Conecta foi emitida).
+MICROSOFT_MFA_SESSION_KEY = "microsoft_mfa_user_id"
 MICROSOFT_LOGIN_RESULT_URL = "/login?microsoft=complete"
 _SENSITIVE_LOG_PARAMETER = re.compile(
     r"(?i)\b(access_token|id_token|refresh_token|client_secret|password|pwd|code)\s*=\s*([^&;\s]+)"
@@ -182,6 +189,7 @@ def _build_login_response(token: str, user: AuthenticatedUser) -> LoginResponse:
         avatar_ilustrado=user.avatar_ilustrado,
         provedor_autenticacao=user.provedor_autenticacao,
         deve_trocar_senha=user.deve_trocar_senha,
+        mfa_pendente=user.mfa_pendente,
     )
 
 
@@ -229,7 +237,8 @@ def login(
     )
     _bloquear_perfil_sem_acesso_web(user)
     login_limiter.reset(limiter_key)
-    _presenca_automatica(repository, user)
+    if not user.mfa_pendente:
+        _presenca_automatica(repository, user)
     return _build_login_response(token, user)
 
 
@@ -328,6 +337,7 @@ def microsoft_login(
     request.session.pop(MICROSOFT_FLOW_SESSION_KEY, None)
     request.session.pop(MICROSOFT_USER_SESSION_KEY, None)
     request.session.pop(MICROSOFT_ERROR_SESSION_KEY, None)
+    request.session.pop(MICROSOFT_MFA_SESSION_KEY, None)
     try:
         logger.info(
             (
@@ -581,17 +591,52 @@ def complete_microsoft_login(
         )
 
     user_record = repository.get_system_user_for_session(int(id_usuario))
+    pendente = False
     if user_record and str(user_record.get("status") or "").strip().lower() == "ativo":
+        mfa = repository.mfa_situacao_usuario(int(id_usuario))
+        if mfa["ativo"]:
+            request.session[MICROSOFT_MFA_SESSION_KEY] = int(id_usuario)
+            raise mfa_politica.erro_codigo_necessario()
+        pendente = bool(mfa["obrigatorio"])
+    return _concluir_login_microsoft(request, repository, int(id_usuario), user_record, mfa_pendente=pendente)
+
+
+def _concluir_login_microsoft(
+    request: Request, repository, id_usuario: int, user_record: dict, *, mfa_pendente: bool = False
+) -> LoginResponse:
+    ativo = bool(user_record) and str(user_record.get("status") or "").strip().lower() == "ativo"
+    if ativo and mfa_pendente:
+        user_record = {**user_record, "mfa_pendente": True}
+    elif ativo:
         # Uma conta, um computador por vez (26/nov/2026): o login pela Microsoft também abre sessão nova.
-        origem = request.client.host if request and request.client else ""
+        origem = _request_origin(request)
         try:
-            user_record = {**user_record, "sessao_web_id": repository.abrir_sessao_web(int(id_usuario), origem=origem)}
+            user_record = {**user_record, "sessao_web_id": repository.abrir_sessao_web(id_usuario, origem=origem)}
         except Exception:  # noqa: BLE001 - sem a coluna nova (banco antigo) o login segue como antes
             logger.exception("Não foi possível abrir a sessão única do login Microsoft.")
     token, user = create_session_for_user_record(user_record)
     _bloquear_perfil_sem_acesso_web(user)
-    _presenca_automatica(repository, user)
+    if not user.mfa_pendente:
+        _presenca_automatica(repository, user)
     return _build_login_response(token, user)
+
+
+@router.post("/microsoft/mfa", response_model=LoginResponse)
+def complete_microsoft_mfa(
+    payload: MfaCodeRequest,
+    request: Request,
+    repository: DatabaseRepository = Depends(get_repository),
+) -> LoginResponse:
+    id_usuario = request.session.get(MICROSOFT_MFA_SESSION_KEY)
+    if not id_usuario:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="O fluxo de autenticação expirou. Tente novamente.",
+        )
+    repository.verify_mfa_login(int(id_usuario), payload.code, origem=_request_origin(request))
+    request.session.pop(MICROSOFT_MFA_SESSION_KEY, None)
+    user_record = repository.get_system_user_for_session(int(id_usuario))
+    return _concluir_login_microsoft(request, repository, int(id_usuario), user_record)
 
 
 @router.get("/me", response_model=SessionResponse)
@@ -600,7 +645,8 @@ def me(
     repository: DatabaseRepository = Depends(get_repository),
 ) -> SessionResponse:
     # Quem mantém a sessão aberta de um dia para o outro não passa pelo login: a abertura do sistema também vale como 1º acesso do dia.
-    _presenca_automatica(repository, user)
+    if not user.mfa_pendente:
+        _presenca_automatica(repository, user)
     return SessionResponse(
         usuario=user.username,
         nome=user.nome,
@@ -614,6 +660,7 @@ def me(
         permissoes=sorted(user.permissions),
         avatar_ilustrado=user.avatar_ilustrado,
         provedor_autenticacao=user.provedor_autenticacao,
+        mfa_pendente=user.mfa_pendente,
     )
 
 
@@ -837,26 +884,84 @@ def change_initial_password(
     return _build_session_response(replace(user, deve_trocar_senha=False))
 
 
+def _usuario_mfa(user: AuthenticatedUser) -> int:
+    if user.id_usuario is None:
+        raise HTTPException(status_code=400, detail="MFA exige um usuário persistido no banco.")
+    return int(user.id_usuario)
+
+
+def _sem_cache(response: Response | None) -> None:
+    if response is not None:
+        response.headers["Cache-Control"] = "no-store"
+
+
+@router.get("/mfa", response_model=MfaStatusResponse)
+def mfa_status(
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+) -> MfaStatusResponse:
+    situacao = repository.mfa_situacao_usuario(_usuario_mfa(user))
+    return MfaStatusResponse(**{k: situacao[k] for k in MfaStatusResponse.model_fields})
+
+
 @router.post("/mfa/setup", response_model=MfaSetupResponse)
 def setup_mfa(
+    payload: MfaSetupRequest | None = None,
+    request: Request = None,
+    response: Response = None,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ) -> MfaSetupResponse:
-    if user.id_usuario is None:
-        raise HTTPException(status_code=400, detail="MFA exige um usuário persistido no banco.")
-    return MfaSetupResponse(**repository.begin_mfa_enrollment(user.id_usuario, actor=user))
+    id_usuario = _usuario_mfa(user)
+    _sem_cache(response)
+    # Token restrito nunca reconfigura uma conta que já tem MFA.
+    codigo = "" if user.mfa_pendente or payload is None else payload.code
+    return MfaSetupResponse(
+        **repository.begin_mfa_enrollment(id_usuario, code=codigo, actor=user, origem=_request_origin(request))
+    )
 
 
-@router.post("/mfa/enable", response_model=SuccessResponse)
+@router.post("/mfa/enable", response_model=MfaEnableResponse)
 def enable_mfa(
     payload: MfaCodeRequest,
+    request: Request = None,
+    response: Response = None,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
-) -> SuccessResponse:
-    if user.id_usuario is None:
-        raise HTTPException(status_code=400, detail="MFA exige um usuário persistido no banco.")
-    result = repository.enable_mfa(user.id_usuario, payload.code, actor=user)
-    return SuccessResponse(message=result.get("message") or "MFA ativado.")
+) -> MfaEnableResponse:
+    id_usuario = _usuario_mfa(user)
+    _sem_cache(response)
+    result = repository.enable_mfa(
+        id_usuario, payload.code, actor=user, origem=_request_origin(request), somente_primeiro=user.mfa_pendente
+    )
+    sessao = None
+    if user.mfa_pendente:
+        # A troca obrigatória de senha do 1º acesso continua valendo na sessão completa.
+        record = repository.registrar_login_apos_mfa(id_usuario, origem=_request_origin(request))
+        token, completo = create_session_for_user_record({**record, "deve_trocar_senha": user.deve_trocar_senha})
+        _bloquear_perfil_sem_acesso_web(completo)
+        _presenca_automatica(repository, completo)
+        sessao = _build_login_response(token, completo)
+        authorization = request.headers.get("authorization") or "" if request is not None else ""
+        if authorization.lower().startswith("bearer "):
+            revoke_access_token(authorization[7:])
+    return MfaEnableResponse(codigos_recuperacao=result["codigos_recuperacao"], sessao=sessao)
+
+
+@router.post("/mfa/recovery-codes", response_model=MfaRecoveryCodesResponse)
+def regenerate_mfa_recovery_codes(
+    payload: MfaCodeRequest,
+    request: Request = None,
+    response: Response = None,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+) -> MfaRecoveryCodesResponse:
+    id_usuario = _usuario_mfa(user)
+    _sem_cache(response)
+    codigos = repository.regenerate_recovery_codes(
+        id_usuario, payload.code, actor=user, origem=_request_origin(request)
+    )
+    return MfaRecoveryCodesResponse(codigos_recuperacao=codigos)
 
 
 @router.post("/logout", response_model=SuccessResponse)
@@ -870,6 +975,7 @@ def logout(
         MICROSOFT_USER_SESSION_KEY,
         MICROSOFT_ERROR_SESSION_KEY,
         MICROSOFT_PROVIDER_SESSION_KEY,
+        MICROSOFT_MFA_SESSION_KEY,
     ):
         request.session.pop(key, None)
     authorization_header = request.headers.get("authorization") or ""

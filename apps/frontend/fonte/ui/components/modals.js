@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-login';
-import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261207-login';
-import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261207-login';
-import { EmptyState } from './feedback.js?v=20261207-login';
-import { SectionCard } from './layout.js?v=20261207-login';
-import { IconeSvg } from '../icone.js?v=20261207-login';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261207-mfa';
+import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261207-mfa';
+import { EmptyState } from './feedback.js?v=20261207-mfa';
+import { SectionCard } from './layout.js?v=20261207-mfa';
+import { IconeSvg } from '../icone.js?v=20261207-mfa';
 
 export function ModalPadrao({
   aberto,

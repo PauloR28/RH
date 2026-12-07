@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js?v=20261207-login';
+import { IconeSvg } from '../icone.js?v=20261207-mfa';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-login';
+} from '../../infraestrutura-react.js?v=20261207-mfa';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js?v=20261207-login';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-login';
+} from '../../regras-prova.js?v=20261207-mfa';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa';
 
 function escaparHtml(valor) {
   return String(valor || '')

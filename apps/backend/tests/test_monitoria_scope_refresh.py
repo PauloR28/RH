@@ -27,7 +27,7 @@ class _Conn:
 
 
 def _request(path):
-    return SimpleNamespace(url=SimpleNamespace(path=path))
+    return SimpleNamespace(scope={"path": path})
 
 
 def _user(perfil, operacoes):

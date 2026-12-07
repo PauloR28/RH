@@ -7,16 +7,6 @@ import re
 from datetime import datetime
 
 import pyodbc
-from conecta.infrastructure.security.encryption import (
-    SecretEncryptionError,
-    decrypt_secret,
-    encrypt_secret,
-)
-from conecta.infrastructure.security.totp import (
-    generate_secret,
-    provisioning_uri,
-    verify_code,
-)
 from fastapi import HTTPException, status
 
 from ..auth import AuthenticatedUser
@@ -39,9 +29,10 @@ from ..rbac import (
     perfis_ativos,
     sanitize_permissions,
 )
-from ..services import notificacao_ti, senha_politica, sessao_unica
+from ..services import mfa_politica, notificacao_ti, senha_politica, sessao_unica
 from ..services.helpers import normalize_compare_text, normalize_text, rows_to_dicts, safe_json_loads
 from .bootstrap import ensure_email_change_requests_table, ensure_notifications_table
+from .mfa import MfaRepositoryMixin
 from .senha_acesso import SenhaAcessoRepositoryMixin
 from .usuarios_desligamento import exigir_sem_desligamento, usuario_sem_acesso
 from .usuarios_status import STATUS_ATIVO, STATUS_EXCLUIDO, eh_excluido, ensure_usuarios_exclusao_schema
@@ -200,7 +191,7 @@ TABELAS_COM_HISTORICO_DA_OPERACAO = (
 )
 
 
-class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
+class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin, MfaRepositoryMixin):
     def _insert_audit_log(
         self,
         cursor,
@@ -392,6 +383,7 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
         conn = self._connect()
         try:
             cursor = conn.cursor()
+            self._mfa_schema(conn, cursor)
             cursor.execute(
                 """
                 SELECT TOP 1
@@ -406,8 +398,6 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                     perfis.nivel,
                     usuarios.status,
                     usuarios.senha_hash,
-                    usuarios.mfa_enabled,
-                    usuarios.mfa_secret_encrypted,
                     usuarios.avatar_ilustrado,
                     usuarios.provedor_autenticacao,
                     ISNULL(usuarios.deve_trocar_senha, 0) AS deve_trocar_senha,
@@ -496,39 +486,39 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                 conn.commit()
                 raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=MENSAGEM_LOGIN_INVALIDO)
 
-            if bool(user_row.get("mfa_enabled")):
-                try:
-                    mfa_secret = decrypt_secret(
-                        user_row.get("mfa_secret_encrypted") or "",
-                        self.settings.mfa_encryption_key,
-                    )
-                except SecretEncryptionError as exc:
-                    raise HTTPException(
-                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                        detail="MFA indisponível por configuração do servidor.",
-                    ) from exc
-                if not verify_code(mfa_secret, mfa_code):
-                    self._insert_audit_log(
-                        cursor,
-                        user=user_context,
-                        modulo="Autenticação",
-                        acao="mfa_falha",
-                        entidade="usuario",
-                        entidade_id=str(user_row.get("id_usuario") or ""),
-                        justificativa="Código TOTP ausente ou inválido.",
-                        origem=origem,
-                        sucesso=False,
-                    )
+            mfa = self._mfa_estado(cursor, int(user_row["id_usuario"]))
+            mfa_pendente = False
+            if mfa.get("mfa_enabled"):
+                if not mfa_politica.chave_configurada(self.settings):
+                    raise mfa_politica.erro_indisponivel()
+                if not normalize_text(mfa_code):
+                    conn.commit()  # a senha provisória pode ter acabado de virar a senha da conta
+                    raise mfa_politica.erro_codigo_necessario()
+                erro = self._mfa_conferir(cursor, mfa, mfa_code, origem=origem)
+                if erro is not None:
                     conn.commit()
-                    raise HTTPException(
-                        status_code=status.HTTP_401_UNAUTHORIZED,
-                        detail="Código MFA inválido.",
-                    )
+                    raise erro
+            else:
+                mfa_pendente = mfa_politica.obrigatorio(self.settings, mfa.get("perfil_id"), mfa.get("mfa_exigencia"))
 
             erro = self._sa_temporaria_vencida(cursor, user_row, estado, origem=origem)
             if erro is not None:
                 conn.commit()
                 raise erro
+
+            if mfa_pendente:
+                # Sem MFA configurado: não abre sessão nem derruba a de outro computador; só o token restrito.
+                cursor.execute(
+                    "UPDATE dbo.usuarios SET falhas_login = 0, bloqueado_ate = NULL WHERE id_usuario = ?",
+                    (user_row.get("id_usuario"),),
+                )
+                result = self._serialize_system_user(
+                    user_row, [], self._get_user_operacoes(cursor, user_row.get("id_usuario"))
+                )
+                result["mfa_pendente"] = True
+                self._mfa_auditar(cursor, mfa, "login_mfa_pendente", origem=origem)
+                conn.commit()
+                return result
 
             permissions = self._get_role_permissions_from_db(cursor, user_row.get("perfil_id"))
             sessao_id = self._sa_abrir_sessao(cursor, user_row, estado, origem=origem)
@@ -657,6 +647,20 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                 )
                 conn.commit()
                 raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Usuário inativo ou bloqueado.")
+
+            # Só o e-mail não basta para quem tem ou precisa ter MFA.
+            self._mfa_schema(conn, cursor)
+            mfa = self._mfa_estado(cursor, int(user_row["id_usuario"]))
+            if mfa.get("mfa_enabled") or mfa_politica.obrigatorio(
+                self.settings, mfa.get("perfil_id"), mfa.get("mfa_exigencia")
+            ):
+                self._mfa_auditar(cursor, mfa, "login_app_negado", origem=origem, sucesso=False,
+                                  justificativa="Conta com verificação em duas etapas.")
+                conn.commit()
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Esta conta usa verificação em duas etapas. Entre pela plataforma com login e senha.",
+                )
 
             permissions = self._get_role_permissions_from_db(cursor, user_row.get("perfil_id"))
             cursor.execute(
@@ -1297,109 +1301,6 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
             id_solicitacao, aprovar=False, decidido_por=decidido_por, motivo_rejeicao=motivo
         )
 
-    def begin_mfa_enrollment(self, id_usuario: int, *, actor=None) -> dict:
-        secret = generate_secret()
-        try:
-            encrypted = encrypt_secret(secret, self.settings.mfa_encryption_key)
-        except SecretEncryptionError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=str(exc),
-            ) from exc
-        conn = self._connect()
-        try:
-            cursor = conn.cursor()
-            user_row = self._get_system_user_by_id(cursor, id_usuario)
-            cursor.execute(
-                """
-                UPDATE usuarios
-                SET mfa_secret_encrypted = ?, mfa_enabled = 0, atualizado_em = GETDATE()
-                WHERE id_usuario = ?
-                """,
-                (encrypted, int(id_usuario)),
-            )
-            self._insert_audit_log(
-                cursor,
-                user=actor,
-                modulo="Autenticação",
-                acao="mfa_iniciar_ativacao",
-                entidade="usuario",
-                entidade_id=str(id_usuario),
-                sucesso=True,
-            )
-            conn.commit()
-            account = normalize_text(user_row.get("email") or user_row.get("login"))
-            return {
-                "secret": secret,
-                "provisioning_uri": provisioning_uri(secret, account, self.settings.mfa_issuer),
-            }
-        finally:
-            conn.close()
-
-    def enable_mfa(self, id_usuario: int, code: str, *, actor=None) -> dict:
-        conn = self._connect()
-        try:
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT TOP 1 mfa_secret_encrypted FROM usuarios WHERE id_usuario = ?",
-                (int(id_usuario),),
-            )
-            row = cursor.fetchone()
-            if not row or not row[0]:
-                raise HTTPException(status_code=400, detail="Inicie a ativação do MFA primeiro.")
-            try:
-                secret = decrypt_secret(row[0], self.settings.mfa_encryption_key)
-            except SecretEncryptionError as exc:
-                raise HTTPException(status_code=503, detail=str(exc)) from exc
-            if not verify_code(secret, code):
-                raise HTTPException(status_code=400, detail="Código MFA inválido.")
-            cursor.execute(
-                "UPDATE usuarios SET mfa_enabled = 1, atualizado_em = GETDATE() WHERE id_usuario = ?",
-                (int(id_usuario),),
-            )
-            self._insert_audit_log(
-                cursor,
-                user=actor,
-                modulo="Autenticação",
-                acao="mfa_ativar",
-                entidade="usuario",
-                entidade_id=str(id_usuario),
-                sucesso=True,
-            )
-            conn.commit()
-            return {"success": True, "message": "MFA ativado."}
-        finally:
-            conn.close()
-
-    def reset_user_mfa(self, id_usuario: int, *, actor=None, reason: str = "") -> dict:
-        conn = self._connect()
-        try:
-            cursor = conn.cursor()
-            _alvo = self._serialize_system_user(self._get_system_user_by_id(cursor, id_usuario))
-            _garantir_fronteira_administrador(actor, _alvo["perfil"])
-            cursor.execute(
-                """
-                UPDATE usuarios
-                SET mfa_enabled = 0, mfa_secret_encrypted = NULL, atualizado_em = GETDATE()
-                WHERE id_usuario = ?
-                """,
-                (int(id_usuario),),
-            )
-            self._insert_audit_log(
-                cursor,
-                user=actor,
-                modulo="Usuários",
-                acao="mfa_reset_administrativo",
-                entidade="usuario",
-                entidade_id=str(id_usuario),
-                justificativa=normalize_text(reason),
-                sucesso=True,
-            )
-            conn.commit()
-            return {"success": True, "message": "MFA redefinido."}
-        finally:
-            conn.close()
-
     def list_roles(self) -> list[dict]:
         conn = self._connect()
         try:
@@ -1519,6 +1420,7 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
         conn = self._connect()
         try:
             cursor = conn.cursor()
+            self._mfa_schema(conn, cursor)
             cursor.execute(
                 """
                 SELECT
@@ -1542,6 +1444,8 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                     usuarios.criado_por,
                     usuarios.atualizado_por,
                     usuarios.atualizado_em,
+                    usuarios.mfa_enabled,
+                    usuarios.mfa_exigencia,
                     CASE WHEN usuarios.senha_hash IS NULL OR usuarios.senha_hash = '' THEN 0 ELSE 1 END AS possui_senha
                 FROM usuarios
                 LEFT JOIN perfis ON perfis.id_perfil = usuarios.perfil_id
@@ -1558,7 +1462,12 @@ class SecurityRepositoryMixin(SenhaAcessoRepositoryMixin):
                     continue
                 operacoes_por_usuario.setdefault(id_usuario, []).append(valor)
             users = [
-                self._serialize_system_user(row, operacoes=operacoes_por_usuario.get(row.get("id_usuario"), []))
+                {
+                    **self._serialize_system_user(row, operacoes=operacoes_por_usuario.get(row.get("id_usuario"), [])),
+                    "mfa_status": mfa_politica.situacao(
+                        bool(row.get("mfa_enabled")), row.get("perfil_id"), row.get("mfa_exigencia")
+                    ),
+                }
                 for row in rows
             ]
         finally:

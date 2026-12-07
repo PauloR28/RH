@@ -1,6 +1,6 @@
-import { html } from '../../infraestrutura-react.js?v=20261207-login';
-import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261207-login';
-import { formatarDataHoraCurta, formatarNota } from './comum.js?v=20261207-login';
+import { html } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261207-mfa';
+import { formatarDataHoraCurta, formatarNota } from './comum.js?v=20261207-mfa';
 
 // Peças compartilhadas pela lista de formulários e pela tela do formulário (redesign Fase 15, fatia 4, amostras Q2 e Q3
 // do lote 2): selo de situação, linha de versão (com caixinha para Comparar), comparação e confirmação.

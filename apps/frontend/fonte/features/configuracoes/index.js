@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-login';
-import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261207-login';
-import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261207-login';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261207-mfa';
+import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261207-mfa';
 import {
   alterarStatusUsuario,
   aprovarSolicitacaoAlteracaoEmailApi,
@@ -21,19 +21,19 @@ import {
   listarUsuarios,
   redefinirSenhaUsuario,
   rejeitarSolicitacaoAlteracaoEmailApi,
-} from '../../app/controlador-aplicacao.js?v=20261207-login';
-import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261207-login';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261207-login';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261207-login';
-import { excluirItemConfiguracao, lerModulosUsuario, redefinirMfaUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261207-login';
-import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261207-login';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-login';
-import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-login';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261207-login';
-import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261207-login';
-import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261207-login';
-import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261207-login';
-import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-login';
+} from '../../app/controlador-aplicacao.js?v=20261207-mfa';
+import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261207-mfa';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261207-mfa';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261207-mfa';
+import { excluirItemConfiguracao, lerModulosUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261207-mfa';
+import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261207-mfa';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-mfa';
+import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261207-mfa';
+import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261207-mfa';
+import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261207-mfa';
+import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261207-mfa';
+import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-mfa';
 import {
   CATEGORIAS_NOTIFICACAO,
   categoriasNotificacaoVisiveis,
@@ -41,9 +41,9 @@ import {
   lerPreferenciasNotificacao,
   salvarCorNotificacao,
   salvarPreferenciasNotificacao,
-} from '../../shared/notificacoes.js?v=20261207-login';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-login';
+} from '../../shared/notificacoes.js?v=20261207-mfa';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-mfa';
 import {
   AbaEquipesCatalogos,
   AbaLogsMonitoria,
@@ -53,22 +53,23 @@ import {
   PERFIS_MONITORIA,
   VINCULOS_INICIAIS,
   validarVinculosMonitoria,
-} from './monitoria-config.js?v=20261207-login';
-import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261207-login';
-import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261207-login';
-import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261207-login';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261207-login';
-import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-login';
-import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261207-login';
-import { obterEstadoModulos } from '../../modulos/estado.js?v=20261207-login';
-import { CentralAcessos } from './central-acessos.js?v=20261207-login';
-import { AbaEquipesAdmin } from './equipes-admin.js?v=20261207-login';
-import { ConfigPaineis } from './paineis.js?v=20261207-login';
-import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261207-login';
-import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261207-login';
-import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261207-login';
-import { senhaCumpreRegras } from '../acesso/senha.js?v=20261207-login';
-import { BlocoAvisosChat } from '../chat/avisos.js?v=20261207-login';
+} from './monitoria-config.js?v=20261207-mfa';
+import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261207-mfa';
+import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261207-mfa';
+import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261207-mfa';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261207-mfa';
+import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-mfa';
+import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261207-mfa';
+import { obterEstadoModulos } from '../../modulos/estado.js?v=20261207-mfa';
+import { CentralAcessos } from './central-acessos.js?v=20261207-mfa';
+import { AbaEquipesAdmin } from './equipes-admin.js?v=20261207-mfa';
+import { ConfigPaineis } from './paineis.js?v=20261207-mfa';
+import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261207-mfa';
+import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261207-mfa';
+import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261207-mfa';
+import { senhaCumpreRegras } from '../acesso/senha.js?v=20261207-mfa';
+import { MeuMfa, MfaDoUsuario, SELOS_MFA } from '../acesso/mfa.js?v=20261207-mfa';
+import { BlocoAvisosChat } from '../chat/avisos.js?v=20261207-mfa';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];
@@ -1107,18 +1108,6 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
     }
   };
 
-  const redefinirMfa = async (usuario) => {
-    if (!window.confirm(`Redefinir o MFA de ${usuario.nome || usuario.email}? A pessoa precisará configurar novamente no próximo acesso.`)) return;
-    setErro('');
-    setFeedback('');
-    try {
-      await redefinirMfaUsuario(usuario.id_usuario, 'MFA redefinido por Configurações.');
-      setFeedback('MFA do usuário redefinido.');
-    } catch (error) {
-      setErro(error?.message || 'Não foi possível redefinir o MFA do usuário.');
-    }
-  };
-
   const desativarUsuario = async (usuario) => {
     if (!window.confirm(`Desativar o usuário ${usuario.nome || usuario.email}?`)) return;
     setErro('');
@@ -1927,6 +1916,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                       <th>Entrada</th>
                       <th>Último acesso</th>
                       <th>Situação</th>
+                      <th>MFA</th>
                       <th class="c-acoes"><span class="c-oculto">Ações</span></th>
                     </tr>
                   </thead>
@@ -1955,6 +1945,9 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                           <td class="c-secundario">${rotuloEntrada(usuario.provedor_autenticacao)}</td>
                           <td>${usuario.ultimo_acesso ? formatarAcessoCurto(usuario.ultimo_acesso) : html`<span class="c-secundario">nunca</span>`}</td>
                           <td><${Selo} tom=${situacao.tom} icone=${situacao.icone}>${situacao.rotulo}<//></td>
+                          <td>${SELOS_MFA[usuario.mfa_status]
+          ? html`<${Selo} tom=${SELOS_MFA[usuario.mfa_status].tom}>${SELOS_MFA[usuario.mfa_status].rotulo}<//>`
+          : html`<span class="c-secundario">—</span>`}</td>
                           <td class="c-acoes"><${MenuAcoes} acoes=${menuLinha(usuario)} /></td>
                         </tr>
                       `;
@@ -2082,6 +2075,15 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                         <input class="c-entrada" placeholder="Ex.: mudou de operação" value=${formUsuario.justificativa} onInput=${(event) => setFormUsuario({ ...formUsuario, justificativa: event.target.value })} />
                       <//>
                     </fieldset>
+                    ${!criandoUsuario && formUsuario.id_usuario && podeRedefinirSenha && !statusExcluido
+            ? html`<${MfaDoUsuario}
+                          idUsuario=${formUsuario.id_usuario}
+                          nome=${String(formUsuario.nome || '').split(' ')[0] || 'esta pessoa'}
+                          nomePerfil=${formUsuario.perfil_nome || formUsuario.perfil}
+                          proprio=${normalizarBusca(formUsuario.email) === normalizarBusca(controlador.estado.emailUsuarioAutenticado)}
+                          aoMudar=${() => carregarAba(abaRenderizada)}
+                        />`
+            : null}
                     ${erro ? html`<div class="c-faixa c-faixa--perigo c-usuario-erro" role="alert"><${Ic} nome="warning" /><div class="c-faixa-txt"><p>${erro}</p></div></div>` : null}
                   </div>
                   <div class="c-janela-rodape">
@@ -2094,7 +2096,6 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                           ${statusBloqueado
                 ? (podeDesbloquear ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => alterarStatus(formUsuario, 'desbloquear')}><${Ic} nome="lock-open" />Desbloquear</button>` : null)
                 : (podeBloquear ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => alterarStatus(formUsuario, 'bloquear')}><${Ic} nome="lock" />Bloquear</button>` : null)}
-                          ${podeRedefinirSenha ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => redefinirMfa(formUsuario)}>Redefinir MFA</button>` : null}
                           ${podeExcluirUsuario
                 ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto c-usuario-excluir-btn" disabled=${salvando || null} onClick=${abrirExclusaoUsuario}>Excluir</button>`
                 : null}
@@ -3458,7 +3459,8 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
 
   const ABAS_AMBIENTE = [
     { id: 'perfil', label: 'Perfil', icon: 'person' },
-    ...(controlador.possuiPermissao('ambiente.seguranca') ? [{ id: 'seguranca', label: 'Segurança', icon: 'lock' }] : []),
+    // Aberta a todos por causa do "Meu MFA"; senha e forma de login seguem em `ambiente.seguranca`.
+    { id: 'seguranca', label: 'Segurança', icon: 'lock' },
     { id: 'aparencia', label: 'Aparência', icon: 'tune' },
     { id: 'notificacoes', label: 'Notificações', icon: 'notifications_active' },
   ];
@@ -3568,6 +3570,8 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
 
         ${abaAmbiente === 'seguranca'
       ? html`
+              <div class="settings-ambiente-section"><${MeuMfa} /></div>
+              ${controlador.possuiPermissao('ambiente.seguranca') ? html`
               <div class="settings-ambiente-section">
                 <h3>Alterar senha</h3>
                 <p class="settings-notifications-hint">
@@ -3719,6 +3723,7 @@ export function TelaConfiguracoesSistema({ controlador, telaAtual = 'screen-sett
                     `
           : null}
               </div>
+              ` : null}
             `
       : null}
 

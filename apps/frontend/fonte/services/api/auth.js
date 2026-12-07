@@ -4,7 +4,7 @@ import {
   possuiSessaoAutenticada,
   requisitar,
   salvarSessaoAutenticacao,
-} from './core.js?v=20261207-login';
+} from './core.js?v=20261207-mfa';
 
 export async function fazerLoginApi(usuario, senha, mfaCode = '') {
   const resultado = await requisitar(
@@ -17,7 +17,8 @@ export async function fazerLoginApi(usuario, senha, mfaCode = '') {
     { autenticado: false },
   );
 
-  salvarSessaoAutenticacao(resultado.access_token, resultado);
+  // Token restrito (falta configurar o MFA) não vira sessão.
+  if (!resultado.mfa_pendente) salvarSessaoAutenticacao(resultado.access_token, resultado);
   return resultado;
 }
 
@@ -31,7 +32,7 @@ export async function concluirLoginMicrosoftApi() {
     { autenticado: false },
   );
 
-  salvarSessaoAutenticacao(resultado.access_token, resultado);
+  if (!resultado.mfa_pendente) salvarSessaoAutenticacao(resultado.access_token, resultado);
   return resultado;
 }
 

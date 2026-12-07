@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-login';
-import { lerDashboard } from '../../services/api/monitoria.js?v=20261207-login';
-import { LineTrendChart } from '../../ui/components/charts.js?v=20261207-login';
-import { Esqueleto, Estado, Faixa, Segmento } from '../../ui/components/ds.js?v=20261207-login';
-import { GraficoBarrasH } from '../../modulos/operacao/wfm/graficos.js?v=20261207-login';
-import { formatarNota } from './comum.js?v=20261207-login';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { lerDashboard } from '../../services/api/monitoria.js?v=20261207-mfa';
+import { LineTrendChart } from '../../ui/components/charts.js?v=20261207-mfa';
+import { Esqueleto, Estado, Faixa, Segmento } from '../../ui/components/ds.js?v=20261207-mfa';
+import { GraficoBarrasH } from '../../modulos/operacao/wfm/graficos.js?v=20261207-mfa';
+import { formatarNota } from './comum.js?v=20261207-mfa';
 
 // Monitoria › Painel (antigo Dashboard) no desenho novo, no mesmo molde do Painel de Turnos e Plantões
 // (DEC-069): filtros suaves na faixa de cima da caixa, uma faixa de indicadores, gráficos finos e tabelas

@@ -1,10 +1,10 @@
 // Configurações do Conecta › Segurança e Backup (reestruturação, Etapa 7b — amostra aprovada em 17/nov/2026).
 // Segurança = política GLOBAL (senha, inatividade, sessão). O que é pessoal (MFA, e-mail secundário) fica no perfil de
 // cada usuário. Backup = só a situação (decisão D5): quem faz o backup é a tarefa agendada do servidor.
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-login';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-login';
-import { Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-login';
-import { requisitar } from '../../services/api/core.js?v=20261207-login';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-mfa';
+import { requisitar } from '../../services/api/core.js?v=20261207-mfa';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const api = {
@@ -78,6 +78,8 @@ export function TelaSegurancaConecta({ controlador }) {
         <header><h2>Segurança</h2><p>Regras que valem para todo mundo. MFA e e-mail secundário são de cada pessoa e ficam no perfil dela.</p></header>
         <${Mensagem} mensagem=${mensagem} />
         ${draft ? html`
+          ${config && config.mfa_chave_configurada === false ? html`<div class="c-faixa c-faixa--atencao" role="status"><${Ic} nome="warning" /><div class="c-faixa-txt"><p>
+              MFA inativo no servidor: falta a chave RH_MFA_ENCRYPTION_KEY. Ninguém é obrigado a configurar.</p></div></div>` : null}
           <${Segmento} rotulo="Partes da Segurança" opcoes=${[['senha', 'Senha e inatividade'], ['sessao', 'Sessão']]} valor=${aba} aoMudar=${setAba} />
           ${aba === 'senha' ? html`
             <${Bloco} titulo="Senha (login local)" icone="lock">

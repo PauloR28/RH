@@ -23,10 +23,12 @@ from .rbac import (
     wfm_participantes_liberado,
 )
 from .services.helpers import normalize_text
+from .services.mfa_politica import MfaErro
 
 logger = logging.getLogger(__name__)
 
 _token_denylist = InMemoryTokenDenylist()
+MFA_PENDENTE_MINUTOS = 15
 
 
 def _token_key(token: str) -> str:
@@ -92,6 +94,8 @@ class AuthenticatedUser:
     modulo_aberto: str = ""
     # Uma conta, um computador por vez (26/nov/2026): número da sessão web. Vazio = não confere (app, token antigo).
     sessao_id: str = ""
+    # MFA exigido e ainda não configurado: token restrito (sem permissões; só as rotas de configurar o MFA, me e logout).
+    mfa_pendente: bool = False
 
     def has_permission(self, permission: str) -> bool:
         return permission in self.permissions
@@ -146,6 +150,7 @@ def _build_user_payload(user: AuthenticatedUser) -> dict:
         "operacoes": sorted(user.operacoes),
         "pwd": bool(user.deve_trocar_senha),
         **({"sid": user.sessao_id} if user.sessao_id else {}),
+        **({"mfa_pendente": True} if user.mfa_pendente else {}),
         "pv": PERMISSIONS_VERSION,
         "wl": bool(wfm_participantes_liberado()),  # liberação do WFM na emissão (ver validate_access_token)
     }
@@ -155,7 +160,8 @@ def _build_token(user: AuthenticatedUser) -> str:
     settings = get_settings()
     from .services.seguranca_config import sessao_maxima_minutos
 
-    expires_at = datetime.now(timezone.utc) + timedelta(minutes=sessao_maxima_minutos(settings.auth_token_ttl_minutes))
+    minutos = MFA_PENDENTE_MINUTOS if user.mfa_pendente else sessao_maxima_minutos(settings.auth_token_ttl_minutes)
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=minutos)
     token_payload = {
         **_build_user_payload(user),
         "exp": int(expires_at.timestamp()),
@@ -198,6 +204,9 @@ def _user_from_record(record: dict | None) -> AuthenticatedUser:
     if not permissions:
         permissions = get_role_permissions(role.id)
     permissions = aplicar_restricao_wfm_em_teste(role.id, permissions)  # token antigo não reabre o WFM na fase de teste
+    mfa_pendente = bool(safe_record.get("mfa_pendente"))
+    if mfa_pendente:
+        permissions = []
     return AuthenticatedUser(
         username=normalize_text(safe_record.get("login") or safe_record.get("usuario") or safe_record.get("email")),
         id_usuario=safe_record.get("id_usuario"),
@@ -217,6 +226,7 @@ def _user_from_record(record: dict | None) -> AuthenticatedUser:
         ),
         deve_trocar_senha=bool(safe_record.get("deve_trocar_senha")),
         sessao_id=normalize_text(safe_record.get("sessao_web_id")),
+        mfa_pendente=mfa_pendente,
     )
 
 
@@ -265,6 +275,8 @@ def authenticate_session(
                 mfa_code=mfa_code,
             )
             return create_session_for_user_record(record)
+        except MfaErro:
+            raise  # senha certa e MFA recusado: nunca cai no login alternativo
         except HTTPException:
             settings = get_settings()
             if (
@@ -323,6 +335,9 @@ def validate_access_token(token: str) -> AuthenticatedUser:
     if not permissions:
         permissions = get_role_permissions(role.id)
     permissions = aplicar_restricao_wfm_em_teste(role.id, permissions)
+    mfa_pendente = bool(data.get("mfa_pendente"))
+    if mfa_pendente:
+        permissions = []
 
     return AuthenticatedUser(
         username=username,
@@ -343,4 +358,5 @@ def validate_access_token(token: str) -> AuthenticatedUser:
         ),
         deve_trocar_senha=bool(data.get("pwd")),
         sessao_id=normalize_text(data.get("sid")),
+        mfa_pendente=mfa_pendente,
     )

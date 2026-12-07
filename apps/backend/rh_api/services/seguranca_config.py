@@ -23,12 +23,16 @@ CAMPOS: dict[str, tuple[int, int, int, str]] = {
     "inatividade_bloqueio_dias": (60, 15, 365, "Sem acesso por N dias: o acesso é bloqueado."),
     "inatividade_exclusao_dias": (120, 30, 730, "Sem acesso por N dias: o usuário é excluído (o histórico fica)."),
     "inatividade_aviso_dias": (7, 0, 30, "Avisa a pessoa N dias antes do bloqueio."),
-    "sessao_maxima_minutos": (0, 0, 1440, "Tempo máximo de uma sessão; depois pede login de novo (0 = valor do servidor)."),
-    "sessao_ociosa_minutos": (60, 5, 480, "Sem uso por N minutos: sai sozinho."),
+    "sessao_maxima_minutos": (720, 0, 1440, "Tempo máximo de uma sessão; depois pede login de novo (0 = valor do servidor)."),
+    "sessao_ociosa_minutos": (240, 5, 480, "Sem uso por N minutos: sai sozinho."),
     "sessao_aviso_minutos": (2, 0, 10, "Avisa N minutos antes de sair por falta de uso."),
 }
 LIGADOS: dict[str, tuple[bool, str]] = {
     "inatividade_ativa": (True, "Bloqueio e exclusão automáticos por falta de acesso."),
+}
+# Listas de perfis (texto separado por vírgula). Lista vazia gravada = ninguém; sem linha = padrão.
+LISTAS: dict[str, tuple[tuple[str, ...], str]] = {
+    "mfa_perfis_dispensados": (("operador",), "Perfis que não precisam de verificação em duas etapas (MFA)."),
 }
 PREFIXO = "seguranca."
 _TTL = 30.0
@@ -38,7 +42,11 @@ _carregador: Callable[[], dict[str, str]] | None = None
 
 
 def padrao() -> dict:
-    return {**{k: v[0] for k, v in CAMPOS.items()}, **{k: v[0] for k, v in LIGADOS.items()}}
+    return {
+        **{k: v[0] for k, v in CAMPOS.items()},
+        **{k: v[0] for k, v in LIGADOS.items()},
+        **{k: list(v[0]) for k, v in LISTAS.items()},
+    }
 
 
 def _ler_do_banco() -> dict[str, str]:
@@ -71,6 +79,12 @@ def normalizar(bruto: dict) -> dict:
     for chave in LIGADOS:
         if chave in bruto and bruto[chave] not in (None, ""):
             saida[chave] = str(bruto[chave]).strip().lower() in {"1", "true", "sim", "on"}
+    for chave in LISTAS:
+        if bruto.get(chave) is not None:
+            valor = bruto[chave]
+            itens = valor.split(",") if isinstance(valor, str) else valor
+            if isinstance(itens, (list, tuple)):
+                saida[chave] = sorted({str(i).strip().lower() for i in itens if str(i).strip()})
     if 0 < saida["sessao_maxima_minutos"] < 30:
         saida["sessao_maxima_minutos"] = 30
     # A exclusão precisa vir depois do bloqueio.
@@ -112,9 +126,18 @@ def definir_carregador(carregador: Callable[[], dict[str, str]] | None) -> None:
 def salvar(cursor, dados: dict, *, ator: str) -> dict:
     """Grava os valores (já normalizados) na transação do chamador."""
     novos = normalizar({**ler(), **dados})
-    descricoes = {**{k: v[3] for k, v in CAMPOS.items()}, **{k: v[1] for k, v in LIGADOS.items()}}
+    descricoes = {
+        **{k: v[3] for k, v in CAMPOS.items()},
+        **{k: v[1] for k, v in LIGADOS.items()},
+        **{k: v[1] for k, v in LISTAS.items()},
+    }
     for chave, valor in novos.items():
-        texto = ("1" if valor else "0") if isinstance(valor, bool) else str(valor)
+        if chave in LISTAS and chave not in dados:
+            continue  # só grava a lista quando ela veio no pedido (não regrava um valor antigo do cache)
+        if isinstance(valor, list):
+            texto = ",".join(valor)
+        else:
+            texto = ("1" if valor else "0") if isinstance(valor, bool) else str(valor)
         cursor.execute(
             """
             MERGE dbo.parametros_sistema WITH (HOLDLOCK) AS alvo

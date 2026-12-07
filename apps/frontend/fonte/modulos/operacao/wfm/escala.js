@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261207-login';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261207-mfa';
 import {
   aprovarEscalaWfm,
   cancelarEnvioEscalaWfm,
@@ -11,15 +11,15 @@ import {
   publicarEscalaWfm,
   salvarItensEscalaWfm,
   validarEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261207-login';
-import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261207-login';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-login';
-import { ModalConfigEscala } from './configuracao.js?v=20261207-login';
-import { OutrasEscalas } from './outras.js?v=20261207-login';
-import { GavetaAjusteDia } from './ajuste.js?v=20261207-login';
-import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261207-login';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-login';
-import { tomarFocoPessoa } from './foco-pessoa.js?v=20261207-login';
+} from '../../../services/api/wfm.js?v=20261207-mfa';
+import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261207-mfa';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-mfa';
+import { ModalConfigEscala } from './configuracao.js?v=20261207-mfa';
+import { OutrasEscalas } from './outras.js?v=20261207-mfa';
+import { GavetaAjusteDia } from './ajuste.js?v=20261207-mfa';
+import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261207-mfa';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-mfa';
+import { tomarFocoPessoa } from './foco-pessoa.js?v=20261207-mfa';
 
 // Escala aberta (redesign Fase 15, amostra "Escala padrão" da Fase 12): visões Semana e Mês. Supervisor/Control Desk/
 // Gestor editam; Qualidade lê; o Operador lê a própria escala PUBLICADA. Toda validação (jornada, interjornada, pausas,
