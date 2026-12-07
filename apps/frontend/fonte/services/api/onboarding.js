@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261207-login';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261207-mfa';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

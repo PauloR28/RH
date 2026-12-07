@@ -613,7 +613,7 @@ class SenhaAcessoRepositoryMixin:
 
 ACOES_POR_GRUPO: dict[str, tuple[str, ...]] = {
     "logins": ("login", "login_microsoft", "login_app", "login_negado", "login_conta_parada", "conta_bloqueada",
-               "mfa_falha", "login_microsoft_negado", "login_senha_provisoria"),
+               "mfa_falha", "mfa_bloqueio", "login_microsoft_negado", "login_senha_provisoria"),
     "senhas": ("senha_esqueci_pedido", "senha_esqueci_negado", "senha_codigo_cancelado", "senha_recuperada_codigo",
                "trocar_senha_primeiro_acesso", "alterar_propria_senha", "redefinir_senha"),
     "sessoes": ("sessao_substituida", "senha_pedidos_limite", "logout"),
@@ -627,6 +627,7 @@ ROTULOS_ACAO: dict[str, str] = {
     "login_conta_parada": "Login de conta desativada",
     "conta_bloqueada": "Conta bloqueada",
     "mfa_falha": "Código MFA errado",
+    "mfa_bloqueio": "MFA bloqueado por erros",
     "login_microsoft_negado": "Login Microsoft negado",
     "login_senha_provisoria": "Entrou com senha provisória",
     "senha_esqueci_pedido": "Pedido de \"Esqueci a senha\"",

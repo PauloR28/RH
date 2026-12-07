@@ -12,7 +12,8 @@ _AVATAR_ILUSTRADO_PATTERN = re.compile(r"^avatar-(0[1-9]|[12]\d|3\d|40)$")
 class LoginRequest(BaseSchema):
     usuario: str = Field(default="")
     senha: str = Field(default="")
-    mfa_code: str = Field(default="", max_length=12)
+    # Código do aplicativo (6 números) ou de recuperação (XXXXX-XXXXX).
+    mfa_code: str = Field(default="", max_length=20)
 
 
 class AppEmailLoginRequest(BaseSchema):
@@ -33,13 +34,28 @@ class E2ETestLoginRequest(BaseSchema):
 
 
 class MfaCodeRequest(BaseSchema):
-    code: str = Field(min_length=6, max_length=12)
+    code: str = Field(min_length=6, max_length=20)
+
+
+class MfaSetupRequest(BaseSchema):
+    code: str = Field(default="", max_length=20)
 
 
 class MfaSetupResponse(BaseSchema):
     secret: str
     provisioning_uri: str
+    qr_svg: str = ""
     message: str = "Escaneie o QR code e confirme um código antes de ativar o MFA."
+
+
+class MfaStatusResponse(BaseSchema):
+    ativo: bool
+    exigido: bool
+    obrigatorio: bool
+    estado: str
+    chave_configurada: bool
+    codigos_disponiveis: int = 0
+    codigos_total: int = 8
 
 
 class LoginResponse(BaseSchema):
@@ -58,6 +74,19 @@ class LoginResponse(BaseSchema):
     avatar_ilustrado: str = ""
     provedor_autenticacao: str = ""
     deve_trocar_senha: bool = False
+    mfa_pendente: bool = False
+
+
+class MfaRecoveryCodesResponse(BaseSchema):
+    codigos_recuperacao: list[str]
+
+
+class MfaEnableResponse(BaseSchema):
+    success: bool = True
+    message: str = "MFA ativado."
+    codigos_recuperacao: list[str]
+    # Só quando veio de um token restrito: a sessão completa, para entrar depois de guardar os códigos.
+    sessao: LoginResponse | None = None
 
 
 class SessionResponse(BaseSchema):
@@ -76,6 +105,7 @@ class SessionResponse(BaseSchema):
     provedor_autenticacao: str = ""
     access_token: str = ""
     deve_trocar_senha: bool = False
+    mfa_pendente: bool = False
 
 
 class UpdateAvatarRequest(BaseSchema):

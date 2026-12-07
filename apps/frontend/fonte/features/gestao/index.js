@@ -1,9 +1,10 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
-import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261207-login';
-import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261207-login';
-import { listarMural } from '../../services/api/mural.js?v=20261207-login';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-login';
-import { VersaoApp } from '../../ui/versao-app.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261207-mfa';
+import { PassoCodigoLogin, PrimeiroAcessoMfa } from '../acesso/mfa.js?v=20261207-mfa';
+import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261207-mfa';
+import { listarMural } from '../../services/api/mural.js?v=20261207-mfa';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-mfa';
+import { VersaoApp } from '../../ui/versao-app.js?v=20261207-mfa';
 
 import {
   React,
@@ -12,12 +13,12 @@ import {
   useMemo,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-login';
+} from '../../infraestrutura-react.js?v=20261207-mfa';
 import {
   blocosVisiveisTelaInicial,
   configTelaInicialPadrao,
   lerMinhaTelaInicial,
-} from '../../shared/tela-inicial.js?v=20261207-login';
+} from '../../shared/tela-inicial.js?v=20261207-mfa';
 
 const Fragment = React.Fragment;
 import {
@@ -28,13 +29,13 @@ import {
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261207-login';
+} from '../../perguntas.js?v=20261207-mfa';
 import {
   NIVEIS_PERSONALIZACAO,
   TIPOS_ATENDIMENTO_PERSONALIZACAO,
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
-} from '../prova/services/personalizacao-inteligente.js?v=20261207-login';
+} from '../prova/services/personalizacao-inteligente.js?v=20261207-mfa';
 import {
   TAMANHO_HISTORICO,
   TAMANHO_RECENTES,
@@ -76,7 +77,7 @@ import {
   vincularEmailRecebidoProcesso,
   lerRelatorioCandidatos,
   lerRelatorioProcessos,
-} from '../../app/controlador-aplicacao.js?v=20261207-login';
+} from '../../app/controlador-aplicacao.js?v=20261207-mfa';
 import {
   baixarBlob,
   formatarDataParaInput,
@@ -84,49 +85,49 @@ import {
   formatarPercentualAfinidade,
   formatarPontuacaoDetalhada,
   obterItensPaginados,
-} from '../../utilitarios.js?v=20261207-login';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-login';
-import { NOVIDADES } from '../../shared/novidades.js?v=20261207-login';
-import { CONTATO_TECNOLOGIA, PRIVACIDADE, TERMOS } from '../../shared/textos-legais.js?v=20261207-login';
-import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-login';
+} from '../../utilitarios.js?v=20261207-mfa';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-mfa';
+import { NOVIDADES } from '../../shared/novidades.js?v=20261207-mfa';
+import { CONTATO_TECNOLOGIA, PRIVACIDADE, TERMOS } from '../../shared/textos-legais.js?v=20261207-mfa';
+import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-mfa';
 import {
   formatarDataHora,
   obterClasseAderencia,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261207-login';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-login';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-login';
+} from '../../shared/helpers-visuais.js?v=20261207-mfa';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-mfa';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa';
 import {
   ModalCompartilharVaga,
   REQUISITOS_PUBLICOS_PADRAO,
   RESPONSABILIDADES_PUBLICAS_PADRAO,
   montarItensPublicosPadrao,
   montarTextoCompartilhamentoVaga,
-} from '../../shared/components/share-job-modal.js?v=20261207-login';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-login';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-login';
+} from '../../shared/components/share-job-modal.js?v=20261207-mfa';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-mfa';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-mfa';
 import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261207-login';
-import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from '../processos-estado.js?v=20261207-login';
-import { obterTourLogin } from '../../shared/tour-config.js?v=20261207-login';
+} from '../../shared/process-flow.js?v=20261207-mfa';
+import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from '../processos-estado.js?v=20261207-mfa';
+import { obterTourLogin } from '../../shared/tour-config.js?v=20261207-mfa';
 import {
   obterChaveProcesso,
   obterReferenciaProcessoDoCandidato,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261207-login';
+} from '../../shared/process-reference.js?v=20261207-mfa';
 import {
   quebrarListaTexto,
   validarFormularioProcesso,
   validarPerfilCandidato,
-} from '../../shared/validacoes.js?v=20261207-login';
-import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261207-login';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-login';
-import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261207-login';
-import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261207-login';
+} from '../../shared/validacoes.js?v=20261207-mfa';
+import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261207-mfa';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-mfa';
+import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261207-mfa';
+import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261207-mfa';
 import {
   AcceptanceDonutChart,
   AvatarUsuario,
@@ -142,8 +143,8 @@ import {
   SectionCard,
   WizardStepper,
   WizardSummaryStrip,
-} from '../../ui/componentes-compartilhados.js?v=20261207-login';
-import { TourGuiado } from '../../ui/tour-guiado.js?v=20261207-login';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { TourGuiado } from '../../ui/tour-guiado.js?v=20261207-mfa';
 
 const MENSAGEM_EMAIL_NAO_CONFIGURADO =
   'Caixa de e-mail corporativa ainda não configurada. Informe TENANT_ID, CLIENT_ID e CLIENT_SECRET no servidor.';
@@ -1715,6 +1716,33 @@ export function TelaLogin({ controlador }) {
   const [modo, setModo] = useState(() => (sessaoEncerrada ? 'encerrada' : 'entrar'));
   const [tourReopenSignal, setTourReopenSignal] = useState(0);
   const tourLogin = obterTourLogin();
+  const [mfaViaMicrosoft, setMfaViaMicrosoft] = useState(false);
+  const [tokenMfa, setTokenMfa] = useState('');
+
+  // Abre o passo do MFA quando o servidor pede código ou configuração.
+  const tratarMfa = (resultado, viaMicrosoft) => {
+    if (resultado.mfaCodigo) {
+      setMensagemErro('');
+      setMfaViaMicrosoft(viaMicrosoft);
+      setModo('mfa-codigo');
+      return true;
+    }
+    if (resultado.mfaConfigurar) {
+      setMensagemErro('');
+      setTokenMfa(resultado.mfaConfigurar);
+      setModo('mfa-configurar');
+      return true;
+    }
+    return false;
+  };
+
+  const confirmarCodigoMfa = async (codigo) => {
+    const resultado = mfaViaMicrosoft
+      ? await controlador.confirmarMfaMicrosoft(codigo)
+      : await controlador.fazerLogin(usuario.trim(), senha.trim(), codigo);
+    if (resultado.mfaConfigurar) tratarMfa(resultado, mfaViaMicrosoft);
+    return resultado.mfaConfigurar ? { ok: true } : resultado;
+  };
   const [janela, setJanela] = useState('');
   const abrir = (nome) => (evento) => { evento.preventDefault(); setJanela(nome); };
   const fecharJanela = () => setJanela('');
@@ -1733,7 +1761,7 @@ export function TelaLogin({ controlador }) {
     window.history.replaceState({}, '', '/login');
     controlador.concluirLoginMicrosoft().then((resultado) => {
       if (!ativo) return;
-      if (!resultado.ok) {
+      if (!resultado.ok && !tratarMfa(resultado, true)) {
         setMensagemErro(resultado.mensagem);
         setExibirLoginLocal(true);
       }
@@ -1766,7 +1794,7 @@ export function TelaLogin({ controlador }) {
       senha.trim(),
     );
 
-    if (!resultado.ok) {
+    if (!resultado.ok && !tratarMfa(resultado, false)) {
       setMensagemErro(resultado.mensagem);
     }
   };
@@ -1829,7 +1857,15 @@ export function TelaLogin({ controlador }) {
               <img alt="Conecta" src="/estilos/marca/conecta_colorido.svg" />
               <small>Powered by Central 24 horas e Paulo R.</small>
             </span>
-            ${modo === 'recuperar'
+            ${modo === 'mfa-codigo'
+      ? html`<${PassoCodigoLogin} aoConfirmar=${confirmarCodigoMfa} aoVoltar=${() => voltarParaEntrar()} />`
+      : modo === 'mfa-configurar'
+        ? html`<${PrimeiroAcessoMfa}
+                  token=${tokenMfa}
+                  aoEntrar=${(sessao) => controlador.entrarComSessao(sessao, usuario.trim())}
+                  aoVoltar=${() => { setTokenMfa(''); voltarParaEntrar(); }}
+                />`
+        : modo === 'recuperar'
       ? html`<${RecuperarAcesso}
                   identificadorInicial=${usuario}
                   aoVoltar=${voltarParaEntrar}
@@ -2045,7 +2081,7 @@ export function TelaInicio({ controlador }) {
       .catch(() => {});
     // Mesmas "sessões" da Início por sessões (Treinamentos, Monitoria...), para o
     // bloco "Suas áreas" — mesma URL de módulo usada em aplicacao-raiz.js.
-    import('../monitoria/index.js?v=20261207-login')
+    import('../monitoria/index.js?v=20261207-mfa')
       .then((modulo) => { if (ativo) setSessoesUsuario(modulo.sessoesDoUsuario(controlador)); })
       .catch(() => {});
     return () => { ativo = false; };

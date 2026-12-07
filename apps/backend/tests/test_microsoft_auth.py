@@ -109,6 +109,9 @@ class FakeRouteRepository:
         assert id_usuario == self.auth_result["id_usuario"]
         return self.auth_result
 
+    def mfa_situacao_usuario(self, id_usuario: int):
+        return {"ativo": False, "obrigatorio": False}
+
 
 def _create_test_client(
     repository: FakeRouteRepository,

@@ -1,8 +1,8 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-login';
-import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-login';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
-import { listarGuia } from '../../services/api/monitoria.js?v=20261207-login';
-import { GUIA_SESSOES } from './conteudo-guia.js?v=20261207-login';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+import { listarGuia } from '../../services/api/monitoria.js?v=20261207-mfa';
+import { GUIA_SESSOES } from './conteudo-guia.js?v=20261207-mfa';
 
 // Central de Ajuda — guia de processos do Conecta organizado por sessão.
 

@@ -1,5 +1,5 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-login';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261207-login';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-mfa';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261207-mfa';
 import {
   atribuirFeriasOperadorEquipe,
   exportarPresencaOperadorEquipe,
@@ -7,12 +7,12 @@ import {
   listarSupervisoresDestinoEquipe,
   listarSupervisoresOperacaoEquipe,
   removerOperadorEquipe,
-} from '../../../services/api/equipes.js?v=20261207-login';
-import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261207-login';
-import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261207-login';
-import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261207-login';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261207-login';
-import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261207-login';
+} from '../../../services/api/equipes.js?v=20261207-mfa';
+import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261207-mfa';
+import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261207-mfa';
+import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261207-mfa';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261207-mfa';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261207-mfa';
 
 // Janela de resumo do operador (Equipes, etapa 7; amostra aprovada por Paulo). Todos os números vêm prontos do servidor
 // (GET /equipes/operadores/{id}/resumo): aqui só o desenho e as ações que o servidor liberou em `acoes`.

@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-login';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
 import {
   atualizarPerguntaRaciocinio,
   avancarRaciocinioAdaptativoPublico,
@@ -8,12 +8,12 @@ import {
   lerAplicacaoRaciocinioPublica,
   lerResultadoRaciocinioCandidato,
   listarPerguntasRaciocinio,
-} from '../../servico-api.js?v=20261207-login';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-login';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-login';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-login';
-import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261207-login';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
+} from '../../servico-api.js?v=20261207-mfa';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-mfa';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-mfa';
+import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261207-mfa';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
 
 const TIPOS = [
   { valor: 'sequencia_logica', label: 'Sequência lógica' },

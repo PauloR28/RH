@@ -1,4 +1,4 @@
-import { lerSessaoAutenticacao, requisitar, requisitarArquivo } from './core.js?v=20261207-login';
+import { lerSessaoAutenticacao, requisitar, requisitarArquivo } from './core.js?v=20261207-mfa';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

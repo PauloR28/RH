@@ -46,6 +46,7 @@ from .chat_schema_v076 import ensure_chat_v076
 from .chat_schema_v077 import ensure_chat_v077
 from .diario_schema import ensure_diario_schema
 from .exam_analytics_schema import ensure_exam_analytics_tables
+from .mfa_schema import ensure_mfa_schema
 from .modulos_funcoes_schema import ensure_modulos_funcoes
 from .modulos_schema import ensure_modulos_schema
 from .monitoria_schema import ensure_monitoria_schema
@@ -3778,6 +3779,7 @@ def bootstrap_runtime_schema(settings: Settings, *, force: bool = False) -> bool
             ensure_wfm_v066(cursor)
             ensure_wfm_v078(cursor)  # status de presença personalizados por operação
             ensure_usuarios_desligamento_schema(cursor)  # V081: desligamento (Turnover) irreversível
+            ensure_mfa_schema(cursor)  # V088: verificação em duas etapas
             ensure_chamados_schema(cursor)
             ensure_chamados_v060(cursor)
             ensure_acesso_excecoes(cursor)  # V071: exceções de acesso (copia V060; depende de modulos_acesso_*)
