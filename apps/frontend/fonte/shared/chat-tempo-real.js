@@ -1,8 +1,8 @@
 import { useEffect, useState } from '../infraestrutura-react.js';
 import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
-import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261207-chat-op';
-import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261207-chat-op';
-import { limparImagensChat } from './chat-imagens.js?v=20261207-chat-op';
+import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261207-chat-lim';
+import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261207-chat-lim';
+import { limparImagensChat } from './chat-imagens.js?v=20261207-chat-lim';
 
 // Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
 // O servidor decide tudo (quem vê cada canal, quem envia); aqui só guardamos a lista de canais e as não lidas.
@@ -13,6 +13,7 @@ const PING_MS = 25000;
 const ESPERA_MAXIMA_MS = 30000;
 const FECHA_SEM_SESSAO = 4401;
 const FECHA_SEM_PERMISSAO = 4403;
+const FECHA_LIMITE = 4429; // conexões demais da mesma pessoa (máx. 5): não insiste; a consulta periódica segue
 // Chat desligado em todas as Unidades da pessoa: sem conexão; confere de novo de tempos em tempos (a Unidade pode ligar).
 const RECHECAR_DESLIGADO_MS = 5 * 60000;
 // Releitura pedida pelo tempo real (canal mudou, conversa desconhecida): junta os pedidos de 1 s numa leitura só.
@@ -268,7 +269,7 @@ function conectar() {
     avisar();
     if (!iniciado) return;
     // Sem sessão ou sem acesso: não insiste na conexão; a consulta continua (e o login novo reinicia tudo).
-    if (evento.code === FECHA_SEM_SESSAO) {
+    if (evento.code === FECHA_SEM_SESSAO || evento.code === FECHA_LIMITE) {
       iniciarConsulta();
       return;
     }

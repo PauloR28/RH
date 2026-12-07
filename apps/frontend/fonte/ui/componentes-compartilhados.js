@@ -12,19 +12,19 @@ export {
   SectionCard,
   Tabs,
   TabPanel,
-} from './components/layout.js?v=20261207-chat-op';
+} from './components/layout.js?v=20261207-chat-lim';
 export {
   ModalConfirmacaoAcao,
   ModalDetalhesProva,
   ModalPadrao,
-} from './components/modals.js?v=20261207-chat-op';
-export { MinistrantePicker } from './components/ministrante-picker.js?v=20261207-chat-op';
+} from './components/modals.js?v=20261207-chat-lim';
+export { MinistrantePicker } from './components/ministrante-picker.js?v=20261207-chat-lim';
 export {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from './components/exam-fields.js?v=20261207-chat-op';
+} from './components/exam-fields.js?v=20261207-chat-lim';
 export {
   Badge,
   Button,
@@ -33,7 +33,7 @@ export {
   Pagination,
   Table,
   ToastAlert,
-} from './components/primitives.js?v=20261207-chat-op';
+} from './components/primitives.js?v=20261207-chat-lim';
 export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261126-senha';
 export {
   AcceptanceDonutChart,

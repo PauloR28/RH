@@ -1,11 +1,11 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
 import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261207-chat-op';
-import { ConfigurarCanal } from './configurar.js?v=20261207-chat-op';
-import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261207-chat-op';
-import { PrazoGuarda } from './retencao.js?v=20261207-chat-op';
-import { EVENTO_NOVO_CANAL, consumirPedidoNovoCanal } from '../../shared/chat-janela.js?v=20261207-chat-op';
+import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261207-chat-lim';
+import { ConfigurarCanal } from './configurar.js?v=20261207-chat-lim';
+import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261207-chat-lim';
+import { PrazoGuarda } from './retencao.js?v=20261207-chat-lim';
+import { EVENTO_NOVO_CANAL, consumirPedidoNovoCanal } from '../../shared/chat-janela.js?v=20261207-chat-lim';
 
 // Tecnologia > Chat (visual aprovado pelo Paulo em 30/11/2026): tudo o que configura o chat saiu das telas de conversa
 // e veio para cá. Abas: Canais (tabela + Editar/Novo canal, Janela de configurar.js), Conversa direta (regra por Unidade,

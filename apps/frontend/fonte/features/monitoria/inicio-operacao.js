@@ -1,15 +1,15 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import { Esqueleto, Estado, Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261207-chat-op';
-import { pedirDiaDiario, pendenciasDiario } from '../../modulos/operacao/diario/ligacoes.js?v=20261207-chat-op';
-import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261207-chat-op';
+import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261207-chat-lim';
+import { pedirDiaDiario, pendenciasDiario } from '../../modulos/operacao/diario/ligacoes.js?v=20261207-chat-lim';
+import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261207-chat-lim';
 import {
   EixoHoras, agoraNoDia, agruparPorTurno, carregarDia, faixa, iniciais, montarLinhas, paraIso, pctEixo, resumoGrupo, rotuloDiaMes,
-} from '../../modulos/operacao/wfm/painel-dia.js?v=20261207-chat-op';
+} from '../../modulos/operacao/wfm/painel-dia.js?v=20261207-chat-lim';
 import { pedirFocoPessoa } from '../../modulos/operacao/wfm/foco-pessoa.js?v=20261126-senha';
-import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261207-chat-op';
+import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261207-chat-lim';
 
 // Início da Operação (reestruturação, Etapa 8 — amostra aprovada em 17/11/2026). Vale para todos os perfis no módulo
 // Operação, menos o Operador (que tem o Início próprio, "Seu dia"). Mesmo desenho do Início do Supervisor (08/11/2026):

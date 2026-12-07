@@ -1,12 +1,12 @@
 import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { IconeSvg } from '../../../ui/icone.js?v=20261126-senha';
 import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261126-senha';
 import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261126-senha';
-import { Icone } from './escala-ui.js?v=20261207-chat-op';
-import { horasDec } from './comum.js?v=20261207-chat-op';
-import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261207-chat-op';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261207-chat-op';
+import { Icone } from './escala-ui.js?v=20261207-chat-lim';
+import { horasDec } from './comum.js?v=20261207-chat-lim';
+import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261207-chat-lim';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261207-chat-lim';
 import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261126-senha';
 import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261126-senha';
 

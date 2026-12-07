@@ -306,7 +306,7 @@ def test_rotas_repassam_o_cabecalho_da_operacao_ativa(monkeypatch):
             vistos.append(("mensagens", operacao))
             return {"id_canal": id_canal, "mensagens": [], "tem_mais": False}
 
-        def chat_buscar(self, _u, termo, canal=None, antes_de=None, desde=None, operacao=""):
+        def chat_buscar(self, _u, termo, canal=None, antes_de=None, desde=None, operacao="", dias=None, por_pagina=None):
             vistos.append(("busca", operacao))
             return {"termo": termo, "resultados": [], "proximo": None}
 

@@ -3,8 +3,8 @@
   * Procura SÓ nos canais e conversas diretas que a pessoa vê agora (mesmas regras das outras rotas: Unidade, função Chat
     ligada, quem vê o canal, membros da DM). Mensagem apagada não aparece; nome de anexo bloqueado não é procurado.
   * Sem diferenciar maiúscula/acento: `COLLATE Latin1_General_CI_AI` no LIKE (sem índice full-text, que o SQL Express pode
-    não ter), com `%`, `_` e `[` escapados. Filtra antes pelos canais permitidos e pelo período (padrão: últimos 90 dias).
-  * Mais recentes primeiro, páginas de 20 com cursor (`antes_de` = id da última mensagem da página anterior).
+    não ter), com `%`, `_` e `[` escapados. Filtra antes pelos canais permitidos e pelo período (padrão: últimos 30 dias; `dias` = 90/365/0 amplia, 0 = tudo).
+  * Mais recentes primeiro, páginas de 20 (até 50 com `por_pagina`) com cursor (`antes_de` = id da última mensagem da página anterior).
   * O trecho (~140 caracteres em volta do termo) volta com as posições do termo para a tela destacar.
 """
 
@@ -20,7 +20,9 @@ from ..services.helpers import normalize_text, rows_to_dicts
 
 TAMANHO_PAGINA_BUSCA = 20
 MINIMO_TERMO = 2
-DIAS_PADRAO = 90
+DIAS_PADRAO = 30
+DIAS_PERMITIDOS = (30, 90, 365, 0)  # 0 = tudo
+PAGINA_MAXIMA = 50
 TAMANHO_TRECHO = 140
 EM_VOLTA = 25
 _COLLATE = "Latin1_General_CI_AI"
@@ -81,30 +83,37 @@ class ChatBuscaRepositoryMixin:
         return vistas
 
     def chat_buscar(self, user, termo: str, *, canal: int | None = None, antes_de: int | None = None, desde: str | None = None,
-                    operacao: str | None = None) -> dict:
+                    operacao: str | None = None, dias: int | None = None, por_pagina: int | None = None) -> dict:
         self._chat_exigir_permissao(user)
         termo = " ".join(str(termo or "").split())
         if len(termo) < MINIMO_TERMO:
             raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Digite ao menos {MINIMO_TERMO} letras para buscar.")
+        if dias is not None and int(dias) not in DIAS_PERMITIDOS:
+            raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, "Período inválido (use 30, 90, 365 ou 0 para tudo).")
+        dias = DIAS_PADRAO if dias is None else int(dias)
+        tamanho = TAMANHO_PAGINA_BUSCA if por_pagina is None else max(1, min(int(por_pagina), PAGINA_MAXIMA))
         if desde:
             try:
                 limite = datetime.fromisoformat(str(desde)[:10])
             except ValueError as exc:
                 raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, "Data inválida em 'desde' (use AAAA-MM-DD).") from exc
+        elif dias == 0:
+            limite = datetime(2000, 1, 1)
         else:
-            limite = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=DIAS_PADRAO)
+            limite = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=dias)
+        limitado = not desde and dias != 0
         conn, cursor = self._chat_abrir()
         try:
             vistas = self._chat_conversas_visiveis(cursor, user, operacao)
             ids = [int(canal)] if canal else list(vistas)
             ids = [i for i in ids if i in vistas]  # canal que a pessoa não vê: simplesmente nada encontrado
             if not ids:
-                return {"termo": termo, "resultados": [], "proximo": None}
+                return {"termo": termo, "resultados": [], "proximo": None, "dias": dias, "limitado": limitado}
             padrao = f"%{escapar_like(termo)}%"
             marcadores = ",".join("?" for _ in ids)
             filtro_cursor = " AND m.id_mensagem < ?" if antes_de else ""
             cursor.execute(
-                f"SELECT TOP ({TAMANHO_PAGINA_BUSCA + 1}) m.id_mensagem, m.id_canal, m.autor_nome, m.autor_cargo, m.texto, m.criado_em, "
+                f"SELECT TOP ({tamanho + 1}) m.id_mensagem, m.id_canal, m.autor_nome, m.autor_cargo, m.texto, m.criado_em, "
                 "a.nome_original AS anexo_nome "
                 "FROM dbo.chat_mensagens m LEFT JOIN dbo.chat_anexos a ON a.id_mensagem = m.id_mensagem AND a.situacao <> 'bloqueado' "
                 f"WHERE m.id_canal IN ({marcadores}) AND m.apagado_em IS NULL AND m.criado_em >= ?{filtro_cursor} "
@@ -115,8 +124,8 @@ class ChatBuscaRepositoryMixin:
             linhas = rows_to_dicts(cursor, cursor.fetchall())
         finally:
             conn.close()
-        tem_mais = len(linhas) > TAMANHO_PAGINA_BUSCA
-        linhas = linhas[:TAMANHO_PAGINA_BUSCA]
+        tem_mais = len(linhas) > tamanho
+        linhas = linhas[:tamanho]
         resultados = []
         for x in linhas:
             texto = str(x.get("texto") or "")
@@ -134,7 +143,8 @@ class ChatBuscaRepositoryMixin:
                 "destaques": destaques,
                 "no_anexo": bool(anexo) and not trecho_com_destaques(texto, termo)[1],
             })
-        return {"termo": termo, "resultados": resultados, "proximo": resultados[-1]["id"] if tem_mais and resultados else None}
+        return {"termo": termo, "resultados": resultados, "proximo": resultados[-1]["id"] if tem_mais and resultados else None,
+                "dias": dias, "limitado": limitado}
 
     def chat_mensagens_em_volta(self, user, id_canal: int, id_mensagem: int, operacao: str | None = None) -> dict:
         """Abre a conversa no ponto da mensagem: 25 antes, a própria e 25 depois (só de canal/DM que a pessoa vê)."""

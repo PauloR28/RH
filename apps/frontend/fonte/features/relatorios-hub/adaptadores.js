@@ -1,9 +1,9 @@
-import { lerContextoWfm, lerRelatorioWfm, listarHistoricoWfm } from '../../services/api/wfm.js?v=20261207-chat-op';
-import { lerContextoMonitoria, lerRelatorio as lerRelatorioMonitoria, listarLogsMonitoria } from '../../services/api/monitoria.js?v=20261207-chat-op';
-import { lerAnalisesCandidatos, lerRelatorioCandidatos, lerRelatorioProcessos } from '../../services/api/analytics.js?v=20261207-chat-op';
-import { lerHistoricoPaginado } from '../../services/api/history.js?v=20261207-chat-op';
-import { listarLogsAuditoria } from '../../services/api/settings.js?v=20261207-chat-op';
-import { lerContextoDiario, lerRelatorioDiario } from '../../services/api/diario.js?v=20261207-chat-op';
+import { lerContextoWfm, lerRelatorioWfm, listarHistoricoWfm } from '../../services/api/wfm.js?v=20261207-chat-lim';
+import { lerContextoMonitoria, lerRelatorio as lerRelatorioMonitoria, listarLogsMonitoria } from '../../services/api/monitoria.js?v=20261207-chat-lim';
+import { lerAnalisesCandidatos, lerRelatorioCandidatos, lerRelatorioProcessos } from '../../services/api/analytics.js?v=20261207-chat-lim';
+import { lerHistoricoPaginado } from '../../services/api/history.js?v=20261207-chat-lim';
+import { listarLogsAuditoria } from '../../services/api/settings.js?v=20261207-chat-lim';
+import { lerContextoDiario, lerRelatorioDiario } from '../../services/api/diario.js?v=20261207-chat-lim';
 export { TELA_ANTIGA_PARA_RELATORIO } from '../../shared/relatorios-hub.js?v=20261126-senha';
 
 // Relatórios e Históricos — registro de relatórios. Cada item descreve: onde aparece (área), qual permissão o liga ao perfil

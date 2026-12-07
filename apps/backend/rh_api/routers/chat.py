@@ -14,13 +14,14 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from ..auth import AuthenticatedUser
+from ..config import get_settings
 from ..dependencies import audit_action, get_current_user, get_repository, require_permissions, usuario_do_token
 from ..repositories import DatabaseRepository
 from ..repositories.chat import analisar_anexo
@@ -35,6 +36,7 @@ from ..schemas.chat import (
     ChatRetencaoRequest,
 )
 from ..services import chat_anexos as anexos
+from ..services import chat_limites as limites
 from ..services import chat_regras as r
 from ..services import relatorio_exportacao as exportacao
 from ..services.chat_hub import Conexao, hub
@@ -57,6 +59,8 @@ PRAZO_AUTENTICAR_SEGUNDOS = 10.0
 REVALIDAR_A_CADA_SEGUNDOS = 60.0
 FECHA_SEM_SESSAO = 4401
 FECHA_SEM_PERMISSAO = 4403
+FECHA_LIMITE = 4429  # conexões demais da mesma pessoa: a nova é recusada, as abertas continuam
+MAX_CONEXOES_POR_USUARIO = 5
 
 
 @router.get("/canais", dependencies=[Depends(require_permissions(_USAR))])
@@ -82,10 +86,13 @@ def listar_mensagens(
 
 @router.get("/busca", dependencies=[Depends(require_permissions(_USAR))])
 def buscar(q: str = "", canal: int | None = None, antes_de: int | None = None, desde: str | None = None,
+           dias: int | None = None, por_pagina: int | None = None,
            user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository),
            operacao: str = Depends(operacao_ativa)):
-    """Busca no texto e no nome do anexo, só no que a pessoa vê; mínimo 2 letras, sem maiúscula/acento, 20 por página."""
-    return repository.chat_buscar(user, q, canal=canal, antes_de=antes_de, desde=desde, operacao=operacao)
+    """Busca no texto e no nome do anexo, só no que a pessoa vê; mínimo 2 letras, sem maiúscula/acento. Padrão: últimos
+    30 dias; `dias` = 30, 90, 365 ou 0 (tudo). `por_pagina`: 1 a 50 (padrão 20)."""
+    return repository.chat_buscar(user, q, canal=canal, antes_de=antes_de, desde=desde, operacao=operacao,
+                                  dias=dias, por_pagina=por_pagina)
 
 
 @router.post("/canais/{id_canal}/mensagens", dependencies=[Depends(require_permissions(_USAR))])
@@ -96,6 +103,7 @@ async def enviar_mensagem(
     repository: DatabaseRepository = Depends(get_repository),
     operacao: str = Depends(operacao_ativa),
 ):
+    limites.conferir_envio(user.username)
     mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, payload.texto, payload.responde_a, None, operacao)
     await hub.publicar(mensagem["id_canal"], {"tipo": "mensagem", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     return mensagem
@@ -125,6 +133,7 @@ async def enviar_com_anexo(
     operacao: str = Depends(operacao_ativa),
 ):
     """1 anexo por mensagem (texto opcional). Tipo conferido pelo conteúdo; o anexo nasce "em análise"."""
+    limites.conferir_envio(user.username, anexo=True)
     conteudo = await arquivo.read(anexos.LIMITE_DOCUMENTO + 1)
     if len(conteudo) > anexos.LIMITE_DOCUMENTO:
         raise HTTPException(status_code=422, detail=f"Arquivo maior que {anexos.LIMITE_DOCUMENTO // anexos.MB} MB.")
@@ -344,6 +353,19 @@ async def admin_desarquivar_canal(id_canal: int, request: Request, user: Authent
 
 
 # ------------------------------------------------------------------ tempo real
+def _origem_permitida(websocket: WebSocket) -> bool:
+    """Origin ausente = cliente que não é navegador (ok). Presente: precisa estar em cors_allow_origins ("*" libera) ou ser
+    a própria origem do Conecta (mesmo host do pedido), para o chat servido no mesmo endereço continuar funcionando."""
+    origem = (websocket.headers.get("origin") or "").strip().rstrip("/")
+    if not origem:
+        return True
+    permitidas = {o.strip().rstrip("/").lower() for o in get_settings().cors_allow_origins}
+    if "*" in permitidas or origem.lower() in permitidas:
+        return True
+    host = (websocket.headers.get("host") or "").strip().lower()
+    return bool(host) and urlsplit(origem).netloc.lower() == host
+
+
 def _autorizar(token: str) -> tuple[AuthenticatedUser | None, int]:
     """(usuário, 0) quando pode conectar; (None, código de fechamento) quando não."""
     try:
@@ -359,6 +381,9 @@ def _autorizar(token: str) -> tuple[AuthenticatedUser | None, int]:
 
 @router.websocket("/ws")
 async def tempo_real(websocket: WebSocket):
+    if not _origem_permitida(websocket):  # só recusa quando o cabeçalho Origin vem e não é do Conecta; sem Origin segue
+        await _fechar(websocket, FECHA_SEM_PERMISSAO, "Origem não permitida.")
+        return
     await websocket.accept()
     try:
         primeira = await asyncio.wait_for(websocket.receive_json(), timeout=PRAZO_AUTENTICAR_SEGUNDOS)
@@ -378,7 +403,9 @@ async def tempo_real(websocket: WebSocket):
         await _fechar(websocket, FECHA_SEM_PERMISSAO, "Chat desligado nas suas Unidades.")
         return
     conexao = Conexao(socket=websocket, usuario=user.username, canais=canais)
-    await hub.entrar(conexao)
+    if not await hub.entrar_limitado(conexao, MAX_CONEXOES_POR_USUARIO):
+        await _fechar(websocket, FECHA_LIMITE, "Conexões demais abertas. Feche outras abas do Conecta.")
+        return
     validado_em = time.monotonic()
     try:
         await websocket.send_json({"tipo": "pronto", "canais": sorted(canais)})

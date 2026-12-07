@@ -7,8 +7,8 @@ import {
   listarPresencasWfm,
   pendenciasPresencaWfm,
   registrarAtestadoWfm,
-} from '../../../services/api/wfm.js?v=20261207-chat-op';
-import { ROTULO_STATUS_PRESENCA, SIGLA_PRESENCA, rotuloPresenca, siglaPresenca } from './comum.js?v=20261207-chat-op';
+} from '../../../services/api/wfm.js?v=20261207-chat-lim';
+import { ROTULO_STATUS_PRESENCA, SIGLA_PRESENCA, rotuloPresenca, siglaPresenca } from './comum.js?v=20261207-chat-lim';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261126-senha';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 

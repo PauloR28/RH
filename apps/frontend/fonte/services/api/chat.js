@@ -58,7 +58,8 @@ export const exportarLeituraChat = (idMensagem) => requisitarArquivo(`/chat/mens
 
 // Busca de mensagens (Etapa 6): só no que a pessoa vê, 20 por página; e abrir a conversa em volta de uma mensagem.
 // `canal` (opcional) restringe a uma conversa: usado pela busca dentro da conversa (27/11/2026).
-export const buscarMensagensChat = (termo, antesDe = null, canal = null) =>
-  requisitar(`/chat/busca?q=${q(termo)}${antesDe ? `&antes_de=${q(antesDe)}` : ''}${canal ? `&canal=${q(canal)}` : ''}`, { method: 'GET' });
+// `dias` (opcional): 30 (padrão do servidor), 90, 365 ou 0 = tudo.
+export const buscarMensagensChat = (termo, antesDe = null, canal = null, dias = null) =>
+  requisitar(`/chat/busca?q=${q(termo)}${antesDe ? `&antes_de=${q(antesDe)}` : ''}${canal ? `&canal=${q(canal)}` : ''}${dias !== null ? `&dias=${q(dias)}` : ''}`, { method: 'GET' });
 export const listarMensagensEmVoltaChat = (idCanal, idMensagem) =>
   requisitar(`/chat/canais/${q(idCanal)}/mensagens?em_volta_de=${q(idMensagem)}`, { method: 'GET' });

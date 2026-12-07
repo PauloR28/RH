@@ -15,7 +15,7 @@
 @import url('./modulos.css?v=20261126-senha');
 @import url('./chamados.css?v=20261126-senha');
 @import url('./layout-primitivas.css?v=20261126-senha');
-@import url('./console.css?v=20261207-chat-op');
+@import url('./console.css?v=20261207-chat-lim');
 @import url('./relatorios-hub.css?v=20261126-senha');
 @import url('./conecta-ds.css?v=20261126-senha');
 @import url('./central-acessos.css?v=20261126-senha');
@@ -23,12 +23,12 @@
 @import url('./conecta-telas.css?v=20261206-versao');
 @import url('./conecta-telas-f14.css?v=20261126-senha');
 @import url('./conecta-responsivo.css?v=20261126-senha');
-@import url('./moldura.css?v=20261207-chat-op');
+@import url('./moldura.css?v=20261207-chat-lim');
 @import url('./redesign-telas.css?v=20261126-senha');
 @import url('./redesign-painel-dia.css?v=20261126-senha');
 @import url('./redesign-admin.css?v=20261126-senha');
 @import url('./redesign-telas-antigas.css?v=20261126-senha');
 @import url('./conecta-diario-bordo.css?v=20261126-senha');
 @import url('./painel.css?v=20261126-senha');
-@import url('./conecta-chat.css?v=20261207-chat-op');
+@import url('./conecta-chat.css?v=20261207-chat-lim');
 @import url('./print.css?v=20261126-senha');

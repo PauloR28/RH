@@ -9,10 +9,10 @@ import {
   lerMonitoria,
   listarMonitorias,
   reanalisarContestacao,
-} from '../../services/api/monitoria.js?v=20261207-chat-op';
-import { marcarNotificacoesEntidadeLidas } from '../../services/api/notifications.js?v=20261207-chat-op';
+} from '../../services/api/monitoria.js?v=20261207-chat-lim';
+import { marcarNotificacoesEntidadeLidas } from '../../services/api/notifications.js?v=20261207-chat-lim';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { STATUS_INFO, baixarArquivo, formatarHoras, formatarNota } from './comum.js?v=20261207-chat-op';
+import { STATUS_INFO, baixarArquivo, formatarHoras, formatarNota } from './comum.js?v=20261207-chat-lim';
 
 // Monitoria no desenho novo (Fase 15, amostras Fase 12 "Histórico" e Fase 14 "Minhas monitorias" e
 // "Contestações"). Mesmas rotas e regras de antes: a monitoria nunca é editada; cada ação só acrescenta

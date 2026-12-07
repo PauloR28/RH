@@ -16,23 +16,23 @@ import {
   relatorioPresencaColaborador,
   relatorioTreinamentosStatus,
   salvarPresencaTreinamento,
-} from '../../servico-api.js?v=20261207-chat-op';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-op';
+} from '../../servico-api.js?v=20261207-chat-lim';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-lim';
 import {
   atribuirTreinamentoUsuarios,
   buscarParticipantesTreinamento,
   listarOperacoesParaTreinamento,
   vincularTrilhaProcesso,
-} from '../../services/api/onboarding.js?v=20261207-chat-op';
-import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261207-chat-op';
-import { lerProcessos } from '../../services/api/processes.js?v=20261207-chat-op';
+} from '../../services/api/onboarding.js?v=20261207-chat-lim';
+import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261207-chat-lim';
+import { lerProcessos } from '../../services/api/processes.js?v=20261207-chat-lim';
 import {
   MinistrantePicker,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';

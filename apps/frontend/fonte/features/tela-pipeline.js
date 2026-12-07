@@ -1,1 +1,1 @@
-export { TelaPipelineCandidatos } from './pipeline/index.js?v=20261207-chat-op';
+export { TelaPipelineCandidatos } from './pipeline/index.js?v=20261207-chat-lim';

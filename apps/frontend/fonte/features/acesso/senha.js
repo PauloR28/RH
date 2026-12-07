@@ -4,7 +4,7 @@
 // Só tokens e peças c-; o servidor confere a regra da senha de novo (a lista aqui é só ajuda ao vivo).
 import { html, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { Faixa, Ic } from '../../ui/components/ds.js?v=20261126-senha';
-import { concluirRecuperacaoSenhaApi, iniciarRecuperacaoSenhaApi } from '../../services/api/auth.js?v=20261207-chat-op';
+import { concluirRecuperacaoSenhaApi, iniciarRecuperacaoSenhaApi } from '../../services/api/auth.js?v=20261207-chat-lim';
 
 export const REGRAS_SENHA = [
   ['tamanho', '8 caracteres ou mais', (s) => s.length >= 8],

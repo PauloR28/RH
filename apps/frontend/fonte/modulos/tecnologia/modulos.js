@@ -1,8 +1,8 @@
 import { html, useCallback, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { ModalConfirmacaoAcao, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
-import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261207-chat-op';
+import { ModalConfirmacaoAcao, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
+import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261207-chat-lim';
 import { IconeCx, InterruptorCx, PilulaStatus } from '../../ui/components/console-primitivas.js?v=20261126-senha';
-import { listarUsuarios } from '../../services/api/settings.js?v=20261207-chat-op';
+import { listarUsuarios } from '../../services/api/settings.js?v=20261207-chat-lim';
 import {
   aplicarLoteModulos,
   definirAcessoModulosPerfil,
@@ -10,8 +10,8 @@ import {
   lerAcessosModulos,
   lerWfmParticipantes,
   listarFuncoesModulos,
-} from '../../services/api/modulos.js?v=20261207-chat-op';
-import { limparEstadoModulos, carregarAcessoModulos } from '../estado.js?v=20261207-chat-op';
+} from '../../services/api/modulos.js?v=20261207-chat-lim';
+import { limparEstadoModulos, carregarAcessoModulos } from '../estado.js?v=20261207-chat-lim';
 import {
   CHAVE_WFM_PARTICIPANTES, alternarRascunho, chaveFuncao, chaveModulo, consequenciasDoLote, contarLigadas, descreverLote,
   listarPendencias, paraPayloadLote, pendenciasDoModulo, valorExibido,

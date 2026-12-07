@@ -12,17 +12,17 @@ import {
   lerEntrevistas,
   lerProcessos,
   lerSlotsEntrevista,
-} from '../../app/controlador-aplicacao.js?v=20261207-chat-op';
+} from '../../app/controlador-aplicacao.js?v=20261207-chat-lim';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
 } from '../../shared/helpers-visuais.js?v=20261126-senha';
 import { copiarTexto } from '../../shared/browser-utils.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-op';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-lim';
 import {
   ModalEdicaoEntrevista,
   STATUS_ENTREVISTA,
-} from '../../shared/components/interview-edit-modal.js?v=20261207-chat-op';
+} from '../../shared/components/interview-edit-modal.js?v=20261207-chat-lim';
 import {
   CANDIDATE_STATUS_PENDING_CONFIRMATION,
   canonicalizeCandidateStatus,
@@ -35,7 +35,7 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import {
   obterChaveProcesso,
   obterReferenciaProcesso,

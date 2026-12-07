@@ -14,15 +14,15 @@ import {
   lerSessaoConectaProvas,
   marcarRevisaoConectaProvas,
   salvarRespostasConectaProvas,
-} from '../../servico-api.js?v=20261207-chat-op';
+} from '../../servico-api.js?v=20261207-chat-lim';
 import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-op';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-lim';
 import {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 
 const CHAVE_TOKEN_PUBLICO = 'conecta_provas_token';
 const CHAVE_TIMER_PUBLICO = 'conecta_provas_timer';

@@ -3,9 +3,9 @@
 // ou atalho que o perfil não pode abrir continua escondido, mesmo ligado aqui. Substitui a aba "Tela inicial" que
 // ficava em Perfis e Permissões.
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { Ic, Segmento } from '../../ui/components/ds.js?v=20261126-senha';
-import { listarPerfis } from '../../services/api/settings.js?v=20261207-chat-op';
+import { listarPerfis } from '../../services/api/settings.js?v=20261207-chat-lim';
 import {
   ATALHOS_POR_MODULO,
   BLOCOS_POR_MODULO,
@@ -15,7 +15,7 @@ import {
   configTelaInicialPadrao,
   listarTelaInicialPerfis,
   salvarTelaInicialPerfil,
-} from '../../shared/tela-inicial.js?v=20261207-chat-op';
+} from '../../shared/tela-inicial.js?v=20261207-chat-lim';
 
 const NOTA_PERMISSAO = 'Só esconde ou muda a ordem. Um bloco que o perfil não pode abrir (sem acesso à função) continua escondido, mesmo ligado aqui.';
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);

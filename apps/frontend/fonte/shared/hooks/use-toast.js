@@ -1,5 +1,5 @@
 import { html, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { ToastAlert } from '../../ui/components/primitives.js?v=20261207-chat-op';
+import { ToastAlert } from '../../ui/components/primitives.js?v=20261207-chat-lim';
 
 /**
  * Hook compartilhado para substituir `window.alert()` por uma notificação

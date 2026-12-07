@@ -31,16 +31,16 @@ import {
   recalcularScoreProva,
   registrarDecisaoRhProva,
   salvarAvaliacaoManualProva,
-} from '../../servico-api.js?v=20261207-chat-op';
+} from '../../servico-api.js?v=20261207-chat-lim';
 import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261126-senha';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-op';
-import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261207-chat-op';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-chat-op';
-import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261207-chat-op';
-import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261207-chat-op';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261207-chat-op';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-chat-op';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-chat-op';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-lim';
+import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261207-chat-lim';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-chat-lim';
+import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261207-chat-lim';
+import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261207-chat-lim';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261207-chat-lim';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-chat-lim';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-chat-lim';
 import { copiarTexto } from '../../shared/browser-utils.js?v=20261126-senha';
 import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261126-senha';
 import {
@@ -55,7 +55,7 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
 

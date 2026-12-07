@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261207-chat-op';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261207-chat-lim';
 
 // RH: administração de valores da empresa e frases associadas.
 export async function listarValoresEmpresa() {

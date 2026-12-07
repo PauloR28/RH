@@ -9,8 +9,8 @@ import {
   ouvirSomChat,
   pedirPermissaoNotificacao,
   permissaoNotificacao,
-} from '../../shared/chat-notificacoes.js?v=20261207-chat-op';
-import { useChatEstado } from '../../shared/chat-tempo-real.js?v=20261207-chat-op';
+} from '../../shared/chat-notificacoes.js?v=20261207-chat-lim';
+import { useChatEstado } from '../../shared/chat-tempo-real.js?v=20261207-chat-lim';
 
 // Avisos de mensagem nova do Chat (visual aprovado pelo Paulo em 30/11/2026). Saíram do menu da conversa:
 // - Sem faixa na conversa (Paulo, 01/12): no primeiro clique/tecla o próprio navegador pergunta (chat-notificacoes.js).

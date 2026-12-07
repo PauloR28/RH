@@ -2,7 +2,7 @@
 // A configuração do perfil só ESCONDE ou reordena blocos: cada bloco continua
 // exigindo a permissão da área (quem não acessa a Caixa de CV não vê o bloco).
 import { useEffect, useState } from '../infraestrutura-react.js?v=20261126-senha';
-import { lerSessaoAutenticacao, requisitar } from '../services/api/core.js?v=20261207-chat-op';
+import { lerSessaoAutenticacao, requisitar } from '../services/api/core.js?v=20261207-chat-lim';
 
 export const PERFIS_INICIO_POR_SESSOES = new Set(['supervisor', 'qualidade', 'operador', 'candidato']);
 

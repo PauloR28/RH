@@ -1,5 +1,5 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import {
   enviarLogoOperacao,
@@ -13,9 +13,9 @@ import {
   salvarCorOperacao,
   salvarEquipeMonitoria,
   salvarModulosOperacao,
-} from '../../services/api/monitoria.js?v=20261207-chat-op';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261207-chat-op';
-import { CartaoLista } from './monitoria-config.js?v=20261207-chat-op';
+} from '../../services/api/monitoria.js?v=20261207-chat-lim';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261207-chat-lim';
+import { CartaoLista } from './monitoria-config.js?v=20261207-chat-lim';
 
 // Aba "Configurar ambiente" da operação (Configurações > Operações): quem trabalha nela
 // (supervisores, Qualidade), se ela tem Qualidade, turnos/equipes e as intranets (ambientes

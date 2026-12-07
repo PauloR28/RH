@@ -12,13 +12,13 @@ import {
   buscarMensagensChat,
   listarMensagensEmVoltaChat,
   marcarLidoChat,
-} from '../../services/api/chat.js?v=20261207-chat-op';
-import { ResultadosBusca } from './busca.js?v=20261207-chat-op';
-import { NovaConversa } from './diretas.js?v=20261207-chat-op';
-import { QuemLeu } from './leitura.js?v=20261207-chat-op';
-import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261207-chat-op';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261207-chat-op';
-import { conversaDaJanela, pedirNovoCanal } from '../../shared/chat-janela.js?v=20261207-chat-op';
+} from '../../services/api/chat.js?v=20261207-chat-lim';
+import { ResultadosBusca } from './busca.js?v=20261207-chat-lim';
+import { NovaConversa } from './diretas.js?v=20261207-chat-lim';
+import { QuemLeu } from './leitura.js?v=20261207-chat-lim';
+import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261207-chat-lim';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261207-chat-lim';
+import { conversaDaJanela, pedirNovoCanal } from '../../shared/chat-janela.js?v=20261207-chat-lim';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com

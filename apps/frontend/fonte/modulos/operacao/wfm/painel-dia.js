@@ -6,11 +6,11 @@ import {
   lerPausasDiaWfm,
   listarPresencasWfm,
   listarTrocasWfm,
-} from '../../../services/api/wfm.js?v=20261207-chat-op';
-import { ROTULO_STATUS_PRESENCA, SIGLA_PRESENCA, rotuloPresenca, siglaPresenca } from './comum.js?v=20261207-chat-op';
+} from '../../../services/api/wfm.js?v=20261207-chat-lim';
+import { ROTULO_STATUS_PRESENCA, SIGLA_PRESENCA, rotuloPresenca, siglaPresenca } from './comum.js?v=20261207-chat-lim';
 import { Esqueleto, Estado, Ic, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 import { pedirFocoPessoa, tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
-import { FaixaDiarioPainel } from '../diario/ligacoes.js?v=20261207-chat-op';
+import { FaixaDiarioPainel } from '../diario/ligacoes.js?v=20261207-chat-lim';
 
 // Turnos e Plantões › Painel (amostra "Painel do dia", aprovada em 08/11/2026): o dia inteiro do Supervisor numa tela.
 // Escala, turno, pausas PREVISTAS, trocas e presença vêm das rotas que já existem. "Logado" e a hora de entrada vêm do

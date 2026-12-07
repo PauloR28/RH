@@ -13,14 +13,14 @@ import {
   replicarPausasWfm,
   salvarItensEscalaWfm,
   salvarPausasWfm,
-} from '../../../services/api/wfm.js?v=20261207-chat-op';
-import { SIGLA_PRESENCA, ROTULO_STATUS_PRESENCA, dataHora, falhaAo, minutosParaHoras, rotuloPresenca, siglaPresenca } from './comum.js?v=20261207-chat-op';
-import { ModalTurno, TURNO_VAZIO } from './cadastros.js?v=20261207-chat-op';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-chat-op';
-import { ModalConfigEscala } from './configuracao.js?v=20261207-chat-op';
-import { GavetaAjusteDia } from './ajuste.js?v=20261207-chat-op';
-import { faixaTurno, semAcento, useVisaoEquipes } from './escala-ui.js?v=20261207-chat-op';
-import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261207-chat-op';
+} from '../../../services/api/wfm.js?v=20261207-chat-lim';
+import { SIGLA_PRESENCA, ROTULO_STATUS_PRESENCA, dataHora, falhaAo, minutosParaHoras, rotuloPresenca, siglaPresenca } from './comum.js?v=20261207-chat-lim';
+import { ModalTurno, TURNO_VAZIO } from './cadastros.js?v=20261207-chat-lim';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-chat-lim';
+import { ModalConfigEscala } from './configuracao.js?v=20261207-chat-lim';
+import { GavetaAjusteDia } from './ajuste.js?v=20261207-chat-lim';
+import { faixaTurno, semAcento, useVisaoEquipes } from './escala-ui.js?v=20261207-chat-lim';
+import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261207-chat-lim';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 
 // Escala do dia — a tela única do Control Desk. Um dia por vez, uma linha por colaborador, com tudo no lugar:

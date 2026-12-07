@@ -3,7 +3,7 @@
 // recebe, sem limite, 4 por vez), quais eventos avisam (na hora / resumo do dia / não avisar + sino) e o horário do resumo.
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { Estado, Esqueleto, Faixa, Ic, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { lerNotificacaoTi, salvarNotificacaoTi, testarNotificacaoTi } from '../../services/api/settings.js?v=20261207-chat-op';
+import { lerNotificacaoTi, salvarNotificacaoTi, testarNotificacaoTi } from '../../services/api/settings.js?v=20261207-chat-lim';
 
 const COLUNAS = [['logins', 'Logins'], ['senhas', 'Senhas'], ['sessoes', 'Sessões']];
 const GRUPOS = [['logins', 'Logins'], ['senhas', 'Senhas'], ['sessoes', 'Sessões']];

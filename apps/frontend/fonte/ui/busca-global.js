@@ -8,7 +8,7 @@ import {
 import {
   lerCandidatosProcessos,
   lerProcessos,
-} from '../servico-api.js?v=20261207-chat-op';
+} from '../servico-api.js?v=20261207-chat-lim';
 import { montarIndiceRequisitosBusca } from '../perguntas.js?v=20261126-senha';
 import {
   CHAVE_PIPELINE_CANDIDATO,

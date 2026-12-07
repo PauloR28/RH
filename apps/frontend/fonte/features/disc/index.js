@@ -6,10 +6,10 @@ import {
   lerAplicacaoDiscPublica,
   lerResultadoDiscCandidato,
   listarBlocosDisc,
-} from '../../servico-api.js?v=20261207-chat-op';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+} from '../../servico-api.js?v=20261207-chat-lim';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
-import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261207-chat-op';
+import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261207-chat-lim';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const DIMENSOES = ['D', 'I', 'S', 'C'];

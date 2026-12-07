@@ -1,6 +1,6 @@
 import { html } from '../../infraestrutura-react.js?v=20261126-senha';
 import { GrupoPaginacao } from './feedback.js?v=20261126-senha';
-import { ModalPadrao } from './modals.js?v=20261207-chat-op';
+import { ModalPadrao } from './modals.js?v=20261207-chat-lim';
 import { IconeSvg } from '../icone.js?v=20261126-senha';
 
 

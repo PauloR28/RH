@@ -11,7 +11,7 @@ import {
   lerPipelineCandidatos,
   lerProcessos,
   moverCardPipeline,
-} from '../../app/controlador-aplicacao.js?v=20261207-chat-op';
+} from '../../app/controlador-aplicacao.js?v=20261207-chat-lim';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
@@ -39,7 +39,7 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import {
   montarPayloadProcessoSelecionado,
   obterChaveProcesso,

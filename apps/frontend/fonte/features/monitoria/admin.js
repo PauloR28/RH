@@ -6,9 +6,9 @@ import {
   listarVersoesMatriz,
   restaurarVersaoMatriz,
   salvarMatriz,
-} from '../../services/api/monitoria.js?v=20261207-chat-op';
+} from '../../services/api/monitoria.js?v=20261207-chat-lim';
 import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { formatarNota } from './comum.js?v=20261207-chat-op';
+import { formatarNota } from './comum.js?v=20261207-chat-lim';
 import {
   ChipSituacao,
   DialogoConfirmar,
@@ -16,8 +16,8 @@ import {
   VersionRow,
   alternarMarcadas,
   compararConfigs,
-} from './formularios-comum.js?v=20261207-chat-op';
-import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261207-chat-op';
+} from './formularios-comum.js?v=20261207-chat-lim';
+import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261207-chat-lim';
 
 const Fragment = React.Fragment;
 

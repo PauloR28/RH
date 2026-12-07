@@ -11,13 +11,13 @@ import {
   publicarEscalaWfm,
   salvarItensEscalaWfm,
   validarEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261207-chat-op';
-import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261207-chat-op';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-chat-op';
-import { ModalConfigEscala } from './configuracao.js?v=20261207-chat-op';
-import { OutrasEscalas } from './outras.js?v=20261207-chat-op';
-import { GavetaAjusteDia } from './ajuste.js?v=20261207-chat-op';
-import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261207-chat-op';
+} from '../../../services/api/wfm.js?v=20261207-chat-lim';
+import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261207-chat-lim';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-chat-lim';
+import { ModalConfigEscala } from './configuracao.js?v=20261207-chat-lim';
+import { OutrasEscalas } from './outras.js?v=20261207-chat-lim';
+import { GavetaAjusteDia } from './ajuste.js?v=20261207-chat-lim';
+import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261207-chat-lim';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
 

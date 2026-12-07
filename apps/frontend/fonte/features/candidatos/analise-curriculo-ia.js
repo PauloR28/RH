@@ -4,8 +4,8 @@ import {
   lerConfiguracaoAnaliseCurriculoIa,
   lerUltimaAnaliseCurriculoIa,
   marcarAnaliseCurriculoIaRevisada,
-} from '../../servico-api.js?v=20261207-chat-op';
-import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+} from '../../servico-api.js?v=20261207-chat-lim';
+import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261126-senha';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 

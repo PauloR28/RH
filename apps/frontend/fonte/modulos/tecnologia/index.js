@@ -1,14 +1,14 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261126-senha';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-op';
-import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261207-chat-op';
-import { montarHashDaTela } from '../../rotas.js?v=20261207-chat-op';
-import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261207-chat-op';
-import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261207-chat-op';
-import { requisitar } from '../../services/api/core.js?v=20261207-chat-op';
-import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261207-chat-op';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-lim';
+import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261207-chat-lim';
+import { montarHashDaTela } from '../../rotas.js?v=20261207-chat-lim';
+import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261207-chat-lim';
+import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261207-chat-lim';
+import { requisitar } from '../../services/api/core.js?v=20261207-chat-lim';
+import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261207-chat-lim';
 
 // Módulo Tecnologia: centro de administração do Conecta. Início = 2 números + atalhos agrupados por assunto; Módulos = funções por
 // módulo e atribuição. 100% administração: usuários, perfis, operações, módulos, parâmetros, auditoria e a tela "Escalas e Plantões" do WFM.

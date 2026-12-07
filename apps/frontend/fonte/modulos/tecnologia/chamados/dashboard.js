@@ -1,7 +1,7 @@
 import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { lerDashboardChamados } from '../../../services/api/chamados.js?v=20261207-chat-op';
-import { Section, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261207-chat-op';
-import { EstadoErro, Indicador } from './comum.js?v=20261207-chat-op';
+import { lerDashboardChamados } from '../../../services/api/chamados.js?v=20261207-chat-lim';
+import { Section, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261207-chat-lim';
+import { EstadoErro, Indicador } from './comum.js?v=20261207-chat-lim';
 
 // Dashboard (`chamados.dashboard`): indicadores do momento e blocos do período. Cada bloco pode ser visto como tabela, pizza ou barras.
 // Gráficos em SVG/CSS com os tokens do Conecta (sem biblioteca).

@@ -5,15 +5,15 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import {
   criarAmbienteSharePoint,
   excluirAmbienteSharePoint,
   listarAmbientesSharePoint,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261207-chat-op';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-op';
+} from '../../services/api/sistema.js?v=20261207-chat-lim';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-lim';
 
 const FORM_INICIAL = {
   operacao_id: '',

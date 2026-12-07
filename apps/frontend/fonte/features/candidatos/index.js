@@ -23,7 +23,7 @@ import {
   removerBancoTalentos,
   uploadCvCandidato,
   usarCandidatoDoBancoTalentos,
-} from '../../servico-api.js?v=20261207-chat-op';
+} from '../../servico-api.js?v=20261207-chat-lim';
 import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261126-senha';
 import {
   LoadingState,
@@ -34,17 +34,17 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-op';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-lim';
 import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-chat-op';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-chat-lim';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
-import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261207-chat-op';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261207-chat-op';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-chat-op';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-chat-op';
-import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261207-chat-op';
+import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261207-chat-lim';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261207-chat-lim';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-chat-lim';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-chat-lim';
+import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261207-chat-lim';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_APPROVED,
@@ -63,8 +63,8 @@ import {
   obterClasseStatusProcesso,
 } from '../../shared/helpers-visuais.js?v=20261126-senha';
 import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261126-senha';
-import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261207-chat-op';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261207-chat-op').then((modulo) => ({
+import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261207-chat-lim';
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261207-chat-lim').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';

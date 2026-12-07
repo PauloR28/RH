@@ -34,6 +34,14 @@ class ChatHub:
         with self._lock:
             self._conexoes.add(conexao)
 
+    async def entrar_limitado(self, conexao: Conexao, maximo: int) -> bool:
+        """Entra só se a pessoa tem menos de `maximo` conexões (a nova é recusada; as antigas continuam). Atômico."""
+        with self._lock:
+            if sum(1 for c in self._conexoes if c.usuario == conexao.usuario) >= maximo:
+                return False
+            self._conexoes.add(conexao)
+            return True
+
     async def sair(self, conexao: Conexao) -> None:
         with self._lock:
             self._conexoes.discard(conexao)

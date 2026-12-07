@@ -4,4 +4,4 @@ export {
   TelaConclusao,
   TelaProva,
   TelaResultado,
-} from './prova/index.js?v=20261207-chat-op';
+} from './prova/index.js?v=20261207-chat-lim';

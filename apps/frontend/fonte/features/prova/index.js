@@ -14,7 +14,7 @@ import {
   lerEntrevistas,
   lerProcessos,
   navegarParaTela,
-} from '../../app/controlador-aplicacao.js?v=20261207-chat-op';
+} from '../../app/controlador-aplicacao.js?v=20261207-chat-lim';
 import {
   formatarDataHora,
   formatarNotaVisual,
@@ -33,8 +33,8 @@ import {
   PerguntaGrupoCompacto,
   PerguntaMultipla,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
-import { CHAVE_REQUISITO_BUSCA } from '../../ui/busca-global.js?v=20261207-chat-op';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
+import { CHAVE_REQUISITO_BUSCA } from '../../ui/busca-global.js?v=20261207-chat-lim';
 import {
   encontrarProcessoPorReferencia,
   obterChaveProcesso,

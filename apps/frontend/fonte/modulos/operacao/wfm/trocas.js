@@ -5,8 +5,8 @@ import {
   desfazerTrocaWfm,
   listarTrocasWfm,
   responderTrocaWfm,
-} from '../../../services/api/wfm.js?v=20261207-chat-op';
-import { dataHora } from './comum.js?v=20261207-chat-op';
+} from '../../../services/api/wfm.js?v=20261207-chat-lim';
+import { dataHora } from './comum.js?v=20261207-chat-lim';
 import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261126-senha';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';

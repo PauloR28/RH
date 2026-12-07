@@ -57,7 +57,7 @@ import {
   usarCandidatoDoBancoTalentos,
   retomarProcesso,
   cancelarProcesso,
-} from '../../app/controlador-aplicacao.js?v=20261207-chat-op';
+} from '../../app/controlador-aplicacao.js?v=20261207-chat-lim';
 import {
   baixarBlob,
   formatarDataCurta,
@@ -78,19 +78,19 @@ import {
   obterBasePublicaCandidatura,
   toDatetimeLocal,
 } from '../../shared/browser-utils.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-op';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-lim';
 import {
   ModalCompartilharVaga,
   montarTextoCompartilhamentoVaga,
-} from '../../shared/components/share-job-modal.js?v=20261207-chat-op';
+} from '../../shared/components/share-job-modal.js?v=20261207-chat-lim';
 import {
   DOCUMENTOS_APROVACAO_PADRAO,
   ModalAprovacaoCandidato,
   atualizarDocumentosNaMensagem,
-} from '../../shared/components/approval-modal.js?v=20261207-chat-op';
+} from '../../shared/components/approval-modal.js?v=20261207-chat-lim';
 import {
   ModalEdicaoEntrevista,
-} from '../../shared/components/interview-edit-modal.js?v=20261207-chat-op';
+} from '../../shared/components/interview-edit-modal.js?v=20261207-chat-lim';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
 import {
@@ -130,9 +130,9 @@ import {
   deletarProvaGerada,
   lerProvaGerada,
   reabrirProvaGerada,
-} from '../../services/api/generated-exams.js?v=20261207-chat-op';
-import { criarAplicacaoDisc } from '../../services/api/disc.js?v=20261207-chat-op';
-import { criarAplicacaoRaciocinio } from '../../services/api/raciocinio-logico.js?v=20261207-chat-op';
+} from '../../services/api/generated-exams.js?v=20261207-chat-lim';
+import { criarAplicacaoDisc } from '../../services/api/disc.js?v=20261207-chat-lim';
+import { criarAplicacaoRaciocinio } from '../../services/api/raciocinio-logico.js?v=20261207-chat-lim';
 import {
   OPCOES_OPERACOES,
   OPCOES_TRILHAS_PROCESSO,
@@ -149,11 +149,11 @@ import {
   ScoreRadarChart,
   SectionCard,
   ToastAlert,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
 
 const MENSAGEM_CANDIDATO_APROVADO_BLOQUEADO =
   'Este candidato já foi aprovado. Para alterar sua situação, será necessário um novo cadastro ou atualização manual.';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261207-chat-op').then((modulo) => ({
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261207-chat-lim').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
 const AVISO_URL_PUBLICA_NAO_CONFIGURADA =
