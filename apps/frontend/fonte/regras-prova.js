@@ -1,6 +1,6 @@
-﻿import { ROTULOS_ETAPAS } from './rotulos-etapas.js?v=20261207-mfa';
-import { obterDadosBaseExcel } from './features/prova/services/excel-base-data.js?v=20261207-mfa';
-import { corrigirRespostaDiscursivaInteligente } from './features/prova/services/analise-resposta.js?v=20261207-mfa';
+﻿import { ROTULOS_ETAPAS } from './rotulos-etapas.js?v=20261207-treina';
+import { obterDadosBaseExcel } from './features/prova/services/excel-base-data.js?v=20261207-treina';
+import { corrigirRespostaDiscursivaInteligente } from './features/prova/services/analise-resposta.js?v=20261207-treina';
 import {
   baixarBlob,
   contarFrases,
@@ -8,7 +8,7 @@ import {
   removerHtml,
   sanitizarNomeArquivo,
   textoMaiusculoSeguro,
-} from './utilitarios.js?v=20261207-mfa';
+} from './utilitarios.js?v=20261207-treina';
 
 function obterBibliotecaXlsx() {
   if (!window.XLSX) {

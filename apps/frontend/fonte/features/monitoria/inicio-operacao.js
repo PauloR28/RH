@@ -1,15 +1,16 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
-import { Esqueleto, Estado, Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-mfa';
-import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261207-mfa';
-import { pedirDiaDiario, pendenciasDiario } from '../../modulos/operacao/diario/ligacoes.js?v=20261207-mfa';
-import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261207-mfa';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treina';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-treina';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
+import { Esqueleto, Estado, Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-treina';
+import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261207-treina';
+import { pedirDiaDiario, pendenciasDiario } from '../../modulos/operacao/diario/ligacoes.js?v=20261207-treina';
+import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261207-treina';
 import {
   EixoHoras, agoraNoDia, agruparPorTurno, carregarDia, faixa, iniciais, montarLinhas, paraIso, pctEixo, resumoGrupo, rotuloDiaMes,
-} from '../../modulos/operacao/wfm/painel-dia.js?v=20261207-mfa';
-import { pedirFocoPessoa } from '../../modulos/operacao/wfm/foco-pessoa.js?v=20261207-mfa';
-import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261207-mfa';
+} from '../../modulos/operacao/wfm/painel-dia.js?v=20261207-treina';
+import { pedirFocoPessoa } from '../../modulos/operacao/wfm/foco-pessoa.js?v=20261207-treina';
+import { funcaoLigada } from '../../modulos/registro.js?v=20261207-treina';
+import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261207-treina';
 
 // Início da Operação (reestruturação, Etapa 8 — amostra aprovada em 17/11/2026). Vale para todos os perfis no módulo
 // Operação, menos o Operador (que tem o Início próprio, "Seu dia"). Mesmo desenho do Início do Supervisor (08/11/2026):
@@ -37,7 +38,8 @@ function atalhosOperacao(controlador, sessoes, ocultos) {
   };
   const diario = controlador.podeAcessarTela('screen-diario')
     ? { id: 'diario', titulo: 'Diário de bordo', icone: 'menu_book', desc: 'Registro do turno e intercorrências.', destino: 'screen-diario' } : null;
-  return [daSessao('monitoria', 'Monitoria'), daSessao('wfm', 'Turnos e Plantões'), diario, daSessao('equipe', 'Equipes')]
+  return [daSessao('monitoria', 'Monitoria'), daSessao('wfm', 'Turnos e Plantões'), diario, daSessao('equipe', 'Equipes'),
+    funcaoLigada('operacao', 'treinamentos') ? daSessao('treinamentos', 'Treinamentos') : null]
     .filter((a) => a && !ocultos.has(a.id));
 }
 

@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
-import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treina';
+import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261207-treina';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
 import {
   enviarLogoOperacao,
   lerAmbienteOperacao,
@@ -13,9 +13,9 @@ import {
   salvarCorOperacao,
   salvarEquipeMonitoria,
   salvarModulosOperacao,
-} from '../../services/api/monitoria.js?v=20261207-mfa';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261207-mfa';
-import { CartaoLista } from './monitoria-config.js?v=20261207-mfa';
+} from '../../services/api/monitoria.js?v=20261207-treina';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261207-treina';
+import { CartaoLista } from './monitoria-config.js?v=20261207-treina';
 
 // Aba "Configurar ambiente" da operação (Configurações > Operações): quem trabalha nela
 // (supervisores, Qualidade), se ela tem Qualidade, turnos/equipes e as intranets (ambientes

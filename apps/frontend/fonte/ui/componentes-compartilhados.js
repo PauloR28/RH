@@ -4,7 +4,7 @@ export {
   IlustracaoEstadoVazio,
   LoadingState,
   MetricGrid,
-} from './components/feedback.js?v=20261207-mfa';
+} from './components/feedback.js?v=20261207-treina';
 export {
   AvatarUsuario,
   PainelRh,
@@ -12,19 +12,19 @@ export {
   SectionCard,
   Tabs,
   TabPanel,
-} from './components/layout.js?v=20261207-mfa';
+} from './components/layout.js?v=20261207-treina';
 export {
   ModalConfirmacaoAcao,
   ModalDetalhesProva,
   ModalPadrao,
-} from './components/modals.js?v=20261207-mfa';
-export { MinistrantePicker } from './components/ministrante-picker.js?v=20261207-mfa';
+} from './components/modals.js?v=20261207-treina';
+export { MinistrantePicker } from './components/ministrante-picker.js?v=20261207-treina';
 export {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from './components/exam-fields.js?v=20261207-mfa';
+} from './components/exam-fields.js?v=20261207-treina';
 export {
   Badge,
   Button,
@@ -33,8 +33,8 @@ export {
   Pagination,
   Table,
   ToastAlert,
-} from './components/primitives.js?v=20261207-mfa';
-export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261207-mfa';
+} from './components/primitives.js?v=20261207-treina';
+export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261207-treina';
 export {
   AcceptanceDonutChart,
   BarComparisonChart,
@@ -42,4 +42,4 @@ export {
   ScoreDistributionChart,
   ScoreRadarChart,
   StageFunnelChart,
-} from './components/charts.js?v=20261207-mfa';
+} from './components/charts.js?v=20261207-treina';

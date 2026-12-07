@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { html } from '../../infraestrutura-react.js?v=20261207-treina';
 
 const SEQUENCIAL = [
   'var(--color-chart-sequential-1)',

@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
-import { construirModeloPaginacao } from '../../utilitarios.js?v=20261207-mfa';
-import { IconeSvg } from '../icone.js?v=20261207-mfa';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treina';
+import { construirModeloPaginacao } from '../../utilitarios.js?v=20261207-treina';
+import { IconeSvg } from '../icone.js?v=20261207-treina';
 
 function BotaoPaginacao({ pagina, ativa, onClick }) {
   return html`

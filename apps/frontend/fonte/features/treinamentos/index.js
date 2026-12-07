@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treina';
 import {
   atualizarTrilhaOnboarding,
   baixarPdfSlideTreinamento,
@@ -16,27 +16,27 @@ import {
   relatorioPresencaColaborador,
   relatorioTreinamentosStatus,
   salvarPresencaTreinamento,
-} from '../../servico-api.js?v=20261207-mfa';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-mfa';
+} from '../../servico-api.js?v=20261207-treina';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treina';
 import {
   atribuirTreinamentoUsuarios,
   buscarParticipantesTreinamento,
   listarOperacoesParaTreinamento,
   vincularTrilhaProcesso,
-} from '../../services/api/onboarding.js?v=20261207-mfa';
-import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261207-mfa';
-import { lerProcessos } from '../../services/api/processes.js?v=20261207-mfa';
+} from '../../services/api/onboarding.js?v=20261207-treina';
+import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261207-treina';
+import { lerProcessos } from '../../services/api/processes.js?v=20261207-treina';
 import {
   MinistrantePicker,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-mfa';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-mfa';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-mfa';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+} from '../../ui/componentes-compartilhados.js?v=20261207-treina';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-treina';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-treina';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-treina';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
 
 // QA T2-TRE-01: quem recebe o treinamento pode ser um candidato, um usuário do
 // sistema (operador, funcionário...) ou uma operação inteira. Tudo vira uma

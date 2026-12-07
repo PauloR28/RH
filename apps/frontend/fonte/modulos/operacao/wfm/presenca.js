@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-mfa';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-treina';
 import {
   lancarPresencaLoteWfm,
   lancarPresencaWfm,
@@ -8,10 +8,10 @@ import {
   pendenciasPresencaWfm,
   registrarAtestadoWfm,
   registrarTurnoverWfm,
-} from '../../../services/api/wfm.js?v=20261207-mfa';
-import { useStatusPresenca } from './comum.js?v=20261207-mfa';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261207-mfa';
-import { tomarFocoPessoa } from './foco-pessoa.js?v=20261207-mfa';
+} from '../../../services/api/wfm.js?v=20261207-treina';
+import { useStatusPresenca } from './comum.js?v=20261207-treina';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261207-treina';
+import { tomarFocoPessoa } from './foco-pessoa.js?v=20261207-treina';
 
 // Presença (redesign Fase 15, amostra "Presença" da Fase 12): Supervisor (própria equipe) e Control Desk (operações
 // vinculadas). Trabalha-se por SEMANA. Sem prazo para lançar ou corrigir (regra do RH); tudo fica em auditoria.
