@@ -13,6 +13,17 @@ param(
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
+# Se algo falhar depois de parar a aplicacao, religa antes de sair (nunca deixar o Conecta parado).
+$appParada = $false
+trap {
+    if ($appParada) {
+        Write-Host ""
+        Write-Host "ATENCAO - o deploy falhou. Religando a aplicacao ($TaskName). Confira o erro abaixo." -ForegroundColor Red
+        Start-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+    }
+    break
+}
+
 $owner_repo = ($RepoUrl -replace "https://github.com/", "" -replace "\.git$", "")
 $tempZip = Join-Path $env:TEMP "conecta-deploy.zip"
 $tempExtract = Join-Path $env:TEMP "conecta-deploy-extraido"
@@ -28,6 +39,7 @@ Write-Host "OK - baixado em $sourceDir"
 
 Write-Host ""
 Write-Host "== 2/6: parando a aplicacao =="
+$appParada = $true
 Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 3
 
@@ -45,9 +57,13 @@ Write-Host "OK - arquivos atualizados em $AppDir"
 # O nome da pasta do zipball do GitHub termina com o hash do commit.
 $commitCurto = ""
 if ((Split-Path $sourceDir -Leaf) -match "-([0-9a-f]{7,40})$") { $commitCurto = $Matches[1].Substring(0, [Math]::Min(8, $Matches[1].Length)) }
-$versaoJson = '{"versao":"' + (Get-Date -Format "yyyy.MM.dd") + '","commit":"' + $commitCurto + '"}'
-[System.IO.File]::WriteAllText((Join-Path $AppDir "appsrontendersao.json"), $versaoJson, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "OK - versao registrada: $versaoJson"
+# So um indicador: falha aqui nao pode interromper o deploy.
+try {
+    $versaoJson = '{"versao":"' + (Get-Date -Format "yyyy.MM.dd") + '","commit":"' + $commitCurto + '"}'
+    [System.IO.File]::WriteAllText((Join-Path $AppDir "apps\frontend\versao.json"), $versaoJson, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "OK - versao registrada: $versaoJson"
+}
+catch { Write-Host "AVISO - nao foi possivel registrar a versao: $($_.Exception.Message)" -ForegroundColor Yellow }
 & powershell -ExecutionPolicy Bypass -File (Join-Path $AppDir "infra\scripts\powershell\verificar-pastas-dados.ps1") -AppDir $AppDir
 
 Write-Host ""
