@@ -1,6 +1,6 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-canais';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-canais';
+import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-treinamentos';
 import {
   adicionarOperadorEquipe,
   API_MURAL_EQUIPE,
@@ -9,16 +9,16 @@ import {
   listarCandidatosEquipe,
   listarSupervisoresDestinoEquipe,
   removerOperadorEquipe,
-} from '../../../services/api/equipes.js?v=20261207-canais';
-import { TelaMural } from '../../../features/mural/index.js?v=20261207-canais';
-import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261207-canais';
-import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261207-canais';
-import { TelaPresenca } from '../wfm/presenca.js?v=20261207-canais';
-import { TelaCadastros } from '../wfm/cadastros.js?v=20261207-canais';
-import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261207-canais';
-import { Campo, Esqueleto, Estado, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-canais';
-import { JanelaResumoOperador } from './resumo-operador.js?v=20261207-canais';
-import { tomarFocoPessoa } from '../wfm/foco-pessoa.js?v=20261207-canais';
+} from '../../../services/api/equipes.js?v=20261207-treinamentos';
+import { TelaMural } from '../../../features/mural/index.js?v=20261207-treinamentos';
+import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261207-treinamentos';
+import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261207-treinamentos';
+import { TelaPresenca } from '../wfm/presenca.js?v=20261207-treinamentos';
+import { TelaCadastros } from '../wfm/cadastros.js?v=20261207-treinamentos';
+import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261207-treinamentos';
+import { Campo, Esqueleto, Estado, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-treinamentos';
+import { JanelaResumoOperador } from './resumo-operador.js?v=20261207-treinamentos';
+import { tomarFocoPessoa } from '../wfm/foco-pessoa.js?v=20261207-treinamentos';
 
 // Equipes (redesign Fase 15, amostra "Equipe" da Fase 12): visão macro da própria equipe do Supervisor. Presença, escala e
 // horários reaproveitam as telas do WFM (com o escopo de operação/equipe aplicado no servidor); equipe, monitorias e Mural

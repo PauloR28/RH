@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
 import {
   atualizarDataComemorativa,
   buscarEnderecoEmpresaCalendario,
@@ -8,20 +8,20 @@ import {
   listarEventosCalendario,
   removerDataComemorativa,
   uploadImagemCalendario,
-} from '../../servico-api.js?v=20261207-canais';
+} from '../../servico-api.js?v=20261207-treinamentos';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-canais';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-canais';
-import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261207-canais';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-canais';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-canais';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+} from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-treinamentos';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-treinamentos';
+import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261207-treinamentos';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-treinamentos';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-treinamentos';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
 
 const MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',

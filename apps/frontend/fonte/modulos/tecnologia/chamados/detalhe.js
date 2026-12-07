@@ -1,18 +1,18 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-canais';
-import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { obterRotaAtual } from '../../../rotas.js?v=20261207-canais';
-import { marcarNotificacoesEntidadeLidas } from '../../../services/api/notifications.js?v=20261207-canais';
-import { atualizarChamadosNaoLidos } from '../../../shared/chamados-nao-lidos.js?v=20261207-canais';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261207-canais';
+import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
+import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { obterRotaAtual } from '../../../rotas.js?v=20261207-treinamentos';
+import { marcarNotificacoesEntidadeLidas } from '../../../services/api/notifications.js?v=20261207-treinamentos';
+import { atualizarChamadosNaoLidos } from '../../../shared/chamados-nao-lidos.js?v=20261207-treinamentos';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261207-treinamentos';
 import {
   assumirChamado, atribuirChamado, baixarAnexoChamado, buscarAtendentesChamado, cancelarChamado, confirmarEncerramentoChamado,
   enviarMensagemChamado, excluirAnexoChamado, lerChamado, lerHistoricoChamado, listarEventosChamado, mudarStatusChamado,
   mudarUrgenciaChamado, reabrirChamado,
-} from '../../../services/api/chamados.js?v=20261207-canais';
+} from '../../../services/api/chamados.js?v=20261207-treinamentos';
 import {
   AcessoRestrito, Avatar, EstadoErro, Icone, MenuCompartilhar, ORDEM_URGENCIA, Pill, PillSla, PillStatus, PillUrgencia, ROTULO_STATUS,
   ROTULO_URGENCIA, TELA_LISTA, formatarDataCompleta, formatarDataHora, tamanhoLegivel, useDebounce,
-} from './comum.js?v=20261207-canais';
+} from './comum.js?v=20261207-treinamentos';
 
 // Detalhe do chamado. Vive em dois lugares com o mesmo componente: painel ao lado da lista (`embutido`) e a rota própria
 // /suporte-ti/chamado/:id (links de notificação). Descrição sempre à vista; Conversa, Histórico e Anexos em abas; ações numa barra só.

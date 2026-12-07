@@ -1,16 +1,16 @@
-import { html } from '../../../infraestrutura-react.js?v=20261207-canais';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261207-canais';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-canais';
+import { html } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261207-treinamentos';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-treinamentos';
 import {
   ABAS_CHAMADOS, Icone, TELA_CONFIG, TELA_DASHBOARD, TELA_DETALHE, TELA_FILA, TELA_LISTA, TELA_NOVO,
-} from './comum.js?v=20261207-canais';
-import { ListaChamados } from './lista.js?v=20261207-canais';
-import { NovoChamado } from './novo.js?v=20261207-canais';
-import { PaginaDetalheChamado } from './detalhe.js?v=20261207-canais';
-import { FilaChamados } from './fila.js?v=20261207-canais';
-import { DashboardChamados } from './dashboard.js?v=20261207-canais';
-import { ConfiguracoesChamados } from './configuracoes.js?v=20261207-canais';
+} from './comum.js?v=20261207-treinamentos';
+import { ListaChamados } from './lista.js?v=20261207-treinamentos';
+import { NovoChamado } from './novo.js?v=20261207-treinamentos';
+import { PaginaDetalheChamado } from './detalhe.js?v=20261207-treinamentos';
+import { FilaChamados } from './fila.js?v=20261207-treinamentos';
+import { DashboardChamados } from './dashboard.js?v=20261207-treinamentos';
+import { ConfiguracoesChamados } from './configuracoes.js?v=20261207-treinamentos';
 
 // Suporte TI (Conecta Tecnologia): abertura e gestão de chamados. As abas visíveis dependem das permissões do usuário,
 // nunca do nome do perfil. Quem só abre/acompanha (ex.: Supervisor) vê apenas a página "Chamados", sem barra de abas.

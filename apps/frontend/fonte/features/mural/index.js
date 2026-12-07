@@ -1,7 +1,7 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-canais';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { Esqueleto, Estado, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-canais';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-canais';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { Esqueleto, Estado, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-treinamentos';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-treinamentos';
 import {
   arquivarPublicacaoMural,
   criarPublicacaoMural,
@@ -12,7 +12,7 @@ import {
   restaurarPublicacaoMural,
   atualizarPublicacaoMural,
   uploadImagemMural,
-} from '../../services/api/mural.js?v=20261207-canais';
+} from '../../services/api/mural.js?v=20261207-treinamentos';
 
 // Mural (redesign Fase 15, fatia 4, amostra Q5 do lote 2): página do Mural (Início › Ver tudo) e a aba Mural de Equipes
 // (`embutido`, com a API de escopo da equipe). Cabeçalho com voltar, "Mural" e "Nova publicação"; caixa com o filtro

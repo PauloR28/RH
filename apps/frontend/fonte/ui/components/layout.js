@@ -1,18 +1,18 @@
-import { createContext, html, useContext, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-canais';
-import { BuscaGlobalTopbar } from '../busca-global.js?v=20261207-canais';
-import { obterTourDaTela } from '../../shared/tour-config.js?v=20261207-canais';
-import { TourGuiado, orientacoesAtivas, useOrientacoesGlobais } from '../tour-guiado.js?v=20261207-canais';
-import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261207-canais';
-import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-canais';
-import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261207-canais';
-import { IconeSvg } from '../icone.js?v=20261207-canais';
-import { useModulos } from '../../modulos/estado.js?v=20261207-canais';
-import { telaEmAreaInativa } from '../../shared/areas.js?v=20261207-canais';
-import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261207-canais';
-import { NavTecnologia, SeletorModulo, SeletorOperacao, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261207-canais';
-import { MolduraConecta } from './moldura.js?v=20261207-canais';
-import { MolduraConfiguracoes, TELAS_CONFIGURACOES_CONECTA, TELA_CONFIGURACOES_CONECTA } from '../../features/configuracoes/configuracoes-conecta.js?v=20261207-canais';
-import { BotaoChatTopo } from './chat-topo.js?v=20261207-canais';
+import { createContext, html, useContext, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { BuscaGlobalTopbar } from '../busca-global.js?v=20261207-treinamentos';
+import { obterTourDaTela } from '../../shared/tour-config.js?v=20261207-treinamentos';
+import { TourGuiado, orientacoesAtivas, useOrientacoesGlobais } from '../tour-guiado.js?v=20261207-treinamentos';
+import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261207-treinamentos';
+import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-treinamentos';
+import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261207-treinamentos';
+import { IconeSvg } from '../icone.js?v=20261207-treinamentos';
+import { useModulos } from '../../modulos/estado.js?v=20261207-treinamentos';
+import { telaEmAreaInativa } from '../../shared/areas.js?v=20261207-treinamentos';
+import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261207-treinamentos';
+import { NavTecnologia, SeletorModulo, SeletorOperacao, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261207-treinamentos';
+import { MolduraConecta } from './moldura.js?v=20261207-treinamentos';
+import { MolduraConfiguracoes, TELAS_CONFIGURACOES_CONECTA, TELA_CONFIGURACOES_CONECTA } from '../../features/configuracoes/configuracoes-conecta.js?v=20261207-treinamentos';
+import { BotaoChatTopo } from './chat-topo.js?v=20261207-treinamentos';
 
 const TEMA_ROTULO = { claro: 'Claro', escuro: 'Escuro' };
 const TEMA_ICONE = { claro: 'light_mode', escuro: 'dark_mode' };
@@ -151,13 +151,13 @@ export function BarraLateral({
       tela: 'screen-training-trilhas',
       icone: 'school',
       label: 'Treinamentos',
-      permissao: 'onboarding.visualizar',
+      permissao: ['onboarding.visualizar', 'treinamentos.visualizar'],
     },
     {
       tela: 'screen-training-assignments',
       icone: 'assignment_ind',
       label: 'Atribuições',
-      permissao: 'onboarding.visualizar',
+      permissao: ['onboarding.visualizar', 'treinamentos.visualizar'],
     },
   ];
   const sublinksMonitoria = [

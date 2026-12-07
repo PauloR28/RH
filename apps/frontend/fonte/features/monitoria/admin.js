@@ -1,4 +1,4 @@
-import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261207-canais';
+import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261207-treinamentos';
 import {
   ativarFormularioMatriz,
   lerVersaoMatriz,
@@ -6,9 +6,9 @@ import {
   listarVersoesMatriz,
   restaurarVersaoMatriz,
   salvarMatriz,
-} from '../../services/api/monitoria.js?v=20261207-canais';
-import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261207-canais';
-import { formatarNota } from './comum.js?v=20261207-canais';
+} from '../../services/api/monitoria.js?v=20261207-treinamentos';
+import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261207-treinamentos';
+import { formatarNota } from './comum.js?v=20261207-treinamentos';
 import {
   ChipSituacao,
   DialogoConfirmar,
@@ -16,8 +16,8 @@ import {
   VersionRow,
   alternarMarcadas,
   compararConfigs,
-} from './formularios-comum.js?v=20261207-canais';
-import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261207-canais';
+} from './formularios-comum.js?v=20261207-treinamentos';
+import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261207-treinamentos';
 
 const Fragment = React.Fragment;
 

@@ -13,7 +13,9 @@ from ..config import Settings
 from ..db import get_connection
 from ..passwords import hash_password
 from ..rbac import (
+    CHAVES_TREINAMENTOS_V090,
     PERMISSION_DEFINITIONS,
+    PERMISSOES_TREINAMENTOS_V090,
     RELHUB_PERMISSAO_BASE,
     ROLE_ADMIN,
     ROLE_CANDIDATE,
@@ -50,6 +52,7 @@ from .mfa_schema import ensure_mfa_schema
 from .modulos_funcoes_schema import ensure_modulos_funcoes
 from .modulos_schema import ensure_modulos_schema
 from .monitoria_schema import ensure_monitoria_schema
+from .treinamentos_permissoes_schema import equivalencia_statements
 from .unidades_schema import ensure_unidades
 from .usuarios_desligamento import ensure_usuarios_desligamento_schema
 from .wfm_schema import ensure_wfm_schema
@@ -312,6 +315,9 @@ def ensure_security_tables(cursor, settings: Settings) -> None:
         for permission_key in permissions:
             if permission_key in chaves_relatorios:
                 continue
+            # V090: fora dos perfis nomeados, `treinamentos.*` espelha o que o perfil tem NO BANCO (abaixo), não o código.
+            if permission_key in CHAVES_TREINAMENTOS_V090 and role_id not in {perfil for perfil, _ in PERMISSOES_TREINAMENTOS_V090}:
+                continue
             cursor.execute(
                 """
                 IF NOT EXISTS (
@@ -327,6 +333,9 @@ def ensure_security_tables(cursor, settings: Settings) -> None:
                 """,
                 (role_id, permission_key, role_id, permission_key),
             )
+
+    for instrucao in equivalencia_statements():
+        cursor.execute(instrucao)
 
     # Cada perfil recebe o relatório SE já tem, no banco, a permissão de base (nada some, nada novo aparece); só insere o que falta,
     # então o que o Administrador mudar depois em Perfis e Permissões nunca é desfeito. Operador/Candidato/Colaborador ficam de fora.

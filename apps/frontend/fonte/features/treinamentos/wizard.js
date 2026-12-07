@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-canais';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261207-canais';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261207-treinamentos';
 import {
   baixarModeloModulo,
   criarTreinamentoWizard,
@@ -8,17 +8,17 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261207-canais';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-canais';
+} from '../../servico-api.js?v=20261207-treinamentos';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treinamentos';
 import {
   atualizarTrilhaOnboarding,
   buscarParticipantesTreinamento,
   lerTrilhaOnboarding,
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
-} from '../../services/api/onboarding.js?v=20261207-canais';
-import { LoadingState, MinistrantePicker, PageIntro, PainelRh, SectionCard, WizardStepper, WizardSummaryStrip } from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+} from '../../services/api/onboarding.js?v=20261207-treinamentos';
+import { LoadingState, MinistrantePicker, PageIntro, PainelRh, SectionCard, WizardStepper, WizardSummaryStrip } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
 
 function limparHtmlVazioModulo(valor) {
   const conteudo = String(valor || '').trim();

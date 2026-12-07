@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
@@ -6,17 +6,17 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-canais';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
-import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261207-canais';
+} from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-treinamentos';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
+import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261207-treinamentos';
 import {
   atualizarItemConfiguracao,
   criarItemConfiguracao,
   desativarItemConfiguracao,
   excluirItemConfiguracao,
   listarCatalogoConfiguracoes,
-} from '../../services/api/settings.js?v=20261207-canais';
+} from '../../services/api/settings.js?v=20261207-treinamentos';
 
 // Correções.txt item 5: LGPD e Retenção, Motivos de Eliminação, Modelos de
 // E-mail e Etapas do Processo saem do switcher interno de Operações e viram

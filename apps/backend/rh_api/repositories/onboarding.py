@@ -1079,6 +1079,76 @@ class OnboardingRepositoryMixin:
         content["secoes"] = _parse_json(content.pop("secoes_json", None)) or []
         return content
 
+    # Consultas usadas pela regra de acesso (services/treinamento_acesso.py).
+    def ids_registro_do_email(self, email: str) -> list[int]:
+        conn = self._connect()
+        try:
+            return self._resolve_id_registros_por_email(conn.cursor(), email)
+        finally:
+            conn.close()
+
+    def alvos_das_atribuicoes(self, ids_onboarding: list[int]) -> list[dict]:
+        if not ids_onboarding:
+            return []
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            marcadores = ", ".join("?" for _ in ids_onboarding)
+            cursor.execute(
+                f"SELECT id_onboarding, trilha_id, id_usuario, id_registro, ministrante, ministrante_email, iniciado_por FROM onboarding_candidatos WHERE id_onboarding IN ({marcadores})",  # nosec B608
+                tuple(int(i) for i in ids_onboarding),
+            )
+            return rows_to_dicts(cursor, cursor.fetchall())
+        finally:
+            conn.close()
+
+    def operacoes_dos_usuarios(self, ids_usuarios: list[int]) -> dict[int, set[str]]:
+        if not ids_usuarios:
+            return {}
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            marcadores = ", ".join("?" for _ in ids_usuarios)
+            cursor.execute(
+                f"SELECT id_usuario, operacao FROM usuarios_operacoes WHERE id_usuario IN ({marcadores})",  # nosec B608
+                tuple(int(i) for i in ids_usuarios),
+            )
+            vinculos: dict[int, set[str]] = {}
+            for id_usuario, operacao in cursor.fetchall():
+                vinculos.setdefault(int(id_usuario), set()).add(str(operacao or ""))
+            return vinculos
+        finally:
+            conn.close()
+
+    def _consultar_id(self, sql: str, valor: int, nao_encontrado: str) -> int:
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(sql, (int(valor or 0),))
+            row = cursor.fetchone()
+        finally:
+            conn.close()
+        if not row:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=nao_encontrado)
+        return int(row[0])
+
+    def trilha_do_item(self, id_item: int) -> int:
+        return self._consultar_id("SELECT trilha_id FROM trilhas_onboarding_itens WHERE id_item = ?", id_item, "Módulo não encontrado.")
+
+    def atribuicao_do_item(self, id_onboarding_item: int) -> int:
+        return self._consultar_id(
+            "SELECT onboarding_candidato_id FROM onboarding_candidatos_itens WHERE id_onboarding_item = ?",
+            id_onboarding_item,
+            "Item de onboarding não encontrado.",
+        )
+
+    def trilha_do_processo_treinamento(self, id_processo_treinamento: int) -> int:
+        return self._consultar_id(
+            "SELECT trilha_id FROM processos_treinamentos WHERE id_processo_treinamento = ?",
+            id_processo_treinamento,
+            "Treinamento do processo não encontrado.",
+        )
+
     def get_my_trainings(self, email: str, *, apenas_presenciais: bool = False) -> list[dict]:
         conn = self._connect()
         try:
@@ -1212,6 +1282,7 @@ class OnboardingRepositoryMixin:
                     oc.data_prevista,
                     oc.local,
                     oc.ministrante,
+                    oc.ministrante_email,
                     oc.status,
                     oc.id_usuario,
                     COALESCE(cp.nome_candidato, u.nome) AS nome_candidato,
@@ -1287,7 +1358,9 @@ class OnboardingRepositoryMixin:
                 """
                 UPDATE onboarding_candidatos
                 SET data_prevista = ?, local = ?, ministrante = ?, status = ?,
-                    acesso_plataforma = ?, metodo_login = ?
+                    acesso_plataforma = ?, metodo_login = ?,
+                    -- Nome e e-mail andam juntos: trocou o ministrante sem informar e-mail, o antigo é apagado.
+                    ministrante_email = CASE WHEN ? <> '' THEN ? WHEN ISNULL(ministrante, '') = ? THEN ministrante_email ELSE NULL END
                 WHERE id_onboarding = ?
                 """,
                 (
@@ -1297,6 +1370,9 @@ class OnboardingRepositoryMixin:
                     status_valor,
                     1 if data.get("acesso_plataforma") else 0,
                     metodo_login or None,
+                    normalize_text(data.get("ministrante_email")),
+                    normalize_text(data.get("ministrante_email")),
+                    normalize_text(data.get("ministrante")),
                     int(id_onboarding or 0),
                 ),
             )

@@ -332,6 +332,7 @@ class OnboardingAssignmentUpdateRequest(BaseSchema):
     data_prevista: datetime | None = None
     local: str = ""
     ministrante: str = ""
+    ministrante_email: str = ""
     status: str = "em_andamento"
     acesso_plataforma: bool = False
     metodo_login: str = ""

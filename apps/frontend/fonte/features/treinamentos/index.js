@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
 import {
   atualizarTrilhaOnboarding,
   baixarPdfSlideTreinamento,
@@ -16,27 +16,27 @@ import {
   relatorioPresencaColaborador,
   relatorioTreinamentosStatus,
   salvarPresencaTreinamento,
-} from '../../servico-api.js?v=20261207-canais';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-canais';
+} from '../../servico-api.js?v=20261207-treinamentos';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treinamentos';
 import {
   atribuirTreinamentoUsuarios,
   buscarParticipantesTreinamento,
   listarOperacoesParaTreinamento,
   vincularTrilhaProcesso,
-} from '../../services/api/onboarding.js?v=20261207-canais';
-import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261207-canais';
-import { lerProcessos } from '../../services/api/processes.js?v=20261207-canais';
+} from '../../services/api/onboarding.js?v=20261207-treinamentos';
+import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261207-treinamentos';
+import { lerProcessos } from '../../services/api/processes.js?v=20261207-treinamentos';
 import {
   MinistrantePicker,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-canais';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-canais';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-canais';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+} from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-treinamentos';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-treinamentos';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-treinamentos';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
 
 // QA T2-TRE-01: quem recebe o treinamento pode ser um candidato, um usuário do
 // sistema (operador, funcionário...) ou uma operação inteira. Tudo vira uma
@@ -226,8 +226,12 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
       : telaAtual === 'screen-training-mine'
         ? 'meus-treinamentos'
         : 'trilhas';
-  const podeEditar = controlador?.possuiPermissao?.('onboarding.editar');
-  const podeCriar = controlador?.possuiPermissao?.('onboarding.criar');
+  // Ações de treinamento: `treinamentos.*`. Processo seletivo e candidatos exigem também `onboarding.editar` (V090).
+  const podeEditar = controlador?.possuiPermissao?.('treinamentos.editar');
+  const podeCandidatos = controlador?.possuiPermissao?.('onboarding.editar');
+  const podeGerirProcesso = podeEditar && podeCandidatos;
+  const podeLancarPresenca = controlador?.possuiPermissao?.('treinamentos.presenca');
+  const podeCriar = controlador?.possuiPermissao?.('treinamentos.criar');
 
   const [trilhas, setTrilhas] = useState([]);
   const [operacoes, setOperacoes] = useState([]);
@@ -1069,7 +1073,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
               {
                 label: 'Adicionar a processo seletivo',
                 icon: 'link',
-                disabled: !podeEditar,
+                disabled: !podeGerirProcesso,
                 title: 'Vincular este treinamento a um processo seletivo já aberto',
                 onClick: () => abrirVincularProcesso(item),
               },
@@ -1157,7 +1161,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
                       <td>
                         <select
                           class="form-select form-select-sm"
-                          disabled=${!podeEditar}
+                          disabled=${!podeLancarPresenca || (item.id_registro && !podeCandidatos)}
                           value=${presencasPendentes[item.id_onboarding] === undefined
               ? (item.presenca || '')
               : (presencasPendentes[item.id_onboarding] ? 'presente' : 'falta')}
@@ -1170,7 +1174,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
                       </td>
                       <td>
                         <div class="d-flex flex-wrap gap-2">
-                          <button type="button" class="btn btn-outline-danger btn-sm" disabled=${!podeEditar} onClick=${() => encerrarTreinamentoColaborador(item)} title="Encerrar">
+                          <button type="button" class="btn btn-outline-danger btn-sm" disabled=${!podeEditar || (item.id_registro && !podeCandidatos)} onClick=${() => encerrarTreinamentoColaborador(item)} title="Encerrar">
                             <span class="material-symbols-outlined">${IconeSvg('stop_circle')}</span>
                           </button>
                           ${podeComecarTreinamento(item)
@@ -1338,7 +1342,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
                         <button
                           type="button"
                           class="btn btn-outline-primary btn-sm"
-                          disabled=${!podeEditar || item.vagas_bloqueadas <= 0}
+                          disabled=${!podeGerirProcesso || item.vagas_bloqueadas <= 0}
                           onClick=${() => abrirLiberarVagas(item)}
                         >
                           <span class="material-symbols-outlined">${IconeSvg('lock_open')}</span>

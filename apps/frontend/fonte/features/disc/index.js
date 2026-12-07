@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
 import {
   atualizarBlocoDisc,
   criarBlocoDisc,
@@ -6,11 +6,11 @@ import {
   lerAplicacaoDiscPublica,
   lerResultadoDiscCandidato,
   listarBlocosDisc,
-} from '../../servico-api.js?v=20261207-canais';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-canais';
-import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261207-canais';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+} from '../../servico-api.js?v=20261207-treinamentos';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-treinamentos';
+import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261207-treinamentos';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
 
 const DIMENSOES = ['D', 'I', 'S', 'C'];
 const DIMENSAO_LABEL = { D: 'Dominância (D)', I: 'Influência (I)', S: 'Estabilidade (S)', C: 'Conformidade (C)' };

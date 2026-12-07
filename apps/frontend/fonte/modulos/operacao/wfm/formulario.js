@@ -1,6 +1,6 @@
-import { html, useState } from '../../../infraestrutura-react.js?v=20261207-canais';
-import { ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { IconeSvg } from '../../../ui/icone.js?v=20261207-canais';
+import { html, useState } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
+import { ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { IconeSvg } from '../../../ui/icone.js?v=20261207-treinamentos';
 
 // WFM — peças de formulário compactas, compartilhadas por Jornadas, Cadastros e Presença.
 // Campos em grade de 12 colunas (`span` = quantas colunas ocupa) para caber o máximo por linha.

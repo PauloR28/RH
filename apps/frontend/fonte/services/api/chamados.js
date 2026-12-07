@@ -1,4 +1,4 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261207-canais';
+import { requisitar, requisitarArquivo } from './core.js?v=20261207-treinamentos';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

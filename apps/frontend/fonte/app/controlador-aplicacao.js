@@ -1,11 +1,11 @@
-﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261207-canais';
-import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261207-canais';
-import { useModulos } from '../modulos/estado.js?v=20261207-canais';
+﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261207-treinamentos';
+import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261207-treinamentos';
+import { useModulos } from '../modulos/estado.js?v=20261207-treinamentos';
 import {
   baixarBlob,
   gerarIdResultado,
   sanitizarNomeArquivo,
-} from '../utilitarios.js?v=20261207-canais';
+} from '../utilitarios.js?v=20261207-treinamentos';
 import {
   EVENTO_AUTENTICACAO_EXPIRADA,
   agendarEntrevista,
@@ -127,13 +127,13 @@ import {
   retomarProcesso,
   cancelarProcesso,
   salvarSessaoAutenticacao,
-} from '../servico-api.js?v=20261207-canais';
-import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261207-canais';
-import { criarLogger } from '../logger.js?v=20261207-canais';
+} from '../servico-api.js?v=20261207-treinamentos';
+import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261207-treinamentos';
+import { criarLogger } from '../logger.js?v=20261207-treinamentos';
 import {
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../perguntas.js?v=20261207-canais';
+} from '../perguntas.js?v=20261207-treinamentos';
 import {
   baixarPacoteDaProva,
   converterBase64ParaUint8Array,
@@ -142,7 +142,7 @@ import {
   montarPayloadGabarito,
   montarResumoRegrasDoCandidato,
   validarEntregaObrigatoriaDaProva,
-} from '../regras-prova.js?v=20261207-canais';
+} from '../regras-prova.js?v=20261207-treinamentos';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_ELIMINATED,
@@ -150,11 +150,11 @@ import {
   CANDIDATE_STATUS_WITHDREW,
   canonicalizeCandidateStatus,
   getCandidateVisibleStatus,
-} from '../shared/process-flow.js?v=20261207-canais';
-import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261207-canais';
-import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261207-canais';
-import { pararChat } from '../shared/chat-tempo-real.js?v=20261207-canais';
-import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261207-canais';
+} from '../shared/process-flow.js?v=20261207-treinamentos';
+import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261207-treinamentos';
+import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261207-treinamentos';
+import { pararChat } from '../shared/chat-tempo-real.js?v=20261207-treinamentos';
+import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261207-treinamentos';
 
 const CHAVE_ESTADO = 'rh_react_state_v1';
 const CHAVE_BARRA_LATERAL = 'rh_sidebar_collapsed_v1';
@@ -165,6 +165,8 @@ export const TAMANHO_ANALISE = 5;
 export const TAMANHO_DETALHE_PROCESSO = 5;
 export const MENSAGEM_ACESSO_NEGADO =
   'Você não possui permissão para acessar esta área ou executar esta ação.';
+const TELAS_VER_TREINAMENTOS = ['screen-training', 'screen-training-trilhas', 'screen-training-assignments'];
+
 export const PERMISSOES_TELAS = {
   'screen-menu': 'inicio.visualizar',
   'screen-email-inbox': 'candidatos.criar',
@@ -1221,7 +1223,9 @@ export function useControladorAplicacao() {
     // "Minhas monitorias": o Supervisor acompanha as monitorias da sua equipe (com a etiqueta "Contestada").
     const supervisorMinhas = tela === 'screen-monitoria-minhas' && estado.perfilUsuario === 'supervisor' && possuiPermissao('monitoria.visualizar');
     const permitida = Array.isArray(permissao) ? permissao.some((p) => possuiPermissao(p)) : possuiPermissao(permissao);
-    return (!permissao || permitida || supervisorMinhas) && sessaoLiberada(SESSAO_DA_TELA[tela]);
+    // Perfil só com "ver treinamentos" (sem o autoatendimento) também abre as telas de gestão.
+    const verTreinamentos = TELAS_VER_TREINAMENTOS.includes(tela) && possuiPermissao('treinamentos.visualizar');
+    return (!permissao || permitida || supervisorMinhas || verTreinamentos) && sessaoLiberada(SESSAO_DA_TELA[tela]);
   };
 
   const registrarAcessoNegado = (mensagem = MENSAGEM_ACESSO_NEGADO) => {

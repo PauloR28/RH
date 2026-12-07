@@ -65,7 +65,7 @@ def test_menu_por_sessoes_supervisor_e_operador_mostram_apenas_treinamentos_e_mo
     assert {p.split(".")[1] for p in perms_operador if p.startswith("sessao.")} == {"treinamentos", "monitoria", "wfm"}
     assert {"onboarding.visualizar", "onboarding.concluir_proprio"} <= perms_operador
     assert not {"monitoria.dashboard", "monitoria.plano_acao_visualizar", "onboarding.criar", "onboarding.editar", "onboarding.gerenciar"} & perms_operador
-    assert {p.split(".")[1] for p in ROLE_PERMISSIONS[ROLE_QUALIDADE] if p.startswith("sessao.")} == {"monitoria", "wfm", "relatorios", "diario"}
+    assert {p.split(".")[1] for p in ROLE_PERMISSIONS[ROLE_QUALIDADE] if p.startswith("sessao.")} == {"monitoria", "wfm", "relatorios", "diario", "treinamentos"}
     assert {p.split(".")[1] for p in ROLE_PERMISSIONS[ROLE_CONTROL_DESK] if p.startswith("sessao.")} == {"monitoria", "wfm", "equipe", "relatorios"}
     assert "inicio.visualizar" in ROLE_PERMISSIONS[ROLE_SUPERVISOR]
 

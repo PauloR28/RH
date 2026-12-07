@@ -2,9 +2,9 @@
 // CONECTA_REBRANDING/27_SENHA_E_ACESSO). Peças da tela de login: Recuperar acesso, Pedido enviado (operador),
 // Criar nova senha (código do e-mail), Crie a sua senha (1º acesso) e Sessão encerrada.
 // Só tokens e peças c-; o servidor confere a regra da senha de novo (a lista aqui é só ajuda ao vivo).
-import { html, useState } from '../../infraestrutura-react.js?v=20261207-canais';
-import { Faixa, Ic } from '../../ui/components/ds.js?v=20261207-canais';
-import { concluirRecuperacaoSenhaApi, iniciarRecuperacaoSenhaApi } from '../../services/api/auth.js?v=20261207-canais';
+import { html, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { Faixa, Ic } from '../../ui/components/ds.js?v=20261207-treinamentos';
+import { concluirRecuperacaoSenhaApi, iniciarRecuperacaoSenhaApi } from '../../services/api/auth.js?v=20261207-treinamentos';
 
 export const REGRAS_SENHA = [
   ['tamanho', '8 caracteres ou mais', (s) => s.length >= 8],

@@ -1,9 +1,9 @@
 // Configurações do Conecta › Notificações › Avançada: avisos de segurança ao TI (amostra aprovada em 26/11/2026,
 // CONECTA_REBRANDING/27_SENHA_E_ACESSO/amostra_notificacao_avancada.html). Quem recebe (cada e-mail marca o que
 // recebe, sem limite, 4 por vez), quais eventos avisam (na hora / resumo do dia / não avisar + sino) e o horário do resumo.
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-canais';
-import { Estado, Esqueleto, Faixa, Ic, Selo } from '../../ui/components/ds.js?v=20261207-canais';
-import { lerNotificacaoTi, salvarNotificacaoTi, testarNotificacaoTi } from '../../services/api/settings.js?v=20261207-canais';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { Estado, Esqueleto, Faixa, Ic, Selo } from '../../ui/components/ds.js?v=20261207-treinamentos';
+import { lerNotificacaoTi, salvarNotificacaoTi, testarNotificacaoTi } from '../../services/api/settings.js?v=20261207-treinamentos';
 
 const COLUNAS = [['logins', 'Logins'], ['senhas', 'Senhas'], ['sessoes', 'Sessões']];
 const GRUPOS = [['logins', 'Logins'], ['senhas', 'Senhas'], ['sessoes', 'Sessões']];

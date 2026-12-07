@@ -1,10 +1,10 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
-import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261207-canais';
-import { PassoCodigoLogin, PrimeiroAcessoMfa } from '../acesso/mfa.js?v=20261207-canais';
-import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261207-canais';
-import { listarMural } from '../../services/api/mural.js?v=20261207-canais';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-canais';
-import { VersaoApp } from '../../ui/versao-app.js?v=20261207-canais';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
+import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261207-treinamentos';
+import { PassoCodigoLogin, PrimeiroAcessoMfa } from '../acesso/mfa.js?v=20261207-treinamentos';
+import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261207-treinamentos';
+import { listarMural } from '../../services/api/mural.js?v=20261207-treinamentos';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-treinamentos';
+import { VersaoApp } from '../../ui/versao-app.js?v=20261207-treinamentos';
 
 import {
   React,
@@ -13,12 +13,12 @@ import {
   useMemo,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-canais';
+} from '../../infraestrutura-react.js?v=20261207-treinamentos';
 import {
   blocosVisiveisTelaInicial,
   configTelaInicialPadrao,
   lerMinhaTelaInicial,
-} from '../../shared/tela-inicial.js?v=20261207-canais';
+} from '../../shared/tela-inicial.js?v=20261207-treinamentos';
 
 const Fragment = React.Fragment;
 import {
@@ -29,13 +29,13 @@ import {
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261207-canais';
+} from '../../perguntas.js?v=20261207-treinamentos';
 import {
   NIVEIS_PERSONALIZACAO,
   TIPOS_ATENDIMENTO_PERSONALIZACAO,
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
-} from '../prova/services/personalizacao-inteligente.js?v=20261207-canais';
+} from '../prova/services/personalizacao-inteligente.js?v=20261207-treinamentos';
 import {
   TAMANHO_HISTORICO,
   TAMANHO_RECENTES,
@@ -77,7 +77,7 @@ import {
   vincularEmailRecebidoProcesso,
   lerRelatorioCandidatos,
   lerRelatorioProcessos,
-} from '../../app/controlador-aplicacao.js?v=20261207-canais';
+} from '../../app/controlador-aplicacao.js?v=20261207-treinamentos';
 import {
   baixarBlob,
   formatarDataParaInput,
@@ -85,49 +85,49 @@ import {
   formatarPercentualAfinidade,
   formatarPontuacaoDetalhada,
   obterItensPaginados,
-} from '../../utilitarios.js?v=20261207-canais';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-canais';
-import { NOVIDADES } from '../../shared/novidades.js?v=20261207-canais';
-import { CONTATO_TECNOLOGIA, PRIVACIDADE, TERMOS } from '../../shared/textos-legais.js?v=20261207-canais';
-import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-canais';
+} from '../../utilitarios.js?v=20261207-treinamentos';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-treinamentos';
+import { NOVIDADES } from '../../shared/novidades.js?v=20261207-treinamentos';
+import { CONTATO_TECNOLOGIA, PRIVACIDADE, TERMOS } from '../../shared/textos-legais.js?v=20261207-treinamentos';
+import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-treinamentos';
 import {
   formatarDataHora,
   obterClasseAderencia,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261207-canais';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-canais';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-canais';
+} from '../../shared/helpers-visuais.js?v=20261207-treinamentos';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-treinamentos';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-treinamentos';
 import {
   ModalCompartilharVaga,
   REQUISITOS_PUBLICOS_PADRAO,
   RESPONSABILIDADES_PUBLICAS_PADRAO,
   montarItensPublicosPadrao,
   montarTextoCompartilhamentoVaga,
-} from '../../shared/components/share-job-modal.js?v=20261207-canais';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-canais';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-canais';
+} from '../../shared/components/share-job-modal.js?v=20261207-treinamentos';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-treinamentos';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-treinamentos';
 import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261207-canais';
-import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from '../processos-estado.js?v=20261207-canais';
-import { obterTourLogin } from '../../shared/tour-config.js?v=20261207-canais';
+} from '../../shared/process-flow.js?v=20261207-treinamentos';
+import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from '../processos-estado.js?v=20261207-treinamentos';
+import { obterTourLogin } from '../../shared/tour-config.js?v=20261207-treinamentos';
 import {
   obterChaveProcesso,
   obterReferenciaProcessoDoCandidato,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261207-canais';
+} from '../../shared/process-reference.js?v=20261207-treinamentos';
 import {
   quebrarListaTexto,
   validarFormularioProcesso,
   validarPerfilCandidato,
-} from '../../shared/validacoes.js?v=20261207-canais';
-import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261207-canais';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-canais';
-import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261207-canais';
-import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261207-canais';
+} from '../../shared/validacoes.js?v=20261207-treinamentos';
+import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261207-treinamentos';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treinamentos';
+import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261207-treinamentos';
+import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261207-treinamentos';
 import {
   AcceptanceDonutChart,
   AvatarUsuario,
@@ -143,8 +143,8 @@ import {
   SectionCard,
   WizardStepper,
   WizardSummaryStrip,
-} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { TourGuiado } from '../../ui/tour-guiado.js?v=20261207-canais';
+} from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { TourGuiado } from '../../ui/tour-guiado.js?v=20261207-treinamentos';
 
 const MENSAGEM_EMAIL_NAO_CONFIGURADO =
   'Caixa de e-mail corporativa ainda não configurada. Informe TENANT_ID, CLIENT_ID e CLIENT_SECRET no servidor.';
@@ -2081,7 +2081,7 @@ export function TelaInicio({ controlador }) {
       .catch(() => {});
     // Mesmas "sessões" da Início por sessões (Treinamentos, Monitoria...), para o
     // bloco "Suas áreas" — mesma URL de módulo usada em aplicacao-raiz.js.
-    import('../monitoria/index.js?v=20261207-canais')
+    import('../monitoria/index.js?v=20261207-treinamentos')
       .then((modulo) => { if (ativo) setSessoesUsuario(modulo.sessoesDoUsuario(controlador)); })
       .catch(() => {});
     return () => { ativo = false; };

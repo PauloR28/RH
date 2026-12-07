@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-canais';
-import { LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
 import {
   enviarLogoOperacao,
   executarZonaDeRisco,
@@ -10,8 +10,8 @@ import {
   salvarConfigMonitoria,
   salvarCorOperacao,
   salvarGuia,
-} from '../../services/api/monitoria.js?v=20261207-canais';
-import { SelectOperacao } from './comum.js?v=20261207-canais';
+} from '../../services/api/monitoria.js?v=20261207-treinamentos';
+import { SelectOperacao } from './comum.js?v=20261207-treinamentos';
 
 // Central de Monitoria (Configurações, só Administrador): prazos e alertas, identidade
 // visual por operação e Zona de risco na aba "Geral"; guia de processos em aba própria.

@@ -20,7 +20,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, Iterable
 
-from ..areas import CURRICULOS, PROCESSOS, PROVAS, SUPORTE_TI, area_ativa, areas_inativas, funcao_disponivel
+from ..areas import CURRICULOS, PROCESSOS, PROVAS, SUPORTE_TI, TREINAMENTOS, area_ativa, areas_inativas, funcao_disponivel
 from ..modulos_catalogo import (
     ABRE_MODULO_PADRAO,
     FUNCOES_DESLIGADAS_POR_PADRAO_NA_UNIDADE,
@@ -277,6 +277,7 @@ _PREFIXOS_POR_AREA = {
     PROCESSOS: ("sessao.processos.", "vagas.", "processos.", "entrevistas."),
     PROVAS: ("sessao.provas.", "provas.", "fit_cultural."),
     CURRICULOS: ("sessao.curriculos.",),
+    TREINAMENTOS: ("treinamentos.",),
 }
 _PREFIXOS_COMPARTILHADOS = ("candidatos.",)
 

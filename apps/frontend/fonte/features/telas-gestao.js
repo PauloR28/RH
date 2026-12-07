@@ -6,4 +6,4 @@ export {
   TelaHistorico,
   TelaInicio,
   TelaLogin,
-} from './gestao/index.js?v=20261207-canais';
+} from './gestao/index.js?v=20261207-treinamentos';

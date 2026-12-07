@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261207-canais';
+import { requisitar } from './core.js?v=20261207-treinamentos';
 
 export async function listarParametrosSistema() {
   return requisitar('/sistema/parametros', { method: 'GET' });

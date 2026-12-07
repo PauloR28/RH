@@ -19,7 +19,23 @@ TELAS_REMOVIDAS = frozenset({"screen-settings-profiles"})
 _NOVAS = ("chamados.", "equipes.", "sessao.equipe.", "ambiente.seguranca", "relhub.", "sessao.relatorios.", "diario.", "sessao.diario.", "painel.", "sessao.painel.",  # Painel (14/nov/2026): chaves NOVAS, só adicionadas
           "wfm.presenca_status.",  # Status de presença da operação (V078, 30/nov/2026): chave NOVA, só adicionada
           "wfm.escala.restaurar",  # Restaurar escala excluída (V079, 01/dez/2026): chave NOVA, só adicionada (Administrador)
-          "wfm.turnover.registrar", "chat.")  # Registrar Turnover (V081, 06/dez/2026): chave NOVA, só adicionada (Supervisor, Gestor, Administrador)
+          "wfm.turnover.registrar", "chat.",
+          "treinamentos.")  # Registrar Turnover (V081, 06/dez/2026): chave NOVA, só adicionada (Supervisor, Gestor, Administrador)
+
+
+# Mudança aprovada (Treinamentos, 07/dez/2026, pedido do Paulo): chaves NOVAS `treinamentos.*`; Supervisor e Qualidade passam a
+# usar as rotas de treinamento (Qualidade ganha também o autoatendimento); quem não faz gestão perde a lista de candidatos.
+_GANHOS_QUALIDADE = frozenset({"onboarding.visualizar", "onboarding.concluir_proprio", "sessao.treinamentos.acessar"})
+_PERFIS_TREINAMENTOS = ("supervisor", "qualidade", "gestor")  # gestor: completa o treinamento que ele mesmo criou
+_ROTA_CANDIDATOS = "GET /onboarding/processos-treinamentos/{id_processo_treinamento}/candidatos"
+
+
+# As ações de treinamento passaram a exigir `treinamentos.*` (a V090 dá a equivalente a quem tinha a chave antiga).
+_TREINAMENTOS = "treinamentos."
+
+
+def _rota_de_treinamento(dados: dict) -> bool:
+    return any(p.startswith(_TREINAMENTOS) for p in dados["perms"] + dados["inline"])
 
 
 def _esperado_para_ti(antes: set[str]) -> set[str]:
@@ -59,6 +75,8 @@ def test_permissoes_efetivas_nao_mudaram(atual, base):
             # Mudança aprovada (Relatórios e Históricos, 23/out/2026): chaves NOVAS `relhub.*` e `sessao.relatorios.*`; só adicionadas.
             # Mudança aprovada (Diário de bordo, 08/nov/2026): chaves NOVAS `diario.*` e `sessao.diario.*`; só adicionadas.
             # Mudança aprovada (Chat interno, 13/nov/2026): chaves NOVAS `chat.*`; só adicionadas.
+            if perfil == "qualidade":
+                esperado = esperado | _GANHOS_QUALIDADE
             depois = {p for p in depois if not p.startswith(_NOVAS)}
             esperado = {p for p in esperado if not p.startswith(_NOVAS)}
             if depois != esperado:
@@ -67,7 +85,12 @@ def test_permissoes_efetivas_nao_mudaram(atual, base):
 
 
 def test_rotas_existentes_mantem_a_exigencia_de_permissao(atual, base):
-    alteradas = [r for r, d in base["rotas"].items() if r in atual["rotas"] and atual["rotas"][r] != d]
+    alteradas = [
+        r for r, d in base["rotas"].items()
+        if r in atual["rotas"] and atual["rotas"][r] != d and r != _ROTA_CANDIDATOS
+        and not (r.split(" ")[1].startswith("/onboarding/") and _rota_de_treinamento(atual["rotas"][r]))
+    ]
+    assert atual["rotas"][_ROTA_CANDIDATOS]["perms"] == ["onboarding.criar", "onboarding.editar", "onboarding.gerenciar"]
     removidas = [r for r in base["rotas"] if r not in atual["rotas"]]
     assert not removidas, f"Rotas removidas/renomeadas: {removidas}"
     assert not alteradas, f"Rotas com exigência de permissão alterada: {alteradas}"
@@ -79,6 +102,10 @@ def test_rotas_liberadas_por_perfil_nao_mudaram(atual, base):
         for perfil, dados in perfis.items():
             antes = set(dados["rotas_liberadas"])
             depois = {r for r in atual["estados"][estado][perfil]["rotas_liberadas"] if r in base["rotas"]}
+            if perfil in _PERFIS_TREINAMENTOS:
+                depois -= {r for r in depois - antes if " /onboarding/" in r}
+            elif perfil in ("operador", "funcionario"):
+                antes -= {_ROTA_CANDIDATOS}
             if perfil in PERFIS_APROVADOS:
                 if not antes <= depois:
                     divergencias.append(f"{estado}/{perfil}: perdeu {sorted(antes - depois)}")
@@ -97,6 +124,8 @@ def test_telas_liberadas_por_perfil_nao_mudaram(atual, base):
         for perfil, dados in perfis.items():
             antes = set(dados["telas_liberadas"]) - TELAS_REMOVIDAS
             depois = {t for t in atual["estados"][estado][perfil]["telas_liberadas"] if t in universo}
+            if perfil == "qualidade":
+                depois -= {t for t in depois - antes if t.startswith("screen-training")}
             if perfil in PERFIS_APROVADOS:
                 # Os perfis de TI passam a ter chaves `sessao.*`; antes não tinham nenhuma e, por isso, o frontend não
                 # restringia sessão alguma (telas SEM permissão própria ficavam abertas, ex.: screen-processes-open, que

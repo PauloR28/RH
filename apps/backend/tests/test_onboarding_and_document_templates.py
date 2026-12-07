@@ -134,6 +134,12 @@ class FakeOnboardingRepository:
         self.trilhas = {}
         self.progress = {}
 
+    def atribuicao_do_item(self, id_onboarding_item: int) -> int:
+        return 1
+
+    def alvos_das_atribuicoes(self, ids: list[int]) -> list[dict]:
+        return [{"id_onboarding": 1, "trilha_id": 1, "id_usuario": None, "id_registro": 10}]
+
     def create_onboarding_trilha(self, data: dict, *, actor: str = "") -> dict:
         id_trilha = len(self.trilhas) + 1
         trilha = {"id_trilha": id_trilha, **data, "criado_por": actor}
@@ -244,7 +250,7 @@ def test_set_onboarding_item_status_route_marks_item_completed():
     resultado = onboarding_router.set_onboarding_item_status(
         1,
         OnboardingItemToggleRequest(concluido=True),
-        user=_user(),
+        user=AuthenticatedUser(username="rh.usuario", id_usuario=42, permissions=frozenset({"onboarding.editar"})),
         repository=repository,
     )
 
@@ -256,7 +262,8 @@ def test_get_onboarding_progress_route_returns_repository_payload():
     repository = FakeOnboardingRepository()
     repository.start_onboarding(10, 1)
 
-    resultado = onboarding_router.get_onboarding_progress(10, repository=repository)
+    gestor = AuthenticatedUser(username="rh.usuario", id_usuario=42, permissions=frozenset({"onboarding.editar"}))
+    resultado = onboarding_router.get_onboarding_progress(10, user=gestor, repository=repository)
 
     assert resultado["iniciado"] is True
 
