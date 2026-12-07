@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261207-chat-lim';
+import { requisitar } from './core.js?v=20261207-chat';
 
 function queryString(params = {}) {
   const query = new URLSearchParams();

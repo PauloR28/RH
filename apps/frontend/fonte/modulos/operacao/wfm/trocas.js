@@ -1,15 +1,15 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261207-chat';
 import {
   cancelarTrocaWfm,
   decidirTrocaWfm,
   desfazerTrocaWfm,
   listarTrocasWfm,
   responderTrocaWfm,
-} from '../../../services/api/wfm.js?v=20261207-chat-lim';
-import { dataHora } from './comum.js?v=20261207-chat-lim';
-import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261126-senha';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
-import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
+} from '../../../services/api/wfm.js?v=20261207-chat';
+import { dataHora } from './comum.js?v=20261207-chat';
+import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261207-chat';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-chat';
+import { tomarFocoPessoa } from './foco-pessoa.js?v=20261207-chat';
 
 // Trocas de plantão (redesign Fase 15, amostra "Trocas" da Fase 12). Nenhuma troca é automática: mesmo com o colega
 // de acordo, um Supervisor, Control Desk ou Gestor/RH aprova. Todas as regras (janela, prazo, skills, motor) rodam

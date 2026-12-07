@@ -50,10 +50,12 @@ from .modulos_funcoes_schema import ensure_modulos_funcoes
 from .modulos_schema import ensure_modulos_schema
 from .monitoria_schema import ensure_monitoria_schema
 from .unidades_schema import ensure_unidades
+from .usuarios_desligamento import ensure_usuarios_desligamento_schema
 from .wfm_schema import ensure_wfm_schema
 from .wfm_schema_v061 import ensure_wfm_v061
 from .wfm_schema_v064 import ensure_wfm_v064
 from .wfm_schema_v066 import ensure_wfm_v066
+from .wfm_schema_v078 import ensure_wfm_v078
 
 logger = logging.getLogger(__name__)
 _SCHEMA_BOOTSTRAP_LOCK = threading.Lock()
@@ -154,6 +156,8 @@ def ensure_security_tables(cursor, settings: Settings) -> None:
         ("ultimo_acesso_em", "DATETIME"),
         ("bloqueado_em", "DATETIME"),
         ("desativado_em", "DATETIME"),
+        ("excluido_em", "DATETIME"),  # V080: exclusão lógica
+        ("excluido_por", "NVARCHAR(180)"),
         ("criado_em", "DATETIME"),
         ("atualizado_em", "DATETIME"),
         ("avatar_ilustrado", "NVARCHAR(60)"),
@@ -3772,6 +3776,8 @@ def bootstrap_runtime_schema(settings: Settings, *, force: bool = False) -> bool
             ensure_wfm_v061(cursor)
             ensure_wfm_v064(cursor)
             ensure_wfm_v066(cursor)
+            ensure_wfm_v078(cursor)  # status de presença personalizados por operação
+            ensure_usuarios_desligamento_schema(cursor)  # V081: desligamento (Turnover) irreversível
             ensure_chamados_schema(cursor)
             ensure_chamados_v060(cursor)
             ensure_acesso_excecoes(cursor)  # V071: exceções de acesso (copia V060; depende de modulos_acesso_*)

@@ -65,6 +65,7 @@ ROTULO_ACAO = {
     'desfazer_troca': 'Desfez troca',
     'exportar_escala': 'Exportou a escala',
     'duplicar_escala': 'Duplicou a escala',
+    'duplicar_escala_mes': 'Duplicou a escala para outro mês',
     'configurar_escala': 'Configurou a escala',
     'vincular_contrato': 'Vinculou jornada',
     'definir_skills': 'Definiu skills',
@@ -76,6 +77,7 @@ ROTULO_ACAO = {
     'personalizar_turno': 'Personalizou o turno',
     'remover_turno_personalizado': 'Removeu turno personalizado',
     'excluir_escala': 'Excluiu a escala',
+    'restaurar_escala': 'Restaurou a escala',
     'exportar_relatorio': 'Exportou relatório',
 }
 

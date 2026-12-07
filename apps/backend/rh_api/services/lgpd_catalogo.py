@@ -144,7 +144,7 @@ def contar(cursor, tipo: TipoDado, meses: int, agora: datetime) -> int | None:
         return None
     corte = somar_meses(agora, -int(meses))
     filtro = f" AND {tipo.filtro}" if tipo.filtro else ""
-    cursor.execute(f"SELECT COUNT(*) FROM dbo.[{tipo.tabela}] WHERE [{tipo.coluna_data}] < ?{filtro}", (corte,))  # noqa: S608 - nomes fixos do catálogo
+    cursor.execute(f"SELECT COUNT(*) FROM dbo.[{tipo.tabela}] WHERE [{tipo.coluna_data}] < ?{filtro}", (corte,))  # noqa: S608 - nomes fixos do catálogo  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
     return int(cursor.fetchone()[0])
 
 

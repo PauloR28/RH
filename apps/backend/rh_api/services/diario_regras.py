@@ -26,11 +26,15 @@ HORA_FECHAMENTO = time(17, 0)
 FIM_FECHAMENTO = time(19, 0)  # prazo mostrado no "Precisa de você" do Início
 
 # Presença do WFM -> ABS (D3). Siglas: P+SE presentes; F falta; FJ+AT justificada; FL+DO+FB folga; FE férias.
+# V078 (30/nov/2026): INSS (afastamento) conta como férias (ausência planejada: não é falta, não entra nos escalados);
+# TO (Turnover = desligado) fica FORA de toda conta, como operador desativado. Status personalizados da operação chegam aqui
+# já convertidos para o código de sistema da categoria deles (`services/wfm_presenca_status.canonico`).
 PRESENCA_PRESENTE = ("PRESENTE", "SERVICO_EXTERNO")
 PRESENCA_FALTA = ("FALTA",)
 PRESENCA_JUSTIFICADA = ("FALTA_JUSTIFICADA", "ATESTADO")
 PRESENCA_FOLGA = ("FOLGA", "DAY_OFF", "FOLGA_COMP_BH")
-PRESENCA_FERIAS = ("FERIAS",)
+PRESENCA_FERIAS = ("FERIAS", "AFASTAMENTO_INSS")
+PRESENCA_FORA_CALCULO = ("TURNOVER",)
 CAMPOS_ABS = ("presentes", "faltas", "justificadas", "folgas", "ferias")
 
 
@@ -203,6 +207,8 @@ def abs_da_presenca(status_do_dia: Iterable[str]) -> dict:
     )
     for status in status_do_dia:
         s = str(status or "").strip().upper()
+        if s in PRESENCA_FORA_CALCULO:
+            continue
         for campo, codigos in grupos:
             if s in codigos:
                 contagem[campo] += 1

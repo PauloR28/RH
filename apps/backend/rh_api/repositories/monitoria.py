@@ -92,6 +92,14 @@ def _json(valor: Any) -> str:
     return json.dumps(valor, ensure_ascii=False, default=str)
 
 
+def _supervisionados_pelo_snapshot(supervisores_json: Any, id_supervisor: int | None, id_operador: int, atuais: set[int]) -> set[int]:
+    """Escopo do Supervisor sobre UMA monitoria: com supervisor gravado nela, vale o gravado; sem ele, o vínculo atual."""
+    gravados = [s for s in _load(supervisores_json, []) if isinstance(s, dict) and s.get("id_usuario") is not None]
+    if not gravados:
+        return atuais
+    return {id_operador} if any(int(s["id_usuario"]) == id_supervisor for s in gravados) else set()
+
+
 def _load(valor: Any, padrao: Any) -> Any:
     if valor in (None, ""):
         return padrao
@@ -1017,8 +1025,18 @@ class MonitoriaRepositoryMixin:
         elif alcance(user.perfil).monitoria == EQUIPE:
             if user.id_usuario is None:
                 return None
-            condicoes.append(f"{alias}.id_operador IN (SELECT id_operador FROM dbo.usuarios_supervisores WHERE id_supervisor = ?)")
-            params.append(user.id_usuario)
+            if alias == "m":
+                # O supervisor GRAVADO na monitoria vale para o período em que ele era o responsável: o antigo segue vendo e o novo não
+                # recebe o passado. Monitoria sem snapshot de supervisor (antiga ou sem responsável) segue o vínculo atual.
+                condicoes.append(
+                    f"(({alias}.supervisores_json LIKE '%\"id_usuario\":%' AND {alias}.supervisores_json LIKE ?)"
+                    f" OR (ISNULL({alias}.supervisores_json, '') NOT LIKE '%\"id_usuario\":%'"
+                    f" AND {alias}.id_operador IN (SELECT id_operador FROM dbo.usuarios_supervisores WHERE id_supervisor = ?)))"
+                )
+                params.extend([f'%"id_usuario": {int(user.id_usuario)},%', user.id_usuario])
+            else:
+                condicoes.append(f"{alias}.id_operador IN (SELECT id_operador FROM dbo.usuarios_supervisores WHERE id_supervisor = ?)")
+                params.append(user.id_usuario)
         return condicoes, params
 
     def mon_listar(self, user, filtros: dict | None = None, *, pagina: int = 1, por_pagina: int = 25) -> dict:
@@ -1235,6 +1253,8 @@ class MonitoriaRepositoryMixin:
                 raise _http(status.HTTP_404_NOT_FOUND, "Monitoria não encontrada.")
             m = rows_to_dicts(cursor, [row])[0]
             supervisionados = self.mon_operadores_supervisionados(user.id_usuario) if alcance(user.perfil).monitoria == EQUIPE and user.id_usuario else set()
+            if supervisionados or alcance(user.perfil).monitoria == EQUIPE:
+                supervisionados = _supervisionados_pelo_snapshot(m.get("supervisores_json"), user.id_usuario, int(m["id_operador"]), supervisionados)
             permitido = pode_ver_detalhe_monitoria(
                 perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=user.operacoes,
                 operacao=normalize_text(m["operacao"]), id_operador=int(m["id_operador"]), operadores_supervisionados=supervisionados,

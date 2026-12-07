@@ -1,5 +1,5 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { IconeSvg } from '../icone.js?v=20261126-senha';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { IconeSvg } from '../icone.js?v=20261207-chat';
 
 // Peças do design system do rebranding (Fase 15) em React. Só desenham com as classes
 // `c-` de conecta-ds.css / conecta-telas.css; nenhuma regra de negócio mora aqui.
@@ -126,7 +126,8 @@ export function Janela({ titulo, tamanho = '', onClose, children, rodape = null,
 }
 
 // Janela de formulário: o erro aparece dentro da janela; Cancelar antes do principal.
-export function JanelaForm({ titulo, onClose, onSubmit, erro = '', salvando = false, salvarRotulo = 'Salvar', tamanho = '', children }) {
+// `salvandoRotulo` (opcional): texto do botão enquanto grava; `salvarDesativado` (opcional): desativa o principal (ex.: prévia carregando).
+export function JanelaForm({ titulo, onClose, onSubmit, erro = '', salvando = false, salvarRotulo = 'Salvar', salvandoRotulo = 'Salvando…', salvarDesativado = false, tamanho = '', children }) {
   return html`<${Janela} titulo=${titulo} tamanho=${tamanho} onClose=${onClose}>
     <form class="c-janela-form" noValidate onSubmit=${onSubmit}>
       <div class="c-janela-corpo">
@@ -135,7 +136,7 @@ export function JanelaForm({ titulo, onClose, onSubmit, erro = '', salvando = fa
       </div>
       <div class="c-janela-rodape">
         <button type="button" class="c-botao c-botao--secundario" onClick=${onClose}>Cancelar</button>
-        <button type="submit" class="c-botao c-botao--principal" aria-busy=${salvando ? 'true' : null} disabled=${salvando || null}>${salvando ? 'Salvando…' : salvarRotulo}</button>
+        <button type="submit" class="c-botao c-botao--principal" aria-busy=${salvando ? 'true' : null} disabled=${salvando || salvarDesativado || null}>${salvando ? salvandoRotulo : salvarRotulo}</button>
       </div>
     </form>
   <//>`;

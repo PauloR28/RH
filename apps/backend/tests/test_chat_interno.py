@@ -37,8 +37,8 @@ def _user(perfil="supervisor", *, uid=10, login="ana", perms=("chat.usar",), nom
 
 # ------------------------------------------------------------------ migration
 def test_migration_v072_e_gerada_do_mesmo_ddl_do_bootstrap():
-    assert (MIGRATIONS / "V080__chat_interno.sql").read_text(encoding="utf-8") == render_migration_sql()
-    assert (MIGRATIONS / "V080__chat_interno.rollback.sql").read_text(encoding="utf-8") == render_rollback_sql()
+    assert (MIGRATIONS / "V082__chat_interno.sql").read_text(encoding="utf-8") == render_migration_sql()
+    assert (MIGRATIONS / "V082__chat_interno.rollback.sql").read_text(encoding="utf-8") == render_rollback_sql()
 
 
 def test_migration_v072_e_aditiva_idempotente_ascii_e_utc():
@@ -666,8 +666,8 @@ def test_migration_v073_e_gerada_do_mesmo_ddl_e_aditiva():
     from rh_api.repositories.chat_schema_v073 import render_rollback_sql as rb73
     from rh_api.repositories.chat_schema_v073 import schema_statements as st73
 
-    assert (MIGRATIONS / "V081__chat_canais_edicao.sql").read_text(encoding="utf-8") == m73()
-    assert (MIGRATIONS / "V081__chat_canais_edicao.rollback.sql").read_text(encoding="utf-8") == rb73()
+    assert (MIGRATIONS / "V083__chat_canais_edicao.sql").read_text(encoding="utf-8") == m73()
+    assert (MIGRATIONS / "V083__chat_canais_edicao.rollback.sql").read_text(encoding="utf-8") == rb73()
     sql = m73()
     assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
     assert all(s.lstrip().startswith("IF ") for s in st73())
@@ -897,8 +897,8 @@ def test_migration_v074_e_gerada_do_mesmo_ddl_e_aditiva():
     from rh_api.repositories.chat_schema_v074 import render_migration_sql as m74
     from rh_api.repositories.chat_schema_v074 import render_rollback_sql as rb74
 
-    assert (MIGRATIONS / "V082__chat_anexos.sql").read_text(encoding="utf-8") == m74()
-    assert (MIGRATIONS / "V082__chat_anexos.rollback.sql").read_text(encoding="utf-8") == rb74()
+    assert (MIGRATIONS / "V084__chat_anexos.sql").read_text(encoding="utf-8") == m74()
+    assert (MIGRATIONS / "V084__chat_anexos.rollback.sql").read_text(encoding="utf-8") == rb74()
     sql = m74()
     assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
     assert "CREATE TABLE dbo.chat_anexos" in sql and "situacao IN ('analise', 'liberado', 'bloqueado')" in sql
@@ -1217,8 +1217,8 @@ def test_migration_v075_e_gerada_do_mesmo_ddl():
     from rh_api.repositories.chat_schema_v075 import render_migration_sql as m75
     from rh_api.repositories.chat_schema_v075 import render_rollback_sql as rb75
 
-    assert (MIGRATIONS / "V083__chat_conversa_direta.sql").read_text(encoding="utf-8") == m75()
-    assert (MIGRATIONS / "V083__chat_conversa_direta.rollback.sql").read_text(encoding="utf-8") == rb75()
+    assert (MIGRATIONS / "V085__chat_conversa_direta.sql").read_text(encoding="utf-8") == m75()
+    assert (MIGRATIONS / "V085__chat_conversa_direta.rollback.sql").read_text(encoding="utf-8") == rb75()
     sql = m75()
     assert all(ord(c) < 128 for c in sql) and "DELETE " not in sql.upper() and "DROP TABLE" not in sql.upper()
     assert "DEFAULT 'so_supervisor'" in sql and "'conversa', 'comunicados', 'direta'" in sql
@@ -1359,8 +1359,8 @@ def test_migration_v076_e_gerada_do_mesmo_ddl():
     from rh_api.repositories.chat_schema_v076 import render_migration_sql as m76
     from rh_api.repositories.chat_schema_v076 import render_rollback_sql as rb76
 
-    assert (MIGRATIONS / "V084__chat_curtidas.sql").read_text(encoding="utf-8") == m76()
-    assert (MIGRATIONS / "V084__chat_curtidas.rollback.sql").read_text(encoding="utf-8") == rb76()
+    assert (MIGRATIONS / "V086__chat_curtidas.sql").read_text(encoding="utf-8") == m76()
+    assert (MIGRATIONS / "V086__chat_curtidas.rollback.sql").read_text(encoding="utf-8") == rb76()
     sql = m76()
     assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
     assert "PRIMARY KEY (id_mensagem, usuario)" in sql and "primeira_leitura_em" in sql and "THROW 50000" in rb76()

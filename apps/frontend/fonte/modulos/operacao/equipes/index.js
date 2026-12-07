@@ -1,6 +1,6 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-chat-lim';
+import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-chat';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-chat';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-chat';
 import {
   adicionarOperadorEquipe,
   API_MURAL_EQUIPE,
@@ -9,15 +9,16 @@ import {
   listarCandidatosEquipe,
   listarSupervisoresDestinoEquipe,
   removerOperadorEquipe,
-} from '../../../services/api/equipes.js?v=20261207-chat-lim';
-import { TelaMural } from '../../../features/mural/index.js?v=20261207-chat-lim';
-import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261207-chat-lim';
-import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261207-chat-lim';
-import { TelaPresenca } from '../wfm/presenca.js?v=20261207-chat-lim';
-import { TelaCadastros } from '../wfm/cadastros.js?v=20261207-chat-lim';
-import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261207-chat-lim';
-import { Campo, Esqueleto, Estado, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
-import { tomarFocoPessoa } from '../wfm/foco-pessoa.js?v=20261126-senha';
+} from '../../../services/api/equipes.js?v=20261207-chat';
+import { TelaMural } from '../../../features/mural/index.js?v=20261207-chat';
+import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261207-chat';
+import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261207-chat';
+import { TelaPresenca } from '../wfm/presenca.js?v=20261207-chat';
+import { TelaCadastros } from '../wfm/cadastros.js?v=20261207-chat';
+import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261207-chat';
+import { Campo, Esqueleto, Estado, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-chat';
+import { JanelaResumoOperador } from './resumo-operador.js?v=20261207-chat';
+import { tomarFocoPessoa } from '../wfm/foco-pessoa.js?v=20261207-chat';
 
 // Equipes (redesign Fase 15, amostra "Equipe" da Fase 12): visão macro da própria equipe do Supervisor. Presença, escala e
 // horários reaproveitam as telas do WFM (com o escopo de operação/equipe aplicado no servidor); equipe, monitorias e Mural
@@ -126,8 +127,9 @@ function JanelaSaida({ operador, transferir, aoFechar, aoConfirmar }) {
   <//>`;
 }
 
-function SecaoEquipe({ contexto, setContexto, showToast, adicionando, setAdicionando }) {
+export function SecaoEquipe({ controlador, contexto, setContexto, recarregar, showToast, adicionando, setAdicionando }) {
   const [saida, setSaida] = useState(null); // { operador, transferir }
+  const [resumo, setResumo] = useState(null); // operador aberto na janela de resumo
   const [busca, setBusca] = useState(() => tomarFocoPessoa('equipes')); // vindo do Painel do dia ("Ver diário")
   const [turno, setTurno] = useState('');
   const [operacao, setOperacao] = useState('');
@@ -168,19 +170,20 @@ function SecaoEquipe({ contexto, setContexto, showToast, adicionando, setAdicion
       </div>
       ${!operadores.length ? html`<${Estado} icone="users" titulo="Nenhum operador na sua equipe ainda." rotuloAcao=${contexto.pode_editar_membros ? 'Adicionar pessoa' : undefined} aoAcao=${contexto.pode_editar_membros ? () => setAdicionando(true) : undefined} />`
         : !visiveis.length ? html`<${Estado} titulo="Ninguém com estes filtros." rotuloAcao="Limpar filtros" aoAcao=${() => { setBusca(''); setTurno(''); setOperacao(''); }} />`
-          : html`<table class="c-tabela">
-          <thead><tr><th scope="col">Nome</th><th scope="col">Turno</th><th scope="col" class="c-estica">Operação</th>${contexto.pode_editar_membros ? html`<th scope="col" class="c-acoes"><span class="c-oculto">Ações</span></th>` : null}</tr></thead>
-          <tbody>${visiveis.map((o) => html`<tr key=${o.id_usuario}>
-            <td><div class="c-duas"><span class="c-forte">${o.nome}</span>${o.email ? html`<small>${o.email}</small>` : null}</div></td>
-            <td>${o.turno ? html`<span class="c-turno-linha"><span class="c-traco"></span>${o.turno}</span>` : html`<${Selo} tom="atencao" icone="warning">Sem turno<//>`}</td>
+          : html`<table class="c-tabela c-tabela--folgada">
+          <thead><tr><th scope="col" data-papel="titulo">Nome</th><th scope="col" data-papel="info" data-prioridade="1">Turno</th><th scope="col" class="c-estica">Operação</th>${contexto.pode_editar_membros ? html`<th scope="col" class="c-acoes"><span class="c-oculto">Ações</span></th>` : null}</tr></thead>
+          <tbody>${visiveis.map((o) => html`<tr key=${o.id_usuario} class="c-clicavel" onClick=${() => setResumo(o)}>
+            <td data-papel="titulo"><div class="c-duas"><button type="button" class="c-botao c-botao--texto c-nome-link" title="Abrir o resumo do operador" onClick=${(e) => { e.stopPropagation(); setResumo(o); }}>${o.nome}</button>${o.email ? html`<small>${o.email}</small>` : null}</div></td>
+            <td data-papel="info" data-prioridade="1">${o.turno ? html`<span class="c-turno-linha"><span class="c-traco"></span>${o.turno}</span>` : html`<${Selo} tom="atencao" icone="warning">Sem turno<//>`}</td>
             <td class="c-estica c-secundario">${(o.operacoes || []).join(', ') || '—'}</td>
-            ${contexto.pode_editar_membros ? html`<td class="c-acoes"><${MenuAcoes} rotulo=${`Ações de ${o.nome}`}
+            ${contexto.pode_editar_membros ? html`<td class="c-acoes" data-papel="acoes" onClick=${(e) => e.stopPropagation()}><${MenuAcoes} rotulo=${`Ações de ${o.nome}`}
               acoes=${[{ label: 'Transferir para outra equipe', icon: 'arrows-left-right', onClick: () => setSaida({ operador: o, transferir: true }) },
                 { label: 'Remover da equipe', icon: 'user-minus', perigo: true, onClick: () => setSaida({ operador: o, transferir: false }) }]} /></td>` : null}
           </tr>`)}</tbody>
         </table>`}
     </div>
     ${adicionando ? html`<${JanelaAdicionar} aoFechar=${() => setAdicionando(false)} aoAdicionar=${adicionar} />` : null}
+    ${resumo ? html`<${JanelaResumoOperador} operador=${resumo} controlador=${controlador} showToast=${showToast} aoFechar=${() => setResumo(null)} aoAlterado=${recarregar} />` : null}
     ${saida ? html`<${JanelaSaida} operador=${saida.operador} transferir=${saida.transferir} aoFechar=${() => setSaida(null)} aoConfirmar=${confirmarSaida} />` : null}`;
 }
 
@@ -236,7 +239,7 @@ export function TelaEquipesControle({ controlador }) {
   const [aba, setAba] = useState('equipe');
   const [idSupervisor, setIdSupervisor] = useState('');
   const [adicionando, setAdicionando] = useState(false);
-  const { contexto, setContexto, erro } = useContextoEquipes(idSupervisor);
+  const { contexto, setContexto, erro, recarregar } = useContextoEquipes(idSupervisor);
   const wfm = useContextoWfm();
   const [operacao, setOperacao] = useState('');
   const [anoMes, setAnoMes] = useState(mesAtual());
@@ -266,7 +269,7 @@ export function TelaEquipesControle({ controlador }) {
     ? { idSupervisor: contexto.supervisor.id_usuario, idsOperadores: (contexto.operadores || []).map((o) => o.id_usuario) } : null;
 
   const corpoSecao = () => {
-    if (aba === 'equipe') return html`<${SecaoEquipe} contexto=${contexto} setContexto=${setContexto} showToast=${showToast} adicionando=${adicionando} setAdicionando=${setAdicionando} />`;
+    if (aba === 'equipe') return html`<${SecaoEquipe} controlador=${controlador} contexto=${contexto} setContexto=${setContexto} recarregar=${recarregar} showToast=${showToast} adicionando=${adicionando} setAdicionando=${setAdicionando} />`;
     if (aba === 'monitorias') return html`<${SecaoMonitorias} idSupervisor=${idSupervisor} />`;
     if (aba === 'mural') return html`<${TelaMural} controlador=${controlador} embutido=${true} api=${API_MURAL_EQUIPE} rotuloAmbientes="Publicar nas intranets das operações da sua equipe" />`;
     if (wfm.erro) return html`<div class="c-tabela-caixa"><${Estado} titulo=${wfm.erro} /></div>`;

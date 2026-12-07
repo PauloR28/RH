@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261207-chat';
 import {
   aprovarEscalaWfm,
   cancelarEnvioEscalaWfm,
@@ -11,15 +11,15 @@ import {
   publicarEscalaWfm,
   salvarItensEscalaWfm,
   validarEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261207-chat-lim';
-import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261207-chat-lim';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-chat-lim';
-import { ModalConfigEscala } from './configuracao.js?v=20261207-chat-lim';
-import { OutrasEscalas } from './outras.js?v=20261207-chat-lim';
-import { GavetaAjusteDia } from './ajuste.js?v=20261207-chat-lim';
-import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261207-chat-lim';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
-import { tomarFocoPessoa } from './foco-pessoa.js?v=20261126-senha';
+} from '../../../services/api/wfm.js?v=20261207-chat';
+import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261207-chat';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-chat';
+import { ModalConfigEscala } from './configuracao.js?v=20261207-chat';
+import { OutrasEscalas } from './outras.js?v=20261207-chat';
+import { GavetaAjusteDia } from './ajuste.js?v=20261207-chat';
+import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261207-chat';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-chat';
+import { tomarFocoPessoa } from './foco-pessoa.js?v=20261207-chat';
 
 // Escala aberta (redesign Fase 15, amostra "Escala padrão" da Fase 12): visões Semana e Mês. Supervisor/Control Desk/
 // Gestor editam; Qualidade lê; o Operador lê a própria escala PUBLICADA. Toda validação (jornada, interjornada, pausas,

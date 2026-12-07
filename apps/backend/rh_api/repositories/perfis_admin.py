@@ -105,7 +105,7 @@ class PerfisAdminRepositoryMixin:
             for tabela, colunas, filtro in _TABELAS_DO_PERFIL[1:]:
                 if self._tabela_existe(cursor, tabela):
                     cursor.execute(
-                        f"INSERT INTO dbo.{tabela} (id_perfil, {colunas}) SELECT ?, {colunas} FROM dbo.{tabela} WHERE id_perfil = ? {filtro}",  # noqa: S608 - nomes fixos
+                        f"INSERT INTO dbo.{tabela} (id_perfil, {colunas}) SELECT ?, {colunas} FROM dbo.{tabela} WHERE id_perfil = ? {filtro}",  # noqa: S608 - nomes fixos  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                         (novo, copiar_de),
                     )
             conn.commit()
@@ -155,7 +155,7 @@ class PerfisAdminRepositoryMixin:
             else:
                 for tabela, _colunas, _filtro in _TABELAS_DO_PERFIL:
                     if self._tabela_existe(cursor, tabela):
-                        cursor.execute(f"DELETE FROM dbo.{tabela} WHERE id_perfil = ?", (chave,))  # noqa: S608 - nomes fixos
+                        cursor.execute(f"DELETE FROM dbo.{tabela} WHERE id_perfil = ?", (chave,))  # noqa: S608 - nomes fixos  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 cursor.execute("DELETE FROM dbo.perfis WHERE id_perfil = ? AND sistema = 0", (chave,))
             conn.commit()
         finally:

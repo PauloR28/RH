@@ -1,25 +1,25 @@
-import { html, lazy, React, Suspense, useEffect, useState } from '../infraestrutura-react.js?v=20261126-senha';
-import { usaInicioPorSessoes } from '../shared/tela-inicial.js?v=20261207-chat-lim';
-import { CHAVE_SELECAO_RELATORIO, TELA_ANTIGA_PARA_RELATORIO } from '../shared/relatorios-hub.js?v=20261126-senha';
+import { html, lazy, React, Suspense, useEffect, useState } from '../infraestrutura-react.js?v=20261207-chat';
+import { usaInicioPorSessoes } from '../shared/tela-inicial.js?v=20261207-chat';
+import { CHAVE_SELECAO_RELATORIO, TELA_ANTIGA_PARA_RELATORIO } from '../shared/relatorios-hub.js?v=20261207-chat';
 import {
   navegarParaTela,
   usarTelaAtual,
   useControladorAplicacao,
-} from './controlador-aplicacao.js?v=20261207-chat-lim';
-import { VersaoApp } from '../ui/versao-app.js?v=20261206-versao';
-import { LoadingState, ModalPadrao } from '../ui/componentes-compartilhados.js?v=20261207-chat-lim';
-import { BarraLateral, CartaoUsuarioTopo } from '../ui/components/layout.js?v=20261207-chat-lim';
-import { obterEstadoModulos, selecionarModulo, useModulos } from '../modulos/estado.js?v=20261207-chat-lim';
-import { moduloParaAbrir } from '../modulos/registro.js?v=20261207-chat-lim';
-import { TELA_INICIO_TECNOLOGIA } from '../modulos/registro.js?v=20261207-chat-lim';
-import { TELA_CONFIGURACOES_CONECTA, primeiraTelaConfiguracoes } from '../features/configuracoes/configuracoes-conecta.js?v=20261126-senha';
-import { SessaoOciosa } from '../features/configuracoes/sessao-ociosa.js?v=20261207-chat-lim';
-import { TemaOperacao, TrocaSenhaObrigatoria } from '../features/monitoria/global.js?v=20261207-chat-lim';
-import { useChatEstado } from '../shared/chat-tempo-real.js?v=20261207-chat-lim';
+} from './controlador-aplicacao.js?v=20261207-chat';
+import { LoadingState, ModalPadrao } from '../ui/componentes-compartilhados.js?v=20261207-chat';
+import { BarraLateral, CartaoUsuarioTopo } from '../ui/components/layout.js?v=20261207-chat';
+import { obterEstadoModulos, selecionarModulo, useModulos } from '../modulos/estado.js?v=20261207-chat';
+import { moduloParaAbrir } from '../modulos/registro.js?v=20261207-chat';
+import { TELA_INICIO_TECNOLOGIA } from '../modulos/registro.js?v=20261207-chat';
+import { TELA_CONFIGURACOES_CONECTA, primeiraTelaConfiguracoes } from '../features/configuracoes/configuracoes-conecta.js?v=20261207-chat';
+import { SessaoOciosa } from '../features/configuracoes/sessao-ociosa.js?v=20261207-chat';
+import { TemaOperacao, TrocaSenhaObrigatoria } from '../features/monitoria/global.js?v=20261207-chat';
+import { VersaoApp } from '../ui/versao-app.js?v=20261207-chat';
+import { useChatEstado } from '../shared/chat-tempo-real.js?v=20261207-chat';
 import {
   buscarPoliticaPendente,
   confirmarLeituraPolitica,
-} from '../servico-api.js?v=20261207-chat-lim';
+} from '../servico-api.js?v=20261207-chat';
 
 function carregarTela(importador, nomeExportado) {
   return lazy(() => importador().then((modulo) => ({ default: modulo[nomeExportado] })));
@@ -86,9 +86,9 @@ const TELAS_SEM_SHELL_FIXO = new Set([
   'screen-result',
 ]);
 
-const importarGestao = () => import('../features/telas-gestao.js?v=20261207-chat-lim');
-const importarProcessos = () => import('../features/telas-processos.js?v=20261207-chat-lim');
-const importarProva = () => import('../features/telas-prova.js?v=20261207-chat-lim');
+const importarGestao = () => import('../features/telas-gestao.js?v=20261207-chat');
+const importarProcessos = () => import('../features/telas-processos.js?v=20261207-chat');
+const importarProva = () => import('../features/telas-prova.js?v=20261207-chat');
 
 const TelaAnaliseCandidatos = carregarTela(importarGestao, 'TelaAnaliseCandidatos');
 const TelaBancoTalentos = carregarTela(importarGestao, 'TelaBancoTalentos');
@@ -101,33 +101,71 @@ const TelaDetalhesProcesso = carregarTela(importarProcessos, 'TelaDetalhesProces
 const TelaProcessosDecisoesPendentes = carregarTela(importarProcessos, 'TelaProcessosDecisoesPendentes');
 const TelaProcessosEncerrados = carregarTela(importarProcessos, 'TelaProcessosEncerrados');
 const TelaProcessos = carregarTela(importarProcessos, 'TelaProcessos');
-const TelaCandidatos = carregarTela(() => import('../features/candidatos/index.js?v=20261207-chat-lim'), 'TelaCandidatos');
-const TelaDetalhesCandidato = carregarTela(() => import('../features/candidatos/index.js?v=20261207-chat-lim'), 'TelaDetalhesCandidato');
-const TelaPipelineCandidatos = carregarTela(() => import('../features/tela-pipeline.js?v=20261207-chat-lim'), 'TelaPipelineCandidatos');
-const TelaEntrevistas = carregarTela(() => import('../features/tela-entrevistas.js?v=20261207-chat-lim'), 'TelaEntrevistas');
-const TelaOneDriveArquivos = carregarTela(() => import('../features/onedrive/index.js?v=20261207-chat-lim'), 'TelaOneDriveArquivos');
-const TelaCandidaturaPublica = carregarTela(() => import('../features/public-candidacy/index.js?v=20261207-chat-lim'), 'TelaCandidaturaPublica');
-const TelaConectaProvas = carregarTela(() => import('../features/conecta-provas/index.js?v=20261207-chat-lim'), 'TelaConectaProvas');
-const TelaProvasResultados = carregarTela(() => import('../features/provas-geradas/index.js?v=20261207-chat-lim'), 'TelaProvasResultados');
+const TelaCandidatos = carregarTela(() => import('../features/candidatos/index.js?v=20261207-chat'), 'TelaCandidatos');
+const TelaDetalhesCandidato = carregarTela(() => import('../features/candidatos/index.js?v=20261207-chat'), 'TelaDetalhesCandidato');
+const TelaPipelineCandidatos = carregarTela(() => import('../features/tela-pipeline.js?v=20261207-chat'), 'TelaPipelineCandidatos');
+const TelaEntrevistas = carregarTela(() => import('../features/tela-entrevistas.js?v=20261207-chat'), 'TelaEntrevistas');
+const TelaOneDriveArquivos = carregarTela(() => import('../features/onedrive/index.js?v=20261207-chat'), 'TelaOneDriveArquivos');
+const TelaCandidaturaPublica = carregarTela(() => import('../features/public-candidacy/index.js?v=20261207-chat'), 'TelaCandidaturaPublica');
+const TelaConectaProvas = carregarTela(() => import('../features/conecta-provas/index.js?v=20261207-chat'), 'TelaConectaProvas');
+const TelaProvasResultados = carregarTela(() => import('../features/provas-geradas/index.js?v=20261207-chat'), 'TelaProvasResultados');
 const TelaResultadosAnaliticosProcesso = carregarTela(
-  () => import('../features/resultados-analiticos/index.js?v=20261207-chat-lim'),
+  () => import('../features/resultados-analiticos/index.js?v=20261207-chat'),
   'TelaResultadosAnaliticosProcesso',
 );
 const TelaConfiguracoesSistema = carregarTela(
-  () => import('../features/configuracoes/index.js?v=20261207-chat-lim'),
+  () => import('../features/configuracoes/index.js?v=20261207-chat'),
   'TelaConfiguracoesSistema',
 );
-const importarMonitoria = () => import('../features/monitoria/index.js?v=20261207-chat-lim');
+const importarMonitoria = () => import('../features/monitoria/index.js?v=20261207-chat');
 const TelaMonitoria = carregarTela(importarMonitoria, 'TelaMonitoria');
 const TelaCentralMonitoriaConfig = carregarTela(importarMonitoria, 'TelaCentralMonitoriaConfig');
 const TelaInicioPorSessoes = carregarTela(importarMonitoria, 'TelaInicioPorSessoes');
-const TelaRelatoriosHub = carregarTela(() => import('../features/relatorios-hub/index.js?v=20261207-chat-lim'), 'TelaRelatoriosHub');
-const TelaEquipesControle = carregarTela(() => import('../modulos/operacao/equipes/index.js?v=20261207-chat-lim'), 'TelaEquipesControle');
-const TelaDiario = carregarTela(() => import('../modulos/operacao/diario/index.js?v=20261207-chat-lim'), 'TelaDiario');
-const TelaPainel = carregarTela(() => import('../modulos/painel/index.js?v=20261207-chat-lim'), 'TelaPainel');
-const TelaChat = carregarTela(() => import('../features/chat/index.js?v=20261207-chat-lim'), 'TelaChatPagina');
-const ChatFlutuante = carregarTela(() => import('../features/chat/flutuante.js?v=20261207-chat-lim'), 'ChatFlutuante');
-const TelaChatAdmin = carregarTela(() => import('../features/chat/admin.js?v=20261207-chat-lim'), 'TelaChatAdmin');
+const TelaRelatoriosHub = carregarTela(() => import('../features/relatorios-hub/index.js?v=20261207-chat'), 'TelaRelatoriosHub');
+const TelaEquipesControle = carregarTela(() => import('../modulos/operacao/equipes/index.js?v=20261207-chat'), 'TelaEquipesControle');
+const TelaDiario = carregarTela(() => import('../modulos/operacao/diario/index.js?v=20261207-chat'), 'TelaDiario');
+const TelaPainel = carregarTela(() => import('../modulos/painel/index.js?v=20261207-chat'), 'TelaPainel');
+const TelaWfm = carregarTela(() => import('../modulos/operacao/wfm/index.js?v=20261207-chat'), 'TelaWfm');
+const TelaChamados = carregarTela(() => import('../modulos/tecnologia/chamados/index.js?v=20261207-chat'), 'TelaChamados');
+const TelaTecnologia = carregarTela(() => import('../modulos/tecnologia/index.js?v=20261207-chat'), 'TelaTecnologia');
+const TelaCalendario = carregarTela(() => import('../features/calendario/index.js?v=20261207-chat'), 'TelaCalendario');
+const TelaMural = carregarTela(() => import('../features/mural/index.js?v=20261207-chat'), 'TelaMural');
+const TelaOnboarding = carregarTela(() => import('../features/onboarding/index.js?v=20261207-chat'), 'TelaOnboarding');
+const TelaDashboardFunil = carregarTela(
+  () => import('../features/dashboard-funil/index.js?v=20261207-chat'),
+  'TelaDashboardFunil',
+);
+const TelaTemplatesDocumentos = carregarTela(
+  () => import('../features/documentos-template/index.js?v=20261207-chat'),
+  'TelaTemplatesDocumentos',
+);
+const TelaCentralAjuda = carregarTela(() => import('../features/ajuda/guia.js?v=20261207-chat'), 'TelaCentralAjuda');
+const TelaTreinamentos = carregarTela(
+  () => import('../features/treinamentos/index.js?v=20261207-chat'),
+  'TelaTreinamentos',
+);
+const TelaCriarTreinamento = carregarTela(
+  () => import('../features/treinamentos/wizard.js?v=20261207-chat'),
+  'TelaCriarTreinamento',
+);
+const TelaProvasConfiguracao = carregarTela(
+  () => import('../features/conecta-provas-configuracao/index.js?v=20261207-chat'),
+  'TelaProvasConfiguracao',
+);
+const TelaAdministracao = carregarTela(
+  () => import('../features/administracao/index.js?v=20261207-chat'),
+  'TelaAdministracao',
+);
+const importarCatalogoDedicado = () => import('../features/catalogo-dedicado/index.js?v=20261207-chat');
+// LGPD (Etapa 7c): todos os dados sensíveis do Conecta numa tela só.
+const TelaLgpd = carregarTela(() => import('../features/configuracoes/lgpd-central.js?v=20261207-chat'), 'TelaLgpdCentral');
+const importarSegurancaBackup = () => import('../features/configuracoes/seguranca-backup.js?v=20261207-chat');
+const TelaSegurancaConecta = carregarTela(importarSegurancaBackup, 'TelaSegurancaConecta');
+const TelaBackupConecta = carregarTela(importarSegurancaBackup, 'TelaBackupConecta');
+const TelaInicioModulos = carregarTela(() => import('../features/configuracoes/inicio-modulos.js?v=20261207-chat'), 'TelaInicioModulos');
+const TelaChat = carregarTela(() => import('../features/chat/index.js?v=20261207-chat'), 'TelaChatPagina');
+const ChatFlutuante = carregarTela(() => import('../features/chat/flutuante.js?v=20261207-chat'), 'ChatFlutuante');
+const TelaChatAdmin = carregarTela(() => import('../features/chat/admin.js?v=20261207-chat'), 'TelaChatAdmin');
 
 // Lista lateral fixa + janela flutuante do Chat (27/11/2026): mesma regra do ícone do topo (chat.usar e algum canal
 // ligado); some na tela cheia do chat e nas telas sem a moldura (prova, login). O código só é baixado quando aparece.
@@ -137,54 +175,16 @@ function PortaChatFlutuante({ controlador, tela, comShell }) {
   if (!pode || !chat.canais.length || tela === 'screen-chat') return null;
   return html`<${Suspense} fallback=${null}><${ChatFlutuante} controlador=${controlador} tela=${tela} /></${Suspense}>`;
 }
-const TelaWfm = carregarTela(() => import('../modulos/operacao/wfm/index.js?v=20261207-chat-lim'), 'TelaWfm');
-const TelaChamados = carregarTela(() => import('../modulos/tecnologia/chamados/index.js?v=20261207-chat-lim'), 'TelaChamados');
-const TelaTecnologia = carregarTela(() => import('../modulos/tecnologia/index.js?v=20261207-chat-lim'), 'TelaTecnologia');
-const TelaCalendario = carregarTela(() => import('../features/calendario/index.js?v=20261207-chat-lim'), 'TelaCalendario');
-const TelaMural = carregarTela(() => import('../features/mural/index.js?v=20261207-chat-lim'), 'TelaMural');
-const TelaOnboarding = carregarTela(() => import('../features/onboarding/index.js?v=20261207-chat-lim'), 'TelaOnboarding');
-const TelaDashboardFunil = carregarTela(
-  () => import('../features/dashboard-funil/index.js?v=20261207-chat-lim'),
-  'TelaDashboardFunil',
-);
-const TelaTemplatesDocumentos = carregarTela(
-  () => import('../features/documentos-template/index.js?v=20261207-chat-lim'),
-  'TelaTemplatesDocumentos',
-);
-const TelaCentralAjuda = carregarTela(() => import('../features/ajuda/guia.js?v=20261207-chat-lim'), 'TelaCentralAjuda');
-const TelaTreinamentos = carregarTela(
-  () => import('../features/treinamentos/index.js?v=20261207-chat-lim'),
-  'TelaTreinamentos',
-);
-const TelaCriarTreinamento = carregarTela(
-  () => import('../features/treinamentos/wizard.js?v=20261207-chat-lim'),
-  'TelaCriarTreinamento',
-);
-const TelaProvasConfiguracao = carregarTela(
-  () => import('../features/conecta-provas-configuracao/index.js?v=20261207-chat-lim'),
-  'TelaProvasConfiguracao',
-);
-const TelaAdministracao = carregarTela(
-  () => import('../features/administracao/index.js?v=20261207-chat-lim'),
-  'TelaAdministracao',
-);
-const importarCatalogoDedicado = () => import('../features/catalogo-dedicado/index.js?v=20261207-chat-lim');
-// LGPD (Etapa 7c): todos os dados sensíveis do Conecta numa tela só.
-const TelaLgpd = carregarTela(() => import('../features/configuracoes/lgpd-central.js?v=20261207-chat-lim'), 'TelaLgpdCentral');
-const importarSegurancaBackup = () => import('../features/configuracoes/seguranca-backup.js?v=20261207-chat-lim');
-const TelaSegurancaConecta = carregarTela(importarSegurancaBackup, 'TelaSegurancaConecta');
-const TelaBackupConecta = carregarTela(importarSegurancaBackup, 'TelaBackupConecta');
-const TelaInicioModulos = carregarTela(() => import('../features/configuracoes/inicio-modulos.js?v=20261207-chat-lim'), 'TelaInicioModulos');
 const TelaMotivosEliminacao = carregarTela(importarCatalogoDedicado, 'TelaMotivosEliminacao');
 const TelaModelosEmail = carregarTela(importarCatalogoDedicado, 'TelaModelosEmail');
 const TelaEtapasProcesso = carregarTela(importarCatalogoDedicado, 'TelaEtapasProcesso');
 const TelaNovoAmbienteSharePoint = carregarTela(
-  () => import('../features/administracao/novo-ambiente.js?v=20261207-chat-lim'),
+  () => import('../features/administracao/novo-ambiente.js?v=20261207-chat'),
   'TelaNovoAmbienteSharePoint',
 );
-const importarDisc = () => import('../features/disc/index.js?v=20261207-chat-lim');
-const importarFitCultural = () => import('../features/fit-cultural/index.js?v=20261207-chat-lim');
-const importarRaciocinio = () => import('../features/raciocinio-logico/index.js?v=20261207-chat-lim');
+const importarDisc = () => import('../features/disc/index.js?v=20261207-chat');
+const importarFitCultural = () => import('../features/fit-cultural/index.js?v=20261207-chat');
+const importarRaciocinio = () => import('../features/raciocinio-logico/index.js?v=20261207-chat');
 const TelaDiscAdmin = carregarTela(importarDisc, 'TelaDiscAdmin');
 const TelaDiscTestePublico = carregarTela(importarDisc, 'TelaDiscTestePublico');
 const TelaFitCulturalAdmin = carregarTela(importarFitCultural, 'TelaFitCulturalAdmin');

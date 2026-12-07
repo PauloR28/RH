@@ -580,7 +580,8 @@ class WfmAprovacaoRepositoryMixin:
                     "INSERT INTO dbo.wfm_operacao_config (operacao, atualizado_por) VALUES (?, ?)",
                     (chave, chave, autor),
                 )
-                cursor.execute("UPDATE dbo.wfm_operacao_config SET excluida = 1, ativa = 0, atualizado_por = ?, atualizado_em = GETDATE() WHERE operacao = ?", (autor, chave))
+                self._wfm_garantir_exclusao_em(cursor)
+                cursor.execute("UPDATE dbo.wfm_operacao_config SET excluida = 1, ativa = 0, excluida_em = GETDATE(), excluida_por = ?, atualizado_por = ?, atualizado_em = GETDATE() WHERE operacao = ?", (autor, autor, chave))
                 cursor.execute("UPDATE dbo.wfm_tipos_escala SET ativo = 0, atualizado_em = GETDATE() WHERE id_tipo = ?", (int(id_tipo),))
                 self.wfm_audit(cursor, user, operacao=chave, acao="excluir_tipo_escala", entidade="tipo_escala", entidade_id=id_tipo,
                                antes={"nome": nome, "chave": chave}, depois={"excluida": True, "logica": True}, ip=ip)

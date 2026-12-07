@@ -1,7 +1,7 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { aprovarEscalaWfm, criarEscalaWfm, declinarEscalaWfm, duplicarEscalaMesWfm, gestaoEscalasWfm, publicarEscalaWfm } from '../../../services/api/wfm.js?v=20261207-chat-lim';
-import { dataHora, falhaAo } from './comum.js?v=20261207-chat-lim';
-import { CabPagina, Campo, Esqueleto, Estado, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
+import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-chat';
+import { aprovarEscalaWfm, criarEscalaWfm, declinarEscalaWfm, duplicarEscalaMesWfm, gestaoEscalasWfm, previaDuplicarEscalaMesWfm, publicarEscalaWfm } from '../../../services/api/wfm.js?v=20261207-chat';
+import { dataHora, falhaAo } from './comum.js?v=20261207-chat';
+import { CabPagina, Campo, Esqueleto, Estado, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261207-chat';
 
 // Tela inicial da aba Escalas: a lista de escalas do mês (redesign Fase 15, amostra "Escalas" da Fase 12).
 //  - Quem cria escalas (Supervisor, Control Desk, Analista de TI): vê todas (ativas e inativas), abre a escala para montar,
@@ -59,6 +59,74 @@ const somarMes = (anoMes, delta) => {
   const d = new Date(a, m - 1 + delta, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
+const comMaiuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
+
+// "Duplicar escala para outro mês" (amostra aprovada em 01/12/2026). A prévia vem do servidor (mesmo cálculo da cópia):
+// meses de destino permitidos (até 12 à frente, sem os fechados), colaboradores a copiar, dias já lançados e se há pausas.
+function JanelaDuplicarMes({ escala, anoMes, onClose, aoDuplicada, showToast }) {
+  const [destino, setDestino] = useState('');
+  const [previa, setPrevia] = useState(null);
+  const [meses, setMeses] = useState([]);
+  const [manterPausas, setManterPausas] = useState(true);
+  const [erro, setErro] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const carregado = useRef('');
+  useEffect(() => {
+    if (destino && destino === carregado.current) return undefined; // destino escolhido pelo servidor na 1ª prévia
+    let ativo = true;
+    setPrevia(null);
+    setErro('');
+    previaDuplicarEscalaMesWfm({ operacao: escala.chave, ano_mes: anoMes, ano_mes_destino: destino || undefined })
+      .then((r) => {
+        if (!ativo) return;
+        carregado.current = r.ano_mes_destino || '';
+        setMeses(r.meses_destino || []);
+        setPrevia(r);
+        if (!r.ano_mes_destino) setErro('Não há mês disponível para receber a cópia nos próximos 12 meses (os meses fechados não aparecem).');
+        if (r.ano_mes_destino && r.ano_mes_destino !== destino) setDestino(r.ano_mes_destino);
+      })
+      .catch((e) => { if (ativo) setErro(`Não foi possível carregar a prévia. ${e?.message || ''}`.trim()); });
+    return () => { ativo = false; };
+  }, [destino]);
+
+  const temPausas = Boolean(previa?.tem_pausas_origem);
+  const comPausas = temPausas && manterPausas;
+  const n = Number(previa?.colaboradores || 0);
+  const lancados = Number(previa?.dias_lancados_destino || 0);
+  const enviar = async (ev) => {
+    ev.preventDefault();
+    if (!previa?.ano_mes_destino || salvando) return;
+    setErro('');
+    setSalvando(true);
+    try {
+      const r = await duplicarEscalaMesWfm({ operacao: escala.chave, ano_mes: anoMes, ano_mes_destino: previa.ano_mes_destino, manter_pausas: comPausas });
+      const pausas = comPausas ? `, ${r.pausas_copiadas} pausa(s)` : '';
+      showToast?.(`Escala copiada para ${rotuloMesAno(r.ano_mes)}: ${r.colaboradores} colaborador(es), ${r.dias_copiados} dia(s)${pausas}.`, 'success');
+      aoDuplicada(r.ano_mes);
+    } catch (e) {
+      setErro(`Não foi possível duplicar a escala. ${e?.message || 'O servidor não informou o motivo.'}`);
+    } finally { setSalvando(false); }
+  };
+  return html`<${JanelaForm} titulo="Duplicar escala para outro mês" onClose=${onClose} onSubmit=${enviar} erro=${erro} salvando=${salvando}
+    salvarRotulo=${html`<${Ic} nome="copy" />Duplicar escala`} salvandoRotulo="Duplicando…" salvarDesativado=${!previa?.ano_mes_destino}>
+    <p class="c-secundario">De: <b>${escala.nome}</b> · ${rotuloMesAno(anoMes)}</p>
+    <${Campo} rotulo="Mês de destino" ajuda="Os dias são copiados pelo mesmo dia da semana.">
+      <select class="c-entrada" value=${destino} disabled=${!meses.length || salvando || null} onChange=${(ev) => setDestino(ev.target.value)}>
+        ${meses.map((m) => html`<option key=${m} value=${m}>${rotuloMesAno(m)}</option>`)}
+      </select>
+    <//>
+    <div class="c-campo">
+      <label class="c-marcar"><input type="checkbox" checked=${comPausas} disabled=${!temPausas || salvando || null} onChange=${(ev) => setManterPausas(ev.target.checked)} /> Manter as pausas</label>
+      <span class="c-ajuda">${previa && !temPausas ? `Não há pausas programadas em ${rotuloMesAno(anoMes)}.` : 'Copia as pausas programadas dos dias de origem correspondentes.'}</span>
+    </div>
+    ${!previa && !erro ? html`<${Esqueleto} linhas=${2} />` : null}
+    ${previa?.ano_mes_destino ? html`<div class="c-avisos">
+      <${Faixa} tom="informacao" icone="calendar-check">${n === 1 ? 'Será copiado ' : 'Serão copiados '}<b>${n} ${n === 1 ? 'colaborador' : 'colaboradores'}</b>, com turnos e horários combinados${comPausas ? html` e <b>pausas</b>` : ''}. Presenças e horas extras não são copiadas.<//>
+      ${lancados ? html`<${Faixa} tom="atencao" icone="warning">${comMaiuscula(rotuloMesAno(previa.ano_mes_destino))} já tem <b>${lancados} ${lancados === 1 ? 'dia lançado' : 'dias lançados'}</b>. Eles ficam como estão; só os dias vazios recebem a cópia.<//>` : null}
+    </div>` : null}
+  <//>`;
+}
+
 // Rascunho só existe se alguém começou a montar a escala (tem colaboradores escalados) e ainda não enviou/publicou.
 const ehRascunho = (e) => !e.declinada && !foraDeRascunho(e) && Number(e.escalados) > 0;
 const semEscala = (e) => !e.declinada && !foraDeRascunho(e) && !(Number(e.escalados) > 0);
@@ -186,19 +254,8 @@ export function ListaEscalas({ controlador, anoMes, aoMudarMes, versao, showToas
     } finally { setPublicando(''); }
   };
 
-  const duplicarMes = async (e) => {
-    const proximo = somarMes(anoMes, 1);
-    if (!window.confirm(`Copiar a escala "${e.nome}" de ${rotuloMesAno(anoMes)} para ${rotuloMesAno(proximo)}?
-
-Os colaboradores, turnos e horários combinados são copiados pelo mesmo dia da semana. O que já estiver lançado em ${nomeMes(proximo)} não é alterado. Pausas, presenças e horas extras não são copiadas.`)) return;
-    try {
-      const r = await duplicarEscalaMesWfm({ operacao: e.chave, ano_mes: anoMes });
-      showToast?.(`Escala copiada para ${rotuloMesAno(r.ano_mes)}: ${r.colaboradores} colaborador(es), ${r.dias_copiados} dia(s).`, 'success');
-      aoMudarMes?.(r.ano_mes);
-    } catch (err) {
-      showToast?.(falhaAo('copiar a escala para o mês seguinte', err), 'error');
-    }
-  };
+  // Abre a janela "Duplicar escala para outro mês"; ao concluir, vai para o mês de destino (como antes).
+  const [duplicando, setDuplicando] = useState(null);
 
   const limpar = () => { setBusca(''); setFiltro('todas'); setOperacaoFiltro(''); };
   const corpoTabela = () => {
@@ -229,7 +286,7 @@ Os colaboradores, turnos e horários combinados são copiados pelo mesmo dia da 
               ${gere ? html`<${MenuAcoes} rotulo=${`Mais ações de ${e.nome}`}
                 acoes=${[
         { label: 'Abrir escala', icon: 'pencil-simple', disabled: !e.ativa, onClick: () => aoAbrir(e.chave, 'mes') },
-        { label: 'Duplicar para o mês seguinte', icon: 'copy', disabled: !e.ativa || !e.escalados, onClick: () => duplicarMes(e) },
+        { label: 'Duplicar para outro mês…', icon: 'copy', disabled: !e.ativa || !e.escalados, onClick: () => setDuplicando(e) },
         { label: 'Configurações da escala', icon: 'gear-six', onClick: () => aoConfigurar(e) },
       ]} />` : null}
             </div></td>
@@ -267,5 +324,7 @@ Os colaboradores, turnos e horários combinados são copiados pelo mesmo dia da 
         ${corpoTabela()}
       </div>
     </main>
-    ${criando ? html`<${ModalCriarEscala} operacoes=${dados?.operacoes_criacao || []} showToast=${showToast} onClose=${() => setCriando(false)} onCriada=${(chave) => { setCriando(false); aoMudou?.(chave); }} />` : null}`;
+    ${criando ? html`<${ModalCriarEscala} operacoes=${dados?.operacoes_criacao || []} showToast=${showToast} onClose=${() => setCriando(false)} onCriada=${(chave) => { setCriando(false); aoMudou?.(chave); }} />` : null}
+    ${duplicando ? html`<${JanelaDuplicarMes} key=${`${duplicando.chave}|${anoMes}`} escala=${duplicando} anoMes=${anoMes} showToast=${showToast} onClose=${() => setDuplicando(null)}
+      aoDuplicada=${(mes) => { setDuplicando(null); aoMudarMes?.(mes); }} />` : null}`;
 }

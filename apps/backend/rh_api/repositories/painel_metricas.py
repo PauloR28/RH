@@ -200,7 +200,7 @@ class PainelMetricasMixin:
             ids = [d["id_operador"] for d in escalados]
             marc = ",".join("?" for _ in ids)
             cursor.execute(
-                f"SELECT id_usuario, MIN(criado_em) FROM dbo.wfm_auditoria WHERE acao = 'presenca_automatica' AND (operacao = ? OR operacao LIKE ?) "
+                f"SELECT id_usuario, MIN(criado_em) FROM dbo.wfm_auditoria WHERE acao = 'presenca_automatica' AND (operacao = ? OR operacao LIKE ?) "  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 f"AND criado_em >= ? AND criado_em < ? AND id_usuario IN ({marc}) GROUP BY id_usuario",
                 (operacao, like_escalas(operacao), dia, dia + timedelta(days=1), *ids),
             )
@@ -296,7 +296,7 @@ class PainelMetricasMixin:
         if sem:
             marc = ",".join("?" for _ in sem)
             cursor.execute(
-                f"SELECT m.id_operador, MAX(m.data_monitoria) FROM dbo.monitorias m WHERE m.operacao = ? AND m.id_operador IN ({marc}) "
+                f"SELECT m.id_operador, MAX(m.data_monitoria) FROM dbo.monitorias m WHERE m.operacao = ? AND m.id_operador IN ({marc}) "  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 f"AND {SQL_MONITORIA_NAO_EXCLUIDA} GROUP BY m.id_operador",
                 (ctx["painel"]["operacao"], *sem),
             )
@@ -313,7 +313,7 @@ class PainelMetricasMixin:
             for i in range(0, len(ids), 900):
                 parte = ids[i:i + 900]
                 cursor.execute(
-                    f"SELECT id_monitoria, MIN(data_aplicacao), MAX(CAST(dentro_sla AS INT)) FROM dbo.monitoria_feedbacks "
+                    f"SELECT id_monitoria, MIN(data_aplicacao), MAX(CAST(dentro_sla AS INT)) FROM dbo.monitoria_feedbacks "  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                     f"WHERE id_monitoria IN ({','.join('?' for _ in parte)}) GROUP BY id_monitoria",
                     tuple(parte),
                 )

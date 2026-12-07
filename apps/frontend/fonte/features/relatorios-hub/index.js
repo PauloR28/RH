@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-lim';
-import { telaEmAreaInativa } from '../../shared/areas.js?v=20261126-senha';
-import { baixarArquivo } from '../monitoria/comum.js?v=20261207-chat-lim';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-chat-lim';
-import { CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261126-senha';
-import { useModulos } from '../../modulos/estado.js?v=20261207-chat-lim';
-import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261207-chat-lim';
-import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261207-chat-lim';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261207-chat';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat';
+import { telaEmAreaInativa } from '../../shared/areas.js?v=20261207-chat';
+import { baixarArquivo } from '../monitoria/comum.js?v=20261207-chat';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-chat';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261207-chat';
+import { useModulos } from '../../modulos/estado.js?v=20261207-chat';
+import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261207-chat';
+import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261207-chat';
 
 // Relatórios e Históricos (23/out/2026): todos os relatórios e históricos do Conecta num ambiente só. Cada relatório só
 // aparece se o perfil tem a chave `relhub.*` (Perfis e Permissões); o servidor continua aplicando escopo e permissão de
@@ -178,7 +178,7 @@ function Planilha({ relatorio, dados, filtrosColuna, busca, visiveis, aoLinhas, 
   const linhas = useMemo(() => dados.linhas.filter((l) => {
     for (const [campo, valor] of Object.entries(filtrosColuna)) {
       const coluna = dados.colunas.find((c) => COLUNA_DO_FILTRO[campo]?.test(c.rotulo));
-      if (valor && coluna && String(l[coluna.chave] ?? '') !== valor) return false;
+      if (valor && coluna && (campo === 'operador' ? chaveNome(l[coluna.chave]) !== chaveNome(valor) : String(l[coluna.chave] ?? '') !== valor)) return false;
     }
     return !termo || dados.colunas.some((c) => String(l[c.chave] ?? '').toLowerCase().includes(termo));
   }), [dados, filtrosColuna, termo]);
@@ -232,9 +232,9 @@ function TelaEmbutida({ relatorio, controlador, filtros, showToast }) {
   const [Comp, setComp] = useState(null);
   useEffect(() => {
     let ativo = true;
-    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261207-chat-lim').then((m) => ativo && setComp(() => m.PainelWfmHub));
+    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261207-chat').then((m) => ativo && setComp(() => m.PainelWfmHub));
     if (relatorio.tela === 'dashboard-monitoria') {
-      Promise.all([import('../monitoria/painel.js?v=20261207-chat-lim'), import('../monitoria/comum.js?v=20261207-chat-lim')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
+      Promise.all([import('../monitoria/painel.js?v=20261207-chat'), import('../monitoria/comum.js?v=20261207-chat')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
         const { contexto, erro } = c.useContextoMonitoria();
         if (erro) return html`<${Estado} titulo=${erro} />`;
         if (!contexto) return html`<${Esqueleto} linhas=${6} />`;
@@ -253,7 +253,20 @@ function TelaEmbutida({ relatorio, controlador, filtros, showToast }) {
 const Seletor = ({ rotulo, valor, opcoes, aoMudar, todos = 'Todos' }) => html`<select class="c-entrada c-entrada--compacta" aria-label=${rotulo} title=${rotulo} value=${valor} onChange=${(e) => aoMudar(e.target.value)}>
   ${todos === null ? null : html`<option value="">${todos}</option>`}${opcoes.map((o) => (Array.isArray(o) ? html`<option key=${o[0]} value=${o[0]}>${o[1]}</option>` : html`<option key=${o} value=${o}>${o}</option>`))}</select>`;
 
+// Nome de pessoa para comparar: sem "(inativo)/(bloqueado)/(excluído)" no fim, sem acento, minúsculas.
+const chaveNome = (t) => String(t ?? '').replace(/\s*\((?:inativo|bloqueado|exclu[ií]do)\)\s*$/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const FILTROS_PADRAO = () => { const [ini, fim] = PERIODOS.mes.calc(); return { preset: 'mes', ini, fim, operacao: '', operador: '', equipe: '', supervisor: '', status: '', busca: '' }; };
+// Filtros guardados por outra tela (só operador e período), lidos uma vez ao abrir.
+const FILTROS_INICIAIS = () => {
+  const base = FILTROS_PADRAO();
+  try {
+    const bruto = window.sessionStorage.getItem(CHAVE_FILTROS_RELATORIO);
+    window.sessionStorage.removeItem(CHAVE_FILTROS_RELATORIO);
+    const g = bruto ? JSON.parse(bruto) : null;
+    if (g && typeof g === 'object') return { ...base, operador: String(g.operador || ''), ...(g.ini && g.fim ? { preset: 'personalizado', ini: String(g.ini), fim: String(g.fim) } : {}) };
+  } catch { /* sem storage ou valor inválido */ }
+  return base;
+};
 
 export function TelaRelatoriosHub({ controlador }) {
   const { showToast, ToastHost } = useToast();
@@ -274,7 +287,7 @@ export function TelaRelatoriosHub({ controlador }) {
     return new URLSearchParams(window.location.search).get('r') || guardado;
   });
   const relatorio = disponiveis.find((r) => r.id === selecionado && !naSecao(r)) || disponiveis.find((r) => !naSecao(r)) || null;
-  const [filtros, setFiltros] = useState(FILTROS_PADRAO);
+  const [filtros, setFiltros] = useState(FILTROS_INICIAIS);
   const [operacoes, setOperacoes] = useState([]);
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState('');
@@ -338,6 +351,16 @@ export function TelaRelatoriosHub({ controlador }) {
     if (!coluna) return null;
     return [...new Set(dados.linhas.map((l) => l[coluna.chave]).filter((v) => v !== '' && v !== null && v !== undefined).map(String))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   }, [dados]);
+  // Operador vindo de outra tela: alinha ao valor exato da lista (para o seletor mostrar o nome) e, se a pessoa não aparece
+  // nos dados, limpa o filtro (nunca "Todos" com filtro escondido ativo).
+  useEffect(() => {
+    if (!filtros.operador || !dados || relatorio?.area === 'wfm') return;
+    const opcoes = opcoesColuna('operador');
+    if (!opcoes) return;
+    const igual = opcoes.find((o) => chaveNome(o) === chaveNome(filtros.operador));
+    if (!igual) setFiltros((f) => ({ ...f, operador: '' }));
+    else if (igual !== filtros.operador) setFiltros((f) => ({ ...f, operador: igual }));
+  }, [dados, filtros.operador]);
 
   const exportar = async (formato) => {
     const linhas = linhasAtuais.current;

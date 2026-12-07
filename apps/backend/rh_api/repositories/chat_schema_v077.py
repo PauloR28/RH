@@ -1,6 +1,6 @@
 """Chat interno, Etapa 7 (V077, 14/nov/2026): prazo de guarda das mensagens (LGPD). Fonte ÚNICA do DDL:
 `ensure_chat_v077(cursor)` roda no bootstrap (depois da V072) e `render_migration_sql()` gera
-`infra/sql/migrations/V085__chat_retencao.sql` (um teste garante que coincidem). Aditiva e idempotente.
+`infra/sql/migrations/V087__chat_retencao.sql` (um teste garante que coincidem). Aditiva e idempotente.
 
 `chat_config`: 1 linha só (id = 1). `retencao_meses` = prazo de guarda do chat todo (padrão 4, decidido pelo Paulo).
 `chat_retencao_execucoes`: 1 linha por execução da rotina diária, SEM conteúdo (só números, o corte e o nome do arquivo).

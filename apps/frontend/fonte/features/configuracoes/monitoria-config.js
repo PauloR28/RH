@@ -1,7 +1,7 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
-import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-lim';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat';
 import {
   lerVinculosUsuarioMonitoria,
   listarCatalogoMonitoria,
@@ -12,9 +12,9 @@ import {
   salvarEquipeMonitoria,
   transferirOperacaoUsuario,
   transferirSupervisao,
-} from '../../services/api/monitoria.js?v=20261207-chat-lim';
-import { SelectMultiplo, SelectOperacao, formatarDataHoraCurta, useContextoMonitoria } from '../monitoria/comum.js?v=20261207-chat-lim';
-import { lerContratoOperadorWfm, listarContratosWfm } from '../../services/api/wfm.js?v=20261207-chat-lim';
+} from '../../services/api/monitoria.js?v=20261207-chat';
+import { SelectMultiplo, SelectOperacao, formatarDataHoraCurta, useContextoMonitoria } from '../monitoria/comum.js?v=20261207-chat';
+import { escalasParaOperadorWfm, lerContratoOperadorWfm, listarContratosWfm } from '../../services/api/wfm.js?v=20261207-chat';
 
 // Administração da vertente Monitoria dentro de Configurações (função do Administrador):
 // equipes e catálogos, logs de auditoria, vínculos do usuário (operação, equipe, turno e
@@ -26,7 +26,27 @@ import { lerContratoOperadorWfm, listarContratosWfm } from '../../services/api/w
 export const PERFIS_MONITORIA = ['operador', 'supervisor', 'qualidade', 'control_desk'];
 const LIMITE_OPERACOES = { operador: 1, supervisor: 3, qualidade: 2, control_desk: 99 };
 const NOME_PERFIL = { operador: 'O Operador', supervisor: 'O Supervisor', qualidade: 'A Qualidade' };
-export const VINCULOS_INICIAIS = { supervisores: [], id_equipe: '', turno: '', canais: [], id_contrato: '', contrato_atual: '', vigencia_ini: '' };
+export const VINCULOS_INICIAIS = { supervisores: [], id_equipe: '', turno: '', canais: [], id_contrato: '', contrato_atual: '', vigencia_ini: '', escala_chave: '', escala_turno: '' };
+
+// Escala opcional do operador novo: dias do turno (mesma regra da grade: só os dias da semana do turno) de hoje até o fim do mês seguinte.
+const pad2 = (n) => String(n).padStart(2, '0');
+export function diasDoTurnoParaLancar(escala, turno, hoje) {
+  const base = new Date(`${hoje}T12:00:00`);
+  const out = [];
+  (escala?.meses || []).forEach((mes) => {
+    if (mes.motivo_bloqueio) return;
+    const [ano, m] = mes.ano_mes.split('-').map(Number);
+    const ultimo = new Date(ano, m, 0).getDate();
+    const itens = [];
+    for (let d = 1; d <= ultimo; d += 1) {
+      const dia = new Date(ano, m - 1, d, 12);
+      if (dia < base) continue;
+      if ((turno?.weekdays || []).includes((dia.getDay() + 6) % 7)) itens.push({ data: `${ano}-${pad2(m)}-${pad2(d)}`, id_turno: turno.id_turno });
+    }
+    if (itens.length) out.push({ ano_mes: mes.ano_mes, itens });
+  });
+  return out;
+}
 
 // Espelha `validar_vinculos` do backend para avisar antes de gravar o usuário.
 export function validarVinculosMonitoria(perfil, operacoes, vinculos) {
@@ -66,6 +86,15 @@ export function CamposVinculosMonitoria({ perfil, idUsuario, operacoes, setOpera
     listarContratosWfm(operacoes[0]).then((r) => ativo && setContratosWfm((r.itens || []).filter((c) => c.ativo))).catch(() => ativo && setContratosWfm([]));
     return () => { ativo = false; };
   }, [perfil, operacoes[0]]);
+
+  // Escala opcional (só no cadastro de Operador novo, para quem edita escalas): sem escala/turno ativo, o campo não aparece.
+  const [escalasWfm, setEscalasWfm] = useState([]);
+  useEffect(() => {
+    let ativo = true;
+    if (idUsuario || perfil !== 'operador' || !operacoes[0] || bloqueado) { setEscalasWfm([]); return undefined; }
+    escalasParaOperadorWfm(operacoes[0]).then((r) => ativo && setEscalasWfm(r || { escalas: [] })).catch(() => ativo && setEscalasWfm([]));
+    return () => { ativo = false; };
+  }, [idUsuario, perfil, operacoes[0], bloqueado]);
 
   useEffect(() => {
     let ativo = true;
@@ -119,6 +148,14 @@ export function CamposVinculosMonitoria({ perfil, idUsuario, operacoes, setOpera
     control_desk: 'Na Monitoria o Control Desk enxerga todas as operações. Vincule as operações em que ele trabalha nos Turnos e Plantões.',
   }[perfil] || 'Sem seleção, o usuário mantém acesso a todas as operações.';
   const definir = (campo, valor) => setVinculos({ ...vinculos, [campo]: valor });
+  const escalasDisponiveis = (escalasWfm && escalasWfm.escalas) || [];
+  const mostrarEscala = ehOperador && !idUsuario && !bloqueado && escalasDisponiveis.length > 0 && (vinculos.id_equipe || (vinculos.supervisores || []).length > 0);
+  const escalaEscolhida = escalasDisponiveis.find((es) => es.chave === vinculos.escala_chave) || null;
+  const escolherEscala = (chave, idTurno) => {
+    const esc = escalasDisponiveis.find((es) => es.chave === chave);
+    const turno = esc && esc.turnos.find((t) => String(t.id_turno) === String(idTurno));
+    setVinculos({ ...vinculos, escala_chave: chave, escala_turno: turno ? String(turno.id_turno) : '', escala_plano: turno ? { chave, meses: diasDoTurnoParaLancar(esc, turno, escalasWfm.hoje), bloqueados: esc.meses.filter((m) => m.motivo_bloqueio).map((m) => m.ano_mes) } : null });
+  };
 
   // Ao trocar a operação, descarta o que só fazia sentido na operação anterior.
   const trocarOperacoes = (novas) => {
@@ -126,7 +163,7 @@ export function CamposVinculosMonitoria({ perfil, idUsuario, operacoes, setOpera
     if (!ehMonitoria) return;
     const equipeValida = equipes.some((e) => String(e.id_equipe) === String(vinculos.id_equipe) && novas.includes(e.operacao));
     const supervisoresValidos = vinculos.supervisores.filter((id) => supervisores.some((s) => s.id_usuario === id && (s.operacoes || []).some((o) => novas.includes(o))));
-    setVinculos({ ...vinculos, id_equipe: equipeValida ? vinculos.id_equipe : '', supervisores: supervisoresValidos, canais: [] });
+    setVinculos({ ...vinculos, id_equipe: equipeValida ? vinculos.id_equipe : '', supervisores: supervisoresValidos, canais: [], escala_chave: '', escala_turno: '', escala_plano: null });
   };
 
   return html`
@@ -159,6 +196,18 @@ export function CamposVinculosMonitoria({ perfil, idUsuario, operacoes, setOpera
           <label class="mon-campo"><span>Equipe</span>
             <select class="form-select" disabled=${bloqueado || !operacoes.length} value=${vinculos.id_equipe} onChange=${(e) => definir('id_equipe', e.target.value)}>
               <option value="">Sem equipe</option>${equipesDaOperacao.map((t) => html`<option key=${t.id_equipe} value=${String(t.id_equipe)}>${t.nome}</option>`)}
+            </select>
+          </label>` : null}
+        ${mostrarEscala ? html`
+          <label class="mon-campo"><span>Escala <small class="mon-muted">(opcional)</small></span>
+            <select class="form-select" value=${vinculos.escala_chave || ''} onChange=${(e) => escolherEscala(e.target.value, '')}>
+              <option value="">Não lançar escala agora</option>${escalasDisponiveis.map((es) => html`<option key=${es.chave} value=${es.chave}>${es.nome}</option>`)}
+            </select>
+          </label>` : null}
+        ${mostrarEscala && escalaEscolhida ? html`
+          <label class="mon-campo"><span>Turno da escala</span>
+            <select class="form-select" value=${vinculos.escala_turno || ''} onChange=${(e) => escolherEscala(escalaEscolhida.chave, e.target.value)}>
+              <option value="">Selecione o turno</option>${escalaEscolhida.turnos.map((t) => html`<option key=${t.id_turno} value=${String(t.id_turno)}>${t.codigo}${t.entrada && t.saida ? ` (${t.entrada}-${t.saida})` : ''}</option>`)}
             </select>
           </label>` : null}
         ${precisaCanais ? html`

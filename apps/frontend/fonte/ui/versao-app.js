@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../infraestrutura-react.js?v=20261126-senha';
+import { html, useEffect, useState } from '../infraestrutura-react.js?v=20261207-chat';
 
 // Indicador discreto "v AAAA.MM.DD · commit". Lê /versao.json, gerado pelo
 // deploy-producao.ps1 a cada deploy. Sem o arquivo (ex.: desenvolvimento), não mostra nada.

@@ -227,3 +227,44 @@
 /* Equipes: abas e seletores de escala/mês na mesma linha, alinhados à esquerda. */
 .c-eq-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2) var(--espaco-4); }
 .c-eq-linha .c-eq-seletores { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); }
+
+/* Equipes (etapa 7): folga entre colunas (12 -> 16 px por lado) e nome do operador como botão de texto. */
+.c-tabela--folgada th, .c-tabela--folgada td { padding-left: var(--espaco-4); padding-right: var(--espaco-4); }
+.c-tabela--folgada .c-acoes { padding-right: var(--espaco-2); }
+.c-nome-link { height: 16px; padding: 0; justify-content: flex-start; font-weight: var(--fonte-peso-semi); }
+.c-nome-link:hover { background: transparent; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Equipes · janela de resumo do operador (amostra aprovada). */
+.c-eqo { display: flex; flex-direction: column; gap: var(--espaco-3); }
+.c-eqo .c-eqo-contexto { padding: 0; border: 0; flex-wrap: wrap; row-gap: var(--espaco-1); }
+.c-eqo-sec { margin: 0 0 var(--espaco-1); font-size: var(--texto-rotulo-tamanho); font-weight: var(--fonte-peso-negrito); color: var(--cor-texto-secundario); }
+.c-eqo-bloco { display: flex; flex-direction: column; gap: var(--espaco-1); }
+.c-eqo-ind { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.c-ind-link { height: 36px; padding: 0; font-size: inherit; font-weight: inherit; line-height: 36px; justify-content: flex-start; text-decoration: underline; text-underline-offset: 4px; }
+.c-eqo-hoje { display: flex; flex-direction: column; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-4); margin-bottom: var(--espaco-2); background: var(--cor-fundo-painel); border: var(--borda-fina) solid var(--painel-borda); border-radius: var(--painel-raio); font-size: var(--texto-padrao-tamanho); }
+.c-eqo-hoje-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2) var(--espaco-4); }
+/* Ícone e texto da legenda na mesma linha de centro (ajuste do Paulo). */
+.c-eqo-hoje-tit, .c-eqo-hoje-item { display: inline-flex; align-items: center; gap: var(--espaco-1); }
+.c-eqo-hoje-tit { font-weight: var(--fonte-peso-negrito); }
+.c-eqo-hoje-item small { color: var(--cor-texto-secundario); }
+.c-eqo-hoje .c-ic { flex: none; }
+/* Etiquetas das pausas: linha própria, alinhadas à esquerda com o início do bloco. */
+.c-eqo-hoje-chips { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--espaco-1); margin: 0; }
+.c-eqo-dia { height: 44px; line-height: 14px; font-size: 11px; }
+.c-eqo-folga { justify-content: center; height: 28px; }
+.c-eqo-duas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-4); margin-top: var(--espaco-2); }
+.c-eqo-sups { display: flex; flex-direction: column; gap: var(--espaco-1); border: 0; padding: 0; margin: 0; }
+.c-eqo-turnover { margin-right: auto; color: var(--cor-status-perigo-texto); }
+@media (max-width: 599.98px) {
+  .c-eqo-ind { grid-template-columns: 1fr 1fr; }
+  .c-eqo-ind .c-indicador:nth-child(odd) { border-left: 0; }
+  .c-eqo-ind .c-indicador:nth-child(n+3) { border-top: var(--borda-fina) solid var(--tabela-linha); }
+  .c-eqo-ind .c-indicador:last-child { grid-column: 1 / -1; }
+  .c-eqo-semana th, .c-eqo-semana td { padding: 0 2px !important; min-width: 0 !important; }
+  .c-eqo-semana th { font-size: 10px; }
+  .c-eqo-duas { grid-template-columns: 1fr; }
+}
+
+/* WFM · janela "Duplicar escala para outro mês": faixas de aviso empilhadas abaixo dos campos. */
+.c-avisos { display: flex; flex-direction: column; gap: var(--espaco-2); margin-top: var(--espaco-4); }
+.c-avisos .c-faixa-txt p { margin: 0; }

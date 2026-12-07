@@ -1,8 +1,8 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { ModalConfirmacaoAcao, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat-lim';
-import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261207-chat-lim';
-import { IconeCx, InterruptorCx, PilulaStatus } from '../../ui/components/console-primitivas.js?v=20261126-senha';
-import { listarUsuarios } from '../../services/api/settings.js?v=20261207-chat-lim';
+import { html, useCallback, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { ModalConfirmacaoAcao, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat';
+import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261207-chat';
+import { IconeCx, InterruptorCx, PilulaStatus } from '../../ui/components/console-primitivas.js?v=20261207-chat';
+import { listarUsuarios } from '../../services/api/settings.js?v=20261207-chat';
 import {
   aplicarLoteModulos,
   definirAcessoModulosPerfil,
@@ -10,12 +10,12 @@ import {
   lerAcessosModulos,
   lerWfmParticipantes,
   listarFuncoesModulos,
-} from '../../services/api/modulos.js?v=20261207-chat-lim';
-import { limparEstadoModulos, carregarAcessoModulos } from '../estado.js?v=20261207-chat-lim';
+} from '../../services/api/modulos.js?v=20261207-chat';
+import { limparEstadoModulos, carregarAcessoModulos } from '../estado.js?v=20261207-chat';
 import {
   CHAVE_WFM_PARTICIPANTES, alternarRascunho, chaveFuncao, chaveModulo, consequenciasDoLote, contarLigadas, descreverLote,
   listarPendencias, paraPayloadLote, pendenciasDoModulo, valorExibido,
-} from './pendencias.js?v=20261126-senha';
+} from './pendencias.js?v=20261207-chat';
 
 // Tela Módulos (Tecnologia): lista de módulos à esquerda e, à direita, as funções do módulo escolhido (ligar/desligar), a ativação do
 // módulo e o WFM para participantes (fase de teste). As mudanças ficam em RASCUNHO e são salvas de uma vez (PUT /tecnologia/modulos/lote,

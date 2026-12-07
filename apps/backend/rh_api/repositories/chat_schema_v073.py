@@ -1,6 +1,6 @@
 """Chat interno, Etapa 2 (V073, 13/nov/2026): canais configuráveis e edição de mensagem. Fonte ÚNICA do DDL:
 `ensure_chat_v073(cursor)` roda no bootstrap (depois da V072) e `render_migration_sql()` gera
-`infra/sql/migrations/V081__chat_canais_edicao.sql` (um teste garante que coincidem). Aditiva e idempotente.
+`infra/sql/migrations/V083__chat_canais_edicao.sql` (um teste garante que coincidem). Aditiva e idempotente.
 
   * `chat_canais.quem_ve`        — JSON com os perfis que veem o canal; NULL = todos da Unidade.
   * `chat_canais.permite_anexos` — 1 = aceita anexos (padrão; o Geral também pode desligar). Usada na etapa de anexos.

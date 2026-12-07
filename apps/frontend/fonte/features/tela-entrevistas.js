@@ -1,1 +1,1 @@
-export { TelaEntrevistas } from './entrevistas/index.js?v=20261207-chat-lim';
+export { TelaEntrevistas } from './entrevistas/index.js?v=20261207-chat';

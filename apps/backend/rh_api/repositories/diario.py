@@ -21,6 +21,7 @@ from fastapi import HTTPException, status
 
 from ..rbac import ACCESS_DENIED_MESSAGE
 from ..services import diario_regras as r
+from ..services import wfm_presenca_status as presenca_status
 from ..services.helpers import normalize_text, rows_to_dicts
 from ..services.wfm_historico import FUSO_BRASIL
 from .diario_schema import SQL_LISTA_PADRAO, ensure_diario_schema, listas_padrao_params
@@ -260,10 +261,10 @@ class DiarioRepositoryMixin:
         ns: dict[int, dict] = {i: {} for i in ids}
         if ids:
             marc = ",".join("?" for _ in ids)
-            cursor.execute(f"SELECT id_turno, id_item, inicio, fim FROM dbo.diario_demanda WHERE id_turno IN ({marc})", ids)
+            cursor.execute(f"SELECT id_turno, id_item, inicio, fim FROM dbo.diario_demanda WHERE id_turno IN ({marc})", ids)  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             for id_turno, id_item, ini, fim in cursor.fetchall():
                 demandas[id_turno][int(id_item)] = (ini, fim)
-            cursor.execute(f"SELECT id_turno, id_item, valor FROM dbo.diario_nivel_servico WHERE id_turno IN ({marc})", ids)
+            cursor.execute(f"SELECT id_turno, id_item, valor FROM dbo.diario_nivel_servico WHERE id_turno IN ({marc})", ids)  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             for id_turno, id_item, valor in cursor.fetchall():
                 ns[id_turno][int(id_item)] = None if valor is None else float(valor)
         for t in turnos.values():
@@ -279,13 +280,21 @@ class DiarioRepositoryMixin:
                 "SELECT id_operador, status FROM dbo.wfm_presencas WHERE data = ? AND (operacao = ? OR operacao LIKE ?)",
                 (data, operacao, f"{operacao}::%"),
             )
+            linhas = cursor.fetchall()
+            # Status personalizados da operação (V078) entram pela categoria; TO e "fora do cálculo" não contam (nem em lançamentos).
+            mapa = self._wfm_mapa_categorias(cursor, operacao) if hasattr(self, "_wfm_mapa_categorias") else {}
             ordem = {s: i for i, s in enumerate((*r.PRESENCA_PRESENTE, *r.PRESENCA_JUSTIFICADA, *r.PRESENCA_FALTA))}
             por_operador: dict[int, str] = {}
-            for id_operador, status_op in cursor.fetchall():
+            for id_operador, status_bruto in linhas:
+                status_op = presenca_status.canonico(str(status_bruto or ""), mapa)
                 atual = por_operador.get(int(id_operador))
                 if atual is None or ordem.get(status_op, 99) < ordem.get(atual, 99):
                     por_operador[int(id_operador)] = status_op
-            status_dia = list(por_operador.values())
+            # TO lançado em dia anterior vale para hoje (derivado; nada é gravado): o operador sai da conta do dia.
+            if hasattr(self, "_wfm_turnover_herdado"):
+                for id_operador, _d in self._wfm_turnover_herdado(cursor, operacao, data, data):
+                    por_operador[id_operador] = presenca_status.TURNOVER
+            status_dia = [s for s in por_operador.values() if s not in r.PRESENCA_FORA_CALCULO]
         except pyodbc.Error:  # WFM ausente no ambiente: ABS fica sem presença (não inventa número)
             status_dia = []
         return {**r.abs_da_presenca(status_dia), "lancamentos": len(status_dia)}
@@ -621,7 +630,7 @@ class DiarioRepositoryMixin:
                     self._db_alteracao(cursor, user, dia=dia, operacao=dia["operacao"], entidade="encerramento", acao="alterou", campo=rot,
                                        antes=_vazio(r.ROTULO_ENCERRAMENTO.get(antes, antes)), depois=_vazio(r.ROTULO_ENCERRAMENTO.get(depois, depois)))
             cursor.execute(
-                "UPDATE dbo.diario_dia SET encerramento_tipo = ?, passagem = ?, versao = versao + 1, atualizado_por = ?, atualizado_em = SYSDATETIME()"
+                "UPDATE dbo.diario_dia SET encerramento_tipo = ?, passagem = ?, versao = versao + 1, atualizado_por = ?, atualizado_em = SYSDATETIME()"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
                 + (", status = 'encerrado', encerrado_por = ?, encerrado_em = SYSDATETIME()" if encerrar else "")
                 + " WHERE id_dia = ? AND versao = ?",
                 (tipo, passagem, _nome(user), *((_nome(user),) if encerrar else ()), id_dia, int(versao)),
@@ -875,7 +884,7 @@ class DiarioRepositoryMixin:
         try:
             dia = self._db_dia_por_id(cursor, user, id_dia)
             params = (_nome(user),) if passo in ("gerado", "enviado") else ()
-            cursor.execute(f"UPDATE dbo.diario_dia SET {colunas[passo]} WHERE id_dia = ?", (*params, id_dia))
+            cursor.execute(f"UPDATE dbo.diario_dia SET {colunas[passo]} WHERE id_dia = ?", (*params, id_dia))  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             if passo != "gerado":
                 self._db_alteracao(cursor, user, dia=dia, operacao=dia["operacao"], entidade="envio",
                                    acao={"copiado": "copiou_texto", "baixado": "baixou_imagem", "enviado": "marcou_enviado"}[passo])
@@ -1063,7 +1072,7 @@ class DiarioRepositoryMixin:
 
     def _db_rel_intercorrencias(self, cursor, nomes: dict[str, str], marcas: str, ini: date, fim: date) -> dict:
         cursor.execute(
-            "SELECT operacao, turno, ferramenta, canal, inicio, fim, descricao, acao, chamado, criado_por FROM dbo.diario_intercorrencia "
+            "SELECT operacao, turno, ferramenta, canal, inicio, fim, descricao, acao, chamado, criado_por FROM dbo.diario_intercorrencia "  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             f"WHERE excluida = 0 AND operacao IN ({marcas}) AND inicio >= ? AND inicio < ? ORDER BY inicio",
             (*nomes, ini, fim + timedelta(days=1)),
         )
@@ -1083,7 +1092,7 @@ class DiarioRepositoryMixin:
 
     def _db_rel_alteracoes(self, cursor, nomes: dict[str, str], marcas: str, ini: date, fim: date) -> dict:
         cursor.execute(
-            f"SELECT TOP {LIMITE_REL_DIARIO + 1} operacao, data, turno, entidade, acao, campo, antes, depois, motivo, usuario_nome, criado_em "
+            f"SELECT TOP {LIMITE_REL_DIARIO + 1} operacao, data, turno, entidade, acao, campo, antes, depois, motivo, usuario_nome, criado_em "  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
             f"FROM dbo.diario_alteracao WHERE operacao IN ({marcas}) AND criado_em >= ? AND criado_em < ? ORDER BY criado_em DESC, id_alteracao DESC",
             (*nomes, ini, fim + timedelta(days=1)),
         )

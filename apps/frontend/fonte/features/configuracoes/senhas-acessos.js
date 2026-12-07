@@ -1,10 +1,10 @@
 // Auditoria › Senhas e acessos (fluxo de senha, amostra aprovada em 26/11/2026, quadro 7).
 // Logins, trocas, pedidos de "Esqueci a senha", bloqueios e sessões derrubadas. Filtro e paginação no servidor,
 // 20 por página, para a lista nunca ficar comprida. Exporta o que está filtrado.
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { Estado, Esqueleto, Ic, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { baixarSenhasAcessos, listarSenhasAcessos } from '../../services/api/settings.js?v=20261207-chat-lim';
-import { baixarBlob } from '../../utilitarios.js?v=20261126-senha';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { Estado, Esqueleto, Ic, Selo } from '../../ui/components/ds.js?v=20261207-chat';
+import { baixarSenhasAcessos, listarSenhasAcessos } from '../../services/api/settings.js?v=20261207-chat';
+import { baixarBlob } from '../../utilitarios.js?v=20261207-chat';
 
 const TIPOS = [['', 'Tipo: todos'], ['logins', 'Logins'], ['senhas', 'Senhas'], ['sessoes', 'Sessões']];
 const PERIODOS = [['hoje', 'Hoje'], ['7d', 'Últimos 7 dias'], ['30d', 'Últimos 30 dias'], ['90d', 'Últimos 90 dias']];

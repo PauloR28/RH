@@ -30,8 +30,8 @@ def _user(perfil="administrador", perms=("chat.usar", "chat.administrar")):
 
 # ------------------------------------------------------------------ migration
 def test_migration_v077_e_gerada_do_mesmo_ddl():
-    assert (MIGRATIONS / "V085__chat_retencao.sql").read_text(encoding="utf-8") == render_migration_sql()
-    assert (MIGRATIONS / "V085__chat_retencao.rollback.sql").read_text(encoding="utf-8") == render_rollback_sql()
+    assert (MIGRATIONS / "V087__chat_retencao.sql").read_text(encoding="utf-8") == render_migration_sql()
+    assert (MIGRATIONS / "V087__chat_retencao.rollback.sql").read_text(encoding="utf-8") == render_rollback_sql()
     sql = render_migration_sql()
     assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
     assert all(s.lstrip().startswith("IF ") for s in schema_statements())

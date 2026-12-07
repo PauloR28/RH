@@ -41,12 +41,14 @@ from ..schemas.wfm import (
     SalvarPausasRequest,
     SkillRequest,
     SkillsOperadorRequest,
+    StatusPresencaRequest,
     TipoEscalaRequest,
     TrocaDecidirRequest,
     TrocaDesfazerRequest,
     TrocaResponderRequest,
     TrocaSolicitarRequest,
     TurnoRequest,
+    TurnoverRequest,
 )
 from ..services import wfm_historico as historico
 
@@ -394,6 +396,37 @@ def lancar_hora_extra(payload: HoraExtraRequest, request: Request, user: Authent
 
 
 # ---- Presença em lote ------------------------------------------------------
+# Status de presença (V078): os de sistema + os personalizados da operação. Lê quem vê a escala; cadastra quem tem a chave
+# wfm.presenca_status.editar (o repositório confere de novo a chave e o escopo da operação).
+@router.get("/presencas/status", dependencies=[Depends(require_permissions(*_LER_ESCALA, "wfm.cadastros.visualizar"))])
+def listar_status_presenca(operacao: str, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_list_status_presenca(user, operacao)
+
+
+@router.post("/presencas/status", dependencies=[Depends(require_permissions("wfm.presenca_status.editar"))])
+def criar_status_presenca(payload: StatusPresencaRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_save_status_presenca(user, payload.model_dump(), ip=client_ip(request))
+
+
+@router.put("/presencas/status/{id_status}", dependencies=[Depends(require_permissions("wfm.presenca_status.editar"))])
+def atualizar_status_presenca(id_status: int, payload: StatusPresencaRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_save_status_presenca(user, payload.model_dump(), id_status, ip=client_ip(request))
+
+
+@router.delete("/presencas/status/{id_status}", dependencies=[Depends(require_permissions("wfm.presenca_status.editar"))])
+def excluir_status_presenca(id_status: int, operacao: str, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_excluir_status_presenca(user, id_status, operacao, ip=client_ip(request))
+
+
+# Turnover (V081): desligamento irreversível do operador na data X. Chave própria; o repositório confere escopo (equipe/operação)
+# e o nome digitado em `confirmar_nome`.
+@router.post("/turnover", dependencies=[Depends(require_permissions("wfm.turnover.registrar"))])
+def registrar_turnover(payload: TurnoverRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_registrar_turnover(
+        user, payload.operacao, payload.id_operador, payload.data, payload.confirmar_nome, payload.motivo, ip=client_ip(request)
+    )
+
+
 @router.put("/presencas/lote", dependencies=[Depends(require_permissions("wfm.presenca.lancar"))])
 def lancar_presenca_lote(payload: PresencaLoteRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
     return repository.wfm_lancar_presenca_lote(user, payload.operacao, payload.data, payload.status, payload.excecoes, ip=client_ip(request))
@@ -500,6 +533,11 @@ def gestao_escalas(ano_mes: str, user: AuthenticatedUser = Depends(get_current_u
     return repository.wfm_gestao_escalas(user, ano_mes)
 
 
+@router.get("/escalas/para-operador", dependencies=[Depends(require_permissions("wfm.escala.editar"))])
+def escalas_para_operador(operacao: str, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_escalas_para_operador(user, operacao)
+
+
 @router.get("/escalas/aprovacoes-pendentes", dependencies=[Depends(require_permissions("wfm.escala.aprovar"))])
 def aprovacoes_pendentes(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
     return repository.wfm_aprovacoes_pendentes(user)
@@ -515,9 +553,26 @@ def duplicar_escala(payload: DuplicarEscalaRequest, request: Request, user: Auth
     return repository.wfm_duplicar_escala(user, payload.operacao, payload.operacao_destino, payload.nome, ip=client_ip(request))
 
 
+@router.get("/escalas/duplicar-mes/previa", dependencies=[Depends(require_permissions("wfm.escala.criar"))])
+def previa_duplicar_escala_mes(operacao: str, ano_mes: str, ano_mes_destino: str | None = None, user: AuthenticatedUser = Depends(get_current_user),
+                               repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_previa_duplicar_escala_mes(user, operacao, ano_mes, ano_mes_destino)
+
+
 @router.post("/escalas/duplicar-mes", dependencies=[Depends(require_permissions("wfm.escala.criar"))])
 def duplicar_escala_mes(payload: DuplicarEscalaMesRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
-    return repository.wfm_duplicar_escala_mes(user, payload.operacao, payload.ano_mes, ip=client_ip(request))
+    return repository.wfm_duplicar_escala_mes(user, payload.operacao, payload.ano_mes, ano_mes_destino=payload.ano_mes_destino,
+                                              manter_pausas=payload.manter_pausas, ip=client_ip(request))
+
+
+@router.get("/escalas/excluidas", dependencies=[Depends(require_permissions("wfm.escala.restaurar"))])
+def escalas_excluidas(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_escalas_excluidas(user)
+
+
+@router.post("/escalas/{chave}/restaurar", dependencies=[Depends(require_permissions("wfm.escala.restaurar"))])
+def restaurar_escala(chave: str, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.wfm_restaurar_escala(user, chave, ip=client_ip(request))
 
 
 @router.delete("/escalas", dependencies=[Depends(require_permissions("wfm.escala.criar"))])

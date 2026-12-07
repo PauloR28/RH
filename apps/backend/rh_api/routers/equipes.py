@@ -5,13 +5,13 @@ Aqui ficam só o que é novo: a equipe (operadores), as monitorias da equipe e o
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
 
 from ..auth import AuthenticatedUser
 from ..config import Settings, get_settings
 from ..dependencies import audit_action, get_current_user, get_repository, require_permissions
 from ..repositories import DatabaseRepository
-from ..schemas.equipes import EquipeOperadorRequest, EquipeRemoverRequest
+from ..schemas.equipes import EquipeOperadorRequest, EquipeRemoverRequest, OperadorFeriasRequest
 from ..schemas.mural import MuralPublicacaoCreateRequest, MuralPublicacaoUpdateRequest, MuralPublicarRequest
 from ..services.training_uploads import CATEGORIA_IMAGEM, save_training_upload, validate_training_upload
 
@@ -45,6 +45,11 @@ def supervisores_destino(user: AuthenticatedUser = Depends(get_current_user), re
     return {"itens": repository.eq_supervisores_destino(user)}
 
 
+@router.get("/operacoes/{operacao}/supervisores", dependencies=[Depends(require_permissions(_VER))])
+def supervisores_da_operacao(operacao: str, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return {"itens": repository.eq_supervisores_operacao(user, operacao)}
+
+
 @router.post("/operadores", dependencies=[Depends(require_permissions(_MEMBROS))])
 def adicionar_operador(
     payload: EquipeOperadorRequest,
@@ -64,6 +69,64 @@ def remover_operador(
     repository: DatabaseRepository = Depends(get_repository),
 ):
     return repository.eq_remover_operador(user, id_operador, payload.id_novo_supervisor, ip=client_ip(request))
+
+
+# ---------------------------------------------------------------- Janela de resumo do operador (etapa 7)
+@router.get("/operadores/{id_operador}/resumo", dependencies=[Depends(require_permissions(_VER))])
+def resumo_operador(
+    id_operador: int,
+    pagina: int = 1,
+    limite: int = 10,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return repository.eqo_resumo(user, id_operador, pagina=pagina, limite=limite)
+
+
+@router.get("/operadores/{id_operador}/presencas", dependencies=[Depends(require_permissions(_VER))])
+def historico_presenca_operador(
+    id_operador: int,
+    pagina: int = 1,
+    limite: int = 10,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return repository.eqo_historico(user, id_operador, pagina=pagina, limite=limite)
+
+
+@router.get("/operadores/{id_operador}/presencas/exportar", dependencies=[Depends(require_permissions(_VER, "equipes.exportar", require_all=True))])
+def exportar_presenca_operador(
+    id_operador: int,
+    data_ini: str,
+    data_fim: str,
+    request: Request,
+    formato: str = "xlsx",
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    conteudo, nome, mime = repository.eqo_exportar_presenca(user, id_operador, data_ini, data_fim, formato)
+    audit_action(
+        repository, user, modulo="Equipes", acao="exportar_presenca_operador", entidade="usuario", entidade_id=str(id_operador),
+        valor_novo={"formato": formato, "periodo": f"{data_ini}..{data_fim}"}, request=request,
+    )
+    return Response(
+        content=conteudo, media_type=mime,
+        headers={"Content-Disposition": f'attachment; filename="{nome}"', "Access-Control-Expose-Headers": "Content-Disposition"},
+    )
+
+
+@router.post("/operadores/{id_operador}/ferias", dependencies=[Depends(require_permissions("wfm.escala.editar"))])
+def atribuir_ferias_operador(
+    id_operador: int,
+    payload: OperadorFeriasRequest,
+    request: Request,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return repository.eqo_atribuir_ferias(
+        user, id_operador, payload.saida, payload.volta, operacao=payload.operacao, id_turno=payload.id_turno,
+        justificativa=payload.justificativa, ip=client_ip(request),
+    )
 
 
 @router.get("/monitorias", dependencies=[Depends(require_permissions(_VER))])

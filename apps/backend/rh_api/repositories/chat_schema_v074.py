@@ -1,5 +1,5 @@
 """Chat interno, Etapa 3 (V074, 13/nov/2026): anexos. Fonte ÚNICA do DDL: `ensure_chat_v074(cursor)` roda no bootstrap (depois
-da V073) e `render_migration_sql()` gera `infra/sql/migrations/V082__chat_anexos.sql` (um teste garante que coincidem).
+da V073) e `render_migration_sql()` gera `infra/sql/migrations/V084__chat_anexos.sql` (um teste garante que coincidem).
 Aditiva e idempotente. O arquivo fica fora do banco (services/chat_anexos.py); aqui só os metadados.
 
 `situacao`: 'analise' (antivírus rodando) -> 'liberado' (pode baixar) ou 'bloqueado' (ameaça: arquivo na quarentena).

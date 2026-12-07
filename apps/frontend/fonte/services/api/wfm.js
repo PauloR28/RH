@@ -1,6 +1,6 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261207-chat-lim';
-import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261207-chat-lim';
-import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261207-chat-lim';
+import { requisitar, requisitarArquivo } from './core.js?v=20261207-chat';
+import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261207-chat';
+import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261207-chat';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
@@ -36,6 +36,13 @@ export const removerPersonalizacaoTurnoWfm = (operacao, idTurno, idOperador, rem
 export const listarSkillsWfm = (operacao) => requisitar(`/wfm/skills${consulta({ operacao })}`, { method: 'GET' });
 export const salvarSkillWfm = (dados, id) => enviar(id ? `/wfm/skills/${id}` : '/wfm/skills', id ? 'PUT' : 'POST', dados);
 export const definirSkillsOperadorWfm = (idOperador, dados) => enviar(`/wfm/operadores/${idOperador}/skills`, 'PUT', dados);
+
+// Status de presença (V078): os de sistema + os personalizados da operação. Cadastrar exige wfm.presenca_status.editar.
+export const listarStatusPresencaWfm = (operacao) => requisitar(`/wfm/presencas/status${consulta({ operacao })}`, { method: 'GET' });
+export const salvarStatusPresencaWfm = (dados, id) => enviar(id ? `/wfm/presencas/status/${id}` : '/wfm/presencas/status', id ? 'PUT' : 'POST', dados);
+export const excluirStatusPresencaWfm = (id, operacao) => requisitar(`/wfm/presencas/status/${id}${consulta({ operacao })}`, { method: 'DELETE' });
+// Escalas ativas da operação com turnos de trabalho e o estado do mês corrente e do seguinte (cadastro de operador novo).
+export const escalasParaOperadorWfm = (operacao) => requisitar(`/wfm/escalas/para-operador${consulta({ operacao })}`, { method: 'GET' });
 export const vincularContratoOperadorWfm = (idOperador, dados) => enviar(`/wfm/operadores/${idOperador}/contrato`, 'PUT', dados);
 
 export const listarCalendarioWfm = (operacao, anoMes = '') => requisitar(`/wfm/calendario${consulta({ operacao, ano_mes: anoMes })}`, { method: 'GET' });
@@ -51,6 +58,8 @@ export const listarVersoesEscalaWfm = (operacao, anoMes) => requisitar(`/wfm/esc
 export const listarPresencasWfm = (operacao, anoMes, todasEquipes = false) => requisitar(`/wfm/presencas${consulta({ operacao, ano_mes: anoMes, ...(todasEquipes ? { todas_equipes: true } : {}) })}`, { method: 'GET' });
 export const pendenciasPresencaWfm = (operacao, dataIni, dataFim) => requisitar(`/wfm/presencas/pendencias${consulta({ operacao, data_ini: dataIni, data_fim: dataFim })}`, { method: 'GET' });
 export const lancarPresencaWfm =(dados) => enviar('/wfm/presencas', 'PUT', dados);
+// Turnover (V081): desligamento IRREVERSÍVEL na data X. dados = { operacao, id_operador, data, confirmar_nome, motivo? }. Exige wfm.turnover.registrar.
+export const registrarTurnoverWfm = (dados) => enviar('/wfm/turnover', 'POST', dados);
 export const listarAtestadosWfm = (operacao, anoMes) => requisitar(`/wfm/atestados${consulta({ operacao, ano_mes: anoMes })}`, { method: 'GET' });
 export const registrarAtestadoWfm = (dados) => enviar('/wfm/atestados', 'POST', dados);
 
@@ -117,4 +126,6 @@ export const gestaoEscalasWfm = (anoMes) =>
 export const criarEscalaWfm = (dados) => enviar('/wfm/escalas', 'POST', dados);
 export const duplicarEscalaWfm = (dados) => enviar('/wfm/escalas/duplicar', 'POST', dados);
 export const duplicarEscalaMesWfm = (dados) => enviar('/wfm/escalas/duplicar-mes', 'POST', dados);
+export const previaDuplicarEscalaMesWfm = ({ operacao, ano_mes, ano_mes_destino }) =>
+  requisitar(`/wfm/escalas/duplicar-mes/previa${consulta({ operacao, ano_mes, ano_mes_destino })}`, { method: 'GET' });
 export const excluirEscalaWfm = (operacao) => requisitar(`/wfm/escalas${consulta({ operacao })}`, { method: 'DELETE' });

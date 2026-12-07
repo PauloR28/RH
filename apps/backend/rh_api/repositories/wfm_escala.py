@@ -25,8 +25,9 @@ from typing import Any
 from fastapi import HTTPException, status
 
 from ..alcance import EQUIPE, PROPRIO, alcance
+from ..auth import OperacaoEscolhida
 from ..services import wfm_dias_semana as dias_semana
-from ..services import wfm_scope
+from ..services import wfm_presenca_status, wfm_scope
 from ..services.helpers import normalize_text, rows_to_dicts
 from ..services.monitoria_export import gerar_csv, gerar_xlsx
 from ..services.wfm_montagem import (
@@ -42,16 +43,33 @@ from ..services.wfm_regras import (
     ParametrosContrato,
     validar_escala,
 )
+from .monitoria_schema import SQL_MONITORIA_NAO_EXCLUIDA
+from .usuarios_desligamento import desligamentos_da_operacao
+from .usuarios_status import SQL_USUARIO_ATIVO, nome_com_situacao
+from .usuarios_status import situacao as situacao_usuario
 
 logger = logging.getLogger(__name__)
 
 # Os cinco últimos são ausências previstas/autorizadas: não contam como falta nem entram no absenteísmo (códigos cabem em NVARCHAR(20)).
-STATUS_PRESENCA = ("PRESENTE", "FALTA", "FALTA_JUSTIFICADA", "ATESTADO", "SERVICO_EXTERNO", "DAY_OFF", "FOLGA_COMP_BH", "FOLGA", "FERIAS")
-PRESENCA_AUTOMATICA = "Automática (1º login)"
+# Status de SISTEMA (os 9 de sempre + TURNOVER e AFASTAMENTO_INSS, V078). Os personalizados da operação vêm do cadastro
+# (wfm_presenca_status) e são validados no lançamento por `_wfm_exigir_status_presenca`.
+STATUS_PRESENCA = wfm_presenca_status.CODIGOS_SISTEMA
+PRESENCA_AUTOMATICA = wfm_presenca_status.PRESENCA_AUTOMATICA  # "Automática (1º login)"
 _PRESENCA_AUTOMATICA_FEITA: set[tuple[int, date]] = set()
 TIPOS_ATESTADO = ("MEDICO", "ACOMPANHAMENTO", "DOACAO_SANGUE", "OUTRO")
 _RE_ANO_MES = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 CONTEXTO_DIAS = 7  # dias de contexto antes/depois do mês para interjornada e sequência
+
+# Histórico (exclusão lógica, 05/dez/2026): quem foi desativado/excluído continua nas leituras de um período se tem escala
+# ou presença NELE, marcado "(inativo)"/"(excluído)". Listas para escalar/atribuir seguem só com quem está Ativo.
+# Literal único (sem montar SQL); o 1º termo é o mesmo de usuarios_status.SQL_USUARIO_ATIVO (um teste confere).
+# Parâmetros: operação, início, fim, operação, início, fim.
+SQL_ATIVO_OU_COM_REGISTRO = (
+    "(ISNULL(u.status, 'Ativo') = 'Ativo'"
+    " OR EXISTS (SELECT 1 FROM dbo.wfm_escala_itens hi WHERE hi.operacao = ? AND hi.id_operador = u.id_usuario AND hi.data BETWEEN ? AND ?)"
+    " OR EXISTS (SELECT 1 FROM dbo.wfm_presencas hp WHERE hp.operacao = ? AND hp.id_operador = u.id_usuario AND hp.data BETWEEN ? AND ?))"
+)
+SQL_QUALQUER_SITUACAO = "1 = 1"  # só para nomes (trocas antigas): nunca para listas de atribuição
 
 
 def _exigir_ano_mes(ano_mes: str) -> str:
@@ -120,24 +138,95 @@ class WfmEscalaRepositoryMixin:
     # ------------------------------------------------------------------
     # Leitura auxiliar
     # ------------------------------------------------------------------
-    def _wfm_operadores_visiveis(self, cursor, user, operacao: str, *, todos_da_escala: bool = False) -> list[dict]:
+    @staticmethod
+    def _wfm_cond_situacao(operacao: str, historico: tuple[date, date] | None, incluir_inativos: bool = False) -> tuple[str, tuple]:
+        """Filtro de situação sobre `u`: só Ativo (padrão), Ativo + quem tem registro no período (`historico`) ou todos."""
+        if incluir_inativos:
+            return SQL_QUALQUER_SITUACAO, ()
+        if historico is None:
+            return SQL_USUARIO_ATIVO, ()
+        ini, fim = historico
+        return SQL_ATIVO_OU_COM_REGISTRO, (operacao, ini, fim, operacao, ini, fim)
+
+    @staticmethod
+    def _wfm_meses_do_periodo(ini: date, fim: date) -> list[str]:
+        meses, d = [], date(ini.year, ini.month, 1)
+        while d <= fim:
+            meses.append(f"{d.year}-{d.month:02d}")
+            d = date(d.year + (d.month == 12), d.month % 12 + 1, 1)
+        return meses
+
+    def _wfm_ids_com_registro_no_periodo(self, cursor, operacao: str, ini: date, fim: date) -> set[int]:
+        """Operadores que constam no snapshot PUBLICADO (última versão de cada mês) da escala, com dia dentro do período."""
+        ids: set[int] = set()
+        for ano_mes in self._wfm_meses_do_periodo(ini, fim):
+            cursor.execute(
+                "SELECT TOP 1 snapshot_json FROM dbo.wfm_escala_versoes WHERE operacao = ? AND ano_mes = ? ORDER BY versao DESC",
+                (operacao, ano_mes),
+            )
+            linha = cursor.fetchone()
+            try:
+                itens = json.loads(linha[0] or "{}").get("itens", []) if linha else []
+            except ValueError:
+                itens = []
+            for i in itens:
+                try:
+                    if ini <= date.fromisoformat(str(i["data"])) <= fim:
+                        ids.add(int(i["id_operador"]))
+                except (KeyError, ValueError, TypeError):
+                    continue
+        return ids
+
+    def _wfm_ops_leitura(self, cursor, user, operacao: str, historico: tuple[date, date] | None):
+        """Operações do usuário para ler `operacao`. Em leitura de período, Operador/Supervisor que já teve vínculo com a
+        operação (desvinculado por migração) a lê como ele mesmo; os demais perfis seguem o escopo atual."""
+        atuais = user.operacoes
+        if historico is None or alcance(user.perfil).wfm not in (PROPRIO, EQUIPE) or wfm_scope.pode_ver_operacao(user.perfil, atuais, operacao):
+            return atuais
+        if self._wfm_teve_vinculo(cursor, user.id_usuario, operacao):
+            originais = atuais.originais if isinstance(atuais, OperacaoEscolhida) else atuais
+            return [*originais, wfm_scope.operacao_base(operacao)]
+        return atuais
+
+    def _wfm_operadores_visiveis(self, cursor, user, operacao: str, *, todos_da_escala: bool = False,
+                                 historico: tuple[date, date] | None = None) -> list[dict]:
         """Participantes da escala que o usuário PODE VER (Operador/Técnico: só ele; Supervisor: só a equipe).
 
-        `todos_da_escala=True` ignora o escopo: só para indicadores agregados (comparação entre equipes), nunca para dados individuais."""
+        `todos_da_escala=True` ignora o escopo: só para indicadores agregados (comparação entre equipes), nunca para dados individuais.
+        `historico=(ini, fim)`: leitura de um período; entra também quem foi desativado/excluído e tem escala ou presença nele
+        (nome marcado e `situacao` != 'ativo'). Sem `historico` = só Ativo (listas para escalar/atribuir)."""
         filtro, parametros = self._wfm_participantes_sql(operacao)
+        cond_situacao, params_situacao = self._wfm_cond_situacao(operacao, historico)
+        # Leitura de um período: quem migrou para outra operação (vínculo desfeito) continua nesta se tem escala, presença,
+        # monitoria ou snapshot publicado NO período. Listas para escalar/atribuir (sem `historico`) seguem só com vínculo atual.
+        cond_vinculo, params_vinculo = "uo.id_usuario IS NOT NULL", ()
+        if historico is not None:
+            ini, fim = historico
+            base = wfm_scope.operacao_base(operacao)
+            extras = self._wfm_ids_com_registro_no_periodo(cursor, operacao, ini, fim)
+            cond_vinculo = (
+                "(uo.id_usuario IS NOT NULL"  # nosec B608 - só fragmentos fixos e marcadores "?" / nomes internos fixos
+                " OR EXISTS (SELECT 1 FROM dbo.wfm_escala_itens hv WHERE hv.operacao = ? AND hv.id_operador = u.id_usuario AND hv.data BETWEEN ? AND ?)"
+                " OR EXISTS (SELECT 1 FROM dbo.wfm_presencas hw WHERE hw.operacao = ? AND hw.id_operador = u.id_usuario AND hw.data BETWEEN ? AND ?)"
+                " OR EXISTS (SELECT 1 FROM dbo.monitorias hm WHERE hm.operacao = ? AND hm.id_operador = u.id_usuario"
+                f" AND CAST(hm.data_monitoria AS DATE) BETWEEN ? AND ? AND {SQL_MONITORIA_NAO_EXCLUIDA.replace('= m.id_monitoria', '= hm.id_monitoria')})"
+                + (f" OR u.id_usuario IN ({','.join('?' for _ in extras)})" if extras else "") + ")"
+            )
+            params_vinculo = (operacao, ini, fim, operacao, ini, fim, base, ini, fim, *sorted(extras))
         cursor.execute(
             f"""
-            SELECT u.id_usuario, u.nome, u.sobrenome, u.id_equipe, e.nome, u.cargo FROM dbo.usuarios u
-            JOIN dbo.usuarios_operacoes uo ON uo.id_usuario = u.id_usuario AND uo.operacao = ?
+            SELECT u.id_usuario, u.nome, u.sobrenome, u.id_equipe, e.nome, u.cargo, u.status FROM dbo.usuarios u
+            LEFT JOIN dbo.usuarios_operacoes uo ON uo.id_usuario = u.id_usuario AND uo.operacao = ?
             LEFT JOIN dbo.equipes_operacao e ON e.id_equipe = u.id_equipe
-            WHERE {filtro} AND ISNULL(u.status, 'Ativo') = 'Ativo'
+            WHERE {filtro} AND {cond_vinculo} AND {cond_situacao}
             ORDER BY u.nome, u.sobrenome
-            """,
-            parametros,
+            """,  # nosec B608 - só fragmentos fixos e marcadores "?"
+            (parametros[0], *parametros[1:], *params_vinculo, *params_situacao),
         )
         todos = [
-            {"id_usuario": int(r[0]), "nome": f"{normalize_text(r[1])} {normalize_text(r[2])}".strip(),
-             "id_equipe": int(r[3]) if r[3] else None, "equipe": normalize_text(r[4]), "cargo": normalize_text(r[5])}
+            {"id_usuario": int(r[0]), "nome": nome_com_situacao(f"{normalize_text(r[1])} {normalize_text(r[2])}".strip(), r[6]),
+             "id_equipe": int(r[3]) if r[3] else None, "equipe": normalize_text(r[4]), "cargo": normalize_text(r[5]),
+             "situacao": situacao_usuario(r[6])}
             for r in cursor.fetchall()
         ]
         cursor.execute(
@@ -151,26 +240,31 @@ class WfmEscalaRepositoryMixin:
         if todos_da_escala:
             return todos
         equipe = self._wfm_equipe_ids(cursor, user.id_usuario, operacao) if alcance(user.perfil).wfm == EQUIPE else set()
+        ops_usuario = self._wfm_ops_leitura(cursor, user, operacao, historico)
         return [
             op
             for op in todos
             if wfm_scope.pode_ver_escala_de(
-                perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=user.operacoes,
+                perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=ops_usuario,
                 operacao=operacao, id_operador=op["id_usuario"], equipe_supervisor=equipe,
             )
         ]
 
-    def _wfm_todos_operadores(self, cursor, operacao: str) -> list[dict]:
+    def _wfm_todos_operadores(self, cursor, operacao: str, *, incluir_inativos: bool = False) -> list[dict]:
+        """Participantes Ativos da escala (validação de quem pode ser escalado). `incluir_inativos=True` só para NOMES em
+        históricos (trocas antigas): traz também desativados/excluídos, com o nome marcado."""
         filtro, parametros = self._wfm_participantes_sql(operacao)
+        cond_situacao, _ = self._wfm_cond_situacao(operacao, None, incluir_inativos)
         cursor.execute(
             f"""
-            SELECT u.id_usuario, u.nome, u.sobrenome FROM dbo.usuarios u
+            SELECT u.id_usuario, u.nome, u.sobrenome, u.status FROM dbo.usuarios u
             JOIN dbo.usuarios_operacoes uo ON uo.id_usuario = u.id_usuario AND uo.operacao = ?
-            WHERE {filtro} AND ISNULL(u.status, 'Ativo') = 'Ativo'
+            WHERE {filtro} AND {cond_situacao}
             """,
             parametros,
         )
-        return [{"id_usuario": int(r[0]), "nome": f"{normalize_text(r[1])} {normalize_text(r[2])}".strip()} for r in cursor.fetchall()]
+        return [{"id_usuario": int(r[0]), "nome": nome_com_situacao(f"{normalize_text(r[1])} {normalize_text(r[2])}".strip(), r[3]),
+                 "situacao": situacao_usuario(r[3])} for r in cursor.fetchall()]
 
     def _wfm_marcas_troca(self, cursor, operacao: str, ids: list[int], ini: date, fim: date) -> dict[tuple[int, str], dict]:
         """Células que vieram de uma troca APROVADA entre dois operadores: (id_operador, data ISO) -> com quem e quem aprovou.
@@ -189,7 +283,7 @@ class WfmEscalaRepositoryMixin:
         linhas = cursor.fetchall()
         if not linhas:
             return {}
-        nomes = {o["id_usuario"]: o["nome"] for o in self._wfm_todos_operadores(cursor, operacao)}
+        nomes = {o["id_usuario"]: o["nome"] for o in self._wfm_todos_operadores(cursor, operacao, incluir_inativos=True)}
         marcas: dict[tuple[int, str], dict] = {}
         for r in linhas:
             id_a, id_b = int(r[1]), int(r[2])
@@ -274,13 +368,16 @@ class WfmEscalaRepositoryMixin:
             operacao = self._wfm_exigir_operacao(cursor, user, operacao, escala=True)
             conn.commit()
             cab = self._wfm_cabecalho(cursor, operacao, ano_mes)
-            operadores = self._wfm_operadores_visiveis(cursor, user, operacao)
+            # Mês lido: quem saiu (desativado/excluído) aparece se tem escala/presença no mês, marcado; não recebe dias novos
+            # (wfm_salvar_itens só aceita Ativo).
+            periodo = (dias[0], dias[-1])
+            operadores = self._wfm_operadores_visiveis(cursor, user, operacao, historico=periodo)
             # Supervisor: além da própria equipe, pode CONSULTAR (somente leitura) a escala das demais equipes — em fins de
             # semana e feriados ele responde pela operação toda. Editar continua restrito à equipe (checado em wfm_salvar_itens).
             ver_todas = bool(todas_equipes and alcance(user.perfil).wfm == EQUIPE and not propria)
             if ver_todas:
                 equipe_propria = self._wfm_equipe_ids(cursor, user.id_usuario, operacao)
-                operadores = self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=True)
+                operadores = self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=True, historico=periodo)
                 for op in operadores:
                     op["minha_equipe"] = op["id_usuario"] in equipe_propria
             ids = [op["id_usuario"] for op in operadores]
@@ -503,6 +600,14 @@ class WfmEscalaRepositoryMixin:
                 id_operador = int(item["id_operador"])
                 data = _parse_data(item["data"])
                 if id_operador not in operadores:
+                    # Desativado/excluído aparece no histórico do mês, mas não recebe dias novos nem mudanças.
+                    fora = {o["id_usuario"]: o["nome"] for o in self._wfm_todos_operadores(cursor, operacao, incluir_inativos=True)
+                            if o["situacao"] != "ativo"}
+                    if id_operador in fora:
+                        raise HTTPException(
+                            status_code=status.HTTP_409_CONFLICT,
+                            detail=f"{fora[id_operador]}: não está ativo e não pode ter a escala alterada. Tire-o da seleção.",
+                        )
                     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Operador não encontrado nesta operação.")
                 if not wfm_scope.pode_editar_escala_de(
                     perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=user.operacoes,
@@ -785,7 +890,10 @@ class WfmEscalaRepositoryMixin:
             "WHERE i.id_operador = ? AND i.operacao <> ? AND i.data BETWEEN ? AND ? "
             # escalas excluídas ou desativadas não participam do conflito (o histórico delas não bloqueia a agenda)
             "AND NOT EXISTS (SELECT 1 FROM dbo.wfm_operacao_config oc WHERE oc.operacao = i.operacao AND (oc.excluida = 1 OR oc.ativa = 0)) "
-            "AND NOT EXISTS (SELECT 1 FROM dbo.wfm_tipos_escala t WHERE t.chave = i.operacao AND t.ativo = 0)",
+            "AND NOT EXISTS (SELECT 1 FROM dbo.wfm_tipos_escala t WHERE t.chave = i.operacao AND t.ativo = 0) "
+            # só escalas da operação a que a pessoa pertence HOJE: quem mudou de operação deixa os dias da antiga como histórico
+            "AND EXISTS (SELECT 1 FROM dbo.usuarios_operacoes uo WHERE uo.id_usuario = i.id_operador "
+            "AND (uo.operacao = i.operacao OR LEFT(i.operacao, LEN(uo.operacao) + 2) = uo.operacao + '::'))",
             (id_operador, operacao, data - timedelta(days=1), data + timedelta(days=1)),
         )
         for op_outra, dia_outro, id_turno_outro, aj_ent, aj_sai in cursor.fetchall():
@@ -798,7 +906,7 @@ class WfmEscalaRepositoryMixin:
             o_ini, o_fim = intervalo(dia_outro, ent, sai)
             if ini < o_fim and o_ini < fim:
                 return (
-                    f"{nome} já está escalado em {self._wfm_nome_escala(cursor, op_outra)} em {dia_outro.strftime('%d/%m/%Y')}, "
+                    f"{nome} já está escalado em {self._wfm_nome_escala(cursor, op_outra) or op_outra} em {dia_outro.strftime('%d/%m/%Y')}, "
                     f"das {ent} às {sai}. Ajuste o horário para não coincidir."
                 )
         return None
@@ -981,7 +1089,8 @@ class WfmEscalaRepositoryMixin:
             conn.commit()
             # Supervisor com todas_equipes=True: leitura das demais equipes (somente leitura; editar segue restrito à equipe).
             ver_todas = bool(todas_equipes and alcance(user.perfil).wfm == EQUIPE)
-            ids = [op["id_usuario"] for op in self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=ver_todas)]
+            ids = [op["id_usuario"] for op in self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=ver_todas,
+                                                                              historico=(dias[0], dias[-1]))]
             if not ids:
                 return []
             marcadores = ",".join("?" for _ in ids)
@@ -992,12 +1101,21 @@ class WfmEscalaRepositoryMixin:
             )
             # O operador não sabe que existe presença automática: o texto e a origem ficam só para quem gere a escala.
             ocultar = alcance(user.perfil).wfm == PROPRIO
-            return [
-                {"id_operador": int(r[0]), "data": r[1].isoformat(), "status": normalize_text(r[2]),
-                 "observacao": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[3]) or None),
-                 "lancado_por": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[4]) or None)}
-                for r in cursor.fetchall()
-            ]
+            linhas = cursor.fetchall()
+            # TO vale daquele dia em diante: os dias seguintes aparecem como TO "herdado" (derivado na leitura, nada gravado);
+            # uma presença automática num desses dias é substituída pelo TO.
+            herdado = self._wfm_turnover_herdado(cursor, operacao, dias[0], dias[-1], ids)
+            itens = []
+            for r in linhas:
+                chave = (int(r[0]), r[1])
+                if chave in herdado:
+                    continue
+                itens.append({"id_operador": int(r[0]), "data": r[1].isoformat(), "status": normalize_text(r[2]),
+                              "observacao": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[3]) or None),
+                              "lancado_por": None if ocultar and normalize_text(r[4]) == PRESENCA_AUTOMATICA else (normalize_text(r[4]) or None)})
+            itens += [{"id_operador": i, "data": d.isoformat(), "status": wfm_presenca_status.TURNOVER, "observacao": None,
+                       "lancado_por": None, "herdado": True} for i, d in sorted(herdado)]
+            return itens
         finally:
             conn.close()
 
@@ -1024,7 +1142,10 @@ class WfmEscalaRepositoryMixin:
                 f"ORDER BY i.data, i.id_operador",
                 (operacao, ini, fim, *ids),
             )
-            itens = [{"id_operador": int(r[0]), "nome": operadores[int(r[0])], "data": r[1].isoformat()} for r in cursor.fetchall()]
+            linhas = cursor.fetchall()
+            herdado = self._wfm_turnover_herdado(cursor, operacao, ini, fim, ids)  # TO herdado não é pendência
+            itens = [{"id_operador": int(r[0]), "nome": operadores[int(r[0])], "data": r[1].isoformat()} for r in linhas
+                     if (int(r[0]), r[1]) not in herdado]
             return {"total": len(itens), "itens": itens}
         finally:
             conn.close()
@@ -1080,14 +1201,19 @@ class WfmEscalaRepositoryMixin:
         self._wfm_exigir_chave(user, "wfm.presenca.lancar")
         data = _parse_data(data)
         status_presenca = normalize_text(status_presenca).upper()
-        if status_presenca not in STATUS_PRESENCA:
+        if not status_presenca or len(status_presenca) > wfm_presenca_status.MAX_CODIGO:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Status de presença inválido.")
         conn = self._connect()
         try:
             cursor = conn.cursor()
             operacao = self._wfm_exigir_operacao(cursor, user, operacao, escrita=True)
+            self._wfm_exigir_status_presenca(cursor, operacao, status_presenca)
             self._wfm_operador_da_operacao(cursor, operacao, id_operador)
             self._wfm_exigir_edicao_do_operador(cursor, user, operacao, id_operador)
+            x_deslig = desligamentos_da_operacao(cursor, wfm_scope.operacao_base(operacao), data, [int(id_operador)]).get(int(id_operador))
+            if x_deslig is not None and status_presenca != wfm_presenca_status.TURNOVER:
+                # Turnover registrado (V081) é irreversível: de X em diante só vale TO (readmissão = novo cadastro).
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Operador desligado por Turnover: não é possível lançar outro status a partir de %s." % x_deslig.strftime("%d/%m/%Y"))
             cursor.execute(
                 "SELECT id_presenca, status, observacao FROM dbo.wfm_presencas WHERE operacao = ? AND id_operador = ? AND data = ?",
                 (operacao, int(id_operador), data),
@@ -1144,7 +1270,11 @@ class WfmEscalaRepositoryMixin:
                 """,
                 (int(user.id_usuario),),
             )
+            hoje = date.today()
             for (operacao,) in cursor.fetchall():
+                # TO lançado em dia anterior vale até hoje: quem está desligado não ganha presença automática.
+                if hasattr(self, "_wfm_turnover_herdado") and self._wfm_turnover_herdado(cursor, operacao, hoje, hoje, [int(user.id_usuario)]):
+                    continue
                 cursor.execute(
                     "INSERT INTO dbo.wfm_presencas (operacao, id_operador, data, status, observacao, lancado_por) "
                     "VALUES (?, ?, CAST(GETDATE() AS DATE), 'PRESENTE', ?, ?)",
@@ -1182,7 +1312,8 @@ class WfmEscalaRepositoryMixin:
             conn.commit()
             # Supervisor com todas_equipes=True: leitura das demais equipes (somente leitura; editar segue restrito à equipe).
             ver_todas = bool(todas_equipes and alcance(user.perfil).wfm == EQUIPE)
-            ids = [op["id_usuario"] for op in self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=ver_todas)]
+            ids = [op["id_usuario"] for op in self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=ver_todas,
+                                                                              historico=(dias[0], dias[-1]))]
             if not ids:
                 return []
             cursor.execute(
@@ -1292,7 +1423,7 @@ class WfmEscalaRepositoryMixin:
             cursor = conn.cursor()
             operacao = self._wfm_exigir_operacao(cursor, user, operacao)
             conn.commit()
-            ids = [op["id_usuario"] for op in self._wfm_operadores_visiveis(cursor, user, operacao)]
+            ids = [op["id_usuario"] for op in self._wfm_operadores_visiveis(cursor, user, operacao, historico=(dias[0], dias[-1]))]
             if not ids:
                 return []
             marcadores = ",".join("?" for _ in ids)
@@ -1328,7 +1459,7 @@ class WfmEscalaRepositoryMixin:
             # leitura de wfm_get_escala) e, se a tela mandou a lista de quem está visível (filtros de equipe, supervisor,
             # cargo, nome), só esses entram. A lista nunca amplia o escopo: é cruzada com quem o usuário pode ver.
             ver_todas = bool(todas_equipes and alcance(user.perfil).wfm == EQUIPE)
-            operadores = self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=ver_todas)
+            operadores = self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=ver_todas, historico=(dias[0], dias[-1]))
             if ids_operadores is not None:
                 filtro = {int(i) for i in ids_operadores}
                 operadores = [op for op in operadores if op["id_usuario"] in filtro]
@@ -1392,13 +1523,14 @@ class WfmEscalaRepositoryMixin:
         self._wfm_exigir_chave(user, "wfm.presenca.lancar")
         data = _parse_data(data)
         status_presenca = normalize_text(status_presenca).upper()
-        if status_presenca not in STATUS_PRESENCA:
+        if not status_presenca or len(status_presenca) > wfm_presenca_status.MAX_CODIGO:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Status de presença inválido.")
         excecoes_set = {int(i) for i in (excecoes or [])}
         conn = self._connect()
         try:
             cursor = conn.cursor()
             operacao = self._wfm_exigir_operacao(cursor, user, operacao, escrita=True)
+            self._wfm_exigir_status_presenca(cursor, operacao, status_presenca)
             equipe = self._wfm_equipe_ids(cursor, user.id_usuario, operacao) if alcance(user.perfil).wfm == EQUIPE else set()
             cursor.execute(
                 "SELECT DISTINCT i.id_operador FROM dbo.wfm_escala_itens i JOIN dbo.wfm_turnos t ON t.id_turno = i.id_turno "
@@ -1406,9 +1538,14 @@ class WfmEscalaRepositoryMixin:
                 (operacao, data),
             )
             escalados = [int(r[0]) for r in cursor.fetchall()]
+            # Quem já está com status "fora do cálculo" no dia (ex.: TO = desligado) não é sobrescrito pelo lote.
+            mapa = self._wfm_mapa_categorias(cursor, operacao)
+            cursor.execute("SELECT id_operador, status FROM dbo.wfm_presencas WHERE operacao = ? AND data = ?", (operacao, data))
+            fora = {int(r[0]) for r in cursor.fetchall() if wfm_presenca_status.fora_do_calculo(normalize_text(r[1]), mapa)}
+            fora |= {i for i, _d in self._wfm_turnover_herdado(cursor, operacao, data, data, escalados)}  # TO de dia anterior
             alvos = [
                 i for i in escalados
-                if i not in excecoes_set
+                if i not in excecoes_set and i not in fora
                 and wfm_scope.pode_editar_escala_de(
                     perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=user.operacoes,
                     operacao=operacao, id_operador=i, equipe_supervisor=equipe,
@@ -1425,6 +1562,6 @@ class WfmEscalaRepositoryMixin:
             self.wfm_audit(cursor, user, operacao=operacao, acao="lancar_presenca_lote", entidade="presenca", entidade_id=data.isoformat(),
                            depois={"status": status_presenca, "operadores": len(alvos), "excecoes": sorted(excecoes_set)}, ip=ip)
             conn.commit()
-            return {"success": True, "aplicados": len(alvos), "ignorados": len(excecoes_set & set(escalados))}
+            return {"success": True, "aplicados": len(alvos), "ignorados": len(excecoes_set & set(escalados)), "fora_do_calculo": len(fora & set(escalados))}
         finally:
             conn.close()

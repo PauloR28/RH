@@ -1,5 +1,5 @@
 """Chat interno, Etapa 4 (V075, 13/nov/2026): conversa direta (DM). Fonte ÚNICA do DDL: `ensure_chat_v075(cursor)` roda no
-bootstrap (depois da V072) e `render_migration_sql()` gera `infra/sql/migrations/V083__chat_conversa_direta.sql` (um teste garante
+bootstrap (depois da V072) e `render_migration_sql()` gera `infra/sql/migrations/V085__chat_conversa_direta.sql` (um teste garante
 que coincidem). Aditiva e idempotente.
 
   * `chat_unidade_config.regra_dm` — 'so_supervisor' (padrão; também quando a Unidade não tem linha), 'livre' ou 'desligada'.

@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261207-chat-lim';
+import { requisitar } from './core.js?v=20261207-chat';
 
 export async function listarDocumentosBiblioteca() {
   return requisitar('/documentos-biblioteca', { method: 'GET' });

@@ -25,6 +25,7 @@ from fastapi import HTTPException, status
 
 from ..alcance import EQUIPE, alcance
 from ..services import monitoria_indicadores as mi
+from ..services import wfm_presenca_status as presenca_status
 from ..services import wfm_scope
 from ..services.helpers import normalize_text
 from ..services.monitoria_export import gerar_csv, gerar_xlsx
@@ -35,9 +36,13 @@ MAX_DIAS = 366
 TIPOS = ("resumo", "escalas", "escalados", "presencas", "trocas", "aprovacoes")  # relatórios em tabela (exportáveis)
 SEMANA = ("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
 ROTULO_STATUS = {"PRESENTE": "Presente", "FALTA": "Falta", "FALTA_JUSTIFICADA": "Falta justificada", "ATESTADO": "Atestado", "SERVICO_EXTERNO": "Serviço Externo", "DAY_OFF": "Day Off",
-                  "FOLGA_COMP_BH": "Folga Compensação (BH)", "FOLGA": "Folga", "FERIAS": "Férias", "SEM_LANCAMENTO": "Sem lançamento"}
+                  "FOLGA_COMP_BH": "Folga Compensação (BH)", "FOLGA": "Folga", "FERIAS": "Férias", "SEM_LANCAMENTO": "Sem lançamento",
+                  "AFASTAMENTO_INSS": "Afastamento INSS", "TURNOVER": "Turnover"}
 # Ausências previstas/autorizadas: aparecem à parte, sem entrar em faltas nem em absenteísmo.
 OUTRAS_AUSENCIAS = ("SERVICO_EXTERNO", "DAY_OFF", "FOLGA_COMP_BH", "FOLGA", "FERIAS")
+# V078: afastamento (INSS) também é ausência planejada (entra em "outras", como férias). O Turnover (TO) nem chega às contas:
+# `_wfm_rel_coletar` tira o dia de `dias_escala`, como se o operador estivesse desativado naquele dia.
+AFASTAMENTOS = ("AFASTAMENTO_INSS",)
 ROTULO_TROCA = {
     "AGUARDANDO_B": "Aguardando o colega", "AGUARDANDO_APROVACAO": "Aguardando aprovação", "APROVADA": "Aprovada", "REPROVADA": "Reprovada",
     "RECUSADA": "Recusada pelo colega", "CANCELADA": "Cancelada", "EXPIRADA": "Expirada", "INVALIDADA": "Invalidada", "BLOQUEADA": "Bloqueada", "DESFEITA": "Desfeita",
@@ -116,8 +121,11 @@ class WfmRelatoriosRepositoryMixin:
     # ------------------------------------------------------------------
     # Coleta (uma vez por pedido) — respeita o escopo do usuário
     # ------------------------------------------------------------------
-    def _wfm_rel_coletar(self, cursor, user, operacao: str, ini: date, fim: date, id_operador: int | None, *, todos_da_escala: bool = False) -> dict:
-        operadores = self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=todos_da_escala)
+    def _wfm_rel_coletar(self, cursor, user, operacao: str, ini: date, fim: date, id_operador: int | None, *, todos_da_escala: bool = False, so_proprio: bool = False) -> dict:
+        # `so_proprio`: leitura só pelo vínculo antigo (ex-membro da operação): nunca a escala inteira, versões nem aprovações.
+        todos_da_escala = todos_da_escala and not so_proprio
+        # Período lido: entra também quem foi desativado/excluído e tem escala/presença nele (nome marcado).
+        operadores = self._wfm_operadores_visiveis(cursor, user, operacao, todos_da_escala=todos_da_escala, historico=(ini, fim))
         if id_operador is not None:
             operadores = [o for o in operadores if o["id_usuario"] == id_operador]
         ids = [o["id_usuario"] for o in operadores]
@@ -147,10 +155,11 @@ class WfmRelatoriosRepositoryMixin:
                     itens = json.loads(r[5] or "{}").get("itens", [])
                 except ValueError:
                     itens = []
-                versoes.append({
-                    "ano_mes": ano_mes, "versao": int(r[0]), "vigente": n == 0, "publicado_em": r[1], "publicado_por": normalize_text(r[2]),
-                    "com_violacao": bool(r[3]), "justificativa": normalize_text(r[4]), "aprovado_por": normalize_text(r[6]), "itens": len(itens),
-                })
+                if not so_proprio:
+                    versoes.append({
+                        "ano_mes": ano_mes, "versao": int(r[0]), "vigente": n == 0, "publicado_em": r[1], "publicado_por": normalize_text(r[2]),
+                        "com_violacao": bool(r[3]), "justificativa": normalize_text(r[4]), "aprovado_por": normalize_text(r[6]), "itens": len(itens),
+                    })
                 if n != 0:
                     continue
                 for i in itens:
@@ -173,8 +182,24 @@ class WfmRelatoriosRepositoryMixin:
                 f"SELECT id_operador, data, status, observacao, lancado_por FROM dbo.wfm_presencas WHERE operacao = ? AND data BETWEEN ? AND ? AND id_operador IN ({marc})",
                 (operacao, ini, fim, *ids),
             )
+            # Status personalizado da operação (V078) entra nas contas pela categoria (vira o código de sistema dela); o código
+            # gravado, a sigla e o nome continuam disponíveis para exibição. Nada no banco muda.
+            catalogo = self._wfm_catalogo_personalizado(cursor, operacao) if hasattr(self, "_wfm_catalogo_personalizado") else {}
+            mapa = {c: v["categoria"] for c, v in catalogo.items()}
             for r in cursor.fetchall():
-                presencas[(int(r[0]), r[1])] = {"status": normalize_text(r[2]), "observacao": normalize_text(r[3]), "lancado_por": normalize_text(r[4])}
+                bruto = normalize_text(r[2]).upper()
+                presencas[(int(r[0]), r[1])] = {
+                    "status": presenca_status.canonico(bruto, mapa), "status_original": bruto,
+                    "sigla": presenca_status.SIGLA_SISTEMA.get(bruto) or (catalogo.get(bruto) or {}).get("sigla") or bruto[:4],
+                    "rotulo": (catalogo.get(bruto) or {}).get("rotulo") or None,  # nome do personalizado (só exibição)
+                    "observacao": normalize_text(r[3]), "lancado_por": normalize_text(r[4]),
+                }
+            # TO vale daquele dia em diante (operação-base): os dias seguintes viram TO herdado, derivado aqui (nada é gravado).
+            for chave in self._wfm_turnover_herdado(cursor, operacao, ini, fim, ids) if hasattr(self, "_wfm_turnover_herdado") else ():
+                presencas[chave] = {"status": presenca_status.TURNOVER, "status_original": presenca_status.TURNOVER, "sigla": "TO", "rotulo": None,
+                                    "observacao": "", "lancado_por": "", "herdado": True}
+            # Turnover / "fora do cálculo": o dia sai de escalados, horas e totais (mesmo efeito de operador desativado).
+            dias_escala = [d for d in dias_escala if (presencas.get((d["id_operador"], d["data"])) or {}).get("status") not in presenca_status.FORA_CALCULO_CANONICO]
             cursor.execute(
                 f"SELECT id_operador, data, minutos FROM dbo.wfm_horas_extras WHERE operacao = ? AND data BETWEEN ? AND ? AND id_operador IN ({marc})",
                 (operacao, ini, fim, *ids),
@@ -210,12 +235,13 @@ class WfmRelatoriosRepositoryMixin:
             (operacao, ini, fim, ini, fim, ini, fim),
         )
         equipe = self._wfm_equipe_ids(cursor, user.id_usuario, operacao) if alcance(user.perfil).wfm == EQUIPE else set()
+        ops_usuario = self._wfm_ops_leitura(cursor, user, operacao, (ini, fim))
         trocas = []
         for r in cursor.fetchall():
             id_a, id_b = int(r[1]), int(r[2])
             # O Administrador não lê o detalhe da troca na tela de pedidos, mas o histórico de relatórios é de leitura geral.
             # `todos_da_escala` (relatório Escalados do Supervisor): a escala inteira, como na exportação da escala.
-            if not alcance(user.perfil).total and not todos_da_escala and not wfm_scope.pode_ver_troca(perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=user.operacoes, operacao=operacao, id_a=id_a, id_b=id_b, equipe_supervisor=equipe):
+            if not alcance(user.perfil).total and not todos_da_escala and not wfm_scope.pode_ver_troca(perfil=user.perfil, id_usuario=user.id_usuario, operacoes_usuario=ops_usuario, operacao=operacao, id_a=id_a, id_b=id_b, equipe_supervisor=equipe):
                 continue
             if id_operador is not None and id_operador not in (id_a, id_b):
                 continue
@@ -239,7 +265,7 @@ class WfmRelatoriosRepositoryMixin:
             {"quando": r[0], "quem": normalize_text(r[1]), "perfil": normalize_text(r[2]), "acao": normalize_text(r[3]), "ano_mes": normalize_text(r[4])[:7],
              "justificativa": normalize_text(r[5]), "depois": normalize_text(r[6])}
             for r in cursor.fetchall()
-            if normalize_text(r[4])[:7] in meses
+            if normalize_text(r[4])[:7] in meses and not so_proprio
         ]
         return {
             "operadores": operadores, "nomes": nomes, "dias_escala": dias_escala, "presencas": presencas, "extras": extras,
@@ -284,6 +310,12 @@ class WfmRelatoriosRepositoryMixin:
     # Montagem de cada relatório
     # ------------------------------------------------------------------
     @staticmethod
+    def _wfm_rel_rotulo(dado: dict, id_operador: int, d: date, situacao: str) -> str:
+        """Texto da presença: o nome cadastrado do status personalizado (V078) ou o rótulo do de sistema. As contas usam `situacao`."""
+        p = dado["presencas"].get((id_operador, d)) or {}
+        return p.get("rotulo") or ROTULO_STATUS[situacao]
+
+    @staticmethod
     def _wfm_rel_status(dado: dict, id_operador: int, d: date) -> str:
         p = dado["presencas"].get((id_operador, d))
         return p["status"] if p and p["status"] in ROTULO_STATUS else "SEM_LANCAMENTO"
@@ -309,7 +341,7 @@ class WfmRelatoriosRepositoryMixin:
                 linha["justificadas"] += 1
             elif situacao == "ATESTADO":
                 linha["atestados"] += 1
-            elif situacao in OUTRAS_AUSENCIAS:
+            elif situacao in OUTRAS_AUSENCIAS or situacao in AFASTAMENTOS:
                 linha["outras"] += 1
             else:
                 linha["sem_lancamento"] += 1
@@ -511,7 +543,7 @@ class WfmRelatoriosRepositoryMixin:
                 "data": _br(d["data"]), "dia": SEMANA[d["data"].weekday()], "operador": dado["nomes"][d["id_operador"]], "equipe": equipes.get(d["id_operador"], ""),
                 "escala": d["codigo"], "horario": f"{d['entrada']}–{d['saida']}",
                 "pausas": _pausas_horarios(dado.get("pausas", {}).get((d["id_operador"], d["data"]), [])),
-                "presenca": ROTULO_STATUS[self._wfm_rel_status(dado, d["id_operador"], d["data"])], "status_troca": "Sim" if troca else "Não",
+                "presenca": self._wfm_rel_rotulo(dado, d["id_operador"], d["data"], self._wfm_rel_status(dado, d["id_operador"], d["data"])), "status_troca": "Sim" if troca else "Não",
                 "com_quem": troca[0] if troca else "—", "dia_troca": _br(troca[1]) if troca else "—",
             })
         colunas = [_col("data", "Data"), _col("dia", "Dia"), _col("operador", "Operador"), _col("equipe", "Equipe"), _col("escala", "Escala"), _col("horario", "Horário"),
@@ -528,23 +560,25 @@ class WfmRelatoriosRepositoryMixin:
 
     def _wfm_rel_presencas(self, dado: dict) -> tuple[list[dict], list[dict], list[dict], list[str]]:
         linhas = []
+        situacoes: list[str] = []  # código (canônico) de cada linha: as contas do resumo vão por ele, não pelo texto exibido
         for d in sorted(dado["dias_escala"], key=lambda x: (x["data"], dado["nomes"][x["id_operador"]])):
             if not d["trabalha"]:
                 continue
             situacao = self._wfm_rel_status(dado, d["id_operador"], d["data"])
+            situacoes.append(situacao)
             p = dado["presencas"].get((d["id_operador"], d["data"])) or {}
             linhas.append({
                 "data": _br(d["data"]), "operador": dado["nomes"][d["id_operador"]], "turno": d["codigo"], "horario": f"{d['entrada']}–{d['saida']}", "horas_escaladas": _horas(d["minutos"]),
-                "pausas": _pausas_horarios(dado.get("pausas", {}).get((d["id_operador"], d["data"]), [])), "status": ROTULO_STATUS[situacao], "horas_trabalhadas": _horas(d["minutos"]) if situacao == "PRESENTE" else 0,
+                "pausas": _pausas_horarios(dado.get("pausas", {}).get((d["id_operador"], d["data"]), [])), "status": self._wfm_rel_rotulo(dado, d["id_operador"], d["data"], situacao), "horas_trabalhadas": _horas(d["minutos"]) if situacao == "PRESENTE" else 0,
                 "horas_extras": _horas(dado["extras"].get((d["id_operador"], d["data"]), 0)), "observacao": p.get("observacao", ""), "lancado_por": p.get("lancado_por", ""),
             })
         colunas = [_col("data", "Data"), _col("operador", "Operador"), _col("turno", "Turno"), _col("horario", "Horário"), _col("horas_escaladas", "Horas escaladas", "horas"),
                    _col("pausas", "Pausas"), _col("status", "Presença", "estado"), _col("horas_trabalhadas", "Horas trabalhadas", "horas"), _col("horas_extras", "Horas extras", "horas"),
                    _col("observacao", "Observação"), _col("lancado_por", "Lançado por")]
-        cont = lambda s: sum(1 for l in linhas if l["status"] == ROTULO_STATUS[s])  # noqa: E731
+        cont = lambda s: situacoes.count(s)  # noqa: E731
         resumo = [{"rotulo": "Dias de trabalho", "valor": len(linhas)}, {"rotulo": "Presenças", "valor": cont("PRESENTE")},
                   {"rotulo": "Faltas", "valor": cont("FALTA") + cont("FALTA_JUSTIFICADA")}, {"rotulo": "Atestados", "valor": cont("ATESTADO")},
-                  {"rotulo": "Outras ausências", "valor": sum(cont(s) for s in OUTRAS_AUSENCIAS)}, {"rotulo": "Sem lançamento", "valor": cont("SEM_LANCAMENTO")}]
+                  {"rotulo": "Outras ausências", "valor": sum(cont(s) for s in (*OUTRAS_AUSENCIAS, *AFASTAMENTOS))}, {"rotulo": "Sem lançamento", "valor": cont("SEM_LANCAMENTO")}]
         calculo = [*CALCULO_COMUM, "Só aparecem dias de trabalho (folga e DSR ficam de fora). Sem presença lançada = \"Sem lançamento\".",
                    "Pausas = horários previstos na escala de pausas do dia (o Conecta não registra a hora em que a pausa foi de fato tirada)."]
         return colunas, linhas, resumo, calculo
@@ -596,17 +630,20 @@ class WfmRelatoriosRepositoryMixin:
         conn = self._connect()
         try:
             cursor = conn.cursor()
-            operacao = self._wfm_exigir_operacao(cursor, user, operacao)  # escalas desativadas continuam consultáveis (histórico)
+            operacao = self._wfm_exigir_operacao(cursor, user, operacao, permitir_excluida=True, vinculo_historico=True)  # desativadas e excluídas (lógica) continuam consultáveis (histórico)
             conn.commit()
+            # Leitura só pelo vínculo antigo (ex-membro): vê apenas o próprio dado, sem escala inteira, comparação entre equipes,
+            # versões publicadas nem aprovações da operação.
+            so_proprio = not wfm_scope.pode_ver(user, operacao)
             # Escalados: o Supervisor vê a escala completa (todas as equipes), como na exportação da escala.
-            dado = self._wfm_rel_coletar(cursor, user, operacao, ini, fim, id_operador, todos_da_escala=tipo == "escalados" and alcance(user.perfil).wfm == EQUIPE)
+            dado = self._wfm_rel_coletar(cursor, user, operacao, ini, fim, id_operador, todos_da_escala=tipo == "escalados" and alcance(user.perfil).wfm == EQUIPE and not so_proprio, so_proprio=so_proprio)
             anterior = None
             dado_equipes = None
-            if tipo == "painel" and id_operador is None:  # comparação entre equipes: todas as equipes da escala, mesmo para o Supervisor
+            if tipo == "painel" and id_operador is None and not so_proprio:  # comparação entre equipes: todas as equipes da escala, mesmo para o Supervisor
                 dado_equipes = dado if alcance(user.perfil).wfm != EQUIPE else self._wfm_rel_coletar(cursor, user, operacao, ini, fim, None, todos_da_escala=True)
             if tipo in ("resumo", "painel"):  # comparação com o período imediatamente anterior, de mesma duração
                 dias_periodo = (fim - ini).days + 1
-                anterior = self._wfm_rel_coletar(cursor, user, operacao, ini - timedelta(days=dias_periodo), ini - timedelta(days=1), id_operador)
+                anterior = self._wfm_rel_coletar(cursor, user, operacao, ini - timedelta(days=dias_periodo), ini - timedelta(days=1), id_operador, so_proprio=so_proprio)
             if auditar:
                 self.wfm_audit(cursor, user, operacao=operacao, acao="exportar_relatorio", entidade="relatorio", entidade_id=tipo,
                                depois={"formato": auditar, "periodo": f"{ini.isoformat()}..{fim.isoformat()}"}, ip="")

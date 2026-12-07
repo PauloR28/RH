@@ -102,6 +102,13 @@ def _resolver_usuario(token: str, request: Request | None) -> AuthenticatedUser:
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail=sessao_unica.mensagem_substituida(substituida_em),
             )
+    # Desativado, bloqueado ou excluído depois do login: o token (com ou sem sessão, web ou app) deixa de valer.
+    # Lê a foto do cache de acessos (TTL curto), sem consulta por pedido; quem muda o status invalida o cache.
+    if user.id_usuario and acesso_cache.status_sem_acesso(user.id_usuario):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="SESSAO_SUBSTITUIDA: Seu acesso foi desativado. Fale com o administrador.",  # mesmo prefixo: a tela de login mostra o aviso
+        )
     user = _refresh_monitoria_scope(user, request)
     # Central de Acessos, Etapa 2: permissões atuais do perfil (cache em memória), não as congeladas no token.
     # Mudou o perfil em Perfis e Permissões, vale no próximo pedido, sem sair e entrar. Sem cache = token, como antes.

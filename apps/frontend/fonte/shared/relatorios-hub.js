@@ -7,3 +7,5 @@ export const TELA_ANTIGA_PARA_RELATORIO = {
   'screen-analysis-candidates': 'rh.processos',
 };
 export const CHAVE_SELECAO_RELATORIO = 'rhub:selecao';
+// Filtros iniciais vindos de outra tela (ex.: Equipes > nota do operador): { operador, preset, ini, fim }. Lido e apagado uma vez.
+export const CHAVE_FILTROS_RELATORIO = 'rhub:filtros';

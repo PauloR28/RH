@@ -174,6 +174,14 @@ def pode_criar_escala(perfil: str) -> bool:
     return _gere(perfil)
 
 
+def pode_restaurar_escala(perfil: str) -> bool:
+    """Restaurar escala excluída (janela de 15 dias): só perfis da Tecnologia (Administrador e perfis de TI) e, além disso,
+    a chave wfm.escala.restaurar (configurável em Perfis e Permissões)."""
+    from ..rbac import ROLE_ADMIN, WFM_PERFIS_TI
+
+    return perfil == ROLE_ADMIN or perfil in WFM_PERFIS_TI
+
+
 def pode_aprovar_escala(
     *, perfil: str, id_usuario: int | None, operacoes_usuario: Iterable[str], operacao: str, id_enviou: int | None, ids_na_escala: Iterable[int] = (),
     aprovadores: dict | None = None,
