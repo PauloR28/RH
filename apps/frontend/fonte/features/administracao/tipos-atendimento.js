@@ -1,14 +1,14 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { EmptyState, LoadingState, ModalConfirmacaoAcao, ModalPadrao, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { EmptyState, LoadingState, ModalConfirmacaoAcao, ModalPadrao, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-chat-merge';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-op';
 import {
   excluirTipoAtendimento,
   listarCatalogoMonitoria,
   listarTiposAtendimento,
   salvarTipoAtendimento,
-} from '../../services/api/monitoria.js?v=20261201-chat-merge';
-import { useContextoMonitoria } from '../monitoria/comum.js?v=20261201-chat-merge';
+} from '../../services/api/monitoria.js?v=20261207-chat-op';
+import { useContextoMonitoria } from '../monitoria/comum.js?v=20261207-chat-op';
 
 // Configurações > Parâmetros > "Tipos de atendimentos": cada tipo pertence a uma operação e a um
 // canal de atendimento (usados no formulário de Nova monitoria). As regras de escopo e de

@@ -1,5 +1,5 @@
 """Chat interno, Etapa 5 (V076, 13/nov/2026): curtir = "li" e relatório de leitura. Fonte ÚNICA do DDL: `ensure_chat_v076(cursor)`
-roda no bootstrap (depois da V072) e `render_migration_sql()` gera `infra/sql/migrations/V083__chat_curtidas.sql` (um teste
+roda no bootstrap (depois da V072) e `render_migration_sql()` gera `infra/sql/migrations/V084__chat_curtidas.sql` (um teste
 garante que coincidem). Aditiva e idempotente.
 
 `chat_curtidas`: 1 linha por (mensagem, pessoa).

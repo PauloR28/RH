@@ -1,8 +1,9 @@
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261201-chat-merge';
-import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261201-chat-merge';
-import { listarMural } from '../../services/api/mural.js?v=20261201-chat-merge';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261201-chat-merge';
+import { VersaoApp } from '../../ui/versao-app.js?v=20261206-versao';
+import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261207-chat-op';
+import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261207-chat-op';
+import { listarMural } from '../../services/api/mural.js?v=20261207-chat-op';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-chat-op';
 
 import {
   React,
@@ -16,7 +17,7 @@ import {
   blocosVisiveisTelaInicial,
   configTelaInicialPadrao,
   lerMinhaTelaInicial,
-} from '../../shared/tela-inicial.js?v=20261201-chat-merge';
+} from '../../shared/tela-inicial.js?v=20261207-chat-op';
 
 const Fragment = React.Fragment;
 import {
@@ -75,7 +76,7 @@ import {
   vincularEmailRecebidoProcesso,
   lerRelatorioCandidatos,
   lerRelatorioProcessos,
-} from '../../app/controlador-aplicacao.js?v=20261201-chat-merge';
+} from '../../app/controlador-aplicacao.js?v=20261207-chat-op';
 import {
   baixarBlob,
   formatarDataParaInput,
@@ -92,15 +93,15 @@ import {
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
 } from '../../shared/helpers-visuais.js?v=20261126-senha';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261201-chat-merge';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-chat-merge';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-chat-op';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat-op';
 import {
   ModalCompartilharVaga,
   REQUISITOS_PUBLICOS_PADRAO,
   RESPONSABILIDADES_PUBLICAS_PADRAO,
   montarItensPublicosPadrao,
   montarTextoCompartilhamentoVaga,
-} from '../../shared/components/share-job-modal.js?v=20261201-chat-merge';
+} from '../../shared/components/share-job-modal.js?v=20261207-chat-op';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
 import {
@@ -121,9 +122,9 @@ import {
   validarPerfilCandidato,
 } from '../../shared/validacoes.js?v=20261126-senha';
 import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261126-senha';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261201-chat-merge';
-import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261201-chat-merge';
-import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261201-chat-merge';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-op';
+import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261207-chat-op';
+import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261207-chat-op';
 import {
   AcceptanceDonutChart,
   AvatarUsuario,
@@ -139,8 +140,8 @@ import {
   SectionCard,
   WizardStepper,
   WizardSummaryStrip,
-} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
-import { TourGuiado } from '../../ui/tour-guiado.js?v=20261201-chat-merge';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+import { TourGuiado } from '../../ui/tour-guiado.js?v=20261207-chat-op';
 
 const MENSAGEM_EMAIL_NAO_CONFIGURADO =
   'Caixa de e-mail corporativa ainda não configurada. Informe TENANT_ID, CLIENT_ID e CLIENT_SECRET no servidor.';
@@ -1886,6 +1887,7 @@ export function TelaLogin({ controlador }) {
       setTourReopenSignal((valor) => valor + 1);
     }}>Precisa de ajuda?</a>
           </div>
+          <${VersaoApp} />
         </div>
       </div>
 
@@ -1994,7 +1996,7 @@ export function TelaInicio({ controlador }) {
       .catch(() => {});
     // Mesmas "sessões" da Início por sessões (Treinamentos, Monitoria...), para o
     // bloco "Suas áreas" — mesma URL de módulo usada em aplicacao-raiz.js.
-    import('../monitoria/index.js?v=20261201-chat-merge')
+    import('../monitoria/index.js?v=20261207-chat-op')
       .then((modulo) => { if (ativo) setSessoesUsuario(modulo.sessoesDoUsuario(controlador)); })
       .catch(() => {});
     return () => { ativo = false; };

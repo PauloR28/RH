@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261201-chat-merge';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261207-chat-op';
 
 export async function listarArquivosOneDrive(caminho = '') {
   const params = new URLSearchParams();

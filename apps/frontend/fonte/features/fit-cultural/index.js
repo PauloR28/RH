@@ -6,11 +6,11 @@ import {
   lerResultadoFitCultural,
   listarFrasesFitCulturalPublicas,
   listarValoresEmpresa,
-} from '../../servico-api.js?v=20261201-chat-merge';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+} from '../../servico-api.js?v=20261207-chat-op';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
-import { obterCandidatoProcessoIdFitCulturalPorHash } from '../../rotas.js?v=20261201-chat-merge';
+import { obterCandidatoProcessoIdFitCulturalPorHash } from '../../rotas.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const FRASE_VAZIA = () => ({ frase: '' });

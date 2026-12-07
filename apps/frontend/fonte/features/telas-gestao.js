@@ -6,4 +6,4 @@ export {
   TelaHistorico,
   TelaInicio,
   TelaLogin,
-} from './gestao/index.js?v=20261201-chat-merge';
+} from './gestao/index.js?v=20261206-versao';

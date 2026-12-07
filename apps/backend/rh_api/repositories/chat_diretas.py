@@ -38,7 +38,7 @@ class ChatDiretasRepositoryMixin:
         salvas = {normalize_text(u): normalize_text(g) for u, g in cursor.fetchall()}
         return {u: salvas.get(u, r.REGRA_DM_PADRAO) for u in unidades}
 
-    def _chat_unidades_dm(self, cursor, user) -> dict[str, tuple[str, str]]:
+    def _chat_unidades_dm(self, cursor, user, operacao: str | None = None) -> dict[str, tuple[str, str]]:
         """{unidade: (nome, regra)} onde a pessoa pode ter DM: vinculada, Unidade ativa, Chat ligado e regra != desligada.
         DM exige vínculo mesmo para Administrador/Gestor (é sempre entre 2 pessoas da MESMA Unidade)."""
         if not user.has_permission(r.PERMISSAO_USAR) or not getattr(user, "id_usuario", None):
@@ -49,7 +49,8 @@ class ChatDiretasRepositoryMixin:
             (int(user.id_usuario),),
         )
         minhas = {normalize_text(c): normalize_text(n) or normalize_text(c) for c, n in cursor.fetchall() if normalize_text(c)}
-        minhas = {u: n for u, n in minhas.items() if self._chat_funcao_ligada(u)}
+        ativa = self._chat_unidade_ativa(cursor, user, operacao)  # DM só na operação ativa
+        minhas = {u: n for u, n in minhas.items() if u in ativa and self._chat_funcao_ligada(u)}
         regras = self._chat_regras_dm(cursor, list(minhas))
         return {u: (n, regras[u]) for u, n in minhas.items() if regras[u] != "desligada"}
 
@@ -92,13 +93,13 @@ class ChatDiretasRepositoryMixin:
         return {i: p for i, p in pessoas.items() if r.dm_permitida(regra, eu, p, supervisores)}
 
     # ------------------------------------------------------------------ pessoas e abrir
-    def chat_dm_pessoas(self, user) -> dict:
+    def chat_dm_pessoas(self, user, operacao: str | None = None) -> dict:
         """Com quem posso abrir conversa direta (respeitando a regra de cada Unidade)."""
         self._chat_exigir_permissao(user)
         conn, cursor = self._chat_abrir()
         try:
             vistas: dict[int, dict] = {}
-            for unidade, (nome_unidade, regra) in self._chat_unidades_dm(cursor, user).items():
+            for unidade, (nome_unidade, regra) in self._chat_unidades_dm(cursor, user, operacao).items():
                 for i, p in self._chat_permitidos_na_unidade(cursor, user, unidade, regra).items():
                     vistas.setdefault(i, {
                         "id": i, "nome": p["nome_completo"], "cargo": p["cargo"], "iniciais": r.iniciais(p["nome_completo"]),
@@ -108,13 +109,13 @@ class ChatDiretasRepositoryMixin:
         finally:
             conn.close()
 
-    def chat_dm_abrir(self, user, id_usuario: int, unidade: str | None = None) -> dict:
+    def chat_dm_abrir(self, user, id_usuario: int, unidade: str | None = None, operacao: str | None = None) -> dict:
         """Abre (ou devolve a já existente) DM com a pessoa, numa Unidade em comum onde a regra permite. 403 se não pode."""
         self._chat_exigir_permissao(user)
         conn, cursor = self._chat_abrir()
         try:
             alvo = int(id_usuario)
-            candidatas = self._chat_unidades_dm(cursor, user)
+            candidatas = self._chat_unidades_dm(cursor, user, operacao)
             if unidade:
                 candidatas = {u: v for u, v in candidatas.items() if u == normalize_text(unidade)}
             escolhida = None
@@ -141,7 +142,7 @@ class ChatDiretasRepositoryMixin:
                 for i, login in ((int(user.id_usuario), user.username), (alvo, outro["login"])):
                     cursor.execute("INSERT INTO dbo.chat_canal_membros (id_canal, id_usuario, login) VALUES (?, ?, ?)", (id_canal, i, login[:180]))
                 conn.commit()
-            dm = self._chat_dm_do_usuario(cursor, user, id_canal)
+            dm = self._chat_dm_do_usuario(cursor, user, id_canal, operacao)
             if not dm:
                 raise _http(status.HTTP_403_FORBIDDEN, "Você não pode abrir conversa direta com esta pessoa.")
             return {**self._chat_dm_saida(dm), "logins": [user.username, outro["login"]]}
@@ -152,9 +153,9 @@ class ChatDiretasRepositoryMixin:
             conn.close()
 
     # ------------------------------------------------------------------ DMs visíveis
-    def _chat_dms(self, cursor, user) -> list[dict]:
+    def _chat_dms(self, cursor, user, operacao: str | None = None) -> list[dict]:
         """DMs da pessoa que continuam permitidas agora (Unidade com Chat ligado, regra e par ainda válidos)."""
-        unidades = self._chat_unidades_dm(cursor, user)
+        unidades = self._chat_unidades_dm(cursor, user, operacao)
         if not unidades:
             return []
         cursor.execute(
@@ -183,8 +184,8 @@ class ChatDiretasRepositoryMixin:
             })
         return saida
 
-    def _chat_dm_do_usuario(self, cursor, user, id_canal: int) -> dict | None:
-        return next((d for d in self._chat_dms(cursor, user) if d["id_canal"] == int(id_canal)), None)
+    def _chat_dm_do_usuario(self, cursor, user, id_canal: int, operacao: str | None = None) -> dict | None:
+        return next((d for d in self._chat_dms(cursor, user, operacao) if d["id_canal"] == int(id_canal)), None)
 
     @staticmethod
     def _chat_dm_saida(d: dict) -> dict:

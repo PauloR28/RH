@@ -3,7 +3,7 @@
 // (MenuAcoes, como nas outras áreas); o perfil fixo mostra só o cadeado. As permissões continuam só na tabela de Acessos.
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { Ic, Janela, JanelaForm, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { apagarPerfil, criarPerfil, editarPerfil, listarPerfisAtualizados } from '../../services/api/settings.js?v=20261201-chat-merge';
+import { apagarPerfil, criarPerfil, editarPerfil, listarPerfisAtualizados } from '../../services/api/settings.js?v=20261207-chat-op';
 
 const AJUDA_FUNCIONA = 'Diz como o Conecta trata as pessoas deste perfil: quem pode liderar equipe, quem é avaliado na Monitoria, quem entra na escala.';
 const AJUDA_COPIA = 'Copia permissões, alcance e Início. Depois você ajusta na tela Acessos.';

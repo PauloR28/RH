@@ -6,17 +6,17 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
-import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261201-chat-merge';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261201-chat-merge';
+import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261207-chat-op';
 import {
   atualizarItemConfiguracao,
   criarItemConfiguracao,
   desativarItemConfiguracao,
   excluirItemConfiguracao,
   listarCatalogoConfiguracoes,
-} from '../../services/api/settings.js?v=20261201-chat-merge';
+} from '../../services/api/settings.js?v=20261207-chat-op';
 
 // Correções.txt item 5: LGPD e Retenção, Motivos de Eliminação, Modelos de
 // E-mail e Etapas do Processo saem do switcher interno de Operações e viram

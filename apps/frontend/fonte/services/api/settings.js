@@ -4,7 +4,7 @@ import {
   lerCache,
   requisitar,
   requisitarArquivo,
-} from './core.js?v=20261201-chat-merge';
+} from './core.js?v=20261207-chat-op';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261201-chat-merge';
+import { requisitar } from './core.js?v=20261207-chat-op';
 
 // Central de Acessos (Etapa 6): /tecnologia/acessos. Sem cache: a tela precisa ver o que acabou de salvar.
 const JSON_HEADERS = { 'Content-Type': 'application/json' };

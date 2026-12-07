@@ -69,18 +69,19 @@ def trecho_com_destaques(texto: str, termo: str, tamanho: int = TAMANHO_TRECHO) 
 
 
 class ChatBuscaRepositoryMixin:
-    def _chat_conversas_visiveis(self, cursor, user) -> dict[int, dict]:
+    def _chat_conversas_visiveis(self, cursor, user, operacao: str | None = None) -> dict[int, dict]:
         """{id_canal: {nome, tipo, unidade, unidade_nome, pessoa?}} de tudo que a pessoa vê agora (canais + DMs)."""
         vistas = {int(c["id_canal"]): {"id": int(c["id_canal"]), "nome": normalize_text(c["nome"]), "tipo": normalize_text(c["tipo"]) or "conversa",
                                        "unidade": c["unidade"], "unidade_nome": c.get("unidade_nome") or c["unidade"]}
-                  for c in self._chat_canais_visiveis(cursor, user)}
+                  for c in self._chat_canais_visiveis(cursor, user, operacao)}
         if hasattr(self, "_chat_dms"):
-            for d in self._chat_dms(cursor, user):
+            for d in self._chat_dms(cursor, user, operacao):
                 vistas[d["id_canal"]] = {"id": d["id_canal"], "nome": d["outro"]["nome_completo"], "tipo": "direta",
                                          "unidade": d["unidade"], "unidade_nome": d["unidade_nome"]}
         return vistas
 
-    def chat_buscar(self, user, termo: str, *, canal: int | None = None, antes_de: int | None = None, desde: str | None = None) -> dict:
+    def chat_buscar(self, user, termo: str, *, canal: int | None = None, antes_de: int | None = None, desde: str | None = None,
+                    operacao: str | None = None) -> dict:
         self._chat_exigir_permissao(user)
         termo = " ".join(str(termo or "").split())
         if len(termo) < MINIMO_TERMO:
@@ -94,7 +95,7 @@ class ChatBuscaRepositoryMixin:
             limite = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=DIAS_PADRAO)
         conn, cursor = self._chat_abrir()
         try:
-            vistas = self._chat_conversas_visiveis(cursor, user)
+            vistas = self._chat_conversas_visiveis(cursor, user, operacao)
             ids = [int(canal)] if canal else list(vistas)
             ids = [i for i in ids if i in vistas]  # canal que a pessoa não vê: simplesmente nada encontrado
             if not ids:
@@ -135,11 +136,11 @@ class ChatBuscaRepositoryMixin:
             })
         return {"termo": termo, "resultados": resultados, "proximo": resultados[-1]["id"] if tem_mais and resultados else None}
 
-    def chat_mensagens_em_volta(self, user, id_canal: int, id_mensagem: int) -> dict:
+    def chat_mensagens_em_volta(self, user, id_canal: int, id_mensagem: int, operacao: str | None = None) -> dict:
         """Abre a conversa no ponto da mensagem: 25 antes, a própria e 25 depois (só de canal/DM que a pessoa vê)."""
         conn, cursor = self._chat_abrir()
         try:
-            canal = self._chat_canal(cursor, user, id_canal)
+            canal = self._chat_canal(cursor, user, id_canal, operacao)
             base = self._SQL_MENSAGEM[len("SELECT "):]
             cursor.execute(f"SELECT TOP ({EM_VOLTA + 2}) " + base + "WHERE m.id_canal = ? AND m.id_mensagem <= ? ORDER BY m.id_mensagem DESC",
                            (int(canal["id_canal"]), int(id_mensagem)))

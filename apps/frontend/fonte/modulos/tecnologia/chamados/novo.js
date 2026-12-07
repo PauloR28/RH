@@ -1,9 +1,9 @@
 import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { criarChamado } from '../../../services/api/chamados.js?v=20261201-chat-merge';
-import { Campo, FormGrid, PageHeader, PageShell, Section } from '../../../ui/components/layout-primitivas.js?v=20261201-chat-merge';
+import { criarChamado } from '../../../services/api/chamados.js?v=20261207-chat-op';
+import { Campo, FormGrid, PageHeader, PageShell, Section } from '../../../ui/components/layout-primitivas.js?v=20261207-chat-op';
 import {
   AcoesCompartilhar, EstadoErro, Icone, ORDEM_URGENCIA, ROTULO_URGENCIA, TELA_LISTA, irParaChamado, tamanhoLegivel, textoCompartilhar, useMetaChamados,
-} from './comum.js?v=20261201-chat-merge';
+} from './comum.js?v=20261207-chat-op';
 
 // Novo chamado: uma linha de solicitante (somente leitura), grade de 3 colunas e as ações no cabeçalho (sempre visíveis).
 // O piso de urgência (PA parada / célula inteira) é reforçado no backend.

@@ -1,17 +1,17 @@
 import { createContext, html, useContext, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { BuscaGlobalTopbar } from '../busca-global.js?v=20261201-chat-merge';
+import { BuscaGlobalTopbar } from '../busca-global.js?v=20261207-chat-op';
 import { obterTourDaTela } from '../../shared/tour-config.js?v=20261126-senha';
-import { TourGuiado, orientacoesAtivas, useOrientacoesGlobais } from '../tour-guiado.js?v=20261201-chat-merge';
+import { TourGuiado, orientacoesAtivas, useOrientacoesGlobais } from '../tour-guiado.js?v=20261207-chat-op';
 import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261126-senha';
 import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261126-senha';
-import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261201-chat-merge';
+import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261207-chat-op';
 import { IconeSvg } from '../icone.js?v=20261126-senha';
-import { useModulos } from '../../modulos/estado.js?v=20261201-chat-merge';
+import { useModulos } from '../../modulos/estado.js?v=20261207-chat-op';
 import { telaEmAreaInativa } from '../../shared/areas.js?v=20261126-senha';
-import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261201-chat-merge';
-import { NavTecnologia, SeletorModulo, SeletorOperacao, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261201-chat-merge';
-import { MolduraConecta } from './moldura.js?v=20261201-chat-merge';
-import { BotaoChatTopo } from './chat-topo.js?v=20261201-chat-merge';
+import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261207-chat-op';
+import { NavTecnologia, SeletorModulo, SeletorOperacao, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261207-chat-op';
+import { MolduraConecta } from './moldura.js?v=20261207-chat-op';
+import { BotaoChatTopo } from './chat-topo.js?v=20261207-chat-op';
 import { MolduraConfiguracoes, TELAS_CONFIGURACOES_CONECTA, TELA_CONFIGURACOES_CONECTA } from '../../features/configuracoes/configuracoes-conecta.js?v=20261126-senha';
 
 const TEMA_ROTULO = { claro: 'Claro', escuro: 'Escuro' };

@@ -6,9 +6,9 @@ import {
   listarVersoesMatriz,
   restaurarVersaoMatriz,
   salvarMatriz,
-} from '../../services/api/monitoria.js?v=20261201-chat-merge';
+} from '../../services/api/monitoria.js?v=20261207-chat-op';
 import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { formatarNota } from './comum.js?v=20261201-chat-merge';
+import { formatarNota } from './comum.js?v=20261207-chat-op';
 import {
   ChipSituacao,
   DialogoConfirmar,
@@ -16,8 +16,8 @@ import {
   VersionRow,
   alternarMarcadas,
   compararConfigs,
-} from './formularios-comum.js?v=20261201-chat-merge';
-import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261201-chat-merge';
+} from './formularios-comum.js?v=20261207-chat-op';
+import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261207-chat-op';
 
 const Fragment = React.Fragment;
 

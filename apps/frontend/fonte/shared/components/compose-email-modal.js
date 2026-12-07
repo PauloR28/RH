@@ -3,8 +3,8 @@ import {
   enviarEmail,
   listarArquivosOneDrive,
   listarModelosEmail,
-} from '../../servico-api.js?v=20261201-chat-merge';
-import { ModalPadrao, ToastAlert } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+} from '../../servico-api.js?v=20261207-chat-op';
+import { ModalPadrao, ToastAlert } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const PADRAO_VARIAVEL = /{\s*([a-zA-Z0-9_]+)\s*}/g;

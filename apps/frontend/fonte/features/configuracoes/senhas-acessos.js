@@ -3,7 +3,7 @@
 // 20 por página, para a lista nunca ficar comprida. Exporta o que está filtrado.
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { Estado, Esqueleto, Ic, Selo } from '../../ui/components/ds.js?v=20261126-senha';
-import { baixarSenhasAcessos, listarSenhasAcessos } from '../../services/api/settings.js?v=20261201-chat-merge';
+import { baixarSenhasAcessos, listarSenhasAcessos } from '../../services/api/settings.js?v=20261207-chat-op';
 import { baixarBlob } from '../../utilitarios.js?v=20261126-senha';
 
 const TIPOS = [['', 'Tipo: todos'], ['logins', 'Logins'], ['senhas', 'Senhas'], ['sessoes', 'Sessões']];

@@ -1,6 +1,6 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261201-chat-merge';
-import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261201-chat-merge';
-import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261201-chat-merge';
+import { requisitar, requisitarArquivo } from './core.js?v=20261207-chat-op';
+import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261207-chat-op';
+import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261207-chat-op';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

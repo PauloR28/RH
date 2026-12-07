@@ -1,5 +1,5 @@
 import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { importarDiario, listarCadastrosDiario, salvarCadastroDiario } from '../../../services/api/diario.js?v=20261201-chat-merge';
+import { importarDiario, listarCadastrosDiario, salvarCadastroDiario } from '../../../services/api/diario.js?v=20261207-chat-op';
 import { Campo, Esqueleto, Estado, Ic, JanelaForm, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 import { diaHist } from './regras.js?v=20261126-senha';
 

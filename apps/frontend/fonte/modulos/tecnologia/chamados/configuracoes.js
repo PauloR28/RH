@@ -2,9 +2,9 @@ import { html, useCallback, useEffect, useState } from '../../../infraestrutura-
 import {
   atualizarCategoriaChamado, atualizarEmailChamados, criarCategoriaChamado, criarEmailChamados, lerConfigChamados, listarEmailsChamados,
   removerEmailChamados, salvarConfigChamados,
-} from '../../../services/api/chamados.js?v=20261201-chat-merge';
-import { DataTable, FormGrid, Section, SettingsLayout } from '../../../ui/components/layout-primitivas.js?v=20261201-chat-merge';
-import { EstadoErro, Icone } from './comum.js?v=20261201-chat-merge';
+} from '../../../services/api/chamados.js?v=20261207-chat-op';
+import { DataTable, FormGrid, Section, SettingsLayout } from '../../../ui/components/layout-primitivas.js?v=20261207-chat-op';
+import { EstadoErro, Icone } from './comum.js?v=20261207-chat-op';
 
 // Configurações (`chamados.configurar`): subnavegação à esquerda e uma seção por assunto. Nada fica fixo no código.
 // Alterar um prazo vale só para chamados novos. Cada seção de números tem o seu próprio Salvar.

@@ -1,8 +1,8 @@
 import { useEffect, useState } from '../infraestrutura-react.js';
 import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
-import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261201-chat-merge';
-import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261201-chat-merge';
-import { limparImagensChat } from './chat-imagens.js?v=20261201-chat-merge';
+import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261207-chat-op';
+import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261207-chat-op';
+import { limparImagensChat } from './chat-imagens.js?v=20261207-chat-op';
 
 // Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
 // O servidor decide tudo (quem vê cada canal, quem envia); aqui só guardamos a lista de canais e as não lidas.
@@ -189,7 +189,9 @@ function aoReceber(evento) {
   if (dado?.tipo === 'canais') {
     // A configuração de algum canal mudou: relê a lista e pede ao servidor para recalcular os canais desta conexão.
     agendarReleitura();
-    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ tipo: 'sync' }));
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ tipo: 'sync', operacao: operacaoAtiva(lerSessaoAutenticacao().token) }));
+    }
     ouvintesMensagem.forEach((fn) => fn(dado));
     return;
   }
@@ -233,6 +235,16 @@ function aoReceber(evento) {
   ouvintesMensagem.forEach((fn) => fn(dado));
 }
 
+// Operação ativa do seletor (a mesma guardada por modulos/estado.js; o WebSocket não leva cabeçalho, vai na mensagem auth/sync).
+function operacaoAtiva(token) {
+  try {
+    const salvo = JSON.parse(window.sessionStorage.getItem('conecta_operacao_atual') || 'null');
+    return salvo && salvo.token === token ? String(salvo.chave || '') : '';
+  } catch {
+    return '';
+  }
+}
+
 function conectar() {
   const { token } = lerSessaoAutenticacao();
   if (!token || typeof WebSocket === 'undefined') {
@@ -246,7 +258,7 @@ function conectar() {
     return;
   }
   const atual = socket;
-  atual.onopen = () => atual.send(JSON.stringify({ tipo: 'auth', token }));
+  atual.onopen = () => atual.send(JSON.stringify({ tipo: 'auth', token, operacao: operacaoAtiva(token) }));
   atual.onmessage = aoReceber;
   atual.onclose = (evento) => {
     if (socket !== atual) return;

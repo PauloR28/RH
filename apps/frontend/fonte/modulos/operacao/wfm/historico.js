@@ -1,6 +1,6 @@
 import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { exportarHistoricoWfm, listarHistoricoWfm, opcoesHistoricoWfm } from '../../../services/api/wfm.js?v=20261201-chat-merge';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261201-chat-merge';
+import { exportarHistoricoWfm, listarHistoricoWfm, opcoesHistoricoWfm } from '../../../services/api/wfm.js?v=20261207-chat-op';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261207-chat-op';
 import { Esqueleto, Estado, Ic, Janela, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 
 // Histórico de alterações (antiga "Auditoria de Plantões"; no redesign Fase 15 vira item "Registro" de Cadastros, amostra Q3):

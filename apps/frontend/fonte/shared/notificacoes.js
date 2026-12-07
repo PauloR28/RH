@@ -4,17 +4,17 @@ import {
   lerEntrevistas,
   lerCandidatosProcessos,
   listarSolicitacoesAlteracaoEmailApi,
-} from '../app/controlador-aplicacao.js?v=20261201-chat-merge';
+} from '../app/controlador-aplicacao.js?v=20261207-chat-op';
 import {
   excluirTodasNotificacoes,
   listarNotificacoes,
   marcarNotificacaoLida,
   obterEstadoNotificacoesUsuario,
   registrarEstadoNotificacoesUsuario,
-} from '../services/api/notifications.js?v=20261201-chat-merge';
-import { listarOperacoes } from '../services/api/operations.js?v=20261201-chat-merge';
-import { listarUsuarios } from '../services/api/settings.js?v=20261201-chat-merge';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261201-chat-merge';
+} from '../services/api/notifications.js?v=20261207-chat-op';
+import { listarOperacoes } from '../services/api/operations.js?v=20261207-chat-op';
+import { listarUsuarios } from '../services/api/settings.js?v=20261207-chat-op';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261207-chat-op';
 
 import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261126-senha';
 

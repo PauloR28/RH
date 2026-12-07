@@ -70,7 +70,7 @@ class ChatCurtidasRepositoryMixin:
         return {int(c): int(n) for c, n in cursor.fetchall()}
 
     # ------------------------------------------------------------------ curtir / descurtir
-    def chat_curtir(self, user, id_mensagem: int, curtir: bool = True) -> dict:
+    def chat_curtir(self, user, id_mensagem: int, curtir: bool = True, operacao: str | None = None) -> dict:
         conn, cursor = self._chat_abrir()
         try:
             cursor.execute("SELECT id_canal, autor_login, apagado_em FROM dbo.chat_mensagens WHERE id_mensagem = ?", (int(id_mensagem),))
@@ -78,7 +78,7 @@ class ChatCurtidasRepositoryMixin:
             if not linha:
                 raise _http(status.HTTP_404_NOT_FOUND, "Mensagem não encontrada.")
             id_canal, autor, apagada = linha
-            canal = self._chat_canal(cursor, user, int(id_canal))  # não vê o canal/DM: 404
+            canal = self._chat_canal(cursor, user, int(id_canal), operacao)  # não vê o canal/DM (ou é de outra operação): 404
             if normalize_text(autor) == user.username:
                 raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, "A própria mensagem não se curte: o número mostra quem leu.")
             if apagada is not None:
@@ -107,7 +107,7 @@ class ChatCurtidasRepositoryMixin:
             conn.close()
 
     # ------------------------------------------------------------------ relatório de leitura
-    def chat_relatorio_leitura(self, user, id_mensagem: int) -> dict:
+    def chat_relatorio_leitura(self, user, id_mensagem: int, operacao: str | None = None) -> dict:
         """Quem leu (curtiu ao menos uma vez) e quem ainda não leu, entre as pessoas que veem o canal. Só autor ou admin."""
         conn, cursor = self._chat_abrir()
         try:
@@ -120,9 +120,11 @@ class ChatCurtidasRepositoryMixin:
                 raise _http(status.HTTP_404_NOT_FOUND, "Mensagem não encontrada.")
             id_canal, autor, autor_nome, texto, criado_em, apagada = linha
             if normalize_text(autor) == user.username:
-                canal = self._chat_canal(cursor, user, int(id_canal))
+                canal = self._chat_canal(cursor, user, int(id_canal), operacao)
             elif user.has_permission(r.PERMISSAO_ADMINISTRAR):
                 canal = self._chat_canal_admin(cursor, user, int(id_canal))  # conversa direta não entra (404)
+                if normalize_text(canal["unidade"]) not in self._chat_unidade_ativa(cursor, user, operacao):  # relatório só da operação ativa
+                    raise _http(status.HTTP_404_NOT_FOUND, "Canal não encontrado.")
             else:
                 raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
             if canal.get("tipo") == "direta":

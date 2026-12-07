@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261201-chat-merge';
+import { requisitar } from './core.js?v=20261207-chat-op';
 
 export async function listarMural(statusFiltro = '') {
   const query = statusFiltro ? `?status_filtro=${encodeURIComponent(statusFiltro)}` : '';

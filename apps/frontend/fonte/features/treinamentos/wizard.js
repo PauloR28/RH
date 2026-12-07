@@ -8,16 +8,16 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261201-chat-merge';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261201-chat-merge';
+} from '../../servico-api.js?v=20261207-chat-op';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-op';
 import {
   atualizarTrilhaOnboarding,
   buscarParticipantesTreinamento,
   lerTrilhaOnboarding,
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
-} from '../../services/api/onboarding.js?v=20261201-chat-merge';
-import { LoadingState, MinistrantePicker, PageIntro, PainelRh, SectionCard, WizardStepper, WizardSummaryStrip } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+} from '../../services/api/onboarding.js?v=20261207-chat-op';
+import { LoadingState, MinistrantePicker, PageIntro, PainelRh, SectionCard, WizardStepper, WizardSummaryStrip } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 function limparHtmlVazioModulo(valor) {

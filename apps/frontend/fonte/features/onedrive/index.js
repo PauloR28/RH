@@ -6,7 +6,7 @@ import {
   excluirItemOneDrive,
   listarArquivosOneDrive,
   obterPreviewOneDrive,
-} from '../../servico-api.js?v=20261201-chat-merge';
+} from '../../servico-api.js?v=20261207-chat-op';
 import { baixarBlob } from '../../utilitarios.js?v=20261126-senha';
 import {
   EmptyState,
@@ -18,8 +18,8 @@ import {
   SectionCard,
   Table,
   ToastAlert,
-} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261201-chat-merge';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const CHAVE_MODO_VISUALIZACAO = 'rh_onedrive_modo_visualizacao_v1';

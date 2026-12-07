@@ -37,8 +37,8 @@ def _user(perfil="supervisor", *, uid=10, login="ana", perms=("chat.usar",), nom
 
 # ------------------------------------------------------------------ migration
 def test_migration_v072_e_gerada_do_mesmo_ddl_do_bootstrap():
-    assert (MIGRATIONS / "V079__chat_interno.sql").read_text(encoding="utf-8") == render_migration_sql()
-    assert (MIGRATIONS / "V079__chat_interno.rollback.sql").read_text(encoding="utf-8") == render_rollback_sql()
+    assert (MIGRATIONS / "V080__chat_interno.sql").read_text(encoding="utf-8") == render_migration_sql()
+    assert (MIGRATIONS / "V080__chat_interno.rollback.sql").read_text(encoding="utf-8") == render_rollback_sql()
 
 
 def test_migration_v072_e_aditiva_idempotente_ascii_e_utc():
@@ -422,8 +422,10 @@ def test_supervisor_ve_so_canais_da_sua_unidade_e_gestor_ve_todos(db):
     meus = repo.chat_listar_canais(_user("supervisor", uid=10))
     assert [(c["unidade"], c["nome"]) for c in meus["canais"]] == [("CRF", "Geral"), ("CRF", "Avisos")]
     assert meus["eu"] == {"login": "ana", "nome": "Ana Lima", "cargo": "Supervisora", "iniciais": "AL"}
-    todos = repo.chat_listar_canais(_user("gestor", uid=99))
-    assert {c["id"] for c in todos["canais"]} == {1, 2, 3, 4}
+    # Gestor tem escopo global, mas o chat mostra SÓ a operação ativa (07/12/2026): sem operação = nada; com ela, só os dela.
+    assert repo.chat_listar_canais(_user("gestor", uid=99))["canais"] == []
+    for operacao, esperados in (("CRF", {1, 3}), ("BRAVA", {2}), ("TI", {4})):
+        assert {c["id"] for c in repo.chat_listar_canais(_user("gestor", uid=99), operacao)["canais"]} == esperados
 
 
 def test_sem_vinculo_nao_ve_canal_nenhum(db):
@@ -444,7 +446,10 @@ def test_funcao_chat_desligada_na_unidade_vence_a_permissao(db):
     db["desligadas"].add("CRF")
     repo = _Repo(db)
     assert repo.chat_listar_canais(_user("supervisor", uid=10))["canais"] == []
-    assert {c["id"] for c in repo.chat_listar_canais(_user("administrador", uid=1, perms=("chat.usar", "chat.administrar")))["canais"]} == {2, 4}
+    adm = _user("administrador", uid=1, perms=("chat.usar", "chat.administrar"))
+    assert {c["id"] for c in repo.chat_listar_canais(adm, "BRAVA")["canais"]} == {2}
+    assert {c["id"] for c in repo.chat_listar_canais(adm, "TI")["canais"]} == {4}
+    assert repo.chat_listar_canais(adm, "CRF")["canais"] == []  # desligada na CRF
     with pytest.raises(HTTPException) as exc:
         repo.chat_enviar(_user("supervisor", uid=10), 1, "oi")
     assert exc.value.status_code == 404
@@ -611,7 +616,7 @@ def cliente(monkeypatch):
 
     monkeypatch.setattr(rota, "usuario_do_token", falso)
     canais_por_login = {"ana": [1, 3], "dani": []}  # dani: Chat desligado nas Unidades dela
-    monkeypatch.setattr(rota, "get_repository", lambda: type("R", (), {"chat_ids_canais": staticmethod(lambda u: canais_por_login.get(u.username, []))})())
+    monkeypatch.setattr(rota, "get_repository", lambda: type("R", (), {"chat_ids_canais": staticmethod(lambda u, operacao="": canais_por_login.get(u.username, []))})())
     return TestClient(app)
 
 
@@ -661,8 +666,8 @@ def test_migration_v073_e_gerada_do_mesmo_ddl_e_aditiva():
     from rh_api.repositories.chat_schema_v073 import render_rollback_sql as rb73
     from rh_api.repositories.chat_schema_v073 import schema_statements as st73
 
-    assert (MIGRATIONS / "V080__chat_canais_edicao.sql").read_text(encoding="utf-8") == m73()
-    assert (MIGRATIONS / "V080__chat_canais_edicao.rollback.sql").read_text(encoding="utf-8") == rb73()
+    assert (MIGRATIONS / "V081__chat_canais_edicao.sql").read_text(encoding="utf-8") == m73()
+    assert (MIGRATIONS / "V081__chat_canais_edicao.rollback.sql").read_text(encoding="utf-8") == rb73()
     sql = m73()
     assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
     assert all(s.lstrip().startswith("IF ") for s in st73())
@@ -892,8 +897,8 @@ def test_migration_v074_e_gerada_do_mesmo_ddl_e_aditiva():
     from rh_api.repositories.chat_schema_v074 import render_migration_sql as m74
     from rh_api.repositories.chat_schema_v074 import render_rollback_sql as rb74
 
-    assert (MIGRATIONS / "V081__chat_anexos.sql").read_text(encoding="utf-8") == m74()
-    assert (MIGRATIONS / "V081__chat_anexos.rollback.sql").read_text(encoding="utf-8") == rb74()
+    assert (MIGRATIONS / "V082__chat_anexos.sql").read_text(encoding="utf-8") == m74()
+    assert (MIGRATIONS / "V082__chat_anexos.rollback.sql").read_text(encoding="utf-8") == rb74()
     sql = m74()
     assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
     assert "CREATE TABLE dbo.chat_anexos" in sql and "situacao IN ('analise', 'liberado', 'bloqueado')" in sql
@@ -1027,7 +1032,7 @@ def test_rota_de_download_doc_sempre_baixa_nosniff_e_auditoria():
     auditoria = []
 
     class Repo:
-        def chat_anexo_para_baixar(self, _u, id_anexo):
+        def chat_anexo_para_baixar(self, _u, id_anexo, operacao=""):
             mime = "application/msword" if id_anexo == 1 else "application/pdf"
             return {"nome": "Ata da reunião.doc" if id_anexo == 1 else "escala.pdf", "mime": mime, "tamanho": 3, "id_canal": 1,
                     "inline": mime in anx.MIMES_INLINE, "arquivo": _io.BytesIO(b"abc")}
@@ -1056,7 +1061,7 @@ def test_rota_de_anexo_miniatura_audita_visualizado_e_baixar_audita_baixado():
     auditoria = []
 
     class Repo:
-        def chat_anexo_para_baixar(self, _u, id_anexo):
+        def chat_anexo_para_baixar(self, _u, id_anexo, operacao=""):
             mime = "image/png" if id_anexo == 1 else "application/pdf"
             return {"nome": "foto.png" if id_anexo == 1 else "escala.pdf", "mime": mime, "tamanho": 3, "id_canal": 1,
                     "inline": True, "arquivo": _io.BytesIO(b"abc")}
@@ -1091,7 +1096,7 @@ def test_rota_de_envio_com_anexo_dispara_a_analise_e_avisa(monkeypatch):
     monkeypatch.setattr(rota, "analisar_anexo", lambda id_anexo: {"id": 9, "id_canal": 1, "anexo": {"id": id_anexo, "situacao": "liberado"}})
 
     class Repo:
-        def chat_enviar(self, _u, id_canal, texto, responde_a, anexo):
+        def chat_enviar(self, _u, id_canal, texto, responde_a, anexo, operacao=""):
             assert anexo[0] == "escala.pdf" and anexo[1] == _PDF and texto == "segue"
             return {"id": 9, "id_canal": id_canal, "texto": texto, "anexo": {"id": 4, "situacao": "analise"}}
 
@@ -1212,8 +1217,8 @@ def test_migration_v075_e_gerada_do_mesmo_ddl():
     from rh_api.repositories.chat_schema_v075 import render_migration_sql as m75
     from rh_api.repositories.chat_schema_v075 import render_rollback_sql as rb75
 
-    assert (MIGRATIONS / "V082__chat_conversa_direta.sql").read_text(encoding="utf-8") == m75()
-    assert (MIGRATIONS / "V082__chat_conversa_direta.rollback.sql").read_text(encoding="utf-8") == rb75()
+    assert (MIGRATIONS / "V083__chat_conversa_direta.sql").read_text(encoding="utf-8") == m75()
+    assert (MIGRATIONS / "V083__chat_conversa_direta.rollback.sql").read_text(encoding="utf-8") == rb75()
     sql = m75()
     assert all(ord(c) < 128 for c in sql) and "DELETE " not in sql.upper() and "DROP TABLE" not in sql.upper()
     assert "DEFAULT 'so_supervisor'" in sql and "'conversa', 'comunicados', 'direta'" in sql
@@ -1354,8 +1359,8 @@ def test_migration_v076_e_gerada_do_mesmo_ddl():
     from rh_api.repositories.chat_schema_v076 import render_migration_sql as m76
     from rh_api.repositories.chat_schema_v076 import render_rollback_sql as rb76
 
-    assert (MIGRATIONS / "V083__chat_curtidas.sql").read_text(encoding="utf-8") == m76()
-    assert (MIGRATIONS / "V083__chat_curtidas.rollback.sql").read_text(encoding="utf-8") == rb76()
+    assert (MIGRATIONS / "V084__chat_curtidas.sql").read_text(encoding="utf-8") == m76()
+    assert (MIGRATIONS / "V084__chat_curtidas.rollback.sql").read_text(encoding="utf-8") == rb76()
     sql = m76()
     assert all(ord(c) < 128 for c in sql) and "DROP " not in sql.upper() and "DELETE " not in sql.upper()
     assert "PRIMARY KEY (id_mensagem, usuario)" in sql and "primeira_leitura_em" in sql and "THROW 50000" in rb76()
@@ -1429,7 +1434,10 @@ def test_relatorio_so_autor_ou_admin(db, equipe):
         repo.chat_relatorio_leitura(equipe[30], 1)
     assert outro.value.status_code == 403
     admin = _user("administrador", uid=99, login="adm", perms=("chat.usar", "chat.administrar"))
-    assert repo.chat_relatorio_leitura(admin, 1)["total_esperado"] == 5
+    assert repo.chat_relatorio_leitura(admin, 1, "CRF")["total_esperado"] == 5
+    with pytest.raises(HTTPException) as outra_op:  # relatório só da operação ativa
+        repo.chat_relatorio_leitura(admin, 1, "BRAVA")
+    assert outra_op.value.status_code == 404
 
 
 def test_conversa_direta_nao_tem_relatorio(db, equipe):
@@ -1459,10 +1467,10 @@ def test_rotas_curtir_ws_csv_e_auditoria(monkeypatch):
     monkeypatch.setattr(rota.hub, "publicar", publicar)
 
     class Repo:
-        def chat_curtir(self, _u, id_mensagem, curtir):
+        def chat_curtir(self, _u, id_mensagem, curtir, operacao=""):
             return {"id_mensagem": id_mensagem, "id_canal": 3, "curtidas": 4 if curtir else 3, "curti": curtir}
 
-        def chat_relatorio_leitura(self, _u, _id):
+        def chat_relatorio_leitura(self, _u, _id, operacao=""):
             return {"canal": {"id": 3}, "leram": [{"nome": "Bia Souza", "cargo": "Operadora", "leu_em": "2026-11-13T13:00:00Z", "curtida_ativa": True}],
                     "nao_leram": [{"nome": "=Caio", "cargo": "Operador"}]}
 

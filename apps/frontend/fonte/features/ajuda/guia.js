@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { listarGuia } from '../../services/api/monitoria.js?v=20261201-chat-merge';
+import { listarGuia } from '../../services/api/monitoria.js?v=20261207-chat-op';
 import { GUIA_SESSOES } from './conteudo-guia.js?v=20261126-senha';
 
 // Central de Ajuda — guia de processos do Conecta organizado por sessão.

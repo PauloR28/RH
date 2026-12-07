@@ -1,6 +1,6 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { IconeSvg } from '../icone.js?v=20261126-senha';
-import { montarCaminhoDaTela } from '../../rotas.js?v=20261201-chat-merge';
+import { montarCaminhoDaTela } from '../../rotas.js?v=20261207-chat-op';
 import { useSelosSubbarra } from './selos-subbarra.js?v=20261126-senha';
 
 // Moldura do redesign (Fase 15, DEC-063): topo escuro de 56 px com o logo e as

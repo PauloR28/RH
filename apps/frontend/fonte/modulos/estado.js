@@ -2,10 +2,10 @@
 // Falha ao carregar = `carregado: false` e o menu se comporta como antes da modularização (nada some por engano).
 
 import { useEffect, useState } from '../infraestrutura-react.js?v=20261126-senha';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261201-chat-merge';
-import { lerAcessoCore } from '../services/api/modulos.js?v=20261201-chat-merge';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261207-chat-op';
+import { lerAcessoCore } from '../services/api/modulos.js?v=20261207-chat-op';
 import { definirAreasInativas } from '../shared/areas.js?v=20261126-senha';
-import { MODULO_CORE, definirFuncoesModulos, escolherModuloAtual, operacaoBaseDoModulo } from './registro.js?v=20261201-chat-merge';
+import { MODULO_CORE, definirFuncoesModulos, escolherModuloAtual, operacaoBaseDoModulo } from './registro.js?v=20261207-chat-op';
 
 const CHAVE_MODULO_ATUAL = 'conecta_modulo_atual';
 // Seletor de operação do topo (25/11/2026). Mesma chave lida por services/api/core.js (cabeçalho X-Conecta-Operacao).

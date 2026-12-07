@@ -19,11 +19,11 @@ import {
   impactoTipoTurnoWfm,
   excluirEscalaWfm,
   salvarTipoEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261201-chat-merge';
-import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261201-chat-merge';
-import { semAcento } from './escala-ui.js?v=20261201-chat-merge';
-import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261201-chat-merge';
-import { TabelaHistorico } from './historico.js?v=20261201-chat-merge';
+} from '../../../services/api/wfm.js?v=20261207-chat-op';
+import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261207-chat-op';
+import { semAcento } from './escala-ui.js?v=20261207-chat-op';
+import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261207-chat-op';
+import { TabelaHistorico } from './historico.js?v=20261207-chat-op';
 import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261126-senha';
 
 // Cadastros do WFM (redesign Fase 15, amostra Q3 do lote 1): lista lateral em caixa branca (como Relatórios) —

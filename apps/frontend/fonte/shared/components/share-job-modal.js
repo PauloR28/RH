@@ -1,6 +1,6 @@
 import { html, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { copiarTexto, montarUrlPublicaCandidatura, obterBasePublicaCandidatura } from '../browser-utils.js?v=20261126-senha';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { quebrarListaTexto } from '../../shared/validacoes.js?v=20261126-senha';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 

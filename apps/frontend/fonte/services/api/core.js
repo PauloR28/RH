@@ -329,7 +329,8 @@ async function executarRequisicao(caminho, opcoes = {}, configuracao = {}) {
     const modulo = lerModuloAberto(sessao.token);
     if (modulo && !headers.has('X-Conecta-Modulo')) headers.set('X-Conecta-Modulo', modulo);
     // Seletor de operação do topo (25/11/2026): na Operação, o servidor devolve só a operação escolhida.
-    const operacao = modulo === 'operacao' ? lerOperacaoAberta(sessao.token) : '';
+    // O Chat (07/12/2026) segue a operação escolhida em qualquer módulo: mostra e aceita só ela (o servidor confere o escopo).
+    const operacao = modulo === 'operacao' || caminho.startsWith('/chat/') ? lerOperacaoAberta(sessao.token) : '';
     if (operacao && !headers.has('X-Conecta-Operacao')) headers.set('X-Conecta-Operacao', operacao);
   }
 

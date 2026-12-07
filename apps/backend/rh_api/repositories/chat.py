@@ -122,6 +122,22 @@ class ChatRepositoryMixin:
             vinculos = [normalize_text(row[0]) for row in cursor.fetchall()]
         return {u: ativas[u] for u in r.unidades_visiveis(user.perfil, vinculos, ativas)}
 
+    def _chat_unidade_ativa(self, cursor, user, operacao: str | None) -> dict[str, str]:
+        """{chave: nome} da ÚNICA Unidade em que o Chat vale agora (seletor de operação do Conecta, 07/12/2026).
+
+        Com `operacao` informada: tem de estar no escopo da pessoa (senão 404, sem revelar que existe). Sem `operacao`: só
+        vale se a pessoa tem exatamente 1 Unidade com o Chat ligado; com várias, não devolve nenhuma (nunca mistura operações).
+        """
+        base = self._chat_unidades(cursor, user)
+        chave = normalize_text(operacao).upper()
+        if chave:
+            achada = next((u for u in base if u.upper() == chave), None)
+            if achada is None:
+                raise _http(status.HTTP_404_NOT_FOUND, "Operação não encontrada.")
+            return {achada: base[achada]}
+        ligadas = {u: n for u, n in base.items() if self._chat_funcao_ligada(u)}
+        return ligadas if len(ligadas) == 1 else {}
+
     @staticmethod
     def _chat_funcao_ligada(unidade: str) -> bool:
         from ..services import acesso, acesso_cache
@@ -131,8 +147,8 @@ class ChatRepositoryMixin:
         except Exception:  # noqa: BLE001 - na dúvida o Chat fica desligado (começa desligado em toda Unidade)
             return False
 
-    def _chat_canais_visiveis(self, cursor, user) -> list[dict]:
-        unidades = self._chat_unidades(cursor, user)
+    def _chat_canais_visiveis(self, cursor, user, operacao: str | None = None) -> list[dict]:
+        unidades = self._chat_unidade_ativa(cursor, user, operacao)
         unidades = {u: n for u, n in unidades.items() if self._chat_funcao_ligada(u)}
         if not unidades:
             return []
@@ -152,12 +168,13 @@ class ChatRepositoryMixin:
         canais.sort(key=lambda c: (ordem.index(c["unidade"]) if c["unidade"] in ordem else 999, 0 if c.get("padrao") else 1, c["nome"]))
         return canais
 
-    def _chat_canal(self, cursor, user, id_canal: int) -> dict:
+    def _chat_canal(self, cursor, user, id_canal: int, operacao: str | None = None) -> dict:
+        """Canal/DM que a pessoa vê NA operação ativa; de outra operação (ou fora do escopo) = 404."""
         self._chat_exigir_permissao(user)
-        for canal in self._chat_canais_visiveis(cursor, user):
+        for canal in self._chat_canais_visiveis(cursor, user, operacao):
             if int(canal["id_canal"]) == int(id_canal):
                 return canal
-        dm = self._chat_dm_do_usuario(cursor, user, id_canal) if hasattr(self, "_chat_dm_do_usuario") else None
+        dm = self._chat_dm_do_usuario(cursor, user, id_canal, operacao) if hasattr(self, "_chat_dm_do_usuario") else None
         if dm:
             return dm  # conversa direta: só as 2 pessoas chegam aqui
         raise _http(status.HTTP_404_NOT_FOUND, "Canal não encontrado.")
@@ -197,27 +214,27 @@ class ChatRepositoryMixin:
         perfis = r.perfis_que_veem(c.get("quem_ve"))
         return sum(n for (u, perfil), n in pessoas.items() if u == c["unidade"] and (perfis is None or perfil in perfis))
 
-    def chat_ids_canais(self, user) -> list[int]:
+    def chat_ids_canais(self, user, operacao: str | None = None) -> list[int]:
         """Canais que a conexão em tempo real desta pessoa pode receber (recalculado periodicamente pelo /chat/ws)."""
         if not user.has_permission(r.PERMISSAO_USAR):
             return []
         conn, cursor = self._chat_abrir()
         try:
-            ids = [int(c["id_canal"]) for c in self._chat_canais_visiveis(cursor, user)]
+            ids = [int(c["id_canal"]) for c in self._chat_canais_visiveis(cursor, user, operacao)]
             if hasattr(self, "_chat_dms"):
-                ids += [d["id_canal"] for d in self._chat_dms(cursor, user)]
+                ids += [d["id_canal"] for d in self._chat_dms(cursor, user, operacao)]
             return ids
         finally:
             conn.close()
 
     # ------------------------------------------------------------------ canais
-    def chat_listar_canais(self, user) -> dict:
+    def chat_listar_canais(self, user, operacao: str | None = None) -> dict:
         self._chat_exigir_permissao(user)
         conn, cursor = self._chat_abrir()
         try:
-            canais = self._chat_canais_visiveis(cursor, user)
-            dms = self._chat_dms(cursor, user) if hasattr(self, "_chat_dms") else []
-            dm_disponivel = bool(self._chat_unidades_dm(cursor, user)) if hasattr(self, "_chat_unidades_dm") else False
+            canais = self._chat_canais_visiveis(cursor, user, operacao)
+            dms = self._chat_dms(cursor, user, operacao) if hasattr(self, "_chat_dms") else []
+            dm_disponivel = bool(self._chat_unidades_dm(cursor, user, operacao)) if hasattr(self, "_chat_unidades_dm") else False
             nao_lidas: dict[int, int] = {}
             pessoas: dict[tuple[str, str], int] = {}
             nomes_perfis = self._chat_nomes_perfis(cursor)
@@ -312,11 +329,12 @@ class ChatRepositoryMixin:
             },
         }
 
-    def chat_mensagens(self, user, id_canal: int, antes_de: int | None = None, limite: int | None = None) -> dict:
+    def chat_mensagens(self, user, id_canal: int, antes_de: int | None = None, limite: int | None = None,
+                       operacao: str | None = None) -> dict:
         tamanho = r.limite_pagina(limite if limite is not None else r.TAMANHO_PAGINA)
         conn, cursor = self._chat_abrir()
         try:
-            canal = self._chat_canal(cursor, user, id_canal)
+            canal = self._chat_canal(cursor, user, id_canal, operacao)
             filtro, params = "", [int(canal["id_canal"])]
             if antes_de:
                 filtro = " AND m.id_mensagem < ?"
@@ -337,7 +355,7 @@ class ChatRepositoryMixin:
             conn.close()
 
     def chat_enviar(self, user, id_canal: int, texto: Any, responde_a: int | None = None,
-                    anexo: tuple[str, bytes] | None = None) -> dict:
+                    anexo: tuple[str, bytes] | None = None, operacao: str | None = None) -> dict:
         """Mensagem com texto e, opcionalmente, 1 anexo (Etapa 3). Com anexo o texto é opcional. O anexo nasce "em análise";
         a análise (antivírus) roda depois, fora do pedido: `chat_anexo_analisar`."""
         validado = anexos.validar(*anexo) if anexo else None  # 422 com o motivo, antes de tocar no banco
@@ -350,7 +368,7 @@ class ChatRepositoryMixin:
         conn, cursor = self._chat_abrir()
         chave_gravada = None
         try:
-            canal = self._chat_canal(cursor, user, id_canal)
+            canal = self._chat_canal(cursor, user, id_canal, operacao)  # canal de outra operação: recusa, nunca troca de canal
             if not r.pode_enviar(user.perfil, canal):
                 raise _http(status.HTTP_403_FORBIDDEN, "Neste canal só alguns perfis podem escrever.")
             if validado and not canal.get("permite_anexos", True):
@@ -444,7 +462,7 @@ class ChatRepositoryMixin:
         finally:
             conn.close()
 
-    def chat_anexo_para_baixar(self, user, id_anexo: int) -> dict:
+    def chat_anexo_para_baixar(self, user, id_anexo: int, operacao: str | None = None) -> dict:
         """Metadados + arquivo aberto, só para quem vê o canal (senão 404) e só depois de liberado pelo antivírus."""
         conn, cursor = self._chat_abrir()
         try:
@@ -457,7 +475,7 @@ class ChatRepositoryMixin:
             if not linha:
                 raise _http(status.HTTP_404_NOT_FOUND, "Arquivo não encontrado.")
             chave, situacao, nome, mime, tamanho, id_canal, apagada = linha
-            canal = self._chat_canal(cursor, user, int(id_canal))  # não vê o canal: 404
+            canal = self._chat_canal(cursor, user, int(id_canal), operacao)  # não vê o canal: 404
             if apagada is not None:
                 raise _http(status.HTTP_404_NOT_FOUND, "Arquivo não encontrado.")
             situacao = normalize_text(situacao)
@@ -485,10 +503,10 @@ class ChatRepositoryMixin:
             (int(ate_id), usuario[:180], int(id_canal), int(ate_id), usuario[:180], int(id_canal), usuario[:180], int(id_canal), int(ate_id)),
         )
 
-    def chat_marcar_lido(self, user, id_canal: int, ate_id: int | None = None) -> dict:
+    def chat_marcar_lido(self, user, id_canal: int, ate_id: int | None = None, operacao: str | None = None) -> dict:
         conn, cursor = self._chat_abrir()
         try:
-            canal = self._chat_canal(cursor, user, id_canal)
+            canal = self._chat_canal(cursor, user, id_canal, operacao)
             cursor.execute("SELECT MAX(id_mensagem) FROM dbo.chat_mensagens WHERE id_canal = ?", (int(canal["id_canal"]),))
             maximo = int(cursor.fetchone()[0] or 0)
             alvo = maximo if not ate_id else min(int(ate_id), maximo)
@@ -503,7 +521,7 @@ class ChatRepositoryMixin:
             conn.close()
 
     # ------------------------------------------------------------------ editar (Etapa 2)
-    def chat_editar(self, user, id_mensagem: int, texto: Any) -> dict:
+    def chat_editar(self, user, id_mensagem: int, texto: Any, operacao: str | None = None) -> dict:
         """Só o autor, até PRAZO_EDICAO_MINUTOS depois de enviar (relógio do banco). Guarda a versão anterior no histórico."""
         try:
             limpo = r.normalizar_texto(texto)
@@ -521,7 +539,7 @@ class ChatRepositoryMixin:
             if not linha:
                 raise _http(status.HTTP_404_NOT_FOUND, "Mensagem não encontrada.")
             id_canal, autor, anterior, apagada, no_prazo = linha
-            canal = self._chat_canal(cursor, user, int(id_canal))  # canal fora do escopo ou desligado: 404
+            canal = self._chat_canal(cursor, user, int(id_canal), operacao)  # canal fora do escopo, da outra operação ou desligado: 404
             if normalize_text(autor) != user.username:
                 raise _http(status.HTTP_403_FORBIDDEN, "Só quem escreveu a mensagem pode editá-la.")
             if apagada is not None:

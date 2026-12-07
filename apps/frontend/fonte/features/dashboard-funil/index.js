@@ -1,5 +1,5 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { lerFunilDashboard } from '../../servico-api.js?v=20261201-chat-merge';
+import { lerFunilDashboard } from '../../servico-api.js?v=20261207-chat-op';
 import {
   EmptyState,
   LoadingState,
@@ -7,7 +7,7 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const FILTROS_INICIAIS = { dataInicial: '', dataFinal: '', processo: '' };

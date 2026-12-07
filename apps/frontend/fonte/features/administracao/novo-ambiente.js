@@ -5,15 +5,15 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import {
   criarAmbienteSharePoint,
   excluirAmbienteSharePoint,
   listarAmbientesSharePoint,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261201-chat-merge';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261201-chat-merge';
+} from '../../services/api/sistema.js?v=20261207-chat-op';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-op';
 
 const FORM_INICIAL = {
   operacao_id: '',

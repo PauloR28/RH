@@ -8,10 +8,10 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261201-chat-merge';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-chat-op';
 import {
   atualizarAmbienteSharePoint,
   excluirAmbienteSharePoint,
@@ -22,9 +22,9 @@ import {
   resetarDadosConecta,
   salvarParametroSistema,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261201-chat-merge';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261201-chat-merge';
-import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261201-chat-merge';
+} from '../../services/api/sistema.js?v=20261207-chat-op';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-op';
+import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261207-chat-op';
 
 // Redesign 10/set/2026 (achado transversal nº3): mesmo padrão contorno+
 // ponto (rh-status-pill) usado em administracao/novo-ambiente.js.

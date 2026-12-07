@@ -1,5 +1,5 @@
 import { html } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const DIRETRIZES = [

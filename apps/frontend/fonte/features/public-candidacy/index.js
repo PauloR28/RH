@@ -7,8 +7,8 @@ import {
 import {
   enviarCandidaturaPublica,
   lerPaginaPublicaCandidatura,
-} from '../../servico-api.js?v=20261201-chat-merge';
-import { obterSlugCandidaturaPorHash } from '../../rotas.js?v=20261201-chat-merge';
+} from '../../servico-api.js?v=20261207-chat-op';
+import { obterSlugCandidaturaPorHash } from '../../rotas.js?v=20261207-chat-op';
 
 function quebrarTextoEmLinhas(valor) {
   return String(valor || '')

@@ -9,12 +9,12 @@ import {
   salvarPerfilIdealResultadosAnaliticos,
   salvarMapeamentosResultadosAnaliticos,
   salvarPesosResultadosAnaliticos,
-} from '../../servico-api.js?v=20261201-chat-merge';
-import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261201-chat-merge';
+} from '../../servico-api.js?v=20261207-chat-op';
+import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261207-chat-op';
 import {
   obterProcessoResultadosAnaliticosPorRota,
   obterRotaAtual,
-} from '../../rotas.js?v=20261201-chat-merge';
+} from '../../rotas.js?v=20261207-chat-op';
 import {
   EmptyState,
   GrupoPaginacao,
@@ -24,7 +24,7 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 

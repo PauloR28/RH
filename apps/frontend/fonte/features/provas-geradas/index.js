@@ -31,16 +31,16 @@ import {
   recalcularScoreProva,
   registrarDecisaoRhProva,
   salvarAvaliacaoManualProva,
-} from '../../servico-api.js?v=20261201-chat-merge';
+} from '../../servico-api.js?v=20261207-chat-op';
 import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261126-senha';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261201-chat-merge';
-import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261201-chat-merge';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261201-chat-merge';
-import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261201-chat-merge';
-import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261201-chat-merge';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261201-chat-merge';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261201-chat-merge';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261201-chat-merge';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat-op';
+import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261207-chat-op';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-chat-op';
+import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261207-chat-op';
+import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261207-chat-op';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261207-chat-op';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-chat-op';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-chat-op';
 import { copiarTexto } from '../../shared/browser-utils.js?v=20261126-senha';
 import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261126-senha';
 import {
@@ -55,7 +55,7 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261201-chat-merge';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat-op';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
 

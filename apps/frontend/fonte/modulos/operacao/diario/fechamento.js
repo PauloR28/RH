@@ -1,5 +1,5 @@
 import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { registrarEnvioDiario } from '../../../services/api/diario.js?v=20261201-chat-merge';
+import { registrarEnvioDiario } from '../../../services/api/diario.js?v=20261207-chat-op';
 import { Ic, Janela, Segmento } from '../../../ui/components/ds.js?v=20261126-senha';
 import { avisosDoTurno, consolidar, diaLongo, hhmm, nf, pct } from './regras.js?v=20261126-senha';
 

@@ -1,4 +1,4 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261201-chat-merge';
+import { requisitar, requisitarArquivo } from './core.js?v=20261207-chat-op';
 
 // Equipes na Tecnologia (24/11/2026). Regras e escopo ficam no servidor (/equipes-admin).
 const JSON_HEADERS = { 'Content-Type': 'application/json' };

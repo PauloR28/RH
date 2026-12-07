@@ -38,11 +38,18 @@ from ..services import chat_anexos as anexos
 from ..services import chat_regras as r
 from ..services import relatorio_exportacao as exportacao
 from ..services.chat_hub import Conexao, hub
+from ..services.operacao_escolhida import CABECALHO_OPERACAO
 from ..task_queue import enfileirar
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/chat", tags=["chat"])
+
+def operacao_ativa(request: Request) -> str:
+    """Operação escolhida no seletor do Conecta (mesmo cabeçalho das telas da Operação). O servidor SEMPRE confere se está
+    no escopo da pessoa (fora = 404); vazio = só vale se a pessoa tem uma única Unidade com Chat (nunca mistura operações)."""
+    return (request.headers.get(CABECALHO_OPERACAO) or "").strip()
+
 
 _USAR = r.PERMISSAO_USAR
 _ADMIN = r.PERMISSAO_ADMINISTRAR
@@ -53,8 +60,9 @@ FECHA_SEM_PERMISSAO = 4403
 
 
 @router.get("/canais", dependencies=[Depends(require_permissions(_USAR))])
-def listar_canais(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
-    return repository.chat_listar_canais(user)
+def listar_canais(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository),
+                 operacao: str = Depends(operacao_ativa)):
+    return repository.chat_listar_canais(user, operacao)
 
 
 @router.get("/canais/{id_canal}/mensagens", dependencies=[Depends(require_permissions(_USAR))])
@@ -65,17 +73,19 @@ def listar_mensagens(
     em_volta_de: int | None = None,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
+    operacao: str = Depends(operacao_ativa),
 ):
     if em_volta_de:  # abrir a conversa no ponto da mensagem (busca): 25 antes e 25 depois
-        return repository.chat_mensagens_em_volta(user, id_canal, em_volta_de)
-    return repository.chat_mensagens(user, id_canal, antes_de=antes_de, limite=limite)
+        return repository.chat_mensagens_em_volta(user, id_canal, em_volta_de, operacao)
+    return repository.chat_mensagens(user, id_canal, antes_de=antes_de, limite=limite, operacao=operacao)
 
 
 @router.get("/busca", dependencies=[Depends(require_permissions(_USAR))])
 def buscar(q: str = "", canal: int | None = None, antes_de: int | None = None, desde: str | None = None,
-           user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+           user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository),
+           operacao: str = Depends(operacao_ativa)):
     """Busca no texto e no nome do anexo, só no que a pessoa vê; mínimo 2 letras, sem maiúscula/acento, 20 por página."""
-    return repository.chat_buscar(user, q, canal=canal, antes_de=antes_de, desde=desde)
+    return repository.chat_buscar(user, q, canal=canal, antes_de=antes_de, desde=desde, operacao=operacao)
 
 
 @router.post("/canais/{id_canal}/mensagens", dependencies=[Depends(require_permissions(_USAR))])
@@ -84,8 +94,9 @@ async def enviar_mensagem(
     payload: ChatEnviarRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
+    operacao: str = Depends(operacao_ativa),
 ):
-    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, payload.texto, payload.responde_a)
+    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, payload.texto, payload.responde_a, None, operacao)
     await hub.publicar(mensagem["id_canal"], {"tipo": "mensagem", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     return mensagem
 
@@ -111,12 +122,13 @@ async def enviar_com_anexo(
     responde_a: int | None = Form(None),
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
+    operacao: str = Depends(operacao_ativa),
 ):
     """1 anexo por mensagem (texto opcional). Tipo conferido pelo conteúdo; o anexo nasce "em análise"."""
     conteudo = await arquivo.read(anexos.LIMITE_DOCUMENTO + 1)
     if len(conteudo) > anexos.LIMITE_DOCUMENTO:
         raise HTTPException(status_code=422, detail=f"Arquivo maior que {anexos.LIMITE_DOCUMENTO // anexos.MB} MB.")
-    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, texto, responde_a, (arquivo.filename or "", conteudo))
+    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, texto, responde_a, (arquivo.filename or "", conteudo), operacao)
     await hub.publicar(mensagem["id_canal"], {"tipo": "mensagem", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     if mensagem.get("anexo"):
         background.add_task(_analisar_e_avisar, mensagem["anexo"]["id"])
@@ -125,13 +137,13 @@ async def enviar_com_anexo(
 
 @router.get("/anexos/{id_anexo}", dependencies=[Depends(require_permissions(_USAR))])
 def baixar_anexo(id_anexo: int, request: Request, miniatura: bool = False, user: AuthenticatedUser = Depends(get_current_user),
-                 repository: DatabaseRepository = Depends(get_repository)):
+                 repository: DatabaseRepository = Depends(get_repository), operacao: str = Depends(operacao_ativa)):
     """Só quem vê o canal (senão 404) e só depois do antivírus. PDF e imagem abrem no navegador; DOC/DOCX sempre baixam.
 
     `?miniatura=1` (30/11/2026): a imagem mostrada no balão/visor do chat é auditada como "anexo_visualizado"; o botão
     Baixar continua "anexo_baixado". Vale só para imagem: outro tipo pedido como miniatura conta como baixado.
     """
-    dados = repository.chat_anexo_para_baixar(user, id_anexo)
+    dados = repository.chat_anexo_para_baixar(user, id_anexo, operacao)
     visualizado = miniatura and str(dados.get("mime") or "").startswith("image/")
     audit_action(repository, user, modulo="Chat", acao="anexo_visualizado" if visualizado else "anexo_baixado",
                  entidade="chat_anexo", entidade_id=str(id_anexo),
@@ -154,8 +166,9 @@ def marcar_lido(
     payload: ChatLidoRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
+    operacao: str = Depends(operacao_ativa),
 ):
-    return repository.chat_marcar_lido(user, id_canal, payload.ate_id)
+    return repository.chat_marcar_lido(user, id_canal, payload.ate_id, operacao)
 
 
 @router.put("/mensagens/{id_mensagem}", dependencies=[Depends(require_permissions(_USAR))])
@@ -164,16 +177,17 @@ async def editar_mensagem(
     payload: ChatEditarRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
+    operacao: str = Depends(operacao_ativa),
 ):
     """Só o autor, até 15 minutos depois de enviar. A versão anterior vai para chat_mensagens_historico."""
-    mensagem = await run_in_threadpool(repository.chat_editar, user, id_mensagem, payload.texto)
+    mensagem = await run_in_threadpool(repository.chat_editar, user, id_mensagem, payload.texto, operacao)
     await hub.publicar(mensagem["id_canal"], {"tipo": "editada", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     return mensagem
 
 
 # ------------------------------------------------------------------ curtir = li e relatório de leitura (Etapa 5)
-async def _curtir(id_mensagem: int, curtir: bool, user, repository) -> dict:
-    resultado = await run_in_threadpool(repository.chat_curtir, user, id_mensagem, curtir)
+async def _curtir(id_mensagem: int, curtir: bool, user, repository, operacao: str = "") -> dict:
+    resultado = await run_in_threadpool(repository.chat_curtir, user, id_mensagem, curtir, operacao)
     # Tempo real: só a contagem, para quem vê o canal/DM (cada tela sabe se ela mesma curtiu).
     await hub.publicar(resultado["id_canal"], {"tipo": "curtida", "id_canal": resultado["id_canal"],
                                                "id_mensagem": resultado["id_mensagem"], "curtidas": resultado["curtidas"]})
@@ -181,27 +195,30 @@ async def _curtir(id_mensagem: int, curtir: bool, user, repository) -> dict:
 
 
 @router.post("/mensagens/{id_mensagem}/curtir", dependencies=[Depends(require_permissions(_USAR))])
-async def curtir(id_mensagem: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+async def curtir(id_mensagem: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository),
+                operacao: str = Depends(operacao_ativa)):
     """Curtir = "li a mensagem" (confirmação de leitura; em Comunicados tira o pendente)."""
-    return await _curtir(id_mensagem, True, user, repository)
+    return await _curtir(id_mensagem, True, user, repository, operacao)
 
 
 @router.delete("/mensagens/{id_mensagem}/curtir", dependencies=[Depends(require_permissions(_USAR))])
-async def descurtir(id_mensagem: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+async def descurtir(id_mensagem: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository),
+                    operacao: str = Depends(operacao_ativa)):
     """Descurtir: a curtida sai do número; a primeira confirmação de leitura continua no relatório."""
-    return await _curtir(id_mensagem, False, user, repository)
+    return await _curtir(id_mensagem, False, user, repository, operacao)
 
 
 @router.get("/mensagens/{id_mensagem}/leitura", dependencies=[Depends(require_permissions(_USAR))])
-def relatorio_leitura(id_mensagem: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+def relatorio_leitura(id_mensagem: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository),
+                     operacao: str = Depends(operacao_ativa)):
     """Quem leu e quem ainda não leu. Só o autor da mensagem e quem tem chat.administrar; conversa direta não tem."""
-    return repository.chat_relatorio_leitura(user, id_mensagem)
+    return repository.chat_relatorio_leitura(user, id_mensagem, operacao)
 
 
 @router.get("/mensagens/{id_mensagem}/leitura/exportar", dependencies=[Depends(require_permissions(_USAR))])
 def exportar_leitura(id_mensagem: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
-                     repository: DatabaseRepository = Depends(get_repository)):
-    rel = repository.chat_relatorio_leitura(user, id_mensagem)
+                     repository: DatabaseRepository = Depends(get_repository), operacao: str = Depends(operacao_ativa)):
+    rel = repository.chat_relatorio_leitura(user, id_mensagem, operacao)
     colunas = ["Nome", "Cargo", "Situação", "Leu em (UTC)", "Curtida ativa"]
     linhas = [[p["nome"], p["cargo"], "Leu", p["leu_em"], p["curtida_ativa"]] for p in rel["leram"]]
     linhas += [[p["nome"], p["cargo"], "Não leu", "", ""] for p in rel["nao_leram"]]
@@ -214,16 +231,17 @@ def exportar_leitura(id_mensagem: int, request: Request, user: AuthenticatedUser
 
 # ------------------------------------------------------------------ conversa direta (Etapa 4)
 @router.get("/diretas/pessoas", dependencies=[Depends(require_permissions(_USAR))])
-def dm_pessoas(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+def dm_pessoas(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository),
+               operacao: str = Depends(operacao_ativa)):
     """Com quem a pessoa pode abrir conversa direta (regra da Unidade: so_supervisor, livre ou desligada)."""
-    return repository.chat_dm_pessoas(user)
+    return repository.chat_dm_pessoas(user, operacao)
 
 
 @router.post("/diretas", dependencies=[Depends(require_permissions(_USAR))])
 async def dm_abrir(payload: ChatDmAbrirRequest, user: AuthenticatedUser = Depends(get_current_user),
-                   repository: DatabaseRepository = Depends(get_repository)):
+                   repository: DatabaseRepository = Depends(get_repository), operacao: str = Depends(operacao_ativa)):
     """Abre (ou devolve) a DM. Só as 2 pessoas são avisadas para reler a lista e assinar a DM no tempo real."""
-    dm = await run_in_threadpool(repository.chat_dm_abrir, user, payload.id_usuario, payload.unidade)
+    dm = await run_in_threadpool(repository.chat_dm_abrir, user, payload.id_usuario, payload.unidade, operacao)
     logins = dm.pop("logins", [])
     await hub.publicar_usuarios(logins, {"tipo": "canais"})
     return dm
@@ -354,7 +372,8 @@ async def tempo_real(websocket: WebSocket):
         return
 
     repository = get_repository()
-    canais = frozenset(await run_in_threadpool(repository.chat_ids_canais, user))
+    operacao = str(primeira.get("operacao") or "").strip()  # operação ativa do seletor (o WebSocket não leva cabeçalho)
+    canais = await _canais_da_operacao(repository, user, operacao)
     if not canais:  # Chat desligado em todas as Unidades da pessoa: nada a receber
         await _fechar(websocket, FECHA_SEM_PERMISSAO, "Chat desligado nas suas Unidades.")
         return
@@ -376,7 +395,9 @@ async def tempo_real(websocket: WebSocket):
                 if user is None:
                     await _fechar(websocket, codigo, "Sessão encerrada.")
                     return
-                canais = frozenset(await run_in_threadpool(repository.chat_ids_canais, user))
+                if sincronizar and "operacao" in evento:  # trocou de operação no seletor: reassina só os canais da nova
+                    operacao = str(evento.get("operacao") or "").strip()
+                canais = await _canais_da_operacao(repository, user, operacao)
                 if not canais:
                     await _fechar(websocket, FECHA_SEM_PERMISSAO, "Chat desligado nas suas Unidades.")
                     return
@@ -390,6 +411,14 @@ async def tempo_real(websocket: WebSocket):
         logger.exception("Chat: conexão em tempo real de %s caiu com erro.", user.username if user else "?")
     finally:
         await hub.sair(conexao)
+
+
+async def _canais_da_operacao(repository, user, operacao: str) -> frozenset[int]:
+    """Canais da operação ativa (e só dela). Operação fora do escopo = nenhum canal (a conexão fecha)."""
+    try:
+        return frozenset(await run_in_threadpool(repository.chat_ids_canais, user, operacao))
+    except HTTPException:
+        return frozenset()
 
 
 async def _fechar(websocket: WebSocket, codigo: int, motivo: str) -> None:
