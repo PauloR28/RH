@@ -1,3 +1,4 @@
+# ruff: noqa: F811  (fixtures do pytest importadas e usadas como argumento)
 """Chat interno (07/12/2026): limites de envio (429), Origin e conexões do WebSocket, e janela da busca (30 dias + ampliar)."""
 
 from __future__ import annotations
@@ -13,8 +14,8 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
-
 from test_chat_interno import SUP, _msg_texto, _Repo, _user, cliente, db  # noqa: F401 - fixtures do banco falso e do /chat/ws
+
 from rh_api.services import chat_limites as lim
 
 

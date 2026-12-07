@@ -1,3 +1,4 @@
+# ruff: noqa: F811  (fixtures do pytest importadas e usadas como argumento)
 """Chat interno: isolamento por operação ativa (07/12/2026). O chat mostra e aceita SÓ a operação escolhida no seletor do
 Conecta, para todos (inclusive Gestor, Administrador e quem tem várias operações), sempre dentro do escopo da pessoa.
 Duas operações sintéticas (DAVITA e CRF); banco falso do test_chat_interno."""
@@ -13,8 +14,8 @@ import asyncio
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-
 from test_chat_interno import _PDF, _canal, _msg, _Repo, _user, db  # noqa: F401 - `db` é a fixture do banco falso
+
 from rh_api.services import chat_anexos as anx
 
 DAVITA, CRF = "DAVITA", "CRF"
