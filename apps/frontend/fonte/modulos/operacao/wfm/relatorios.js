@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261201-duplicar';
-import { IconeSvg } from '../../../ui/icone.js?v=20261126-senha';
-import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261126-senha';
-import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261126-senha';
-import { Icone } from './escala-ui.js?v=20261206-escala-operador';
-import { horasDec } from './comum.js?v=20261206-escala-operador';
-import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261206-escala-operador';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261126-senha';
-import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261201-duplicar';
-import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261126-senha';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-chat';
+import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-chat';
+import { IconeSvg } from '../../../ui/icone.js?v=20261207-chat';
+import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261207-chat';
+import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261207-chat';
+import { Icone } from './escala-ui.js?v=20261207-chat';
+import { horasDec } from './comum.js?v=20261207-chat';
+import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261207-chat';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261207-chat';
+import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261207-chat';
+import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261207-chat';
 
 // Relatórios do WFM (Supervisor, Control Desk, Gestor, Analista de TI). Seis visões sobre um período de UMA escala:
 // Painel (indicadores com comparação ao período anterior + gráficos), Resumo por operador, Escalas, Presenças, Trocas e Aprovações.

@@ -22,7 +22,8 @@ def rh_desligado():
 
 def test_funcoes_do_rh_somem_de_outro_modulo(rh_desligado):
     assert acesso.funcoes_ativas(cat.MODULO_OPERACAO) == ["monitoria", "wfm"]
-    assert acesso.funcoes_ativas(cat.MODULO_RH) == []
+    # Chat (13/nov/2026) é do core, de todos os módulos: não depende do RH estar ligado.
+    assert acesso.funcoes_ativas(cat.MODULO_RH) == ["chat"]
 
 
 def test_chaves_de_sessao_do_rh_deixam_de_valer(rh_desligado):

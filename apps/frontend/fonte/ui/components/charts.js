@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261126-senha';
+import { html } from '../../infraestrutura-react.js?v=20261207-chat';
 
 const SEQUENCIAL = [
   'var(--color-chart-sequential-1)',

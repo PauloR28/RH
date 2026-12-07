@@ -1,1 +1,1 @@
-export { TelaEntrevistas } from './entrevistas/index.js?v=20261201-duplicar';
+export { TelaEntrevistas } from './entrevistas/index.js?v=20261207-chat';

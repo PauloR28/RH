@@ -5,7 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261126-senha';
+} from '../../infraestrutura-react.js?v=20261207-chat';
 import {
   atualizarPerfilCandidato,
   atualizarStatusCandidato,
@@ -23,8 +23,8 @@ import {
   removerBancoTalentos,
   uploadCvCandidato,
   usarCandidatoDoBancoTalentos,
-} from '../../servico-api.js?v=20261126-senha';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261126-senha';
+} from '../../servico-api.js?v=20261207-chat';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261207-chat';
 import {
   LoadingState,
   MetricGrid,
@@ -34,17 +34,17 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-duplicar';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261201-duplicar';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
-import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261201-duplicar';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261201-duplicar';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261201-duplicar';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261201-duplicar';
-import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261201-duplicar';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-chat';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-chat';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-chat';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-chat';
+import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261207-chat';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261207-chat';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-chat';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-chat';
+import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261207-chat';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_APPROVED,
@@ -54,20 +54,20 @@ import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261126-senha';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261126-senha';
+} from '../../shared/process-flow.js?v=20261207-chat';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-chat';
 import {
   formatarDataHora,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
   obterClasseStatusProcesso,
-} from '../../shared/helpers-visuais.js?v=20261126-senha';
-import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261126-senha';
-import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261201-duplicar';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261201-duplicar').then((modulo) => ({
+} from '../../shared/helpers-visuais.js?v=20261207-chat';
+import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261207-chat';
+import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261207-chat';
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261207-chat').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
-import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
 
 function normalizarTexto(valor) {
   return String(valor || '')

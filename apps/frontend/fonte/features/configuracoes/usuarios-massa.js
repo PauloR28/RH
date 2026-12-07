@@ -1,8 +1,8 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261201-duplicar';
-import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { baixarArquivo } from '../monitoria/comum.js?v=20261126-senha';
-import { baixarModeloUsuariosEmMassa, enviarPlanilhaUsuarios } from '../../services/api/settings.js?v=20261126-senha';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261207-chat';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
+import { baixarArquivo } from '../monitoria/comum.js?v=20261207-chat';
+import { baixarModeloUsuariosEmMassa, enviarPlanilhaUsuarios } from '../../services/api/settings.js?v=20261207-chat';
 
 // Configurações > Usuários > Ações > Cadastro em massa.
 // 1) baixa a planilha modelo; 2) envia a planilha preenchida e vê a prévia (quem será incluído e quem foi ignorado, com o

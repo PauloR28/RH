@@ -1,11 +1,11 @@
-﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261126-senha';
-import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261126-senha';
-import { useModulos } from '../modulos/estado.js?v=20261126-senha';
+﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261207-chat';
+import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261207-chat';
+import { useModulos } from '../modulos/estado.js?v=20261207-chat';
 import {
   baixarBlob,
   gerarIdResultado,
   sanitizarNomeArquivo,
-} from '../utilitarios.js?v=20261126-senha';
+} from '../utilitarios.js?v=20261207-chat';
 import {
   EVENTO_AUTENTICACAO_EXPIRADA,
   agendarEntrevista,
@@ -126,12 +126,12 @@ import {
   registrarSolicitacaoLgpd,
   retomarProcesso,
   cancelarProcesso,
-} from '../servico-api.js?v=20261126-senha';
-import { criarLogger } from '../logger.js?v=20261126-senha';
+} from '../servico-api.js?v=20261207-chat';
+import { criarLogger } from '../logger.js?v=20261207-chat';
 import {
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../perguntas.js?v=20261126-senha';
+} from '../perguntas.js?v=20261207-chat';
 import {
   baixarPacoteDaProva,
   converterBase64ParaUint8Array,
@@ -140,7 +140,7 @@ import {
   montarPayloadGabarito,
   montarResumoRegrasDoCandidato,
   validarEntregaObrigatoriaDaProva,
-} from '../regras-prova.js?v=20261126-senha';
+} from '../regras-prova.js?v=20261207-chat';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_ELIMINATED,
@@ -148,9 +148,11 @@ import {
   CANDIDATE_STATUS_WITHDREW,
   canonicalizeCandidateStatus,
   getCandidateVisibleStatus,
-} from '../shared/process-flow.js?v=20261126-senha';
-import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261126-senha';
-import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261126-senha';
+} from '../shared/process-flow.js?v=20261207-chat';
+import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261207-chat';
+import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261207-chat';
+import { pararChat } from '../shared/chat-tempo-real.js?v=20261207-chat';
+import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261207-chat';
 
 const CHAVE_ESTADO = 'rh_react_state_v1';
 const CHAVE_BARRA_LATERAL = 'rh_sidebar_collapsed_v1';
@@ -230,6 +232,8 @@ export const PERMISSOES_TELAS = {
   // Módulo Tecnologia (centro de administração)
   'screen-tecnologia': 'configuracoes.visualizar',
   'screen-tecnologia-modulos': 'configuracoes.visualizar',
+  // Tecnologia > Chat (30/11/2026): mesma permissão de antes para configurar canais e a regra da conversa direta.
+  'screen-tecnologia-chat': 'chat.administrar',
   'screen-equipes-controle': 'equipes.controle.visualizar',
   'screen-relatorios': 'sessao.relatorios.acessar',
   // Painel (14/11/2026): quem assiste e quem monta (Tecnologia).
@@ -248,6 +252,8 @@ export const PERMISSOES_TELAS = {
   'screen-wfm-dia': 'wfm.presenca.lancar',
   // Diário de bordo (08/11/2026): Hoje abre também para quem só lê as intercorrências (Qualidade).
   'screen-diario': ['diario.visualizar', 'diario.intercorrencias'],
+  // Chat interno (13/11/2026): a tela abre com chat.usar; quais canais aparecem o servidor decide (Unidade e função).
+  'screen-chat': 'chat.usar',
   'screen-diario-historico': 'diario.visualizar',
   'screen-diario-cadastros': 'diario.administrar',
   // Suporte TI (Chamados): lista = basta uma. O detalhe não tem entrada: o servidor decide (quem abriu nunca fica órfão).
@@ -1391,6 +1397,9 @@ export function useControladorAplicacao() {
   };
 
   const sair = () => {
+    // Chat (27/11/2026): fecha a conexão e esquece a janela da pessoa que saiu; o próximo login reinicia do zero.
+    pararChat();
+    zerarJanelaChat();
     encerrarSessaoApi().catch(() => null);
     limparSessaoAutenticacao();
     limparEstadoPersistido();

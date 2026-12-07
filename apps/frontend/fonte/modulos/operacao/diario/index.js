@@ -1,17 +1,17 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261201-duplicar';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261201-duplicar';
-import { aceitarTermosDiario, lerContextoDiario } from '../../../services/api/diario.js?v=20261126-senha';
-import { Esqueleto, Estado, Ic } from '../../../ui/components/ds.js?v=20261201-duplicar';
-import { AbaHoje } from './hoje.js?v=20261206-fechamento';
-import { AbaHistorico } from './historico.js?v=20261201-duplicar';
-import { AbaCadastros } from './cadastros.js?v=20261201-duplicar';
-import { tomarDiaPedido } from './ligacoes.js?v=20261201-duplicar';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-chat';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-chat';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-chat';
+import { aceitarTermosDiario, lerContextoDiario } from '../../../services/api/diario.js?v=20261207-chat';
+import { Esqueleto, Estado, Ic } from '../../../ui/components/ds.js?v=20261207-chat';
+import { AbaHoje } from './hoje.js?v=20261207-chat';
+import { AbaHistorico } from './historico.js?v=20261207-chat';
+import { AbaCadastros } from './cadastros.js?v=20261207-chat';
+import { tomarDiaPedido } from './ligacoes.js?v=20261207-chat';
 
 // Diário de bordo (seção própria na barra de cima, D1 aprovada em 08/11/2026): Hoje · Histórico · Cadastros.
 // O registro do DIA DA OPERAÇÃO por turno (não é o "Diário do operador" de Equipes, que é sobre uma pessoa).
 
-export { pedirDiaDiario } from './ligacoes.js?v=20261201-duplicar';
+export { pedirDiaDiario } from './ligacoes.js?v=20261207-chat';
 
 function Termos({ onAceitar }) {
   const [li, setLi] = useState(false);

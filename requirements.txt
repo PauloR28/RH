@@ -46,6 +46,12 @@ tzdata==2026.2
 tzlocal==5.4.4
 urllib3==2.8.0
 uvicorn==0.44.0
+# Chat interno (13/nov/2026): WebSocket do /chat/ws. Sem uma biblioteca de WebSocket o Uvicorn recusa a conexao
+# e o chat cai para a consulta a cada 15 s. wsproto e Python puro (so depende do h11, ja instalado).
+wsproto==1.2.0
+# Chat interno (Etapa 3, aprovado pelo Paulo em 13/nov/2026): imagens anexadas são reduzidas para no maximo 1600 px,
+# giradas pela orientacao da camera e regravadas sem metadados (EXIF/GPS).
+pillow==13.0.0
 
 # Infraestrutura leve e opcional/degradável (CLAUDE.md, roadmap de expansão):
 # cache de queries (rh_api/cache.py) e fila de tarefas assíncronas

@@ -1,1 +1,1 @@
-export { Aplicacao } from './app/aplicacao-raiz.js?v=20261206-diario-resumo';
+export { Aplicacao } from './app/aplicacao-raiz.js?v=20261207-chat';

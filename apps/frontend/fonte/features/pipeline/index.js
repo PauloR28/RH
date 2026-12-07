@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261126-senha';
+} from '../../infraestrutura-react.js?v=20261207-chat';
 import {
   baixarCvCandidato,
   criarCardPipeline,
@@ -11,11 +11,11 @@ import {
   lerPipelineCandidatos,
   lerProcessos,
   moverCardPipeline,
-} from '../../app/controlador-aplicacao.js?v=20261126-senha';
+} from '../../app/controlador-aplicacao.js?v=20261207-chat';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261126-senha';
+} from '../../shared/helpers-visuais.js?v=20261207-chat';
 import {
   CANDIDATE_STATUS_SCHEDULED,
   canonicalizeCandidateStatus,
@@ -23,14 +23,14 @@ import {
   getCandidateVisibleStatus,
   getPipelineStageLabel,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261126-senha';
-import { validarCardPipeline } from '../../shared/validacoes.js?v=20261126-senha';
-import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261126-senha';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261126-senha';
+} from '../../shared/process-flow.js?v=20261207-chat';
+import { validarCardPipeline } from '../../shared/validacoes.js?v=20261207-chat';
+import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261207-chat';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-chat';
 import {
   CHAVE_PIPELINE_CANDIDATO,
   CHAVE_PIPELINE_PROCESSO,
-} from '../processos/state.js?v=20261126-senha';
+} from '../processos/state.js?v=20261207-chat';
 import {
   EmptyState,
   LoadingState,
@@ -39,13 +39,13 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+} from '../../ui/componentes-compartilhados.js?v=20261207-chat';
 import {
   montarPayloadProcessoSelecionado,
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261126-senha';
-import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
+} from '../../shared/process-reference.js?v=20261207-chat';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
 
 const ETAPAS_PIPELINE = [
   'Triagem',

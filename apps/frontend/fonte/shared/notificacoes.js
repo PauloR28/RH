@@ -1,22 +1,22 @@
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261126-senha';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261207-chat';
 import {
   lerProcessos,
   lerEntrevistas,
   lerCandidatosProcessos,
   listarSolicitacoesAlteracaoEmailApi,
-} from '../app/controlador-aplicacao.js?v=20261126-senha';
+} from '../app/controlador-aplicacao.js?v=20261207-chat';
 import {
   excluirTodasNotificacoes,
   listarNotificacoes,
   marcarNotificacaoLida,
   obterEstadoNotificacoesUsuario,
   registrarEstadoNotificacoesUsuario,
-} from '../services/api/notifications.js?v=20261126-senha';
-import { listarOperacoes } from '../services/api/operations.js?v=20261126-senha';
-import { listarUsuarios } from '../services/api/settings.js?v=20261126-senha';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261126-senha';
+} from '../services/api/notifications.js?v=20261207-chat';
+import { listarOperacoes } from '../services/api/operations.js?v=20261207-chat';
+import { listarUsuarios } from '../services/api/settings.js?v=20261207-chat';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261207-chat';
 
-import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261126-senha';
+import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261207-chat';
 
 export const CATEGORIAS_NOTIFICACAO = [
   {

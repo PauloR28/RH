@@ -4,13 +4,17 @@
 
 /* ---- Casca: a área abaixo do cabeçalho vira um flex de altura fixa (o cabeçalho não é tocado) ---- */
 @media (min-width: 1024px) {
-  .rh-modern-shell:has(.cx-pagina) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  /* Com o zoom da página (--c-zoom) o 100dvh também é multiplicado: divide para a casca ocupar a tela toda (sem vão). */
+  .rh-modern-shell:has(.cx-pagina) { height: 100vh; height: calc(100dvh / var(--c-zoom, 1)); min-height: 0; overflow: hidden; }
   .rh-modern-shell:has(.cx-pagina) > .rh-modern-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
   .rh-modern-page:has(> .cx-pagina) { flex: 1 1 auto; min-height: 0; padding: 16px 24px; overflow: hidden; }
 }
 .cx-pagina { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; flex: 1 1 auto; }
 .cx-pagina--14 { gap: 14px; }
 .cx-pagina > * { min-width: 0; }
+/* Interruptores (input absoluto e invisível): sem ancestral posicionado, o input "escapava" do painel com rolagem e
+   esticava o documento — rolagem dupla e topo deslocado em Ambiente > Notificações (01/12/2026). */
+.cx-pagina .process-switch-row, .cx-pagina .process-personalization-toggle { position: relative; }
 .cx-fixo { flex: 0 0 auto; }
 .cx-cresce { flex: 1 1 auto; min-height: 0; }
 .cx-trunca { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -458,6 +462,22 @@
   .rh-modern-shell:has(.cx-modulos) { height: auto; min-height: 100vh; overflow: visible; }
   .rh-modern-shell:has(.cx-modulos) > .rh-modern-main { overflow: visible; }
   .rh-modern-page:has(> .cx-modulos) { overflow: visible; }
+}
+/* Telas baixas (altura útil < 820px já com o zoom da página; o media query não enxerga o zoom, por isso um limite por
+   faixa de --c-zoom): a casca não tem altura fixa, a página rola com UMA barra e os cards ficam em altura natural, sem
+   rolagem interna. Telas altas seguem com a casca de altura cheia e cards rolando por dentro só se passar (01/12/2026). */
+@media (min-width: 1024px) and (max-width: 1279.98px) and (max-height: 819.98px),
+       (min-width: 1280px) and (max-width: 1919.98px) and (max-height: 737.98px),
+       (min-width: 1920px) and (max-width: 2399.98px) and (max-height: 922.48px),
+       (min-width: 2400px) and (max-height: 1024.98px) {
+  .rh-modern-shell:has(.cx-pagina) { height: auto; min-height: calc(100dvh / var(--c-zoom, 1)); overflow: visible; }
+  .rh-modern-shell:has(.cx-pagina) > .rh-modern-main { flex: 1 0 auto; overflow: visible; }
+  .rh-modern-page:has(> .cx-pagina) { flex: 1 0 auto; overflow: visible; }
+  .cx-pagina, .cx-pagina .cx-cresce, .cx-pagina .cx-card { flex-shrink: 0; }
+  .cx-pagina .cx-card-corpo { flex: 0 0 auto; overflow: visible; scrollbar-gutter: auto; }
+  .cx-mod2-linhas, .cx-mod2-funcoes-area { flex: 0 0 auto; overflow: visible; scrollbar-gutter: auto; }
+  /* Aqui a página rola: o fim dela ganha folga para o botão redondo do chat (Módulos já tem a folga no rodapé). */
+  body:has(.c-chat-flutua-botao) .rh-modern-page:has(> .cx-pagina):not(:has(.cx-modulos)) { padding-bottom: calc(72px + 16px); }
 }
 
 /* StatusChip da tela Módulos (11,5px peso 500, raio 12): escopado para não mudar os chips das outras telas. */

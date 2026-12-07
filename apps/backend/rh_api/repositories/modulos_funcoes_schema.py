@@ -28,7 +28,7 @@ _CREATE = (
 # Sem a linha no banco, o padrão do catálogo vale (ligadas), então nenhuma migration nova precisa semeá-las.
 _DEPOIS_DA_V062 = frozenset({("operacao", "diario"), ("operacao", "treinamentos")}) | frozenset(
     (m, f) for m, fs in _NOVAS_ETAPA4.items() for f in fs
-)
+) | frozenset({("rh", "chat"), ("operacao", "chat"), ("tecnologia", "chat")})  # Chat interno (13/nov/2026)
 
 
 def schema_statements(*, so_v062: bool = False) -> list[str]:

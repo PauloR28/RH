@@ -12,6 +12,11 @@ from .candidate_sheet import CandidateSheetRepositoryMixin
 from .celebratory_dates import CelebratoryDateRepositoryMixin
 from .chamados import ChamadosRepositoryMixin
 from .chamados_admin import ChamadosAdminRepositoryMixin
+from .chat import ChatRepositoryMixin
+from .chat_busca import ChatBuscaRepositoryMixin
+from .chat_curtidas import ChatCurtidasRepositoryMixin
+from .chat_diretas import ChatDiretasRepositoryMixin
+from .chat_retencao import ChatRetencaoRepositoryMixin
 from .communications import CommunicationRepositoryMixin
 from .cv_analysis import CvAnalysisRepositoryMixin
 from .diario import DiarioRepositoryMixin
@@ -101,6 +106,11 @@ class DatabaseRepository(
     EquipesOperadorRepositoryMixin,
     EquipesFeriasRepositoryMixin,
     DiarioRepositoryMixin,
+    ChatRepositoryMixin,
+    ChatDiretasRepositoryMixin,
+    ChatCurtidasRepositoryMixin,
+    ChatBuscaRepositoryMixin,
+    ChatRetencaoRepositoryMixin,
     PainelRepositoryMixin,
     TelaInicialRepositoryMixin,
     PerfisAdminRepositoryMixin,
