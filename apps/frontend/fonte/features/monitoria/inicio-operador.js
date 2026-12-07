@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treina';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-treina';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261207-treina';
-import { lerContextoWfm, lerEscalaWfm, listarTrocasWfm } from '../../services/api/wfm.js?v=20261207-treina';
-import { listarMonitorias } from '../../services/api/monitoria.js?v=20261207-treina';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-canais';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261207-canais';
+import { lerContextoWfm, lerEscalaWfm, listarTrocasWfm } from '../../services/api/wfm.js?v=20261207-canais';
+import { listarMonitorias } from '../../services/api/monitoria.js?v=20261207-canais';
 
 // Início do Operador (redesign Fase 15, fatia 4, lote 3 · amostra Fase 14, quadro 1): cabeçalho em caixa com a saudação,
 // "Operador · <dia>" e a faixa "Seu dia" (Entrada · pausas · Saída do turno de hoje, da escala publicada); o que já passou

@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treina';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-treina';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261207-treina';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-treina';
-import { telaEmAreaInativa } from '../../shared/areas.js?v=20261207-treina';
-import { baixarArquivo } from '../monitoria/comum.js?v=20261207-treina';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-treina';
-import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261207-treina';
-import { useModulos } from '../../modulos/estado.js?v=20261207-treina';
-import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261207-treina';
-import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261207-treina';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-canais';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261207-canais';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-canais';
+import { telaEmAreaInativa } from '../../shared/areas.js?v=20261207-canais';
+import { baixarArquivo } from '../monitoria/comum.js?v=20261207-canais';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-canais';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261207-canais';
+import { useModulos } from '../../modulos/estado.js?v=20261207-canais';
+import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261207-canais';
+import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261207-canais';
 
 // Relatórios e Históricos (23/out/2026): todos os relatórios e históricos do Conecta num ambiente só. Cada relatório só
 // aparece se o perfil tem a chave `relhub.*` (Perfis e Permissões); o servidor continua aplicando escopo e permissão de
@@ -232,9 +232,9 @@ function TelaEmbutida({ relatorio, controlador, filtros, showToast }) {
   const [Comp, setComp] = useState(null);
   useEffect(() => {
     let ativo = true;
-    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261207-treina').then((m) => ativo && setComp(() => m.PainelWfmHub));
+    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261207-canais').then((m) => ativo && setComp(() => m.PainelWfmHub));
     if (relatorio.tela === 'dashboard-monitoria') {
-      Promise.all([import('../monitoria/painel.js?v=20261207-treina'), import('../monitoria/comum.js?v=20261207-treina')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
+      Promise.all([import('../monitoria/painel.js?v=20261207-canais'), import('../monitoria/comum.js?v=20261207-canais')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
         const { contexto, erro } = c.useContextoMonitoria();
         if (erro) return html`<${Estado} titulo=${erro} />`;
         if (!contexto) return html`<${Esqueleto} linhas=${6} />`;

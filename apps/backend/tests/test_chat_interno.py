@@ -124,13 +124,14 @@ def test_iniciais_e_citacao():
 
 
 # ------------------------------------------------------------------ repositório (banco falso)
-_COLUNAS_CANAL = ("id_canal", "unidade", "nome", "tipo", "quem_envia", "quem_ve", "permite_anexos", "padrao", "ativo", "arquivado_em")
+_COLUNAS_CANAL = ("id_canal", "unidade", "nome", "tipo", "quem_envia", "quem_ve", "permite_anexos", "padrao", "ativo", "arquivado_em", "criado_por_id")
 AGORA = datetime(2026, 11, 13, 13, 0)
 
 
-def _canal(id_canal, unidade, nome, tipo="conversa", quem_envia=None, quem_ve=None, padrao=False, anexos=True, ativo=True, arquivado=None):
+def _canal(id_canal, unidade, nome, tipo="conversa", quem_envia=None, quem_ve=None, padrao=False, anexos=True, ativo=True, arquivado=None, dono=None):
     return {"id_canal": id_canal, "unidade": unidade, "nome": nome, "tipo": tipo, "quem_envia": quem_envia, "quem_ve": quem_ve,
-            "permite_anexos": anexos, "padrao": padrao, "ativo": ativo, "arquivado_em": arquivado}
+            "permite_anexos": anexos, "padrao": padrao, "ativo": ativo, "arquivado_em": arquivado,
+            "criado_por_id": dono}
 
 
 class _Cursor:
@@ -154,7 +155,7 @@ class _Cursor:
         self._linhas = []
         db = self.db
         if texto.startswith("SELECT OBJECT_ID('dbo.chat_canais'"):
-            self._linhas = [(1, 2, 3, 4, 1, 5, 6)]
+            self._linhas = [(1, 2, 3, 4, 1, 5, 6, 7, 8, 4)]
         elif texto.startswith("SELECT chave, nome FROM dbo.operacoes"):
             self._linhas = [(k, n) for k, n in db["unidades"]]
         elif texto.startswith("SELECT operacao FROM dbo.usuarios_operacoes"):
@@ -190,8 +191,8 @@ class _Cursor:
             pass
         elif texto.startswith("INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, quem_ve, permite_anexos"):
             novo = max(c["id_canal"] for c in db["canais"]) + 1
-            unidade, nome, tipo, qe, qv, anexos, _por = params
-            db["canais"].append(_canal(novo, unidade, nome, tipo, qe, qv, anexos=bool(anexos)))
+            unidade, nome, tipo, qe, qv, anexos, _por, dono = params
+            db["canais"].append(_canal(novo, unidade, nome, tipo, qe, qv, anexos=bool(anexos), dono=dono))
             self._linhas = [(novo,)]
         elif texto.startswith("SELECT id_canal, unidade, nome") and "WHERE ativo = 1 AND arquivado_em IS NULL AND tipo <> 'direta' AND unidade IN" in texto:
             self._canais(lambda c: c["ativo"] and c["arquivado_em"] is None and c["tipo"] != "direta" and c["unidade"] in params)

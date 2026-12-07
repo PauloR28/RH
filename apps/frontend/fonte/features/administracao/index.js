@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treina';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-canais';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
@@ -8,10 +8,10 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261207-treina';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-treina';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-treina';
+} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-canais';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-canais';
 import {
   atualizarAmbienteSharePoint,
   excluirAmbienteSharePoint,
@@ -22,9 +22,9 @@ import {
   resetarDadosConecta,
   salvarParametroSistema,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261207-treina';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treina';
-import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261207-treina';
+} from '../../services/api/sistema.js?v=20261207-canais';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-canais';
+import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261207-canais';
 
 // Redesign 10/set/2026 (achado transversal nº3): mesmo padrão contorno+
 // ponto (rh-status-pill) usado em administracao/novo-ambiente.js.

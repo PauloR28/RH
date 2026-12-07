@@ -1,7 +1,7 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261207-treina';
-import { baixarAnexoChat } from '../../services/api/chat.js?v=20261207-treina';
-import { imagemDoAnexoChat } from '../../shared/chat-imagens.js?v=20261207-treina';
+import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261207-canais';
+import { baixarAnexoChat } from '../../services/api/chat.js?v=20261207-canais';
+import { imagemDoAnexoChat } from '../../shared/chat-imagens.js?v=20261207-canais';
 
 // Anexos do Chat (Etapa 3, desenho aprovado): chip na mensagem, regras de tipo/tamanho conferidas antes de enviar
 // (o servidor confere de novo, pelo conteúdo) e abertura/download pela API (que confere se a pessoa vê o canal).

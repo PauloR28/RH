@@ -32,20 +32,6 @@ export function zerarJanelaChat() {
 /** Conversa aberta por último na janela: "Abrir em tela cheia" começa por ela. */
 export const conversaDaJanela = () => estado.canal;
 
-// Atalho "Novo canal" (01/12/2026): quem clica na lista lateral ou na tela cheia vai para Tecnologia > Chat, que abre a
-// janela Novo canal. O pedido fica guardado (a tela pode ainda não estar montada) e também avisa a tela já aberta.
-export const EVENTO_NOVO_CANAL = 'conecta:chat-novo-canal';
-let pedidoNovoCanal = false;
-export function pedirNovoCanal() {
-  pedidoNovoCanal = true;
-  window.dispatchEvent(new CustomEvent(EVENTO_NOVO_CANAL));
-}
-export function consumirPedidoNovoCanal() {
-  const havia = pedidoNovoCanal;
-  pedidoNovoCanal = false;
-  return havia;
-}
-
 /** Abre a conversa na janela flutuante (vinda da lista lateral ou das abas da própria janela). */
 export function abrirNaJanela(idCanal) {
   estado.canal = idCanal;

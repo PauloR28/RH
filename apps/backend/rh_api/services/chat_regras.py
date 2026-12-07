@@ -20,6 +20,8 @@ from ..rbac import ROLE_ADMIN, ROLE_MANAGER
 PERMISSAO_USAR = "chat.usar"
 CANAL_PADRAO = "Geral"
 PERMISSAO_ADMINISTRAR = "chat.administrar"
+PERMISSAO_CRIAR_CANAL = "chat.canais.criar"
+PERMISSAO_CANAIS_PROPRIOS = "chat.canais.proprios"
 FUNCAO_CHAT = "chat"
 PERFIS_GLOBAIS = frozenset({ROLE_ADMIN, ROLE_MANAGER})
 LIMITE_TEXTO = 4000
@@ -124,6 +126,12 @@ def perfis_que_veem(quem_ve: Any) -> frozenset[str] | None:
 def ve_o_canal(perfil: str | None, canal: dict) -> bool:
     perfis = perfis_que_veem(canal.get("quem_ve"))
     return perfis is None or str(perfil or "") in perfis
+
+
+def criou_o_canal(id_usuario: Any, canal: dict) -> bool:
+    """Dono = quem criou, pelo id (login pode mudar). Canal sem id gravado (anterior à V089) e o Geral não têm dono."""
+    criador = canal.get("criado_por_id")
+    return bool(id_usuario) and criador is not None and not canal.get("padrao") and int(criador) == int(id_usuario)
 
 
 def json_perfis(perfis: frozenset[str] | None) -> str | None:

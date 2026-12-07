@@ -20,6 +20,7 @@ from ..services import chamados_storage as storage_base
 from ..services import chat_anexos as anexos
 from ..services import chat_regras as r
 from ..services.helpers import normalize_text, rows_to_dicts
+from .chat_canais_proprios_schema import ensure_chat_canais_proprios
 from .chat_schema import SQL_SEMEAR_GERAL, ensure_chat_schema
 from .chat_schema_v073 import SQL_MARCAR_GERAL, ensure_chat_v073
 from .chat_schema_v074 import ensure_chat_v074
@@ -51,7 +52,7 @@ def _http(codigo: int, detalhe: str) -> HTTPException:
     return HTTPException(status_code=codigo, detail=detalhe)
 
 
-_COLUNAS_CANAL = "id_canal, unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, arquivado_em"
+_COLUNAS_CANAL = "id_canal, unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, arquivado_em, criado_por_id"
 
 
 class ChatRepositoryMixin:
@@ -63,7 +64,8 @@ class ChatRepositoryMixin:
         cursor.execute(
             "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
             "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U'), "
-            "OBJECT_ID('dbo.chat_canal_membros', 'U'), OBJECT_ID('dbo.chat_curtidas', 'U'), OBJECT_ID('dbo.chat_config', 'U')"
+            "OBJECT_ID('dbo.chat_canal_membros', 'U'), OBJECT_ID('dbo.chat_curtidas', 'U'), OBJECT_ID('dbo.chat_config', 'U'), "
+            "COL_LENGTH('dbo.chat_canais', 'criado_por_id')"
         )
         linha = cursor.fetchone()
         if any(v is None for v in linha[:3]):
@@ -83,6 +85,9 @@ class ChatRepositoryMixin:
             cursor.connection.commit()
         if linha[8] is None:  # V077 (Etapa 7, prazo de guarda)
             ensure_chat_v077(cursor)
+            cursor.connection.commit()
+        if linha[9] is None:  # V089 (canais pela liderança: dono do canal e permissões)
+            ensure_chat_canais_proprios(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
@@ -269,6 +274,7 @@ class ChatRepositoryMixin:
                     {
                         **self._chat_canal_saida(c, nomes_perfis),
                         "pode_enviar": r.pode_enviar(user.perfil, c),
+                        "pode_editar": self._chat_pode_editar_proprio(user, c),
                         "nao_lidas": nao_lidas.get(int(c["id_canal"]), 0),
                         "pendentes": pendentes.get(int(c["id_canal"]), 0),  # Comunicados esperando a minha curtida (= li)
                         "pessoas": self._chat_pessoas(c, pessoas),
@@ -587,6 +593,54 @@ class ChatRepositoryMixin:
             raise _http(status.HTTP_404_NOT_FOUND, "Unidade não encontrada no seu escopo.")
         return chave, unidades[chave]
 
+    def _chat_pode_na_unidade(self, user, chave: str, unidade: str) -> bool:
+        """Chaves de canal pela liderança valem na Unidade do canal: módulo, função Chat ligada nela e exceções do perfil
+        ou da pessoa. Parte das permissões do PERFIL: uma concessão feita só em outra Unidade não vaza para esta."""
+        from ..services import acesso_cache, acesso_decisao
+
+        if not self._chat_funcao_ligada(unidade):
+            return False
+        base = acesso_cache.permissoes_atuais(user.perfil)
+        return acesso_decisao.decidir(
+            user.permissions if base is None else base, chave, unidade=unidade, perfil=user.perfil, id_usuario=user.id_usuario,
+        ).pode
+
+    def _chat_pode_editar_proprio(self, user, canal: dict) -> bool:
+        chave = r.PERMISSAO_CANAIS_PROPRIOS
+        return (user.has_permission(chave) and r.criou_o_canal(user.id_usuario, canal)
+                and self._chat_pode_na_unidade(user, chave, canal["unidade"]))
+
+    def _chat_exigir_lideranca(self, user, *chaves: str) -> None:
+        """Quem não administra precisa usar o Chat e ter ao menos uma das chaves pedidas."""
+        self._chat_exigir_permissao(user)
+        if not user.has_any_permission(*chaves):
+            raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
+
+    def _chat_exigir_na_unidade(self, user, chave: str, unidade: str) -> None:
+        if not self._chat_funcao_ligada(unidade):
+            raise _http(status.HTTP_403_FORBIDDEN, "O Chat está desligado nesta Unidade.")
+        if not self._chat_pode_na_unidade(user, chave, unidade):
+            raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
+
+    @staticmethod
+    def _chat_exigir_criador_ve(user, cfg: dict) -> None:
+        """Sem administrar, ninguém cria nem deixa um canal que ele mesmo não enxerga (ficaria sem como cuidar dele)."""
+        if cfg["quem_ve"] is not None and user.perfil not in cfg["quem_ve"]:
+            raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, "Inclua o seu perfil em \"Quem vê o canal\".")
+
+    def _chat_canal_gerivel(self, cursor, user, id_canal: int) -> dict:
+        """Canal que a pessoa pode editar ou arquivar: com administrar, qualquer um do escopo; senão, só o que ela criou e
+        ainda enxerga (se quem administra a tirou de "Quem vê", ser o criador não devolve o acesso)."""
+        canal = self._chat_canal_admin(cursor, user, id_canal)
+        if user.has_permission(r.PERMISSAO_ADMINISTRAR):
+            return canal
+        if not r.ve_o_canal(user.perfil, canal):
+            raise _http(status.HTTP_404_NOT_FOUND, "Canal não encontrado.")
+        if not r.criou_o_canal(user.id_usuario, canal):
+            raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
+        self._chat_exigir_na_unidade(user, r.PERMISSAO_CANAIS_PROPRIOS, canal["unidade"])
+        return canal
+
     def _chat_canal_admin(self, cursor, user, id_canal: int) -> dict:
         cursor.execute(f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE id_canal = ? AND tipo <> 'direta'", (int(id_canal),))
         linhas = rows_to_dicts(cursor, cursor.fetchall())
@@ -622,11 +676,18 @@ class ChatRepositoryMixin:
         return {normalize_text(p): int(n) for p, n in cursor.fetchall() if normalize_text(p)}
 
     def chat_admin_unidades(self, user) -> dict:
-        """Unidades que esta pessoa pode configurar, com o estado da função Chat em cada uma."""
-        self._chat_exigir_admin(user)
+        """Unidades que esta pessoa pode configurar, com o estado da função Chat em cada uma. Sem administrar: só as
+        Unidades onde pode criar (ou, sem criar, cuidar dos próprios), e só chave e nome."""
+        admin = user.has_permission(r.PERMISSAO_ADMINISTRAR)
+        if not admin:
+            self._chat_exigir_lideranca(user, r.PERMISSAO_CRIAR_CANAL, r.PERMISSAO_CANAIS_PROPRIOS)
         conn, cursor = self._chat_abrir()
         try:
             unidades = self._chat_unidades(cursor, user)
+            if not admin:
+                chave = r.PERMISSAO_CRIAR_CANAL if user.has_permission(r.PERMISSAO_CRIAR_CANAL) else r.PERMISSAO_CANAIS_PROPRIOS
+                return {"unidades": [{"chave": u, "nome": n, "chat_ligado": True} for u, n in unidades.items()
+                                     if self._chat_pode_na_unidade(user, chave, u)]}
             regras = self._chat_regras_dm(cursor, list(unidades)) if hasattr(self, "_chat_regras_dm") else {}
             return {"unidades": [{"chave": u, "nome": n, "chat_ligado": self._chat_funcao_ligada(u), "regra_dm": regras.get(u, r.REGRA_DM_PADRAO)}
                                  for u, n in unidades.items()]}
@@ -634,15 +695,23 @@ class ChatRepositoryMixin:
             conn.close()
 
     def chat_admin_canais(self, user, unidade: str) -> dict:
-        """Todos os canais da Unidade, arquivados inclusive, e os perfis que podem ser escolhidos."""
-        self._chat_exigir_admin(user)
+        """Todos os canais da Unidade, arquivados inclusive, e os perfis que podem ser escolhidos. Sem administrar:
+        só os canais que a própria pessoa criou (os perfis servem à janela de canal)."""
+        admin = user.has_permission(r.PERMISSAO_ADMINISTRAR)
+        if not admin:
+            self._chat_exigir_lideranca(user, r.PERMISSAO_CRIAR_CANAL, r.PERMISSAO_CANAIS_PROPRIOS)
         conn, cursor = self._chat_abrir()
         try:
             chave, nome_unidade = self._chat_unidade_admin(cursor, user, unidade)
+            if not admin and not any(user.has_permission(p) and self._chat_pode_na_unidade(user, p, chave)
+                                     for p in (r.PERMISSAO_CRIAR_CANAL, r.PERMISSAO_CANAIS_PROPRIOS)):
+                raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
             self._chat_semear_geral(cursor)
             nomes = self._chat_nomes_perfis(cursor)
             cursor.execute(f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE unidade = ? AND tipo <> 'direta' ORDER BY padrao DESC, nome", (chave,))
             canais = rows_to_dicts(cursor, cursor.fetchall())
+            if not admin:
+                canais = [c for c in canais if r.criou_o_canal(user.id_usuario, c) and r.ve_o_canal(user.perfil, c)]
             for c in canais:
                 c["unidade"], c["unidade_nome"] = chave, nome_unidade
             return {
@@ -657,17 +726,23 @@ class ChatRepositoryMixin:
             conn.close()
 
     def chat_admin_criar(self, user, unidade: str, dados: dict) -> dict:
-        self._chat_exigir_admin(user)
+        admin = user.has_permission(r.PERMISSAO_ADMINISTRAR)
+        if not admin:
+            self._chat_exigir_lideranca(user, r.PERMISSAO_CRIAR_CANAL)
         conn, cursor = self._chat_abrir()
         try:
             chave, _nome_unidade = self._chat_unidade_admin(cursor, user, unidade)
+            if not admin:
+                self._chat_exigir_na_unidade(user, r.PERMISSAO_CRIAR_CANAL, chave)
             cfg = self._chat_validar(cursor, dados)
+            if not admin:
+                self._chat_exigir_criador_ve(user, cfg)
             self._chat_nome_livre(cursor, chave, cfg["nome"])
             cursor.execute(
-                "INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, criado_por) "
-                "OUTPUT INSERTED.id_canal VALUES (?, ?, ?, ?, ?, ?, 0, 1, ?)",
+                "INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, criado_por, criado_por_id) "
+                "OUTPUT INSERTED.id_canal VALUES (?, ?, ?, ?, ?, ?, 0, 1, ?, ?)",
                 (chave, cfg["nome"], cfg["tipo"], r.json_perfis(cfg["quem_envia"]), r.json_perfis(cfg["quem_ve"]),
-                 int(cfg["permite_anexos"]), user.username[:180]),
+                 int(cfg["permite_anexos"]), user.username[:180], user.id_usuario or None),
             )
             novo = int(cursor.fetchone()[0])
             conn.commit()
@@ -679,14 +754,18 @@ class ChatRepositoryMixin:
             conn.close()
 
     def chat_admin_editar(self, user, id_canal: int, dados: dict) -> tuple[dict, dict]:
-        """Devolve (antes, depois) para a auditoria. O Geral não muda de configuração."""
-        self._chat_exigir_admin(user)
+        """Devolve (antes, depois) para a auditoria. O Geral não muda de configuração. A Unidade do canal nunca muda."""
+        admin = user.has_permission(r.PERMISSAO_ADMINISTRAR)
+        if not admin:
+            self._chat_exigir_lideranca(user, r.PERMISSAO_CANAIS_PROPRIOS)
         conn, cursor = self._chat_abrir()
         try:
-            canal = self._chat_canal_admin(cursor, user, id_canal)
+            canal = self._chat_canal_gerivel(cursor, user, id_canal)
             nomes = self._chat_nomes_perfis(cursor)
             antes = self._chat_canal_saida(canal, nomes)
             cfg = self._chat_validar(cursor, dados, padrao=bool(canal.get("padrao")))
+            if not admin:
+                self._chat_exigir_criador_ve(user, cfg)
             self._chat_nome_livre(cursor, canal["unidade"], cfg["nome"], int(canal["id_canal"]))
             cursor.execute(
                 "UPDATE dbo.chat_canais SET nome = ?, tipo = ?, quem_envia = ?, quem_ve = ?, permite_anexos = ?, "
@@ -703,11 +782,15 @@ class ChatRepositoryMixin:
             conn.close()
 
     def chat_admin_arquivar(self, user, id_canal: int, arquivar: bool) -> dict:
-        """Arquivar esconde o canal da conversa sem apagar mensagens; desarquivar traz de volta. O Geral não arquiva."""
-        self._chat_exigir_admin(user)
+        """Arquivar esconde o canal da conversa sem apagar mensagens; desarquivar traz de volta. O Geral não arquiva.
+        Quem não administra só arquiva o que criou; desarquivar continua com quem administra."""
+        if not user.has_permission(r.PERMISSAO_ADMINISTRAR):
+            if not arquivar:
+                raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
+            self._chat_exigir_lideranca(user, r.PERMISSAO_CANAIS_PROPRIOS)
         conn, cursor = self._chat_abrir()
         try:
-            canal = self._chat_canal_admin(cursor, user, id_canal)
+            canal = self._chat_canal_gerivel(cursor, user, id_canal)
             if canal.get("padrao") and arquivar:
                 raise _http(status.HTTP_409_CONFLICT, "O canal Geral é de todos da Unidade e não pode ser arquivado.")
             if arquivar:

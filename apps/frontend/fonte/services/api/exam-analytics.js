@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261207-treina';
+import { requisitar } from './core.js?v=20261207-canais';
 
 function queryString(params = {}) {
   const query = new URLSearchParams();

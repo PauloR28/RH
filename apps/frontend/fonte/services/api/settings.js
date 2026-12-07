@@ -4,7 +4,7 @@ import {
   lerCache,
   requisitar,
   requisitarArquivo,
-} from './core.js?v=20261207-treina';
+} from './core.js?v=20261207-canais';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

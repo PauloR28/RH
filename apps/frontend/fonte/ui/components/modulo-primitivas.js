@@ -1,5 +1,5 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treina';
-import { IconeSvg } from '../icone.js?v=20261207-treina';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { IconeSvg } from '../icone.js?v=20261207-canais';
 
 // Cabeçalho e abas do módulo Turnos e Plantões. Estilos: bloco `.mo-*` em estilos/console.css (só tokens do tema).
 

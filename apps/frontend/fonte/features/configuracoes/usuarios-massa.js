@@ -1,8 +1,8 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treina';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261207-treina';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
-import { baixarArquivo } from '../monitoria/comum.js?v=20261207-treina';
-import { baixarModeloUsuariosEmMassa, enviarPlanilhaUsuarios } from '../../services/api/settings.js?v=20261207-treina';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261207-canais';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+import { baixarArquivo } from '../monitoria/comum.js?v=20261207-canais';
+import { baixarModeloUsuariosEmMassa, enviarPlanilhaUsuarios } from '../../services/api/settings.js?v=20261207-canais';
 
 // Configurações > Usuários > Ações > Cadastro em massa.
 // 1) baixa a planilha modelo; 2) envia a planilha preenchida e vê a prévia (quem será incluído e quem foi ignorado, com o

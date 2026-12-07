@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treina';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-canais';
 import {
   atualizarStatusCandidato,
   compararResultadosAnaliticos,
@@ -9,12 +9,12 @@ import {
   salvarPerfilIdealResultadosAnaliticos,
   salvarMapeamentosResultadosAnaliticos,
   salvarPesosResultadosAnaliticos,
-} from '../../servico-api.js?v=20261207-treina';
-import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261207-treina';
+} from '../../servico-api.js?v=20261207-canais';
+import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261207-canais';
 import {
   obterProcessoResultadosAnaliticosPorRota,
   obterRotaAtual,
-} from '../../rotas.js?v=20261207-treina';
+} from '../../rotas.js?v=20261207-canais';
 import {
   EmptyState,
   GrupoPaginacao,
@@ -24,8 +24,8 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-treina';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
+} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
 
 
 function numero(value, digits = 1) {

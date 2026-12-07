@@ -1,11 +1,11 @@
-﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261207-treina';
-import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261207-treina';
-import { useModulos } from '../modulos/estado.js?v=20261207-treina';
+﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261207-canais';
+import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261207-canais';
+import { useModulos } from '../modulos/estado.js?v=20261207-canais';
 import {
   baixarBlob,
   gerarIdResultado,
   sanitizarNomeArquivo,
-} from '../utilitarios.js?v=20261207-treina';
+} from '../utilitarios.js?v=20261207-canais';
 import {
   EVENTO_AUTENTICACAO_EXPIRADA,
   agendarEntrevista,
@@ -127,13 +127,13 @@ import {
   retomarProcesso,
   cancelarProcesso,
   salvarSessaoAutenticacao,
-} from '../servico-api.js?v=20261207-treina';
-import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261207-treina';
-import { criarLogger } from '../logger.js?v=20261207-treina';
+} from '../servico-api.js?v=20261207-canais';
+import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261207-canais';
+import { criarLogger } from '../logger.js?v=20261207-canais';
 import {
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../perguntas.js?v=20261207-treina';
+} from '../perguntas.js?v=20261207-canais';
 import {
   baixarPacoteDaProva,
   converterBase64ParaUint8Array,
@@ -142,7 +142,7 @@ import {
   montarPayloadGabarito,
   montarResumoRegrasDoCandidato,
   validarEntregaObrigatoriaDaProva,
-} from '../regras-prova.js?v=20261207-treina';
+} from '../regras-prova.js?v=20261207-canais';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_ELIMINATED,
@@ -150,11 +150,11 @@ import {
   CANDIDATE_STATUS_WITHDREW,
   canonicalizeCandidateStatus,
   getCandidateVisibleStatus,
-} from '../shared/process-flow.js?v=20261207-treina';
-import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261207-treina';
-import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261207-treina';
-import { pararChat } from '../shared/chat-tempo-real.js?v=20261207-treina';
-import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261207-treina';
+} from '../shared/process-flow.js?v=20261207-canais';
+import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261207-canais';
+import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261207-canais';
+import { pararChat } from '../shared/chat-tempo-real.js?v=20261207-canais';
+import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261207-canais';
 
 const CHAVE_ESTADO = 'rh_react_state_v1';
 const CHAVE_BARRA_LATERAL = 'rh_sidebar_collapsed_v1';

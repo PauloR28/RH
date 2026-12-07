@@ -61,6 +61,8 @@
     ],
     "chat": [
      "chat.administrar",
+     "chat.canais.criar",
+     "chat.canais.proprios",
      "chat.usar"
     ],
     "diario": [
@@ -297,7 +299,7 @@
     "vagas.visualizar"
    ],
    "perfil": "administrador",
-   "total_permissoes": 136
+   "total_permissoes": 138
   },
   "analista_ti": {
    "funcoes": {
@@ -431,6 +433,8 @@
   "control_desk": {
    "funcoes": {
     "chat": [
+     "chat.canais.criar",
+     "chat.canais.proprios",
      "chat.usar"
     ],
     "equipes": [
@@ -498,7 +502,7 @@
    "origem": "codigo",
    "perdidas_por_regra": [],
    "perfil": "control_desk",
-   "total_permissoes": 43
+   "total_permissoes": 45
   },
   "dp": {
    "funcoes": {
@@ -699,6 +703,8 @@
      "onboarding.visualizar"
     ],
     "chat": [
+     "chat.canais.criar",
+     "chat.canais.proprios",
      "chat.usar"
     ],
     "diario": [
@@ -831,7 +837,7 @@
     "vagas.visualizar"
    ],
    "perfil": "gestor",
-   "total_permissoes": 70
+   "total_permissoes": 72
   },
   "operador": {
    "funcoes": {
@@ -1043,6 +1049,8 @@
      "onboarding.visualizar"
     ],
     "chat": [
+     "chat.canais.criar",
+     "chat.canais.proprios",
      "chat.usar"
     ],
     "diario": [
@@ -1141,7 +1149,7 @@
     "sessao.treinamentos.acessar"
    ],
    "perfil": "supervisor",
-   "total_permissoes": 64
+   "total_permissoes": 66
   },
   "tecnico_junior": {
    "funcoes": {
