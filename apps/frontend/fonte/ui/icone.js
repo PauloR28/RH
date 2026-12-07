@@ -1,5 +1,5 @@
-import { html, React } from '../infraestrutura-react.js?v=20261126-senha';
-import { ICONES } from './icones-svg.js?v=20261126-senha';
+import { html, React } from '../infraestrutura-react.js?v=20261207-mfa';
+import { ICONES } from './icones-svg.js?v=20261207-mfa';
 
 // Fase 09 (DEC-050): desenhos do Phosphor, duas tonalidades, em grade 256 × 256,
 // preenchidos com currentColor (antes: traço de 2 px em 24 × 24).

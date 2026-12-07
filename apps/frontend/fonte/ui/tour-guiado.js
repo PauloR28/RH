@@ -3,9 +3,9 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../infraestrutura-react.js?v=20261126-senha';
-import { IconeSvg } from './icone.js?v=20261126-senha';
-import { requisitar } from '../services/api/core.js?v=20261126-senha';
+} from '../infraestrutura-react.js?v=20261207-mfa';
+import { IconeSvg } from './icone.js?v=20261207-mfa';
+import { requisitar } from '../services/api/core.js?v=20261207-mfa';
 
 const CARD_WIDTH = 320;
 const CARD_HEIGHT_ESTIMATE = 220;

@@ -36,6 +36,7 @@ from .routers.calendar import (
     router as calendar_router,
 )
 from .routers.chamados import router as chamados_router
+from .routers.chat import router as chat_router
 from .routers.core import router as core_router
 from .routers.diario import router as diario_router
 from .routers.document_templates import router as document_templates_router
@@ -480,6 +481,7 @@ def create_app() -> FastAPI:
     app.include_router(equipes_router)
     app.include_router(equipes_admin_router)
     app.include_router(diario_router)
+    app.include_router(chat_router)
     app.include_router(painel_router)
     app.include_router(relatorios_hub_router)
     app.include_router(monitoria_public_router)

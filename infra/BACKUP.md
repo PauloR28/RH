@@ -9,6 +9,8 @@ Este documento é o procedimento oficial (runbook) de backup do Conecta em produ
 | Banco `RH_Provas_C24H`: candidatos, processos, provas, usuários, monitorias, logs de auditoria etc. | SQL Server (`localhost\SQLEXPRESS`) | `.bak` diário |
 | Arquivos enviados: CVs, anexos de e-mail, evidências de contestação e logos da Monitoria, imagens do Mural e do Calendário, materiais de treinamento | Pasta de dados (`D:\ConectaDados`) | `.zip` diário |
 | Logs de auditoria com mais de 90 dias, arquivados em ZIP | `D:\ConectaDados\log-archive` | `.zip` diário |
+| Mensagens do Chat que passaram do prazo de guarda (padrão 4 meses), arquivadas em ZIP com texto e dados, sem mídias e arquivos | `D:\ConectaDados\chat-arquivo` (ficam 12 meses no servidor) | `.zip` diário |
+| Anexos do Chat (fotos, PDFs etc.) | `D:\ConectaDados\chat` | Não entra no backup (decisão de 14/nov/2026); some junto com a mensagem quando o prazo vence |
 | Log técnico e de acesso da aplicação | `D:\ConectaDados\logs` | Não entra no backup; retenção própria de 90 dias |
 
 **Importante:** a pasta de dados precisa ficar fora de `C:\Conecta`. O deploy espelha o Git em `C:\Conecta`. Ele já protege `data\private` e `logs`, mas o lugar certo para esses arquivos é uma pasta própria. Configure no `.env`:

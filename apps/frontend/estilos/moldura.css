@@ -22,6 +22,10 @@
 .c-moldura-subbarra { font-family: var(--fonte-familia-texto); font-size: var(--texto-padrao-tamanho); }
 .c-moldura-subbarra .c-subbarra-secao:hover { color: var(--cor-texto-link); }
 .c-moldura-subbarra .c-aba { text-decoration: none; }
+/* Abas da subbarra ocupam exatamente a altura útil da barra (40px menos a borda): com 40px fixos passavam 1px da caixa
+   e o overflow:hidden cortava o item/sublinhado (01/12/2026). */
+.c-moldura-subbarra .c-abas { align-self: stretch; align-items: stretch; }
+.c-moldura-subbarra .c-abas > .c-aba, .c-moldura-subbarra .c-subbarra-mais > .c-aba { height: auto; }
 .c-moldura-subbarra .c-aba[aria-current='page'] { color: var(--cor-texto-link); box-shadow: inset 0 -2px 0 var(--cor-acao-fundo); }
 
 /* Seletor de módulo no topo escuro */

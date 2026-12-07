@@ -34,8 +34,9 @@ def test_toda_permissao_esta_em_uma_funcao_so():
 
 def test_base_da_tecnologia_e_futuras():
     assert {f.id for f in cat.FUNCOES_CATALOGO if f.base} == {"usuarios", "perfis", "modulos"}
+    # Chat deixou de ser futura em 13/nov/2026 (Etapa 1 do Chat interno).
     assert {f.id for f in cat.FUNCOES_CATALOGO if f.futura} == {
-        "chat", "certificados", "backup", "emails_admin", "pastas", "telefonia"}
+        "certificados", "backup", "emails_admin", "pastas", "telefonia"}
 
 
 @pytest.fixture

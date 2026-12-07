@@ -1,9 +1,10 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261207-mfa2';
-import { PassoCodigoLogin, PrimeiroAcessoMfa } from '../acesso/mfa.js?v=20261207-mfa2';
-import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261126-senha';
-import { listarMural } from '../../services/api/mural.js?v=20261126-senha';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261126-senha';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261207-mfa';
+import { PassoCodigoLogin, PrimeiroAcessoMfa } from '../acesso/mfa.js?v=20261207-mfa';
+import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261207-mfa';
+import { listarMural } from '../../services/api/mural.js?v=20261207-mfa';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261207-mfa';
+import { VersaoApp } from '../../ui/versao-app.js?v=20261207-mfa';
 
 import {
   React,
@@ -12,12 +13,12 @@ import {
   useMemo,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261126-senha';
+} from '../../infraestrutura-react.js?v=20261207-mfa';
 import {
   blocosVisiveisTelaInicial,
   configTelaInicialPadrao,
   lerMinhaTelaInicial,
-} from '../../shared/tela-inicial.js?v=20261126-senha';
+} from '../../shared/tela-inicial.js?v=20261207-mfa';
 
 const Fragment = React.Fragment;
 import {
@@ -28,13 +29,13 @@ import {
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261126-senha';
+} from '../../perguntas.js?v=20261207-mfa';
 import {
   NIVEIS_PERSONALIZACAO,
   TIPOS_ATENDIMENTO_PERSONALIZACAO,
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
-} from '../prova/services/personalizacao-inteligente.js?v=20261126-senha';
+} from '../prova/services/personalizacao-inteligente.js?v=20261207-mfa';
 import {
   TAMANHO_HISTORICO,
   TAMANHO_RECENTES,
@@ -76,7 +77,7 @@ import {
   vincularEmailRecebidoProcesso,
   lerRelatorioCandidatos,
   lerRelatorioProcessos,
-} from '../../app/controlador-aplicacao.js?v=20261207-mfa2';
+} from '../../app/controlador-aplicacao.js?v=20261207-mfa';
 import {
   baixarBlob,
   formatarDataParaInput,
@@ -84,47 +85,49 @@ import {
   formatarPercentualAfinidade,
   formatarPontuacaoDetalhada,
   obterItensPaginados,
-} from '../../utilitarios.js?v=20261126-senha';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261126-senha';
-import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261126-senha';
+} from '../../utilitarios.js?v=20261207-mfa';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-mfa';
+import { NOVIDADES } from '../../shared/novidades.js?v=20261207-mfa';
+import { CONTATO_TECNOLOGIA, PRIVACIDADE, TERMOS } from '../../shared/textos-legais.js?v=20261207-mfa';
+import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-mfa';
 import {
   formatarDataHora,
   obterClasseAderencia,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261126-senha';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-mfa2';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa2';
+} from '../../shared/helpers-visuais.js?v=20261207-mfa';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-mfa';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa';
 import {
   ModalCompartilharVaga,
   REQUISITOS_PUBLICOS_PADRAO,
   RESPONSABILIDADES_PUBLICAS_PADRAO,
   montarItensPublicosPadrao,
   montarTextoCompartilhamentoVaga,
-} from '../../shared/components/share-job-modal.js?v=20261207-mfa2';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
+} from '../../shared/components/share-job-modal.js?v=20261207-mfa';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-mfa';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-mfa';
 import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261126-senha';
-import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from '../processos-estado.js?v=20261126-senha';
-import { obterTourLogin } from '../../shared/tour-config.js?v=20261126-senha';
+} from '../../shared/process-flow.js?v=20261207-mfa';
+import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from '../processos-estado.js?v=20261207-mfa';
+import { obterTourLogin } from '../../shared/tour-config.js?v=20261207-mfa';
 import {
   obterChaveProcesso,
   obterReferenciaProcessoDoCandidato,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261126-senha';
+} from '../../shared/process-reference.js?v=20261207-mfa';
 import {
   quebrarListaTexto,
   validarFormularioProcesso,
   validarPerfilCandidato,
-} from '../../shared/validacoes.js?v=20261126-senha';
-import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261126-senha';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261126-senha';
-import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261126-senha';
-import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261207-mfa2';
+} from '../../shared/validacoes.js?v=20261207-mfa';
+import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261207-mfa';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-mfa';
+import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261207-mfa';
+import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261207-mfa';
 import {
   AcceptanceDonutChart,
   AvatarUsuario,
@@ -140,8 +143,8 @@ import {
   SectionCard,
   WizardStepper,
   WizardSummaryStrip,
-} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
-import { TourGuiado } from '../../ui/tour-guiado.js?v=20261126-senha';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { TourGuiado } from '../../ui/tour-guiado.js?v=20261207-mfa';
 
 const MENSAGEM_EMAIL_NAO_CONFIGURADO =
   'Caixa de e-mail corporativa ainda não configurada. Informe TENANT_ID, CLIENT_ID e CLIENT_SECRET no servidor.';
@@ -1659,14 +1662,37 @@ function salvarEmailLoginCache(valor) {
   }
 }
 
-// Novidades do Login (DEC-070): as 3 mais recentes aparecem no lado azul.
-// Enquanto não existe o cadastro de novidades (ADM/TI), a lista mora aqui.
-// Para trocar: edite os itens abaixo (o mais novo primeiro). `versao` é opcional.
-const NOVIDADES_LOGIN = [
-  { versao: '', titulo: 'Conecta de cara nova', data: '15/11', descricao: 'Telas mais limpas, letras mais legíveis e modo escuro em tudo.' },
-  { versao: '', titulo: 'Painel por área', data: '15/11', descricao: 'Os números do dia separados em abas: Operação e RH.' },
-  { versao: '', titulo: 'Um módulo por vez', data: '12/11', descricao: 'Troque entre RH, Operação e Tecnologia pelo seletor no topo.' },
-];
+// Janela da tela de login (peças c-janela do design system).
+function JanelaLogin({ titulo, aoFechar, children, rodape = null }) {
+  useEffect(() => {
+    const origem = document.activeElement;
+    document.querySelector('.c-login-janela button')?.focus();
+    const tecla = (e) => { if (e.key === 'Escape') aoFechar(); };
+    window.addEventListener('keydown', tecla);
+    return () => { window.removeEventListener('keydown', tecla); origem?.focus?.(); };
+  }, []);
+  return html`
+    <div class="c-fundo-janela" onClick=${(e) => e.target === e.currentTarget && aoFechar()}>
+      <div class="c-janela c-login-janela" role="dialog" aria-modal="true" aria-label=${titulo}>
+        <div class="c-janela-cab">
+          <h2>${titulo}</h2>
+          <button type="button" class="c-botao c-botao--texto c-botao--icone" aria-label="Fechar" onClick=${aoFechar}>${IconeSvg('x')}</button>
+        </div>
+        <div class="c-janela-corpo">${children}</div>
+        ${rodape ? html`<div class="c-janela-rodape">${rodape}</div>` : null}
+      </div>
+    </div>
+  `;
+}
+
+const TextoLegal = ({ secoes }) => secoes.map(([titulo, blocos]) => html`
+  <div class="c-texto-legal" key=${titulo}>
+    <h3>${titulo}</h3>
+    ${blocos.map((bloco, i) => (Array.isArray(bloco)
+    ? html`<ul key=${i}>${bloco.map((item) => html`<li key=${item}>${item}</li>`)}</ul>`
+    : html`<p key=${i}>${bloco}</p>`))}
+  </div>
+`);
 
 // Sessão derrubada por login em outro computador ou troca de senha (fluxo de senha, 26/11/2026): core.js guarda o aviso.
 function lerSessaoEncerrada() {
@@ -1717,6 +1743,9 @@ export function TelaLogin({ controlador }) {
     if (resultado.mfaConfigurar) tratarMfa(resultado, mfaViaMicrosoft);
     return resultado.mfaConfigurar ? { ok: true } : resultado;
   };
+  const [janela, setJanela] = useState('');
+  const abrir = (nome) => (evento) => { evento.preventDefault(); setJanela(nome); };
+  const fecharJanela = () => setJanela('');
 
   const atualizarUsuario = (valor) => {
     setUsuario(valor);
@@ -1802,21 +1831,17 @@ export function TelaLogin({ controlador }) {
           <span class="c-login-simbolo">
             <img alt="" src="/estilos/marca/conecta_simbolo_branco.svg" />
           </span>
-          ${NOVIDADES_LOGIN.length
-      ? html`
-                <section class="c-novidades" aria-label="Novidades">
-                  <div class="c-novidades-cab"><h2>Novidades</h2></div>
-                  <ul>
-                    ${NOVIDADES_LOGIN.slice(0, 3).map((item) => html`
-                      <li key=${item.titulo}>
-                        <div>${item.versao ? html`<b>${item.versao}</b>` : null}<span>${item.titulo}</span><small>${item.data}</small></div>
-                        <p class=${item.versao ? '' : 'c-novidades-sem-versao'}>${item.descricao}</p>
-                      </li>
-                    `)}
-                  </ul>
-                </section>
-              `
-      : null}
+          <section class="c-novidades" aria-label="Novidades">
+            <div class="c-novidades-cab"><h2>Novidades</h2><a href="#" onClick=${abrir('novidades')}>Ver todas</a></div>
+            <ul>
+              ${NOVIDADES.slice(0, 3).map((item) => html`
+                <li key=${item.titulo}>
+                  <div><span>${item.titulo}</span><small>${item.data}</small></div>
+                  <p class="c-novidades-sem-versao">${item.descricao}</p>
+                </li>
+              `)}
+            </ul>
+          </section>
           <span class="c-login-orbita" aria-hidden="true"></span>
         </div>
 
@@ -1829,7 +1854,8 @@ export function TelaLogin({ controlador }) {
     }}
           >
             <span class="c-login-logo">
-              <img alt="Conecta, da Central 24 Horas" src="/estilos/marca/conecta_colorido_assinatura.svg" />
+              <img alt="Conecta" src="/estilos/marca/conecta_colorido.svg" />
+              <small>Powered by Central 24 horas e Paulo R.</small>
             </span>
             ${modo === 'mfa-codigo'
       ? html`<${PassoCodigoLogin} aoConfirmar=${confirmarCodigoMfa} aoVoltar=${() => voltarParaEntrar()} />`
@@ -1915,15 +1941,40 @@ export function TelaLogin({ controlador }) {
 
           <div class="c-login-rodape">
             <span>© 2026 Central 24 Horas</span>
-            <span>Privacidade</span>
-            <span>Termos</span>
-            <a href="#" onClick=${(evento) => {
-      evento.preventDefault();
-      setTourReopenSignal((valor) => valor + 1);
-    }}>Precisa de ajuda?</a>
+            <a class="c-login-so-celular" href="#" onClick=${abrir('novidades')}>Novidades</a>
+            <a href="#" onClick=${abrir('privacidade')}>Privacidade</a>
+            <a href="#" onClick=${abrir('termos')}>Termos</a>
+            <a href="#" onClick=${abrir('ajuda')}>Precisa de ajuda?</a>
           </div>
+          <${VersaoApp} />
         </div>
       </div>
+
+      ${janela === 'ajuda' ? html`
+        <${JanelaLogin} titulo="Precisa de ajuda?" aoFechar=${fecharJanela}
+          rodape=${html`
+            <button type="button" class="c-botao c-botao--secundario" onClick=${() => { fecharJanela(); setTourReopenSignal((v) => v + 1); }}>Ver o passo a passo</button>
+            <a class="c-botao c-botao--principal" href=${`mailto:${CONTATO_TECNOLOGIA}`}>Enviar e-mail</a>
+          `}>
+          <p>Em caso de dúvida, fale com a <b>Tecnologia da Central 24 Horas</b>.</p>
+          <p class="c-login-contato">${IconeSvg('envelope-simple')}<a href=${`mailto:${CONTATO_TECNOLOGIA}`}>${CONTATO_TECNOLOGIA}</a></p>
+        <//>` : null}
+      ${janela === 'privacidade' ? html`
+        <${JanelaLogin} titulo="Privacidade no Conecta" aoFechar=${fecharJanela}><${TextoLegal} secoes=${PRIVACIDADE} /><//>` : null}
+      ${janela === 'novidades' ? html`
+        <${JanelaLogin} titulo="Novidades" aoFechar=${fecharJanela}>
+          <ul class="c-novidades-todas">
+            ${NOVIDADES.map((item) => html`<li key=${item.titulo}><small>${item.data}</small><div><b>${item.titulo}</b><span>${item.descricao}</span></div></li>`)}
+          </ul>
+        <//>` : null}
+      ${janela === 'termos' ? html`
+        <div class="c-pagina-legal" role="dialog" aria-modal="true" aria-label="Termos de uso">
+          <header>
+            <img alt="Conecta" src="/estilos/marca/conecta_colorido.svg" />
+            <button type="button" class="c-botao c-botao--secundario" onClick=${fecharJanela}>${IconeSvg('arrow-left')} Voltar ao login</button>
+          </header>
+          <main><h1>Termos de uso</h1><${TextoLegal} secoes=${TERMOS} /></main>
+        </div>` : null}
 
       <${TourGuiado}
         screenId="screen-login"
@@ -2030,7 +2081,7 @@ export function TelaInicio({ controlador }) {
       .catch(() => {});
     // Mesmas "sessões" da Início por sessões (Treinamentos, Monitoria...), para o
     // bloco "Suas áreas" — mesma URL de módulo usada em aplicacao-raiz.js.
-    import('../monitoria/index.js?v=20261207-mfa2')
+    import('../monitoria/index.js?v=20261207-mfa')
       .then((modulo) => { if (ativo) setSessoesUsuario(modulo.sessoesDoUsuario(controlador)); })
       .catch(() => {});
     return () => { ativo = false; };

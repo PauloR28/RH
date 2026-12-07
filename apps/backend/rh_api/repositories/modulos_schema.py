@@ -109,6 +109,8 @@ def _grupos_de_seed(*, congelado: bool = False) -> dict[tuple[str, int], list[st
             continue
         if chave.startswith(("diario.", "sessao.diario.")):
             continue  # idem: as do Diário de bordo são semeadas pela V068
+        if chave.startswith("chat."):
+            continue  # idem: as do Chat interno são semeadas pela V072
         grupos[(modulo_dono_padrao(chave, definicao.module), 1 if abre_modulo_padrao(chave) else 0)].append(chave)
     return {k: sorted(v) for k, v in sorted(grupos.items())}
 

@@ -5,7 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261126-senha';
+} from '../../infraestrutura-react.js?v=20261207-mfa';
 import {
   atualizarPerfilCandidato,
   atualizarStatusCandidato,
@@ -23,8 +23,8 @@ import {
   removerBancoTalentos,
   uploadCvCandidato,
   usarCandidatoDoBancoTalentos,
-} from '../../servico-api.js?v=20261207-mfa2';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261126-senha';
+} from '../../servico-api.js?v=20261207-mfa';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261207-mfa';
 import {
   LoadingState,
   MetricGrid,
@@ -34,17 +34,17 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa2';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-mfa2';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
-import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261207-mfa2';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261207-mfa2';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-mfa2';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-mfa2';
-import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261207-mfa2';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-mfa';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-mfa';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-mfa';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-mfa';
+import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261207-mfa';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261207-mfa';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-mfa';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-mfa';
+import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261207-mfa';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_APPROVED,
@@ -54,20 +54,20 @@ import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261126-senha';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261126-senha';
+} from '../../shared/process-flow.js?v=20261207-mfa';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-mfa';
 import {
   formatarDataHora,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
   obterClasseStatusProcesso,
-} from '../../shared/helpers-visuais.js?v=20261126-senha';
-import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261126-senha';
-import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261207-mfa2';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261207-mfa2').then((modulo) => ({
+} from '../../shared/helpers-visuais.js?v=20261207-mfa';
+import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261207-mfa';
+import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261207-mfa';
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261207-mfa').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
-import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
 
 function normalizarTexto(valor) {
   return String(valor || '')

@@ -6,7 +6,7 @@
 //  * Telas existentes de RH e Monitoria NÃO mudam de lugar: este registro só diz a que módulo cada grupo do menu pertence.
 //  * Se o acesso por módulo ainda não carregou (ou falhou), o menu se comporta exatamente como antes (sem filtro).
 
-import { AREA_CURRICULOS, AREA_PROCESSOS, AREA_PROVAS, areaAtiva } from '../shared/areas.js?v=20261126-senha';
+import { AREA_CURRICULOS, AREA_PROCESSOS, AREA_PROVAS, areaAtiva } from '../shared/areas.js?v=20261207-mfa';
 
 export const MODULO_CORE = 'core';
 export const MODULO_RH = 'rh';
@@ -60,7 +60,9 @@ export const OPERACAO_BASE_TI = 'TI';
 
 export const TELA_INICIO_TECNOLOGIA = 'screen-tecnologia';
 export const TELA_MODULOS_TECNOLOGIA = 'screen-tecnologia-modulos';
-export const TELAS_TECNOLOGIA = [TELA_INICIO_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA];
+// Chat (30/11/2026): canais, conversa direta e prazo de guarda saíram das telas de conversa e vieram para a Tecnologia.
+export const TELA_CHAT_TECNOLOGIA = 'screen-tecnologia-chat';
+export const TELAS_TECNOLOGIA = [TELA_INICIO_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, TELA_CHAT_TECNOLOGIA];
 // Suporte TI (Chamados): item do menu de Tecnologia; quem só abre/acompanha chamados (ex.: Supervisor) cai aqui ao entrar no módulo.
 export const TELA_SUPORTE_TI = 'screen-chamados';
 export const TELAS_SUPORTE_TI = ['screen-chamados', 'screen-chamados-fila', 'screen-chamados-dashboard', 'screen-chamados-config'];
@@ -92,6 +94,7 @@ export const MENU_TECNOLOGIA = [
     icone: 'settings',
     itens: [
       { tela: 'screen-settings-paineis', label: 'Painéis', icone: 'chart-bar', permissao: 'painel.configurar' },
+      { tela: TELA_CHAT_TECNOLOGIA, label: 'Chat', icone: 'chat-circle', permissao: 'chat.administrar' },
       // Configurações do Conecta (Etapa 7): Integrações, Catálogos, LGPD, Central de Ajuda, Logs e Notificações numa página só.
       { tela: 'screen-settings-conecta', label: 'Configurações', icone: 'gear-six', permissao: '' },
     ],

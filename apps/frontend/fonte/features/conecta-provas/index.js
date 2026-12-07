@@ -1,6 +1,6 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
 
-﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
+﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
 import {
   acessarProvaPorCodigo,
   acessarProvaPorEmail,
@@ -14,15 +14,15 @@ import {
   lerSessaoConectaProvas,
   marcarRevisaoConectaProvas,
   salvarRespostasConectaProvas,
-} from '../../servico-api.js?v=20261207-mfa2';
-import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261126-senha';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa2';
+} from '../../servico-api.js?v=20261207-mfa';
+import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261207-mfa';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa';
 import {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
 
 const CHAVE_TOKEN_PUBLICO = 'conecta_provas_token';
 const CHAVE_TIMER_PUBLICO = 'conecta_provas_timer';

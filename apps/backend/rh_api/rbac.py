@@ -27,7 +27,7 @@ ROLE_ANALISTA_TI = "analista_ti"  # Gestor de TI: monta, aprova, publica e admin
 # Versão do catálogo de permissões embutido nos tokens. Muda quando perfis/permissões
 # são reorganizados (ex.: vertente Monitoria, 20/set/2026): tokens emitidos antes
 # são recusados (401) e a pessoa entra de novo já com as permissões atuais.
-PERMISSIONS_VERSION = "2026-11-14-painel"
+PERMISSIONS_VERSION = "2026-11-16-chat-hml"
 
 ACCESS_DENIED_MESSAGE = "Você não possui permissão para acessar esta área ou executar esta ação."
 
@@ -170,6 +170,7 @@ def _permission(
 # perfil já tem hoje (ver o fim do arquivo). Supervisor/Operador nunca recebem os logs: a base (logs.*) não é deles.
 GRUPO_RELHUB = "Relatórios e Históricos"
 GRUPO_DIARIO = "Diário de bordo"
+GRUPO_CHAT = "Chat"
 GRUPO_PAINEL = "Painel"
 RELATORIOS_HUB: tuple[tuple[str, str, str, bool], ...] = (
     ("relhub.wfm.painel", "Painel de indicadores e gráficos de Turnos e Plantões.", "wfm.relatorios", False),
@@ -472,6 +473,9 @@ PERMISSION_DEFINITIONS: dict[str, PermissionDefinition] = {
         _permission("diario.administrar", GRUPO_DIARIO, "Cadastros do Diário de bordo (tipos de demanda, canais, ferramentas) e importação dos registros antigos.", critical=True),
         _permission("diario.demandas.criar", GRUPO_DIARIO, "Criar e remover tipos de demanda direto no turno do Diário de bordo (sem acesso aos outros cadastros)."),
         _permission("diario.intercorrencias", GRUPO_DIARIO, "Consultar só as intercorrências do Diário de bordo (sem demandas, nível de serviço nem ABS)."),
+        # Chat interno (13/nov/2026, Etapa 1): canais por Unidade. Valores iniciais editáveis em Perfis e Permissões.
+        _permission("chat.usar", GRUPO_CHAT, "Usar o Chat: ler e escrever nos canais das Unidades a que a pessoa está vinculada."),
+        _permission("chat.administrar", GRUPO_CHAT, "Administrar os canais do Chat (criar, renomear, desativar e definir quem envia).", critical=True),
         # Painel (14/nov/2026): visão analítica por módulo e operação. A Tecnologia monta cada painel (métricas, forma, quem vê);
         # cada bloco ainda exige a permissão de base do módulo de origem (o painel não abre dado que a pessoa não podia ver).
         _permission("sessao.painel.acessar", "Sessões", "Acessar a sessão Painel."),
@@ -888,6 +892,7 @@ PERMISSOES_ADMINISTRACAO_TI = frozenset(
     if modulo_dono_padrao(chave, PERMISSION_DEFINITIONS[chave].module) in (MODULO_CORE, MODULO_TECNOLOGIA)
     and not chave.startswith("chamados.")  # Chamados tem seed próprio (abaixo); a V057 já aplicada não pode mudar
     and not chave.startswith("relhub.") and chave != "sessao.relatorios.acessar"  # Relatórios: só pelo que o perfil já tem (semente no fim)
+    and not chave.startswith("chat.")  # Chat (core): chat.usar vem da semente própria (abaixo); chat.administrar fica só com o Administrador
     and chave not in ("painel.visualizar", "sessao.painel.acessar")  # Painel: a TI configura (painel.configurar), não assiste
 )
 for _papel in PERFIS_TI:
@@ -928,6 +933,12 @@ for _papel, _perms in ROLE_PERMISSIONS.items():
     if any(p.startswith("diario.") for p in _perms):
         _perms.add("sessao.diario.acessar")
 
+# Chat interno (13/nov/2026): o Chat é do core (todos os módulos). Todo perfil interno, TI incluída, recebe `chat.usar`;
+# Candidato fica de fora. Quem decide se aparece é a Unidade: a função "chat" começa DESLIGADA em todas e cada uma liga.
+# Administrador recebe o catálogo inteiro (inclui `chat.administrar`).
+for _papel, _perms in ROLE_PERMISSIONS.items():
+    if _papel != ROLE_CANDIDATE:
+        _perms.add("chat.usar")
 # Painel (14/nov/2026): o Gestor assiste; a TI (via administração herdada, acima) e o Administrador configuram.
 ROLE_PERMISSIONS.setdefault(ROLE_MANAGER, set()).update({"sessao.painel.acessar", "painel.visualizar"})
 

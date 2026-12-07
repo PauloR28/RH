@@ -7,7 +7,8 @@ param(
     [string]$SqlPassword = "",
     [string]$BackupDir = "C:\Backups",
     [int]$RetentionDays = 14,
-    # Pasta de dados do Conecta (CVs, evidencias da Monitoria, imagens, anexos dos Chamados, logs arquivados).
+    # Pasta de dados do Conecta (CVs, evidencias da Monitoria, imagens, anexos dos Chamados, logs arquivados, conversas
+    # arquivadas do Chat em chat-arquivo). Midias e arquivos anexados no Chat (subpasta chat) ficam FORA do backup.
     # Vazio = usa data\private junto da aplicacao, se existir. "-" = nao faz backup de arquivos (so do banco).
     [string]$DataDir = "",
     # Copia externa (pasta de rede, NAS ou pasta sincronizada do OneDrive/SharePoint).
@@ -129,14 +130,20 @@ try {
             Add-Type -AssemblyName System.IO.Compression
             Add-Type -AssemblyName System.IO.Compression.FileSystem
             $arquivoZip = Join-Path $BackupDir "ConectaArquivos_$dataHora.zip"
-            Escrever-Log "Compactando '$DataDir' em '$arquivoZip' (sem a subpasta logs)..."
+            Escrever-Log "Compactando '$DataDir' em '$arquivoZip' (sem as subpastas logs, chat e chat-quarentena)..."
             $raiz = (Resolve-Path $DataDir).Path.TrimEnd('\') + '\'
             $pastaLogs = $raiz + 'logs\'
+            # Anexos do Chat (fotos, PDFs...): decisao do Paulo, 14/nov/2026 - so as conversas vao para o backup.
+            # As conversas que vencem o prazo de guarda vao para chat-arquivo (ZIP com texto e dados), que entra no backup.
+            $pastaChat = $raiz + 'chat\'
             $total = 0; $pulados = 0
             $zip = [System.IO.Compression.ZipFile]::Open($arquivoZip, [System.IO.Compression.ZipArchiveMode]::Create)
             try {
                 foreach ($f in Get-ChildItem -Path $raiz -Recurse -File) {
                     if ($f.FullName.StartsWith($pastaLogs, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+                    if ($f.FullName.StartsWith($pastaChat, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+                    # Quarentena do Chat (arquivos bloqueados pelo antivirus): nunca vai para o backup.
+                    if ($f.FullName.IndexOf('\chat-quarentena\', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { continue }
                     $relativo = $f.FullName.Substring($raiz.Length).Replace('\', '/')
                     try {
                         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $relativo, [System.IO.Compression.CompressionLevel]::Optimal)

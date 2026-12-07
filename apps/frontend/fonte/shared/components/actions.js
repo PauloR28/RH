@@ -1,5 +1,5 @@
-import { html } from '../../infraestrutura-react.js?v=20261126-senha';
-import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
+import { html } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
 
 export function AcaoSair({ controlador }) {
   return html`

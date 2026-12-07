@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
-import { escolherDesignOperacao, lerContextoMonitoria, trocarSenhaInicial } from '../../services/api/monitoria.js?v=20261126-senha';
-import { salvarSessaoAutenticacao } from '../../services/api/core.js?v=20261126-senha';
-import { CrieSuaSenha } from '../acesso/senha.js?v=20261207-mfa2';
-import { definirTemaOperacao, limparTemaOperacao } from '../../shared/tema-operacao.js?v=20261126-senha';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { escolherDesignOperacao, lerContextoMonitoria, trocarSenhaInicial } from '../../services/api/monitoria.js?v=20261207-mfa';
+import { salvarSessaoAutenticacao } from '../../services/api/core.js?v=20261207-mfa';
+import { CrieSuaSenha } from '../acesso/senha.js?v=20261207-mfa';
+import { definirTemaOperacao, limparTemaOperacao } from '../../shared/tema-operacao.js?v=20261207-mfa';
 
 // Peças GLOBAIS da vertente Monitoria (montadas uma vez na raiz do app):
 //  * tema/logo por operação;

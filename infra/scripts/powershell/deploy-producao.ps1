@@ -41,6 +41,13 @@ if (-not (Test-Path $AppDir)) {
 robocopy $sourceDir $AppDir /MIR /XD ".venv" ".git" (Join-Path $AppDir "data\private") (Join-Path $AppDir "logs") (Join-Path $sourceDir "data\private") (Join-Path $sourceDir "logs") /XF ".env" /R:3 /W:5 /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy falhou com codigo $LASTEXITCODE" }
 Write-Host "OK - arquivos atualizados em $AppDir"
+# Indicador de versao (login e tela inicial): "AAAA.MM.DD" + commit curto do branch baixado.
+# O nome da pasta do zipball do GitHub termina com o hash do commit.
+$commitCurto = ""
+if ((Split-Path $sourceDir -Leaf) -match "-([0-9a-f]{7,40})$") { $commitCurto = $Matches[1].Substring(0, [Math]::Min(8, $Matches[1].Length)) }
+$versaoJson = '{"versao":"' + (Get-Date -Format "yyyy.MM.dd") + '","commit":"' + $commitCurto + '"}'
+[System.IO.File]::WriteAllText((Join-Path $AppDir "appsrontendersao.json"), $versaoJson, (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "OK - versao registrada: $versaoJson"
 & powershell -ExecutionPolicy Bypass -File (Join-Path $AppDir "infra\scripts\powershell\verificar-pastas-dados.ps1") -AppDir $AppDir
 
 Write-Host ""

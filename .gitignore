@@ -81,3 +81,5 @@ SECURTITY.md
 docs/
 resposta.txt
 promt.txt
+# gerado pelo deploy-producao.ps1
+apps/frontend/versao.json

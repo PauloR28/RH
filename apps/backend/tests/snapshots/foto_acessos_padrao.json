@@ -5,7 +5,8 @@
    "wfm",
    "diario",
    "equipes",
-   "paineis"
+   "paineis",
+   "chat"
   ],
   "rh": [
    "gestao",
@@ -13,7 +14,8 @@
    "admissao",
    "documentos",
    "modelos_documentos",
-   "politicas"
+   "politicas",
+   "chat"
   ],
   "tecnologia": [
    "wfm",
@@ -23,7 +25,8 @@
    "lgpd",
    "notificacoes",
    "calendario",
-   "ajuda"
+   "ajuda",
+   "chat"
   ]
  },
  "modulos_ativos": [
@@ -55,6 +58,10 @@
     "calendario": [
      "calendario.editar",
      "calendario.visualizar"
+    ],
+    "chat": [
+     "chat.administrar",
+     "chat.usar"
     ],
     "diario": [
      "diario.administrar",
@@ -290,7 +297,7 @@
     "vagas.visualizar"
    ],
    "perfil": "administrador",
-   "total_permissoes": 134
+   "total_permissoes": 136
   },
   "analista_ti": {
    "funcoes": {
@@ -307,6 +314,9 @@
     "ajuda": [
      "documentos_biblioteca.editar",
      "documentos_biblioteca.visualizar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "indicadores": [
      "dashboard.visualizar",
@@ -416,10 +426,13 @@
     "sessao.treinamentos.acessar"
    ],
    "perfil": "analista_ti",
-   "total_permissoes": 75
+   "total_permissoes": 76
   },
   "control_desk": {
    "funcoes": {
+    "chat": [
+     "chat.usar"
+    ],
     "equipes": [
      "equipes.administrar",
      "equipes.controle.visualizar",
@@ -485,12 +498,15 @@
    "origem": "codigo",
    "perdidas_por_regra": [],
    "perfil": "control_desk",
-   "total_permissoes": 42
+   "total_permissoes": 43
   },
   "dp": {
    "funcoes": {
     "administracao": [
      "sessao.configuracoes.acessar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "documentos": [
      "documentos.marcar_recebido",
@@ -570,12 +586,15 @@
     "vagas.visualizar"
    ],
    "perfil": "dp",
-   "total_permissoes": 27
+   "total_permissoes": 28
   },
   "estagiario": {
    "funcoes": {
     "administracao": [
      "sessao.configuracoes.acessar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "documentos": [
      "documentos.marcar_recebido",
@@ -638,13 +657,16 @@
     "vagas.visualizar"
    ],
    "perfil": "estagiario",
-   "total_permissoes": 13
+   "total_permissoes": 14
   },
   "funcionario": {
    "funcoes": {
     "admissao": [
      "onboarding.concluir_proprio",
      "onboarding.visualizar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "mural": [
      "mural.visualizar"
@@ -664,7 +686,7 @@
     "sessao.treinamentos.acessar"
    ],
    "perfil": "funcionario",
-   "total_permissoes": 5
+   "total_permissoes": 6
   },
   "gestor": {
    "funcoes": {
@@ -675,6 +697,9 @@
      "onboarding.criar",
      "onboarding.gerenciar",
      "onboarding.visualizar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "diario": [
      "diario.exportar",
@@ -806,13 +831,16 @@
     "vagas.visualizar"
    ],
    "perfil": "gestor",
-   "total_permissoes": 69
+   "total_permissoes": 70
   },
   "operador": {
    "funcoes": {
     "admissao": [
      "onboarding.concluir_proprio",
      "onboarding.visualizar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "monitorias": [
      "monitoria.contestar",
@@ -839,10 +867,13 @@
     "sessao.treinamentos.acessar"
    ],
    "perfil": "operador",
-   "total_permissoes": 8
+   "total_permissoes": 9
   },
   "qualidade": {
    "funcoes": {
+    "chat": [
+     "chat.usar"
+    ],
     "diario": [
      "diario.intercorrencias",
      "sessao.diario.acessar"
@@ -887,7 +918,7 @@
    "origem": "codigo",
    "perdidas_por_regra": [],
    "perfil": "qualidade",
-   "total_permissoes": 21
+   "total_permissoes": 22
   },
   "rh": {
    "funcoes": {
@@ -903,6 +934,9 @@
     "calendario": [
      "calendario.editar",
      "calendario.visualizar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "documentos": [
      "documentos.marcar_recebido",
@@ -1000,13 +1034,16 @@
     "vagas.visualizar"
    ],
    "perfil": "rh",
-   "total_permissoes": 39
+   "total_permissoes": 40
   },
   "supervisor": {
    "funcoes": {
     "admissao": [
      "onboarding.editar",
      "onboarding.visualizar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "diario": [
      "diario.demandas.criar",
@@ -1104,7 +1141,7 @@
     "sessao.treinamentos.acessar"
    ],
    "perfil": "supervisor",
-   "total_permissoes": 63
+   "total_permissoes": 64
   },
   "tecnico_junior": {
    "funcoes": {
@@ -1121,6 +1158,9 @@
     "ajuda": [
      "documentos_biblioteca.editar",
      "documentos_biblioteca.visualizar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "indicadores": [
      "dashboard.visualizar",
@@ -1199,7 +1239,7 @@
     "sessao.treinamentos.acessar"
    ],
    "perfil": "tecnico_junior",
-   "total_permissoes": 47
+   "total_permissoes": 48
   },
   "tecnico_pleno": {
    "funcoes": {
@@ -1216,6 +1256,9 @@
     "ajuda": [
      "documentos_biblioteca.editar",
      "documentos_biblioteca.visualizar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "indicadores": [
      "dashboard.visualizar",
@@ -1294,7 +1337,7 @@
     "sessao.treinamentos.acessar"
    ],
    "perfil": "tecnico_pleno",
-   "total_permissoes": 47
+   "total_permissoes": 48
   },
   "tecnico_senior": {
    "funcoes": {
@@ -1311,6 +1354,9 @@
     "ajuda": [
      "documentos_biblioteca.editar",
      "documentos_biblioteca.visualizar"
+    ],
+    "chat": [
+     "chat.usar"
     ],
     "indicadores": [
      "dashboard.visualizar",
@@ -1389,7 +1435,7 @@
     "sessao.treinamentos.acessar"
    ],
    "perfil": "tecnico_senior",
-   "total_permissoes": 47
+   "total_permissoes": 48
   }
  },
  "regra_unica": true,

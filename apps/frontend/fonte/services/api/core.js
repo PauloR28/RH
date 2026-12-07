@@ -1,4 +1,4 @@
-import { criarLogger } from '../../logger.js?v=20261126-senha';
+import { criarLogger } from '../../logger.js?v=20261207-mfa';
 
 const CONFIG_RUNTIME = window.RUNTIME_CONFIG || {};
 
@@ -195,6 +195,12 @@ export function montarChaveCacheApi(prefixo, params = {}) {
   return parametros ? `${prefixo}:${parametros}` : prefixo;
 }
 
+// Endereço ws:// ou wss:// de uma rota em tempo real da API (Chat interno). Mesma origem da API: http -> ws, https -> wss.
+export function urlTempoReal(caminho) {
+  const base = URL_API_BASE || window.location.origin;
+  return `${base.replace(/^http/i, 'ws').replace(/\/$/, '')}${caminho}`;
+}
+
 export function lerSessaoAutenticacao() {
   let payload = {};
   try {
@@ -323,7 +329,8 @@ async function executarRequisicao(caminho, opcoes = {}, configuracao = {}) {
     const modulo = lerModuloAberto(sessao.token);
     if (modulo && !headers.has('X-Conecta-Modulo')) headers.set('X-Conecta-Modulo', modulo);
     // Seletor de operação do topo (25/11/2026): na Operação, o servidor devolve só a operação escolhida.
-    const operacao = modulo === 'operacao' ? lerOperacaoAberta(sessao.token) : '';
+    // O Chat (07/12/2026) segue a operação escolhida em qualquer módulo: mostra e aceita só ela (o servidor confere o escopo).
+    const operacao = modulo === 'operacao' || caminho.startsWith('/chat/') ? lerOperacaoAberta(sessao.token) : '';
     if (operacao && !headers.has('X-Conecta-Operacao')) headers.set('X-Conecta-Operacao', operacao);
   }
 

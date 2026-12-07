@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261126-senha';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261207-mfa';
 
 export async function listarPoliticas() {
   return requisitar('/policies', { method: 'GET' });

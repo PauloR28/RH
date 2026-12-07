@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261126-senha';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261207-mfa';
 
 export async function listarArquivosOneDrive(caminho = '') {
   const params = new URLSearchParams();

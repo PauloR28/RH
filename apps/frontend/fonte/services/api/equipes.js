@@ -1,4 +1,4 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261126-senha';
+import { requisitar, requisitarArquivo } from './core.js?v=20261207-mfa';
 
 // Controle de Equipes e Turnos. Presença, escala e horários usam as rotas do WFM; aqui só a equipe, as monitorias e o Mural da operação.
 const JSON_HEADERS = { 'Content-Type': 'application/json' };

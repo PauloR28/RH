@@ -101,7 +101,17 @@ def get_current_user(
             detail="Autenticação obrigatória.",
         )
 
-    user = validate_access_token(credentials.credentials)
+    return _resolver_usuario(credentials.credentials, request)
+
+
+def usuario_do_token(token: str) -> AuthenticatedUser:
+    """Mesmo usuário que `get_current_user` montaria para este token, fora de um pedido HTTP (ex.: WebSocket do Chat).
+    Permissões atuais do perfil, módulos desativados e regra única aplicados; levanta 401 para token inválido/revogado."""
+    return _resolver_usuario(token, None)
+
+
+def _resolver_usuario(token: str, request: Request | None) -> AuthenticatedUser:
+    user = validate_access_token(token)
     # Uma conta, um computador por vez (26/nov/2026): a conta foi aberta em outro lugar ou a senha mudou.
     if user.sessao_id and user.id_usuario:
         from .services import sessao_unica

@@ -1,1 +1,1 @@
-export { Aplicacao } from './app/aplicacao-raiz.js?v=20261207-mfa2';
+export { Aplicacao } from './app/aplicacao-raiz.js?v=20261207-mfa';

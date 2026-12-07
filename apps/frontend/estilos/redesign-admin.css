@@ -4,13 +4,34 @@
 /* ── Login ─────────────────────────────────────────────────────────── */
 .c-login-tela { padding: 0; margin: 0; min-height: calc(100vh / var(--c-zoom, 1)); background: var(--cor-fundo-painel); }
 .c-login-tela .c-login { min-height: calc(100vh / var(--c-zoom, 1)); }
-.c-login-logo img { width: 200px; height: auto; display: block; margin-bottom: var(--espaco-2); }
+.c-login-logo img { width: 200px; height: auto; display: block; }
+.c-login-logo small { display: block; margin: var(--espaco-1) 0 var(--espaco-2); font-size: 12px; line-height: 16px; color: var(--cor-texto-secundario); }
 .c-login-simbolo img { width: 56px; height: auto; display: block; }
 .c-login-caixa > .c-botao { width: 100%; justify-content: center; height: 44px; text-decoration: none; }
 .c-login-em-breve { font-size: 12px; color: var(--cor-texto-secundario); cursor: not-allowed; }
-.c-login-rodape span:not(:first-child) { cursor: default; }
+.c-login-janela .c-janela-corpo ul { margin: 0 0 var(--espaco-2); padding-left: var(--espaco-4); }
+.c-login-so-celular { display: none; }
+@media (max-width: 767px) { .c-janela.c-login-janela { height: 100dvh; } }
+.c-login-contato { display: flex; align-items: center; gap: var(--espaco-2); }
+.c-login-contato svg { width: 20px; height: 20px; flex: none; }
+.c-login-contato a { color: var(--cor-texto-link); font-weight: var(--fonte-peso-semi); }
+.c-texto-legal { margin: 0; padding: 0; }
+.c-texto-legal h3 { margin: var(--espaco-2) 0 var(--espaco-1); font-size: 14px; line-height: 20px; font-weight: var(--fonte-peso-negrito); color: var(--cor-texto); }
+.c-texto-legal p, .c-texto-legal li { font-size: 13px; line-height: 20px; }
+.c-novidades-todas { list-style: none; margin: 0; padding: 0 !important; }
+.c-novidades-todas li { display: flex; gap: var(--espaco-4); padding: var(--espaco-2) 0; border-bottom: var(--borda-fina) solid var(--tabela-linha); }
+.c-novidades-todas small { width: 40px; flex: none; font-size: 12px; line-height: 20px; color: var(--cor-texto-secundario); }
+.c-novidades-todas div { display: flex; flex-direction: column; font-size: 13px; line-height: 20px; }
+.c-pagina-legal { position: fixed; inset: 0; z-index: 50; overflow: auto; background: var(--cor-fundo-painel); color: var(--cor-texto-subtitulo); }
+.c-pagina-legal header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: var(--espaco-4); padding: var(--espaco-2) var(--espaco-4); background: var(--cor-fundo-painel); border-bottom: var(--borda-fina) solid var(--tabela-linha); }
+.c-pagina-legal header img { width: 120px; height: auto; }
+.c-pagina-legal header svg { width: 16px; height: 16px; }
+.c-pagina-legal main { max-width: 760px; margin: 0 auto; padding: var(--espaco-4) var(--espaco-4) var(--espaco-6); }
+.c-pagina-legal h1 { margin: 0; font-size: 20px; line-height: 28px; color: var(--cor-texto); }
+.c-pagina-legal ul { margin: 0 0 var(--espaco-2); padding-left: var(--espaco-4); }
+.c-pagina-legal p { margin: 0 0 var(--espaco-2); }
 .c-novidades li p.c-novidades-sem-versao { margin-left: 0; }
-:root[data-theme='dark'] .c-login-logo img { content: url('/estilos/marca/conecta_branco_assinatura.svg'); }
+:root[data-theme='dark'] .c-login-logo img, :root[data-theme='dark'] .c-pagina-legal header img { content: url('/estilos/marca/conecta_branco.svg'); }
 
 /* Celular (< 600 px): faixa azul de 120 px só com o símbolo; formulário embaixo. */
 @media (max-width: 599px) {
@@ -18,7 +39,9 @@
   .c-login-tela .c-login-marca { padding: var(--espaco-5); justify-content: center; align-items: center; }
   .c-login-tela .c-novidades { display: none; }
   .c-login-tela .c-login-form { justify-content: flex-start; padding: var(--espaco-6) var(--espaco-4); }
-  .c-login-tela .c-login-rodape { flex-wrap: wrap; justify-content: center; white-space: normal; }
+  .c-login-tela .c-login-rodape { flex-wrap: wrap; justify-content: center; white-space: normal; row-gap: var(--espaco-2); }
+  .c-login-tela .c-login-rodape span { flex-basis: 100%; text-align: center; }
+  .c-login-tela .c-login-so-celular { display: inline; }
 }
 
 /* ── Usuários (DEC-072) ────────────────────────────────────────────── */

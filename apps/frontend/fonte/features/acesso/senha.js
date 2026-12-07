@@ -2,9 +2,9 @@
 // CONECTA_REBRANDING/27_SENHA_E_ACESSO). Peças da tela de login: Recuperar acesso, Pedido enviado (operador),
 // Criar nova senha (código do e-mail), Crie a sua senha (1º acesso) e Sessão encerrada.
 // Só tokens e peças c-; o servidor confere a regra da senha de novo (a lista aqui é só ajuda ao vivo).
-import { html, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { Faixa, Ic } from '../../ui/components/ds.js?v=20261201-duplicar';
-import { concluirRecuperacaoSenhaApi, iniciarRecuperacaoSenhaApi } from '../../services/api/auth.js?v=20261207-mfa2';
+import { html, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { Faixa, Ic } from '../../ui/components/ds.js?v=20261207-mfa';
+import { concluirRecuperacaoSenhaApi, iniciarRecuperacaoSenhaApi } from '../../services/api/auth.js?v=20261207-mfa';
 
 export const REGRAS_SENHA = [
   ['tamanho', '8 caracteres ou mais', (s) => s.length >= 8],
@@ -210,7 +210,7 @@ export function CrieSuaSenha({ aoSalvar, aoSair }) {
       <div class="c-login c-login--so-form">
         <div class="c-login-form">
           <form class="c-login-caixa" onSubmit=${salvar}>
-            <span class="c-login-logo"><img alt="Conecta, da Central 24 Horas" src="/estilos/marca/conecta_colorido_assinatura.svg" /></span>
+            <span class="c-login-logo"><img alt="Conecta" src="/estilos/marca/conecta_colorido.svg" /><small>Powered by Central 24 horas e Paulo R.</small></span>
             <h1>Crie a sua senha</h1>
             <${Faixa} tom="informacao" icone="lock">Você entrou com uma <b>senha temporária</b>. Para usar o Conecta, crie a sua senha agora.</${Faixa}>
             ${erro ? html`<${Erro}><${MensagemServidor} texto=${erro} /></${Erro}>` : null}

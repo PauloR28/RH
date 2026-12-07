@@ -1121,7 +1121,7 @@ class MonitoriaOrgRepositoryMixin:
     # Módulos por operação (lista 10/11, item 16): o que aparece no menu da Operação para quem trabalha nela.
     # Teto = tela Módulos (Tecnologia). Sem linha em operacoes_modulos = ligado. Só visibilidade: permissões não mudam.
     def mon_get_modulos_operacao(self, user, chave: str) -> dict:
-        from ..modulos_catalogo import FUNCOES, FUNCOES_POR_OPERACAO, MODULO_OPERACAO
+        from ..modulos_catalogo import FUNCOES, FUNCOES_POR_OPERACAO, MODULO_OPERACAO, funcao_ligada_por_padrao_na_unidade
         from ..services import acesso
 
         chave = normalize_text(chave)
@@ -1143,7 +1143,7 @@ class MonitoriaOrgRepositoryMixin:
             "operacao_nome": normalize_text(op[1]),
             "itens": [
                 {"chave": f, "nome": FUNCOES[f][0], "descricao": FUNCOES[f][1],
-                 "no_conecta": f in no_conecta, "ativo": salvas.get(f, True)}
+                 "no_conecta": f in no_conecta, "ativo": salvas.get(f, funcao_ligada_por_padrao_na_unidade(f))}
                 for f in FUNCOES_POR_OPERACAO
             ],
         }

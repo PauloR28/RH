@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
@@ -6,17 +6,17 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
-import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-mfa2';
-import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261207-mfa2';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-mfa';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261207-mfa';
 import {
   atualizarItemConfiguracao,
   criarItemConfiguracao,
   desativarItemConfiguracao,
   excluirItemConfiguracao,
   listarCatalogoConfiguracoes,
-} from '../../services/api/settings.js?v=20261126-senha';
+} from '../../services/api/settings.js?v=20261207-mfa';
 
 // Correções.txt item 5: LGPD e Retenção, Motivos de Eliminação, Modelos de
 // E-mail e Etapas do Processo saem do switcher interno de Operações e viram

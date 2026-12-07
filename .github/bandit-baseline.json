@@ -5128,6 +5128,543 @@
    ],
    "test_id": "B311",
    "test_name": "blacklist"
+  },
+  {
+   "code": "157         cursor.execute(\n158             f\"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE ativo = 1 AND arquivado_em IS NULL AND tipo <> 'direta' AND unidade IN ({marcadores}) \"\n159             \"ORDER BY unidade, padrao DESC, nome\",\n160             tuple(unidades),\n",
+   "col_offset": 14,
+   "end_col_offset": 21,
+   "filename": "apps/backend/rh_api/repositories/chat.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 158,
+   "line_range": [
+    158,
+    159
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "245                 cursor.execute(\n246                     \"SELECT m.id_canal, COUNT(*) FROM dbo.chat_mensagens m \"\n247                     \"LEFT JOIN dbo.chat_leitura l ON l.id_canal = m.id_canal AND l.usuario = ? \"\n248                     f\"WHERE m.id_canal IN ({marcadores}) AND m.id_mensagem > ISNULL(l.ultima_mensagem_lida, 0) \"\n249                     \"AND m.apagado_em IS NULL AND m.autor_login <> ? GROUP BY m.id_canal\",\n250                     (user.username, *ids, user.username),\n",
+   "col_offset": 20,
+   "end_col_offset": 43,
+   "filename": "apps/backend/rh_api/repositories/chat.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 246,
+   "line_range": [
+    246,
+    247,
+    248,
+    249
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "258                 cursor.execute(\n259                     \"SELECT uo.operacao, u.perfil_id, COUNT(DISTINCT uo.id_usuario) FROM dbo.usuarios_operacoes uo \"\n260                     \"JOIN dbo.usuarios u ON u.id_usuario = uo.id_usuario \"\n261                     f\"WHERE uo.operacao IN ({marcadores}) AND u.status = 'Ativo' GROUP BY uo.operacao, u.perfil_id\",\n262                     tuple(unidades),\n",
+   "col_offset": 20,
+   "end_col_offset": 44,
+   "filename": "apps/backend/rh_api/repositories/chat.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 259,
+   "line_range": [
+    259,
+    260,
+    261
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "590     def _chat_canal_admin(self, cursor, user, id_canal: int) -> dict:\n591         cursor.execute(f\"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE id_canal = ? AND tipo <> 'direta'\", (int(id_canal),))\n592         linhas = rows_to_dicts(cursor, cursor.fetchall())\n",
+   "col_offset": 25,
+   "end_col_offset": 32,
+   "filename": "apps/backend/rh_api/repositories/chat.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 591,
+   "line_range": [
+    591
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "643             nomes = self._chat_nomes_perfis(cursor)\n644             cursor.execute(f\"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE unidade = ? AND tipo <> 'direta' ORDER BY padrao DESC, nome\", (chave,))\n645             canais = rows_to_dicts(cursor, cursor.fetchall())\n",
+   "col_offset": 29,
+   "end_col_offset": 36,
+   "filename": "apps/backend/rh_api/repositories/chat.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 644,
+   "line_range": [
+    644
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "115             cursor.execute(\n116                 f\"SELECT TOP ({tamanho + 1}) m.id_mensagem, m.id_canal, m.autor_nome, m.autor_cargo, m.texto, m.criado_em, \"\n117                 \"a.nome_original AS anexo_nome \"\n118                 \"FROM dbo.chat_mensagens m LEFT JOIN dbo.chat_anexos a ON a.id_mensagem = m.id_mensagem AND a.situacao <> 'bloqueado' \"\n119                 f\"WHERE m.id_canal IN ({marcadores}) AND m.apagado_em IS NULL AND m.criado_em >= ?{filtro_cursor} \"\n120                 f\"AND (m.texto COLLATE {_COLLATE} LIKE ? ESCAPE '\\\\' OR a.nome_original COLLATE {_COLLATE} LIKE ? ESCAPE '\\\\') \"\n121                 \"ORDER BY m.id_mensagem DESC\",\n122                 (*ids, limite, *([int(antes_de)] if antes_de else []), padrao, padrao),\n",
+   "col_offset": 18,
+   "end_col_offset": 30,
+   "filename": "apps/backend/rh_api/repositories/chat_busca.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 116,
+   "line_range": [
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "42         cursor.execute(\n43             \"SELECT id_mensagem, SUM(CASE WHEN ativo = 1 THEN 1 ELSE 0 END), MAX(CASE WHEN usuario = ? AND ativo = 1 THEN 1 ELSE 0 END) \"\n44             f\"FROM dbo.chat_curtidas WHERE id_mensagem IN ({marcadores}) GROUP BY id_mensagem\",\n45             (usuario, *ids),\n",
+   "col_offset": 12,
+   "end_col_offset": 59,
+   "filename": "apps/backend/rh_api/repositories/chat_curtidas.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 43,
+   "line_range": [
+    43,
+    44
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "63         cursor.execute(\n64             \"SELECT m.id_canal, COUNT(*) FROM dbo.chat_mensagens m \"\n65             f\"WHERE m.id_canal IN ({marcadores}) AND m.apagado_em IS NULL AND m.autor_login <> ? \"\n66             \"AND NOT EXISTS (SELECT 1 FROM dbo.chat_curtidas c WHERE c.id_mensagem = m.id_mensagem AND c.usuario = ? AND c.ativo = 1) \"\n67             \"GROUP BY m.id_canal\",\n68             (*ids_comunicados, usuario, usuario),\n",
+   "col_offset": 12,
+   "end_col_offset": 35,
+   "filename": "apps/backend/rh_api/repositories/chat_curtidas.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 64,
+   "line_range": [
+    64,
+    65,
+    66,
+    67
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "36         marcadores = \",\".join(\"?\" for _ in unidades)\n37         cursor.execute(f\"SELECT unidade, regra_dm FROM dbo.chat_unidade_config WHERE unidade IN ({marcadores})\", tuple(unidades))\n38         salvas = {normalize_text(u): normalize_text(g) for u, g in cursor.fetchall()}\n",
+   "col_offset": 25,
+   "end_col_offset": 97,
+   "filename": "apps/backend/rh_api/repositories/chat_diretas.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 37,
+   "line_range": [
+    37
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "78         cursor.execute(\n79             f\"SELECT id_operador, id_supervisor FROM dbo.usuarios_supervisores WHERE id_operador IN ({marcadores}) OR id_supervisor IN ({marcadores})\",\n80             (*ids, *ids),\n",
+   "col_offset": 14,
+   "end_col_offset": 101,
+   "filename": "apps/backend/rh_api/repositories/chat_diretas.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 79,
+   "line_range": [
+    79
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "143         cursor.execute(\n144             f\"SELECT TOP ({ret.LOTE}) m.id_mensagem, m.id_canal, c.unidade, c.nome AS canal_nome, c.tipo AS canal_tipo, \"\n145             \"m.autor_id, m.autor_login, m.autor_nome, m.autor_cargo, m.texto, m.responde_a, m.criado_em, m.editado_em, m.apagado_em \"\n146             \"FROM dbo.chat_mensagens m JOIN dbo.chat_canais c ON c.id_canal = m.id_canal \"\n147             \"WHERE m.criado_em < ? ORDER BY m.id_mensagem\",\n148             (corte,),\n",
+   "col_offset": 14,
+   "end_col_offset": 26,
+   "filename": "apps/backend/rh_api/repositories/chat_retencao.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 144,
+   "line_range": [
+    144,
+    145,
+    146,
+    147
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "158             cursor.execute(\n159                 f\"SELECT id_mensagem, texto_anterior, editado_por, editado_em FROM dbo.chat_mensagens_historico \"\n160                 f\"WHERE id_mensagem IN ({marc}) ORDER BY id_historico\", bloco)\n161             historico += rows_to_dicts(cursor, cursor.fetchall())\n",
+   "col_offset": 18,
+   "end_col_offset": 40,
+   "filename": "apps/backend/rh_api/repositories/chat_retencao.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 159,
+   "line_range": [
+    159,
+    160
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "162             cursor.execute(\n163                 f\"SELECT id_mensagem, usuario, id_usuario, ativo, primeira_leitura_em, curtido_em, descurtido_em FROM dbo.chat_curtidas \"\n164                 f\"WHERE id_mensagem IN ({marc})\", bloco)\n165             curtidas += rows_to_dicts(cursor, cursor.fetchall())\n",
+   "col_offset": 18,
+   "end_col_offset": 40,
+   "filename": "apps/backend/rh_api/repositories/chat_retencao.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 163,
+   "line_range": [
+    163,
+    164
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "166             cursor.execute(\n167                 f\"SELECT id_anexo, id_mensagem, nome_original, chave, mime, tamanho, sha256, situacao, criado_em FROM dbo.chat_anexos \"\n168                 f\"WHERE id_mensagem IN ({marc})\", bloco)\n169             anexos += rows_to_dicts(cursor, cursor.fetchall())\n",
+   "col_offset": 18,
+   "end_col_offset": 40,
+   "filename": "apps/backend/rh_api/repositories/chat_retencao.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 167,
+   "line_range": [
+    167,
+    168
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "177             # Resposta mais nova a uma mensagem vencida fica; só perde a citação.\n178             cursor.execute(f\"UPDATE dbo.chat_mensagens SET responde_a = NULL WHERE responde_a IN ({marc})\", bloco)\n179             cursor.execute(f\"DELETE FROM dbo.chat_curtidas WHERE id_mensagem IN ({marc})\", bloco)\n",
+   "col_offset": 29,
+   "end_col_offset": 98,
+   "filename": "apps/backend/rh_api/repositories/chat_retencao.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 178,
+   "line_range": [
+    178
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "178             cursor.execute(f\"UPDATE dbo.chat_mensagens SET responde_a = NULL WHERE responde_a IN ({marc})\", bloco)\n179             cursor.execute(f\"DELETE FROM dbo.chat_curtidas WHERE id_mensagem IN ({marc})\", bloco)\n180             cursor.execute(f\"DELETE FROM dbo.chat_mensagens_historico WHERE id_mensagem IN ({marc})\", bloco)\n",
+   "col_offset": 29,
+   "end_col_offset": 81,
+   "filename": "apps/backend/rh_api/repositories/chat_retencao.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 179,
+   "line_range": [
+    179
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "179             cursor.execute(f\"DELETE FROM dbo.chat_curtidas WHERE id_mensagem IN ({marc})\", bloco)\n180             cursor.execute(f\"DELETE FROM dbo.chat_mensagens_historico WHERE id_mensagem IN ({marc})\", bloco)\n181             cursor.execute(f\"DELETE FROM dbo.chat_anexos WHERE id_mensagem IN ({marc})\", bloco)\n",
+   "col_offset": 29,
+   "end_col_offset": 92,
+   "filename": "apps/backend/rh_api/repositories/chat_retencao.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 180,
+   "line_range": [
+    180
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "180             cursor.execute(f\"DELETE FROM dbo.chat_mensagens_historico WHERE id_mensagem IN ({marc})\", bloco)\n181             cursor.execute(f\"DELETE FROM dbo.chat_anexos WHERE id_mensagem IN ({marc})\", bloco)\n182             cursor.execute(f\"DELETE FROM dbo.chat_mensagens WHERE id_mensagem IN ({marc})\", bloco)\n",
+   "col_offset": 29,
+   "end_col_offset": 79,
+   "filename": "apps/backend/rh_api/repositories/chat_retencao.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 181,
+   "line_range": [
+    181
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "181             cursor.execute(f\"DELETE FROM dbo.chat_anexos WHERE id_mensagem IN ({marc})\", bloco)\n182             cursor.execute(f\"DELETE FROM dbo.chat_mensagens WHERE id_mensagem IN ({marc})\", bloco)\n183 \n",
+   "col_offset": 29,
+   "end_col_offset": 82,
+   "filename": "apps/backend/rh_api/repositories/chat_retencao.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 182,
+   "line_range": [
+    182
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "87     return (\n88         f\"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '{nome}' AND object_id = OBJECT_ID('dbo.{tabela}'))\\n\"\n89         f\"BEGIN\\n    CREATE INDEX {nome} ON dbo.{tabela}({colunas});\\nEND;\"\n90     )\n",
+   "col_offset": 10,
+   "end_col_offset": 65,
+   "filename": "apps/backend/rh_api/repositories/chat_schema.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 88,
+   "line_range": [
+    88,
+    89
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "129         instrucoes.append(\n130             \"IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\\n\"\n131             \"BEGIN\\n\"\n132             f\"    IF NOT EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = '{d.key}')\\n\"\n133             \"        INSERT INTO dbo.permissoes (chave, modulo, descricao, critica, criado_em)\\n\"\n134             f\"        VALUES ('{d.key}', {_nstr(d.module)}, {_nstr(d.description)}, {1 if d.critical else 0}, GETDATE());\\n\"\n135             \"END;\"\n136         )\n",
+   "col_offset": 12,
+   "end_col_offset": 77,
+   "filename": "apps/backend/rh_api/repositories/chat_schema.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 130,
+   "line_range": [
+    130,
+    131,
+    132,
+    133,
+    134,
+    135
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "137         instrucoes.append(\n138             \"IF COL_LENGTH('dbo.permissoes', 'modulo_dono') IS NOT NULL\\n\"\n139             f\"    EXEC(N'UPDATE dbo.permissoes SET modulo_dono = ''{dono}'', abre_modulo = {abre} \"\n140             f\"WHERE chave = ''{d.key}'' AND modulo_dono IS NULL;');\"\n141         )\n",
+   "col_offset": 12,
+   "end_col_offset": 67,
+   "filename": "apps/backend/rh_api/repositories/chat_schema.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 138,
+   "line_range": [
+    138,
+    139,
+    140
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "143         instrucoes.append(\n144             \"IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\\n\"\n145             \"BEGIN\\n\"\n146             f\"    IF EXISTS (SELECT 1 FROM dbo.perfis WHERE id_perfil = '{perfil}')\\n\"\n147             f\"       AND EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = '{chave}')\\n\"\n148             f\"       AND NOT EXISTS (SELECT 1 FROM dbo.perfil_permissoes WHERE id_perfil = '{perfil}' AND chave_permissao = '{chave}')\\n\"\n149             \"        INSERT INTO dbo.perfil_permissoes (id_perfil, chave_permissao, permitido, criado_em, atualizado_em)\\n\"\n150             f\"        VALUES ('{perfil}', '{chave}', 1, GETDATE(), GETDATE());\\n\"\n151             \"END;\"\n152         )\n",
+   "col_offset": 12,
+   "end_col_offset": 73,
+   "filename": "apps/backend/rh_api/repositories/chat_schema.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 144,
+   "line_range": [
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "453         await websocket.close(code=codigo, reason=motivo)\n454     except Exception:  # noqa: BLE001 - já fechada pelo outro lado\n455         pass\n",
+   "col_offset": 4,
+   "end_col_offset": 12,
+   "filename": "apps/backend/rh_api/routers/chat.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Try, Except, Pass detected.",
+   "line_number": 454,
+   "line_range": [
+    454,
+    455
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html",
+   "test_id": "B110",
+   "test_name": "try_except_pass"
+  },
+  {
+   "code": "24 import struct\n25 import subprocess\n26 import warnings\n",
+   "col_offset": 0,
+   "end_col_offset": 17,
+   "filename": "apps/backend/rh_api/services/chat_anexos.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Consider possible security implications associated with the subprocess module.",
+   "line_number": 25,
+   "line_range": [
+    25
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
+   "test_id": "B404",
+   "test_name": "blacklist"
   }
  ]
 }

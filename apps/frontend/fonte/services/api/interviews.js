@@ -1,4 +1,4 @@
-import { gravarCache, invalidarCacheApi, lerCache, requisitar } from './core.js?v=20261126-senha';
+import { gravarCache, invalidarCacheApi, lerCache, requisitar } from './core.js?v=20261207-mfa';
 
 export async function lerEntrevistas({
   idProcesso = '',

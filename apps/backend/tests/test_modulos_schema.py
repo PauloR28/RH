@@ -43,6 +43,8 @@ def test_v056_semeia_todas_as_permissoes_so_onde_o_dono_esta_vazio():
             continue  # criadas depois da V056: o dono vem da sincronização do catálogo
         if chave.startswith(("diario.", "sessao.diario.")):
             continue  # semeadas pela V068
+        if chave.startswith("chat."):
+            continue  # semeadas pela V072
         assert f"''{chave}''" in sql, chave
 
 
