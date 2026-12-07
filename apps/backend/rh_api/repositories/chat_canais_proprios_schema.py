@@ -28,7 +28,7 @@ def schema_statements() -> list[str]:
     for chave in CHAVES:
         d = PERMISSION_DEFINITIONS[chave]
         instrucoes.append(
-            "IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"
+            "IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"  # nosec B608 - só valores fixos do código (chaves, perfis e textos internos)
             "BEGIN\n"
             f"    IF NOT EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = '{chave}')\n"
             "        INSERT INTO dbo.permissoes (chave, modulo, descricao, critica, criado_em)\n"
@@ -36,14 +36,14 @@ def schema_statements() -> list[str]:
             "END;"
         )
         instrucoes.append(
-            "IF COL_LENGTH('dbo.permissoes', 'modulo_dono') IS NOT NULL\n"
+            "IF COL_LENGTH('dbo.permissoes', 'modulo_dono') IS NOT NULL\n"  # nosec B608 - só valores fixos do código (chaves, perfis e textos internos)
             f"    EXEC(N'UPDATE dbo.permissoes SET modulo_dono = ''{modulo_dono_padrao(chave, d.module)}'', "
             f"abre_modulo = {1 if abre_modulo_padrao(chave) else 0} WHERE chave = ''{chave}'' AND modulo_dono IS NULL;');"
         )
     for perfil, chaves in sorted(ROLE_PERMISSIONS.items()):
         for chave in sorted(set(chaves) & set(CHAVES)):
             instrucoes.append(
-                "IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"
+                "IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL AND OBJECT_ID('dbo.perfis', 'U') IS NOT NULL AND OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL\n"  # nosec B608 - só valores fixos do código (chaves, perfis e textos internos)
                 "BEGIN\n"
                 f"    IF EXISTS (SELECT 1 FROM dbo.perfis WHERE id_perfil = '{perfil}')\n"
                 f"       AND EXISTS (SELECT 1 FROM dbo.permissoes WHERE chave = '{chave}')\n"
@@ -72,7 +72,7 @@ def render_migration_sql() -> str:
 def render_rollback_sql() -> str:
     lista = ", ".join(f"'{c}'" for c in CHAVES)
     return (
-        "-- Rollback da V089 (Chat: canais pela lideranca). Os canais e mensagens ficam; perde-se apenas o registro de quem criou.\n"
+        "-- Rollback da V089 (Chat: canais pela lideranca). Os canais e mensagens ficam; perde-se apenas o registro de quem criou.\n"  # nosec B608 - só valores fixos do código (chaves, perfis e textos internos)
         f"IF OBJECT_ID('dbo.perfil_permissoes', 'U') IS NOT NULL DELETE FROM dbo.perfil_permissoes WHERE chave_permissao IN ({lista});\n"
         f"IF OBJECT_ID('dbo.acesso_excecoes', 'U') IS NOT NULL DELETE FROM dbo.acesso_excecoes WHERE chave_permissao IN ({lista});\n"
         f"IF OBJECT_ID('dbo.permissoes', 'U') IS NOT NULL DELETE FROM dbo.permissoes WHERE chave IN ({lista});\n"
