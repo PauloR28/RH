@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-login';
 import {
   atualizarBlocoDisc,
   criarBlocoDisc,
@@ -6,11 +6,11 @@ import {
   lerAplicacaoDiscPublica,
   lerResultadoDiscCandidato,
   listarBlocosDisc,
-} from '../../servico-api.js?v=20261207-chat';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-chat';
-import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261207-chat';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
+} from '../../servico-api.js?v=20261207-login';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-login';
+import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
 
 const DIMENSOES = ['D', 'I', 'S', 'C'];
 const DIMENSAO_LABEL = { D: 'Dominância (D)', I: 'Influência (I)', S: 'Estabilidade (S)', C: 'Conformidade (C)' };

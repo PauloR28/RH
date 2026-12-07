@@ -1,10 +1,10 @@
-import { html, useEffect, useState } from '../infraestrutura-react.js?v=20261207-chat';
+import { html, useEffect, useState } from '../infraestrutura-react.js?v=20261207-login';
 
 // Indicador discreto "v AAAA.MM.DD · commit". Lê /versao.json, gerado pelo
 // deploy-producao.ps1 a cada deploy. Sem o arquivo (ex.: desenvolvimento), não mostra nada.
 let cache = null;
 
-export function VersaoApp({ canto = false }) {
+export function VersaoApp() {
   const [info, setInfo] = useState(cache);
   useEffect(() => {
     if (cache) return undefined;
@@ -21,5 +21,5 @@ export function VersaoApp({ canto = false }) {
   }, []);
   if (!info) return null;
   const texto = `v ${info.versao}${info.commit ? ` · ${info.commit}` : ''}`;
-  return html`<span class=${canto ? 'c-versao c-versao--canto' : 'c-versao'} title="Versão do sistema" aria-label=${`Versão do sistema ${texto}`}>${texto}</span>`;
+  return html`<span class="c-versao" title="Versão do sistema" aria-label=${`Versão do sistema ${texto}`}>${texto}</span>`;
 }

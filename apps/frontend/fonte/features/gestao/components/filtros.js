@@ -1,5 +1,5 @@
-import { html } from '../../../infraestrutura-react.js?v=20261207-chat';
-import { IconeSvg } from '../../../ui/icone.js?v=20261207-chat';
+import { html } from '../../../infraestrutura-react.js?v=20261207-login';
+import { IconeSvg } from '../../../ui/icone.js?v=20261207-login';
 
 export function BlocoFiltro({ children, tourId = '' }) {
   return html`

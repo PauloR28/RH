@@ -1,14 +1,14 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-chat';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261207-chat';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat';
-import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261207-chat';
-import { montarHashDaTela } from '../../rotas.js?v=20261207-chat';
-import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261207-chat';
-import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261207-chat';
-import { requisitar } from '../../services/api/core.js?v=20261207-chat';
-import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261207-chat';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-login';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261207-login';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-login';
+import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261207-login';
+import { montarHashDaTela } from '../../rotas.js?v=20261207-login';
+import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261207-login';
+import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261207-login';
+import { requisitar } from '../../services/api/core.js?v=20261207-login';
+import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261207-login';
 
 // Módulo Tecnologia: centro de administração do Conecta. Início = 2 números + atalhos agrupados por assunto; Módulos = funções por
 // módulo e atribuição. 100% administração: usuários, perfis, operações, módulos, parâmetros, auditoria e a tela "Escalas e Plantões" do WFM.

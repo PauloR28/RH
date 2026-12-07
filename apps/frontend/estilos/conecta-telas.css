@@ -302,8 +302,7 @@ tr.c-falta-resp td:first-child { box-shadow: inset 2px 0 0 var(--cor-status-aten
 .c-login-rodape a:hover { text-decoration: underline; }
 /* Indicador de versão (gerado pelo deploy): pequeno e discreto */
 .c-versao { display: block; font-size: 11px; line-height: 1.2; color: var(--cor-texto-secundario); opacity: 0.8; font-variant-numeric: tabular-nums; user-select: all; }
-.c-login-tela .c-versao { margin-top: var(--espaco-2, 8px); text-align: center; }
-.c-versao--canto { position: fixed; right: var(--espaco-2, 8px); bottom: var(--espaco-1, 4px); z-index: 1; pointer-events: none; }
+.c-login-tela .c-versao { position: fixed; right: var(--espaco-1); bottom: 2px; z-index: 1; }
 :root[data-theme='dark'] .c-login-marca { background: var(--cor-marinho-800); }
 /* Login: logo acima de "Entrar" e mural de novidades no lado azul (ajuste do Paulo, 05/11) */
 .c-login-logo svg { width: 200px; height: auto; display: block; margin-bottom: var(--espaco-2); }

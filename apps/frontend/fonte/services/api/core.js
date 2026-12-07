@@ -1,4 +1,4 @@
-import { criarLogger } from '../../logger.js?v=20261207-chat';
+import { criarLogger } from '../../logger.js?v=20261207-login';
 
 const CONFIG_RUNTIME = window.RUNTIME_CONFIG || {};
 

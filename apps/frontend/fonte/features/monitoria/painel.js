@@ -1,8 +1,8 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-chat';
-import { EmptyState, LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { BarComparisonChart, LineTrendChart, ScoreRadarChart } from '../../ui/components/charts.js?v=20261207-chat';
-import { lerDashboard } from '../../services/api/monitoria.js?v=20261207-chat';
-import { SelectOperacao, TagOperacao, formatarNota } from './comum.js?v=20261207-chat';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-login';
+import { EmptyState, LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { BarComparisonChart, LineTrendChart, ScoreRadarChart } from '../../ui/components/charts.js?v=20261207-login';
+import { lerDashboard } from '../../services/api/monitoria.js?v=20261207-login';
+import { SelectOperacao, TagOperacao, formatarNota } from './comum.js?v=20261207-login';
 
 // Dashboard (4 modos: Geral, Equipe, Período, Operador). Tudo vem do servidor —
 // o motor único de indicadores (o mesmo dos relatórios e exportações).
