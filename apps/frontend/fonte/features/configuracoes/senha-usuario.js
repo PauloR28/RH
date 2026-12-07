@@ -1,10 +1,10 @@
 // Bloco Senha do cadastro de usuário (fluxo de senha, amostra aprovada em 26/11/2026, quadro 6).
 // Criando: senha temporária já sugerida. Editando: botão "Redefinir senha" acima do selo; ao clicar, abre a senha
 // temporária com Copiar, Gerar outra e Cancelar. Ao salvar, a pessoa troca a senha no próximo acesso (vale 7 dias).
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treina';
-import { Ic, Selo } from '../../ui/components/ds.js?v=20261207-treina';
-import { sugerirSenhaTemporaria } from '../../services/api/settings.js?v=20261207-treina';
-import { RegrasSenha } from '../acesso/senha.js?v=20261207-treina';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { Ic, Selo } from '../../ui/components/ds.js?v=20261207-canais';
+import { sugerirSenhaTemporaria } from '../../services/api/settings.js?v=20261207-canais';
+import { RegrasSenha } from '../acesso/senha.js?v=20261207-canais';
 
 export function BlocoSenhaUsuario({ criando, possuiSenha, nome = '', valor, aoMudar }) {
   const [aberto, setAberto] = useState(Boolean(criando || valor));

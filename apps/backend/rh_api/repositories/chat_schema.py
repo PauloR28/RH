@@ -106,16 +106,20 @@ def _nstr(texto: str) -> str:
     return " + ".join(partes)
 
 
+# A V082 já está aplicada e é imutável: só estas duas. Chaves chat.* novas têm migration própria (ex.: V089).
+_CHAVES_V082 = ("chat.usar", "chat.administrar")
+
+
 def _permissoes_chat() -> list:
     from ..rbac import PERMISSION_DEFINITIONS
 
-    return [d for chave, d in PERMISSION_DEFINITIONS.items() if chave.startswith("chat.")]
+    return [d for chave, d in PERMISSION_DEFINITIONS.items() if chave in _CHAVES_V082]
 
 
 def _perfis_iniciais() -> list[tuple[str, str]]:
     from ..rbac import ROLE_PERMISSIONS
 
-    return [(perfil, chave) for perfil, chaves in sorted(ROLE_PERMISSIONS.items()) for chave in sorted(chaves) if chave.startswith("chat.")]
+    return [(perfil, chave) for perfil, chaves in sorted(ROLE_PERMISSIONS.items()) for chave in sorted(chaves) if chave in _CHAVES_V082]
 
 
 def schema_statements() -> list[str]:

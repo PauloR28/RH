@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treina';
-import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261207-treina';
-import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261207-treina';
-import { EmptyState } from './feedback.js?v=20261207-treina';
-import { SectionCard } from './layout.js?v=20261207-treina';
-import { IconeSvg } from '../icone.js?v=20261207-treina';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261207-canais';
+import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261207-canais';
+import { EmptyState } from './feedback.js?v=20261207-canais';
+import { SectionCard } from './layout.js?v=20261207-canais';
+import { IconeSvg } from '../icone.js?v=20261207-canais';
 
 export function ModalPadrao({
   aberto,

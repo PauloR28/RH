@@ -55,6 +55,9 @@ def operacao_ativa(request: Request) -> str:
 
 _USAR = r.PERMISSAO_USAR
 _ADMIN = r.PERMISSAO_ADMINISTRAR
+# Canais (V089): basta UMA das chaves na porta; o repositório confere Unidade, função ligada e quem criou o canal.
+_CRIAR = r.PERMISSAO_CRIAR_CANAL
+_PROPRIOS = r.PERMISSAO_CANAIS_PROPRIOS
 PRAZO_AUTENTICAR_SEGUNDOS = 10.0
 REVALIDAR_A_CADA_SEGUNDOS = 60.0
 FECHA_SEM_SESSAO = 4401
@@ -289,12 +292,12 @@ async def admin_definir_retencao(payload: ChatRetencaoRequest, request: Request,
 
 
 # ------------------------------------------------------------------ administrar canais (Etapa 2; a tela vem depois)
-@router.get("/admin/unidades", dependencies=[Depends(require_permissions(_ADMIN))])
+@router.get("/admin/unidades", dependencies=[Depends(require_permissions(_ADMIN, _CRIAR, _PROPRIOS))])
 def admin_unidades(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
     return repository.chat_admin_unidades(user)
 
 
-@router.get("/admin/canais", dependencies=[Depends(require_permissions(_ADMIN))])
+@router.get("/admin/canais", dependencies=[Depends(require_permissions(_ADMIN, _CRIAR, _PROPRIOS))])
 def admin_listar_canais(unidade: str, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
     return repository.chat_admin_canais(user, unidade)
 
@@ -303,7 +306,7 @@ async def _avisar_canais_mudaram() -> None:
     await hub.publicar_todos({"tipo": "canais"})
 
 
-@router.post("/admin/canais", dependencies=[Depends(require_permissions(_ADMIN))])
+@router.post("/admin/canais", dependencies=[Depends(require_permissions(_ADMIN, _CRIAR))])
 async def admin_criar_canal(
     payload: ChatCanalNovoRequest,
     request: Request,
@@ -317,7 +320,7 @@ async def admin_criar_canal(
     return canal
 
 
-@router.put("/admin/canais/{id_canal}", dependencies=[Depends(require_permissions(_ADMIN))])
+@router.put("/admin/canais/{id_canal}", dependencies=[Depends(require_permissions(_ADMIN, _PROPRIOS))])
 async def admin_editar_canal(
     id_canal: int,
     payload: ChatCanalRequest,
@@ -340,7 +343,7 @@ async def _arquivar(id_canal: int, arquivar: bool, request: Request, user, repos
     return canal
 
 
-@router.post("/admin/canais/{id_canal}/arquivar", dependencies=[Depends(require_permissions(_ADMIN))])
+@router.post("/admin/canais/{id_canal}/arquivar", dependencies=[Depends(require_permissions(_ADMIN, _PROPRIOS))])
 async def admin_arquivar_canal(id_canal: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
                                repository: DatabaseRepository = Depends(get_repository)):
     return await _arquivar(id_canal, True, request, user, repository)

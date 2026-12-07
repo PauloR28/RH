@@ -1,9 +1,10 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261207-treina';
-import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261207-treina';
+import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261207-canais';
+import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261207-canais';
 
-// Configurar canal (Etapa 2, tela aprovada pelo Paulo em 13/11/2026). Só aparece para quem tem chat.administrar.
-// O servidor confere tudo de novo (escopo da Unidade, perfis, regras do Geral); aqui só montamos o pedido.
+// Configurar canal (Etapa 2, tela aprovada pelo Paulo em 13/11/2026). Abre para quem administra o Chat, para
+// quem tem "Criar canal" e para quem edita o canal que criou. O servidor confere tudo de novo (escopo da Unidade, função
+// ligada, dono, perfis, regras do Geral); aqui só montamos o pedido.
 
 const TODOS = 'todos';
 const ALGUNS = 'alguns';

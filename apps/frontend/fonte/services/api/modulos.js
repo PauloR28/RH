@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261207-treina';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261207-canais';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

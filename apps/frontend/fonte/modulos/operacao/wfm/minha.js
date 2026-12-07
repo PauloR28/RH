@@ -1,8 +1,8 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261207-treina';
-import { lerEscalaWfm, listarColegasTrocaWfm, listarTrocasWfm, solicitarTrocaWfm } from '../../../services/api/wfm.js?v=20261207-treina';
-import { TextoFormal, textoTrocaOperador } from './trocas-texto.js?v=20261207-treina';
-import { horasMin, ROTULO_STATUS_PRESENCA } from './comum.js?v=20261207-treina';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-treina';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261207-canais';
+import { lerEscalaWfm, listarColegasTrocaWfm, listarTrocasWfm, solicitarTrocaWfm } from '../../../services/api/wfm.js?v=20261207-canais';
+import { TextoFormal, textoTrocaOperador } from './trocas-texto.js?v=20261207-canais';
+import { horasMin, ROTULO_STATUS_PRESENCA } from './comum.js?v=20261207-canais';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-canais';
 
 // Minha escala (redesign Fase 15, amostras "Minha escala" e "Pedir troca" da Fase 14). Só a própria escala PUBLICADA.
 // Duas visões do mês: Planilha (um dia por linha) e Calendário. O detalhe do dia (jornada, pausas, presença) abre no

@@ -1,18 +1,18 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { Ic } from '../../ui/components/ds.js?v=20261207-treina';
-import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261207-treina';
+import { Ic } from '../../ui/components/ds.js?v=20261207-canais';
+import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261207-canais';
 import {
   abrirNaJanela,
   fecharJanela,
   gravarPreferenciaChat,
   lerPreferenciaChat,
   minimizarJanela,
-  pedirNovoCanal,
   restaurarJanela,
   useJanelaChat,
-} from '../../shared/chat-janela.js?v=20261207-treina';
-import { Conversa } from './index.js?v=20261207-treina';
-import { NovaConversa } from './diretas.js?v=20261207-treina';
+} from '../../shared/chat-janela.js?v=20261207-canais';
+import { Conversa } from './index.js?v=20261207-canais';
+import { NovaConversa } from './diretas.js?v=20261207-canais';
+import { ConfigurarCanal } from './configurar.js?v=20261207-canais';
 
 // Chat fora da tela cheia (amostra aprovada pelo Paulo em 27/11/2026):
 // - lista lateral fixa de conversas à esquerda das telas (264 px aberta / 56 px recolhida, preferência de cada pessoa);
@@ -108,7 +108,7 @@ function ListaFixa({ chat, login, atual, tela, aoNovaConversa, aoNovoCanal }) {
         ? html`<span class="c-chat-fixa-acoes">
             ${aoNovoCanal
               ? html`<button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" onClick=${aoNovoCanal}
-                  title="Novo canal (abre Tecnologia > Chat)" aria-label="Novo canal, abre Tecnologia > Chat"><${Ic} nome="arrow-square-out" /></button>`
+                  title="Novo canal" aria-label="Novo canal"><${Ic} nome="list-plus" /></button>`
               : null}
             ${aoNovaConversa
               ? html`<button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" onClick=${aoNovaConversa}
@@ -226,6 +226,7 @@ export function ChatFlutuante({ controlador, tela = '' }) {
   const janela = useJanelaChat();
   const login = chat.eu?.login || controlador?.estado?.usuarioAutenticado || '';
   const [novaConversa, setNovaConversa] = useState(false);
+  const [criandoCanal, setCriandoCanal] = useState(false);
   // Clique na notificação do navegador: abre a conversa na janela flutuante.
   useEffect(() => aoEventoChat((evento) => { if (evento.tipo === 'abrir') abrirNaJanela(evento.id_canal); }), []);
   if (!chat.canais.length) return null;
@@ -237,13 +238,17 @@ export function ChatFlutuante({ controlador, tela = '' }) {
     await recarregarCanais();
     abrirNaJanela(dm.id);
   };
-  // Atalho "Novo canal" (01/12/2026): só Administrador com chat.administrar; leva a Tecnologia > Chat com a janela aberta.
-  const podeCanais = controlador?.estado?.perfilUsuario === 'administrador' && Boolean(controlador?.possuiPermissao?.('chat.administrar'));
-  const novoCanal = podeCanais ? () => { pedirNovoCanal(); controlador.irParaTelaProtegida?.('screen-tecnologia-chat'); } : null;
+  // "Novo canal": abre a janela de canal aqui mesmo; criado, o canal abre na janela flutuante.
+  const podeCriar = ['chat.canais.criar', 'chat.administrar'].some((p) => controlador?.possuiPermissao?.(p));
+  const novoCanal = podeCriar ? () => setCriandoCanal(true) : null;
   return html`
     <${ListaFixa} chat=${chat} login=${login} atual=${janela.canal ?? chat.canais[0]?.id ?? null} tela=${tela}
       aoNovaConversa=${abrirNova} aoNovoCanal=${novoCanal} />
     <${JanelaFlutuante} chat=${chat} login=${login} janela=${janela} controlador=${controlador} aoNovaConversa=${abrirNova} />
     ${novaConversa ? html`<${NovaConversa} aoFechar=${() => setNovaConversa(false)} aoAbrir=${aoAbrirConversa} />` : null}
+    ${criandoCanal
+      ? html`<${ConfigurarCanal} unidadeInicial=${chat.canais[0]?.unidade || ''} aoFechar=${() => setCriandoCanal(false)}
+          aoSalvar=${async (salvo) => { setCriandoCanal(false); await recarregarCanais(); abrirNaJanela(salvo.id); }} />`
+      : null}
   `;
 }

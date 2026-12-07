@@ -1,4 +1,4 @@
-import { requisitarArquivo } from './core.js?v=20261207-treina';
+import { requisitarArquivo } from './core.js?v=20261207-canais';
 
 // Relatórios e Históricos: exportação unificada (XLSX, CSV, PDF). Os dados vêm das rotas de origem de cada relatório.
 export const exportarRelatorioHub = (corpo) =>

@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261207-treina';
+import { requisitar } from './core.js?v=20261207-canais';
 
 export async function listarDocumentosBiblioteca() {
   return requisitar('/documentos-biblioteca', { method: 'GET' });

@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261207-treina';
+import { requisitar } from './core.js?v=20261207-canais';
 
 export async function lerPaginaPublicaCandidatura(slug) {
   return requisitar(

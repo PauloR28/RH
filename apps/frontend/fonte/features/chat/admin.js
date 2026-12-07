@@ -1,11 +1,10 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261207-treina';
-import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261207-treina';
-import { ConfigurarCanal } from './configurar.js?v=20261207-treina';
-import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261207-treina';
-import { PrazoGuarda } from './retencao.js?v=20261207-treina';
-import { EVENTO_NOVO_CANAL, consumirPedidoNovoCanal } from '../../shared/chat-janela.js?v=20261207-treina';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261207-canais';
+import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261207-canais';
+import { ConfigurarCanal } from './configurar.js?v=20261207-canais';
+import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261207-canais';
+import { PrazoGuarda } from './retencao.js?v=20261207-canais';
 
 // Tecnologia > Chat (visual aprovado pelo Paulo em 30/11/2026): tudo o que configura o chat saiu das telas de conversa
 // e veio para cá. Abas: Canais (tabela + Editar/Novo canal, Janela de configurar.js), Conversa direta (regra por Unidade,
@@ -151,19 +150,6 @@ export function TelaChatAdmin({ controlador }) {
     .then((r) => { setPrazo(r); setErroPrazo(''); })
     .catch((e) => setErroPrazo(e?.message || 'Não foi possível carregar o prazo.'));
   useEffect(() => { carregar(); }, []);
-  // Veio do atalho "Novo canal" (lista lateral / tela cheia do chat): abre a janela Novo canal assim que as Unidades chegam.
-  // O pedido só é consumido quando a janela abre de fato (a tela pode montar mais de uma vez enquanto carrega).
-  const [sinalNovo, setSinalNovo] = useState(0);
-  useEffect(() => {
-    const ouvir = () => setSinalNovo((n) => n + 1);
-    window.addEventListener(EVENTO_NOVO_CANAL, ouvir);
-    return () => window.removeEventListener(EVENTO_NOVO_CANAL, ouvir);
-  }, []);
-  useEffect(() => {
-    if (!unidades || !consumirPedidoNovoCanal() || !unidades.length) return;
-    setAba('canais');
-    setEditando({ canal: null });
-  }, [sinalNovo, unidades]);
   useEffect(() => { if (aba === 'prazo' && !prazo) carregarPrazo(); }, [aba]);
 
   const unidadeAtual = unidades?.[0]?.chave || '';

@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-treina';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-canais';
 import {
   distribuirPausasWfm,
   lancarHoraExtraWfm,
@@ -13,15 +13,15 @@ import {
   replicarPausasWfm,
   salvarItensEscalaWfm,
   salvarPausasWfm,
-} from '../../../services/api/wfm.js?v=20261207-treina';
-import { SIGLA_PRESENCA, ROTULO_STATUS_PRESENCA, dataHora, falhaAo, minutosParaHoras, rotuloPresenca, siglaPresenca } from './comum.js?v=20261207-treina';
-import { ModalTurno, TURNO_VAZIO } from './cadastros.js?v=20261207-treina';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-treina';
-import { ModalConfigEscala } from './configuracao.js?v=20261207-treina';
-import { GavetaAjusteDia } from './ajuste.js?v=20261207-treina';
-import { faixaTurno, semAcento, useVisaoEquipes } from './escala-ui.js?v=20261207-treina';
-import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261207-treina';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-treina';
+} from '../../../services/api/wfm.js?v=20261207-canais';
+import { SIGLA_PRESENCA, ROTULO_STATUS_PRESENCA, dataHora, falhaAo, minutosParaHoras, rotuloPresenca, siglaPresenca } from './comum.js?v=20261207-canais';
+import { ModalTurno, TURNO_VAZIO } from './cadastros.js?v=20261207-canais';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-canais';
+import { ModalConfigEscala } from './configuracao.js?v=20261207-canais';
+import { GavetaAjusteDia } from './ajuste.js?v=20261207-canais';
+import { faixaTurno, semAcento, useVisaoEquipes } from './escala-ui.js?v=20261207-canais';
+import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261207-canais';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-canais';
 
 // Escala do dia — a tela única do Control Desk. Um dia por vez, uma linha por colaborador, com tudo no lugar:
 // turno, entrada/saída, 3 pausas, presença e hora extra. Dias sem turno são DSR (padrão). Turno e horário podem ser

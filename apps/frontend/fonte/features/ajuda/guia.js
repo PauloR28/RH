@@ -1,8 +1,8 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treina';
-import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-treina';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
-import { listarGuia } from '../../services/api/monitoria.js?v=20261207-treina';
-import { GUIA_SESSOES } from './conteudo-guia.js?v=20261207-treina';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-canais';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+import { listarGuia } from '../../services/api/monitoria.js?v=20261207-canais';
+import { GUIA_SESSOES } from './conteudo-guia.js?v=20261207-canais';
 
 // Central de Ajuda — guia de processos do Conecta organizado por sessão.
 

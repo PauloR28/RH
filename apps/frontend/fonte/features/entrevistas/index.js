@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-treina';
+} from '../../infraestrutura-react.js?v=20261207-canais';
 import {
   atualizarEntrevista,
   atualizarSlotEntrevista,
@@ -12,36 +12,36 @@ import {
   lerEntrevistas,
   lerProcessos,
   lerSlotsEntrevista,
-} from '../../app/controlador-aplicacao.js?v=20261207-treina';
+} from '../../app/controlador-aplicacao.js?v=20261207-canais';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261207-treina';
-import { copiarTexto } from '../../shared/browser-utils.js?v=20261207-treina';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-treina';
+} from '../../shared/helpers-visuais.js?v=20261207-canais';
+import { copiarTexto } from '../../shared/browser-utils.js?v=20261207-canais';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-canais';
 import {
   ModalEdicaoEntrevista,
   STATUS_ENTREVISTA,
-} from '../../shared/components/interview-edit-modal.js?v=20261207-treina';
+} from '../../shared/components/interview-edit-modal.js?v=20261207-canais';
 import {
   CANDIDATE_STATUS_PENDING_CONFIRMATION,
   canonicalizeCandidateStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261207-treina';
-import { validarFormularioEntrevista } from '../../shared/validacoes.js?v=20261207-treina';
+} from '../../shared/process-flow.js?v=20261207-canais';
+import { validarFormularioEntrevista } from '../../shared/validacoes.js?v=20261207-canais';
 import {
   LoadingState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-treina';
+} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
 import {
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261207-treina';
-import { obterItensPaginados } from '../../utilitarios.js?v=20261207-treina';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
+} from '../../shared/process-reference.js?v=20261207-canais';
+import { obterItensPaginados } from '../../utilitarios.js?v=20261207-canais';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
 
 const STATUS_SLOT_DISPONIVEL = 'Disponivel';
 const STATUS_SLOT_BLOQUEADO = 'Bloqueado';

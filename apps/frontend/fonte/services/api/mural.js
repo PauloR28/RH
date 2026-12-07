@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261207-treina';
+import { requisitar } from './core.js?v=20261207-canais';
 
 export async function listarMural(statusFiltro = '') {
   const query = statusFiltro ? `?status_filtro=${encodeURIComponent(statusFiltro)}` : '';

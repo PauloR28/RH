@@ -1,17 +1,17 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-treina';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-treina';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-treina';
-import { aceitarTermosDiario, lerContextoDiario } from '../../../services/api/diario.js?v=20261207-treina';
-import { Esqueleto, Estado, Ic } from '../../../ui/components/ds.js?v=20261207-treina';
-import { AbaHoje } from './hoje.js?v=20261207-treina';
-import { AbaHistorico } from './historico.js?v=20261207-treina';
-import { AbaCadastros } from './cadastros.js?v=20261207-treina';
-import { tomarDiaPedido } from './ligacoes.js?v=20261207-treina';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-canais';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-canais';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-canais';
+import { aceitarTermosDiario, lerContextoDiario } from '../../../services/api/diario.js?v=20261207-canais';
+import { Esqueleto, Estado, Ic } from '../../../ui/components/ds.js?v=20261207-canais';
+import { AbaHoje } from './hoje.js?v=20261207-canais';
+import { AbaHistorico } from './historico.js?v=20261207-canais';
+import { AbaCadastros } from './cadastros.js?v=20261207-canais';
+import { tomarDiaPedido } from './ligacoes.js?v=20261207-canais';
 
 // Diário de bordo (seção própria na barra de cima, D1 aprovada em 08/11/2026): Hoje · Histórico · Cadastros.
 // O registro do DIA DA OPERAÇÃO por turno (não é o "Diário do operador" de Equipes, que é sobre uma pessoa).
 
-export { pedirDiaDiario } from './ligacoes.js?v=20261207-treina';
+export { pedirDiaDiario } from './ligacoes.js?v=20261207-canais';
 
 function Termos({ onAceitar }) {
   const [li, setLi] = useState(false);

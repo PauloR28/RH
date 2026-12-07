@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treina';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-canais';
 import {
   atualizarTemplateDocumento,
   criarTemplateDocumento,
@@ -6,24 +6,24 @@ import {
   gerarDocumentoPorTemplate,
   listarTemplatesDocumentos,
   listarVariaveisTemplatesDocumentos,
-} from '../../servico-api.js?v=20261207-treina';
+} from '../../servico-api.js?v=20261207-canais';
 import {
   atualizarDocumentoBiblioteca,
   criarDocumentoBiblioteca,
   excluirDocumentoBiblioteca,
   listarDocumentosBiblioteca,
-} from '../../services/api/documentos-biblioteca.js?v=20261207-treina';
+} from '../../services/api/documentos-biblioteca.js?v=20261207-canais';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-treina';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-treina';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-treina';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
-import { GuiaProcessos } from '../ajuda/guia.js?v=20261207-treina';
+} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-canais';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-canais';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+import { GuiaProcessos } from '../ajuda/guia.js?v=20261207-canais';
 
 const FORM_INICIAL = { id_template: '', titulo: '', corpo_texto: '', ativo: true };
 const FORM_DOC_INICIAL = { id_documento: '', titulo: '', topico: '', area: '', descricao: '', url_arquivo: '', ativo: true };

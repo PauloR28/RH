@@ -3,6 +3,7 @@
 // O painel mostra as 3 primeiras; "Ver todas" mostra a lista inteira.
 // A tela de login é pública: sem nomes de pessoas, clientes, operações ou detalhes técnicos.
 export const NOVIDADES = [
+  { data: '07/12', titulo: 'Canais criados pela liderança', descricao: 'Quem tem permissão cria, edita e arquiva os próprios canais do Chat.' },
   { data: '07/12', titulo: 'Chat interno por operação', descricao: 'Converse com a sua operação dentro do Conecta, com imagens e avisos.' },
   { data: '06/12', titulo: 'Usuários e escalas', descricao: 'Turnover, escala já na criação do operador e histórico preservado.' },
   { data: '06/12', titulo: 'Fechamento no celular', descricao: 'A imagem de fechamento do Diário ficou compacta e fácil de ler.' },

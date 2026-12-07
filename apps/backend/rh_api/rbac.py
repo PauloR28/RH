@@ -476,6 +476,9 @@ PERMISSION_DEFINITIONS: dict[str, PermissionDefinition] = {
         # Chat interno (13/nov/2026, Etapa 1): canais por Unidade. Valores iniciais editáveis em Perfis e Permissões.
         _permission("chat.usar", GRUPO_CHAT, "Usar o Chat: ler e escrever nos canais das Unidades a que a pessoa está vinculada."),
         _permission("chat.administrar", GRUPO_CHAT, "Administrar os canais do Chat (criar, renomear, desativar e definir quem envia).", critical=True),
+        # Canais pela liderança (V089, 07/dez/2026): só nas Unidades da pessoa e com o Chat ligado nelas.
+        _permission("chat.canais.criar", GRUPO_CHAT, "Criar canal."),
+        _permission("chat.canais.proprios", GRUPO_CHAT, "Editar e arquivar os canais que criou."),
         # Painel (14/nov/2026): visão analítica por módulo e operação. A Tecnologia monta cada painel (métricas, forma, quem vê);
         # cada bloco ainda exige a permissão de base do módulo de origem (o painel não abre dado que a pessoa não podia ver).
         _permission("sessao.painel.acessar", "Sessões", "Acessar a sessão Painel."),
@@ -939,6 +942,10 @@ for _papel, _perms in ROLE_PERMISSIONS.items():
 for _papel, _perms in ROLE_PERMISSIONS.items():
     if _papel != ROLE_CANDIDATE:
         _perms.add("chat.usar")
+# V089: criar canal e cuidar dos próprios começa ligado na liderança (o Administrador já recebe o catálogo inteiro).
+PERMISSOES_CHAT_CANAIS = ("chat.canais.criar", "chat.canais.proprios")
+for _papel in (ROLE_SUPERVISOR, ROLE_MANAGER, ROLE_CONTROL_DESK):
+    ROLE_PERMISSIONS.setdefault(_papel, set()).update(PERMISSOES_CHAT_CANAIS)
 # Painel (14/nov/2026): o Gestor assiste; a TI (via administração herdada, acima) e o Administrador configuram.
 ROLE_PERMISSIONS.setdefault(ROLE_MANAGER, set()).update({"sessao.painel.acessar", "painel.visualizar"})
 
