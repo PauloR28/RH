@@ -1,6 +1,6 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261207-mfa';
-import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261207-mfa';
-import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261207-mfa';
+import { requisitar, requisitarArquivo } from './core.js?v=20261207-treina';
+import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261207-treina';
+import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261207-treina';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

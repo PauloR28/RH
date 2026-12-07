@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
-import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261207-mfa';
-import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261207-mfa';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treina';
+import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261207-treina';
+import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261207-treina';
 import {
   alterarStatusUsuario,
   aprovarSolicitacaoAlteracaoEmailApi,
@@ -21,19 +21,19 @@ import {
   listarUsuarios,
   redefinirSenhaUsuario,
   rejeitarSolicitacaoAlteracaoEmailApi,
-} from '../../app/controlador-aplicacao.js?v=20261207-mfa';
-import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261207-mfa';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261207-mfa';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261207-mfa';
-import { excluirItemConfiguracao, lerModulosUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261207-mfa';
-import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261207-mfa';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-mfa';
-import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261207-mfa';
-import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261207-mfa';
-import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261207-mfa';
-import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261207-mfa';
-import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-mfa';
+} from '../../app/controlador-aplicacao.js?v=20261207-treina';
+import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261207-treina';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261207-treina';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261207-treina';
+import { excluirItemConfiguracao, lerModulosUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261207-treina';
+import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261207-treina';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treina';
+import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-treina';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261207-treina';
+import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261207-treina';
+import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261207-treina';
+import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261207-treina';
+import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-treina';
 import {
   CATEGORIAS_NOTIFICACAO,
   categoriasNotificacaoVisiveis,
@@ -41,9 +41,9 @@ import {
   lerPreferenciasNotificacao,
   salvarCorNotificacao,
   salvarPreferenciasNotificacao,
-} from '../../shared/notificacoes.js?v=20261207-mfa';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-mfa';
+} from '../../shared/notificacoes.js?v=20261207-treina';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-treina';
 import {
   AbaEquipesCatalogos,
   AbaLogsMonitoria,
@@ -53,23 +53,23 @@ import {
   PERFIS_MONITORIA,
   VINCULOS_INICIAIS,
   validarVinculosMonitoria,
-} from './monitoria-config.js?v=20261207-mfa';
-import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261207-mfa';
-import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261207-mfa';
-import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261207-mfa';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261207-mfa';
-import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-mfa';
-import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261207-mfa';
-import { obterEstadoModulos } from '../../modulos/estado.js?v=20261207-mfa';
-import { CentralAcessos } from './central-acessos.js?v=20261207-mfa';
-import { AbaEquipesAdmin } from './equipes-admin.js?v=20261207-mfa';
-import { ConfigPaineis } from './paineis.js?v=20261207-mfa';
-import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261207-mfa';
-import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261207-mfa';
-import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261207-mfa';
-import { senhaCumpreRegras } from '../acesso/senha.js?v=20261207-mfa';
-import { MeuMfa, MfaDoUsuario, SELOS_MFA } from '../acesso/mfa.js?v=20261207-mfa';
-import { BlocoAvisosChat } from '../chat/avisos.js?v=20261207-mfa';
+} from './monitoria-config.js?v=20261207-treina';
+import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261207-treina';
+import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261207-treina';
+import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261207-treina';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261207-treina';
+import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-treina';
+import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261207-treina';
+import { obterEstadoModulos } from '../../modulos/estado.js?v=20261207-treina';
+import { CentralAcessos } from './central-acessos.js?v=20261207-treina';
+import { AbaEquipesAdmin } from './equipes-admin.js?v=20261207-treina';
+import { ConfigPaineis } from './paineis.js?v=20261207-treina';
+import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261207-treina';
+import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261207-treina';
+import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261207-treina';
+import { senhaCumpreRegras } from '../acesso/senha.js?v=20261207-treina';
+import { MeuMfa, MfaDoUsuario, SELOS_MFA } from '../acesso/mfa.js?v=20261207-treina';
+import { BlocoAvisosChat } from '../chat/avisos.js?v=20261207-treina';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];

@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-mfa';
+} from '../../infraestrutura-react.js?v=20261207-treina';
 import {
   baixarCvCandidato,
   criarCardPipeline,
@@ -11,11 +11,11 @@ import {
   lerPipelineCandidatos,
   lerProcessos,
   moverCardPipeline,
-} from '../../app/controlador-aplicacao.js?v=20261207-mfa';
+} from '../../app/controlador-aplicacao.js?v=20261207-treina';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261207-mfa';
+} from '../../shared/helpers-visuais.js?v=20261207-treina';
 import {
   CANDIDATE_STATUS_SCHEDULED,
   canonicalizeCandidateStatus,
@@ -23,14 +23,14 @@ import {
   getCandidateVisibleStatus,
   getPipelineStageLabel,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261207-mfa';
-import { validarCardPipeline } from '../../shared/validacoes.js?v=20261207-mfa';
-import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261207-mfa';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-mfa';
+} from '../../shared/process-flow.js?v=20261207-treina';
+import { validarCardPipeline } from '../../shared/validacoes.js?v=20261207-treina';
+import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261207-treina';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-treina';
 import {
   CHAVE_PIPELINE_CANDIDATO,
   CHAVE_PIPELINE_PROCESSO,
-} from '../processos/state.js?v=20261207-mfa';
+} from '../processos/state.js?v=20261207-treina';
 import {
   EmptyState,
   LoadingState,
@@ -39,13 +39,13 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
+} from '../../ui/componentes-compartilhados.js?v=20261207-treina';
 import {
   montarPayloadProcessoSelecionado,
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261207-mfa';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+} from '../../shared/process-reference.js?v=20261207-treina';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
 
 const ETAPAS_PIPELINE = [
   'Triagem',

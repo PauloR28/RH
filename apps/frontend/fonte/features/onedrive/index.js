@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treina';
 import {
   baixarArquivoOneDrive,
   criarPastaOneDrive,
@@ -6,8 +6,8 @@ import {
   excluirItemOneDrive,
   listarArquivosOneDrive,
   obterPreviewOneDrive,
-} from '../../servico-api.js?v=20261207-mfa';
-import { baixarBlob } from '../../utilitarios.js?v=20261207-mfa';
+} from '../../servico-api.js?v=20261207-treina';
+import { baixarBlob } from '../../utilitarios.js?v=20261207-treina';
 import {
   EmptyState,
   LoadingState,
@@ -18,9 +18,9 @@ import {
   SectionCard,
   Table,
   ToastAlert,
-} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-mfa';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+} from '../../ui/componentes-compartilhados.js?v=20261207-treina';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-treina';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
 
 const CHAVE_MODO_VISUALIZACAO = 'rh_onedrive_modo_visualizacao_v1';
 

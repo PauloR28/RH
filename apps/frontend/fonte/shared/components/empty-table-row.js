@@ -1,5 +1,5 @@
-import { html } from '../../infraestrutura-react.js?v=20261207-mfa';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+import { html } from '../../infraestrutura-react.js?v=20261207-treina';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
 
 export function TabelaVazia({ colunas, texto, icone = '' }) {
   const carregando = String(texto || '').toLowerCase().includes('carregando');

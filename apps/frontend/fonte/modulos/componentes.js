@@ -1,8 +1,8 @@
-import { html, useEffect, useRef, useState } from '../infraestrutura-react.js?v=20261207-mfa';
-import { useChamadosNaoLidos } from '../shared/chamados-nao-lidos.js?v=20261207-mfa';
-import { IconeSvg } from '../ui/icone.js?v=20261207-mfa';
-import { selecionarModulo, selecionarOperacao } from './estado.js?v=20261207-mfa';
-import { MODULO_TECNOLOGIA, NOMES_MODULOS, montarMenuTecnologia, telaInicialDoModulo } from './registro.js?v=20261207-mfa';
+import { html, useEffect, useRef, useState } from '../infraestrutura-react.js?v=20261207-treina';
+import { useChamadosNaoLidos } from '../shared/chamados-nao-lidos.js?v=20261207-treina';
+import { IconeSvg } from '../ui/icone.js?v=20261207-treina';
+import { selecionarModulo, selecionarOperacao } from './estado.js?v=20261207-treina';
+import { MODULO_TECNOLOGIA, NOMES_MODULOS, montarMenuTecnologia, telaInicialDoModulo } from './registro.js?v=20261207-treina';
 
 // Peças de interface dos módulos usadas pela navbar (ui/components/layout.js): seletor de módulo e menu da Tecnologia.
 

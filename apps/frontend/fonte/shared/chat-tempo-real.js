@@ -1,8 +1,8 @@
 import { useEffect, useState } from '../infraestrutura-react.js';
 import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
-import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261207-mfa';
-import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261207-mfa';
-import { limparImagensChat } from './chat-imagens.js?v=20261207-mfa';
+import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261207-treina';
+import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261207-treina';
+import { limparImagensChat } from './chat-imagens.js?v=20261207-treina';
 
 // Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
 // O servidor decide tudo (quem vê cada canal, quem envia); aqui só guardamos a lista de canais e as não lidas.

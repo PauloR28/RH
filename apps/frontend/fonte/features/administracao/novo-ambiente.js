@@ -1,19 +1,19 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-mfa';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treina';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+} from '../../ui/componentes-compartilhados.js?v=20261207-treina';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
 import {
   criarAmbienteSharePoint,
   excluirAmbienteSharePoint,
   listarAmbientesSharePoint,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261207-mfa';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-mfa';
+} from '../../services/api/sistema.js?v=20261207-treina';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treina';
 
 const FORM_INICIAL = {
   operacao_id: '',

@@ -1,8 +1,8 @@
 // Tela inicial configurável por perfil (espelha apps/backend/rh_api/services/tela_inicial.py).
 // A configuração do perfil só ESCONDE ou reordena blocos: cada bloco continua
 // exigindo a permissão da área (quem não acessa a Caixa de CV não vê o bloco).
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261207-mfa';
-import { lerSessaoAutenticacao, requisitar } from '../services/api/core.js?v=20261207-mfa';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261207-treina';
+import { lerSessaoAutenticacao, requisitar } from '../services/api/core.js?v=20261207-treina';
 
 export const PERFIS_INICIO_POR_SESSOES = new Set(['supervisor', 'qualidade', 'operador', 'candidato']);
 
@@ -41,6 +41,7 @@ export const ATALHOS_POR_MODULO = {
     { id: 'wfm', label: 'Turnos e Plantões' },
     { id: 'diario', label: 'Diário de bordo' },
     { id: 'equipe', label: 'Equipes' },
+    { id: 'treinamentos', label: 'Treinamentos' },
   ],
   tecnologia: [
     { id: 'screen-settings-users', label: 'Usuários' },
@@ -106,7 +107,6 @@ export function atalhosDoInicioPorPerfil(perfilId, permissoes = []) {
   const liberada = (sessao) => permissoes.includes(`sessao.${sessao}.acessar`);
   let lista = ATALHOS_SESSOES;
   if (perfilId === 'operador') lista = [...ATALHOS_FIXOS_OPERADOR, ...ATALHOS_SESSOES.filter((a) => !['wfm', 'monitoria'].includes(a.id))];
-  else if (perfilId === 'supervisor') lista = ATALHOS_SESSOES.filter((a) => a.id !== 'treinamentos');
   return lista.filter((a) => liberada(a.sessao));
 }
 

@@ -1,6 +1,6 @@
-import { html } from '../../infraestrutura-react.js?v=20261207-mfa';
-import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-mfa';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-mfa';
+import { html } from '../../infraestrutura-react.js?v=20261207-treina';
+import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-treina';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-treina';
 
 const DIRETRIZES = [
   {

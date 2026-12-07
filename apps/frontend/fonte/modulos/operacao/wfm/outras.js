@@ -1,7 +1,7 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-mfa';
-import { IconeSvg } from '../../../ui/icone.js?v=20261207-mfa';
-import { gestaoEscalasWfm } from '../../../services/api/wfm.js?v=20261207-mfa';
-import { foraDeRascunho } from './escalas.js?v=20261207-mfa';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-treina';
+import { IconeSvg } from '../../../ui/icone.js?v=20261207-treina';
+import { gestaoEscalasWfm } from '../../../services/api/wfm.js?v=20261207-treina';
+import { foraDeRascunho } from './escalas.js?v=20261207-treina';
 
 // Outras escalas do mês, na visão do Gestor: só aparece se houver outra escala ATIVA que já saiu de rascunho
 // (enviada para aprovação, aprovada ou publicada). Um clique troca a escala exibida. `versao` força recarregar.

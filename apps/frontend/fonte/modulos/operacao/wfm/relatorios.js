@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-mfa';
-import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-mfa';
-import { IconeSvg } from '../../../ui/icone.js?v=20261207-mfa';
-import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261207-mfa';
-import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261207-mfa';
-import { Icone } from './escala-ui.js?v=20261207-mfa';
-import { horasDec } from './comum.js?v=20261207-mfa';
-import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261207-mfa';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261207-mfa';
-import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261207-mfa';
-import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261207-mfa';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-treina';
+import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-treina';
+import { IconeSvg } from '../../../ui/icone.js?v=20261207-treina';
+import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261207-treina';
+import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261207-treina';
+import { Icone } from './escala-ui.js?v=20261207-treina';
+import { horasDec } from './comum.js?v=20261207-treina';
+import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261207-treina';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261207-treina';
+import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261207-treina';
+import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261207-treina';
 
 // Relatórios do WFM (Supervisor, Control Desk, Gestor, Analista de TI). Seis visões sobre um período de UMA escala:
 // Painel (indicadores com comparação ao período anterior + gráficos), Resumo por operador, Escalas, Presenças, Trocas e Aprovações.

@@ -1,6 +1,6 @@
-import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-mfa';
-import { IconeSvg } from '../../../ui/icone.js?v=20261207-mfa';
-import { lerMetaChamados } from '../../../services/api/chamados.js?v=20261207-mfa';
+import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-treina';
+import { IconeSvg } from '../../../ui/icone.js?v=20261207-treina';
+import { lerMetaChamados } from '../../../services/api/chamados.js?v=20261207-treina';
 
 // Chamados (Suporte TI) — peças comuns: ícone, pills, datas, SLA, navegação, compartilhamento.
 // Estados e cores usam os tokens do Conecta (success/warning/danger/info); sem tela de personalização de tags.
