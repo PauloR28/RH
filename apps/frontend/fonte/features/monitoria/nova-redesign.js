@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-login';
 import {
   calcularPrevia,
   descartarRascunho,
@@ -8,10 +8,10 @@ import {
   listarRascunhos,
   realizarMonitoria,
   salvarRascunho,
-} from '../../services/api/monitoria.js?v=20261207-chat';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261207-chat';
-import { RESPOSTAS, formatarNota, hoje } from './comum.js?v=20261207-chat';
-import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261207-chat';
+} from '../../services/api/monitoria.js?v=20261207-login';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261207-login';
+import { RESPOSTAS, formatarNota, hoje } from './comum.js?v=20261207-login';
+import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261207-login';
 
 // Nova monitoria no desenho novo (amostra Fase 12, DEC-068): etapas no topo com a nota viva à direita,
 // dados do contato numa linha fina sempre à vista, critérios em tabela e "Finalizar" só na Revisão.

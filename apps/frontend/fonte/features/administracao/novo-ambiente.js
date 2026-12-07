@@ -1,19 +1,19 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-login';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
+} from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
 import {
   criarAmbienteSharePoint,
   excluirAmbienteSharePoint,
   listarAmbientesSharePoint,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261207-chat';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat';
+} from '../../services/api/sistema.js?v=20261207-login';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-login';
 
 const FORM_INICIAL = {
   operacao_id: '',

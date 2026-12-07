@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-chat';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261207-chat';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-login';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261207-login';
 import {
   baixarModeloModulo,
   criarTreinamentoWizard,
@@ -8,17 +8,17 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261207-chat';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat';
+} from '../../servico-api.js?v=20261207-login';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-login';
 import {
   atualizarTrilhaOnboarding,
   buscarParticipantesTreinamento,
   lerTrilhaOnboarding,
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
-} from '../../services/api/onboarding.js?v=20261207-chat';
-import { LoadingState, MinistrantePicker, PageIntro, PainelRh, SectionCard, WizardStepper, WizardSummaryStrip } from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
+} from '../../services/api/onboarding.js?v=20261207-login';
+import { LoadingState, MinistrantePicker, PageIntro, PainelRh, SectionCard, WizardStepper, WizardSummaryStrip } from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
 
 function limparHtmlVazioModulo(valor) {
   const conteudo = String(valor || '').trim();

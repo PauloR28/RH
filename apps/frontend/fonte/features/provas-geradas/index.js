@@ -1,11 +1,11 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-login';
 import {
   OPCOES_OPERACOES,
   OPCOES_VAGAS_PROVA,
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261207-chat';
+} from '../../perguntas.js?v=20261207-login';
 import {
   NIVEIS_PERSONALIZACAO,
   TIPOS_ATENDIMENTO_PERSONALIZACAO,
@@ -13,11 +13,11 @@ import {
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
   registrarHistoricoPersonalizacao,
-} from '../prova/services/personalizacao-inteligente.js?v=20261207-chat';
+} from '../prova/services/personalizacao-inteligente.js?v=20261207-login';
 import {
   avaliarRespostaTexto,
   obterFormatacoesAplicadas,
-} from '../../regras-prova.js?v=20261207-chat';
+} from '../../regras-prova.js?v=20261207-login';
 import {
   atualizarProvaGerada,
   cancelarProvaGerada,
@@ -31,18 +31,18 @@ import {
   recalcularScoreProva,
   registrarDecisaoRhProva,
   salvarAvaliacaoManualProva,
-} from '../../servico-api.js?v=20261207-chat';
-import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261207-chat';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-chat';
-import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261207-chat';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-chat';
-import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261207-chat';
-import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261207-chat';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261207-chat';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-chat';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-chat';
-import { copiarTexto } from '../../shared/browser-utils.js?v=20261207-chat';
-import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261207-chat';
+} from '../../servico-api.js?v=20261207-login';
+import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261207-login';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261207-login';
+import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261207-login';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-login';
+import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261207-login';
+import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261207-login';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261207-login';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-login';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-login';
+import { copiarTexto } from '../../shared/browser-utils.js?v=20261207-login';
+import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261207-login';
 import {
   EmptyState,
   IlustracaoEstadoVazio,
@@ -55,9 +55,9 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-chat';
+} from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-login';
 
 const LINK_CONECTA_PROVAS = '/conecta-provas';
 const CHAVE_ABRIR_MODAL_GERAR_PROVA = 'rh_open_generated_exam_modal_v1';

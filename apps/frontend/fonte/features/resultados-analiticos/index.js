@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-login';
 import {
   atualizarStatusCandidato,
   compararResultadosAnaliticos,
@@ -9,12 +9,12 @@ import {
   salvarPerfilIdealResultadosAnaliticos,
   salvarMapeamentosResultadosAnaliticos,
   salvarPesosResultadosAnaliticos,
-} from '../../servico-api.js?v=20261207-chat';
-import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261207-chat';
+} from '../../servico-api.js?v=20261207-login';
+import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261207-login';
 import {
   obterProcessoResultadosAnaliticosPorRota,
   obterRotaAtual,
-} from '../../rotas.js?v=20261207-chat';
+} from '../../rotas.js?v=20261207-login';
 import {
   EmptyState,
   GrupoPaginacao,
@@ -24,8 +24,8 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
+} from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
 
 
 function numero(value, digits = 1) {

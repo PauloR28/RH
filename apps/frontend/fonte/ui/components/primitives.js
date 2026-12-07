@@ -1,7 +1,7 @@
-import { html } from '../../infraestrutura-react.js?v=20261207-chat';
-import { GrupoPaginacao } from './feedback.js?v=20261207-chat';
-import { ModalPadrao } from './modals.js?v=20261207-chat';
-import { IconeSvg } from '../icone.js?v=20261207-chat';
+import { html } from '../../infraestrutura-react.js?v=20261207-login';
+import { GrupoPaginacao } from './feedback.js?v=20261207-login';
+import { ModalPadrao } from './modals.js?v=20261207-login';
+import { IconeSvg } from '../icone.js?v=20261207-login';
 
 
 export function Button({ label = '', icon = '', variant = 'primary', className = '', children, ...props }) {

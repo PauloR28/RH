@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-login';
 import {
   atualizarTemplateDocumento,
   criarTemplateDocumento,
@@ -6,24 +6,24 @@ import {
   gerarDocumentoPorTemplate,
   listarTemplatesDocumentos,
   listarVariaveisTemplatesDocumentos,
-} from '../../servico-api.js?v=20261207-chat';
+} from '../../servico-api.js?v=20261207-login';
 import {
   atualizarDocumentoBiblioteca,
   criarDocumentoBiblioteca,
   excluirDocumentoBiblioteca,
   listarDocumentosBiblioteca,
-} from '../../services/api/documentos-biblioteca.js?v=20261207-chat';
+} from '../../services/api/documentos-biblioteca.js?v=20261207-login';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-chat';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-chat';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
-import { GuiaProcessos } from '../ajuda/guia.js?v=20261207-chat';
+} from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-login';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
+import { GuiaProcessos } from '../ajuda/guia.js?v=20261207-login';
 
 const FORM_INICIAL = { id_template: '', titulo: '', corpo_texto: '', ativo: true };
 const FORM_DOC_INICIAL = { id_documento: '', titulo: '', topico: '', area: '', descricao: '', url_arquivo: '', ativo: true };

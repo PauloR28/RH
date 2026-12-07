@@ -1,13 +1,13 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-chat';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-login';
 import {
   analisarCurriculoIa,
   lerConfiguracaoAnaliseCurriculoIa,
   lerUltimaAnaliseCurriculoIa,
   marcarAnaliseCurriculoIaRevisada,
-} from '../../servico-api.js?v=20261207-chat';
-import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-chat';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261207-chat';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
+} from '../../servico-api.js?v=20261207-login';
+import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-login';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
 
 
 const AVISO_REVISAO_HUMANA =

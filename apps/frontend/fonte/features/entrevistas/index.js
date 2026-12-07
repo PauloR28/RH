@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-chat';
+} from '../../infraestrutura-react.js?v=20261207-login';
 import {
   atualizarEntrevista,
   atualizarSlotEntrevista,
@@ -12,36 +12,36 @@ import {
   lerEntrevistas,
   lerProcessos,
   lerSlotsEntrevista,
-} from '../../app/controlador-aplicacao.js?v=20261207-chat';
+} from '../../app/controlador-aplicacao.js?v=20261207-login';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261207-chat';
-import { copiarTexto } from '../../shared/browser-utils.js?v=20261207-chat';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-chat';
+} from '../../shared/helpers-visuais.js?v=20261207-login';
+import { copiarTexto } from '../../shared/browser-utils.js?v=20261207-login';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-login';
 import {
   ModalEdicaoEntrevista,
   STATUS_ENTREVISTA,
-} from '../../shared/components/interview-edit-modal.js?v=20261207-chat';
+} from '../../shared/components/interview-edit-modal.js?v=20261207-login';
 import {
   CANDIDATE_STATUS_PENDING_CONFIRMATION,
   canonicalizeCandidateStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261207-chat';
-import { validarFormularioEntrevista } from '../../shared/validacoes.js?v=20261207-chat';
+} from '../../shared/process-flow.js?v=20261207-login';
+import { validarFormularioEntrevista } from '../../shared/validacoes.js?v=20261207-login';
 import {
   LoadingState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-chat';
+} from '../../ui/componentes-compartilhados.js?v=20261207-login';
 import {
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261207-chat';
-import { obterItensPaginados } from '../../utilitarios.js?v=20261207-chat';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
+} from '../../shared/process-reference.js?v=20261207-login';
+import { obterItensPaginados } from '../../utilitarios.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
 
 const STATUS_SLOT_DISPONIVEL = 'Disponivel';
 const STATUS_SLOT_BLOQUEADO = 'Bloqueado';

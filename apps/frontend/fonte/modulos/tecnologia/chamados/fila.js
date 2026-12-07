@@ -1,11 +1,11 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-chat';
-import { assumirChamado, listarFilaChamados } from '../../../services/api/chamados.js?v=20261207-chat';
-import { listarOperacoes } from '../../../services/api/operations.js?v=20261207-chat';
-import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261207-chat';
-import { DetalheChamado } from './detalhe.js?v=20261207-chat';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-login';
+import { assumirChamado, listarFilaChamados } from '../../../services/api/chamados.js?v=20261207-login';
+import { listarOperacoes } from '../../../services/api/operations.js?v=20261207-login';
+import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261207-login';
+import { DetalheChamado } from './detalhe.js?v=20261207-login';
 import {
   ORDEM_URGENCIA, PillSla, PillStatus, PillUrgencia, RodapePaginacao, ROTULO_STATUS, ROTULO_URGENCIA, useDebounce, useMetaChamados,
-} from './comum.js?v=20261207-chat';
+} from './comum.js?v=20261207-login';
 
 // Fila do Suporte (`chamados.atender`): todos os chamados, SLA vencido primeiro, depois urgência e prazo mais próximo.
 

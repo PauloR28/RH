@@ -1,5 +1,5 @@
-import { html, useRef } from '../../infraestrutura-react.js?v=20261207-chat';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-chat';
+import { html, useRef } from '../../infraestrutura-react.js?v=20261207-login';
+import { IconeSvg } from '../../ui/icone.js?v=20261207-login';
 
 // Peças da tela Nova monitoria: respostas SIM/NÃO/NCG/N/A, escala dos pilares, trilho de etapas
 // e barra de progresso. Cores só por tokens do tema (classes em monitoria.css).
