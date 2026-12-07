@@ -51,7 +51,7 @@ uvicorn==0.44.0
 wsproto==1.2.0
 # Chat interno (Etapa 3, aprovado pelo Paulo em 13/nov/2026): imagens anexadas são reduzidas para no maximo 1600 px,
 # giradas pela orientacao da camera e regravadas sem metadados (EXIF/GPS).
-pillow==12.3.0
+pillow==13.0.0
 
 # Infraestrutura leve e opcional/degradável (CLAUDE.md, roadmap de expansão):
 # cache de queries (rh_api/cache.py) e fila de tarefas assíncronas
