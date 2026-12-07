@@ -1,16 +1,16 @@
 import { html } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261201-duplicar';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261201-duplicar';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261201-duplicar';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-mfa2';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261207-mfa2';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-mfa2';
 import {
   ABAS_CHAMADOS, Icone, TELA_CONFIG, TELA_DASHBOARD, TELA_DETALHE, TELA_FILA, TELA_LISTA, TELA_NOVO,
 } from './comum.js?v=20261126-senha';
-import { ListaChamados } from './lista.js?v=20261201-duplicar';
-import { NovoChamado } from './novo.js?v=20261201-duplicar';
-import { PaginaDetalheChamado } from './detalhe.js?v=20261201-duplicar';
-import { FilaChamados } from './fila.js?v=20261201-duplicar';
-import { DashboardChamados } from './dashboard.js?v=20261201-duplicar';
-import { ConfiguracoesChamados } from './configuracoes.js?v=20261201-duplicar';
+import { ListaChamados } from './lista.js?v=20261207-mfa2';
+import { NovoChamado } from './novo.js?v=20261207-mfa2';
+import { PaginaDetalheChamado } from './detalhe.js?v=20261207-mfa2';
+import { FilaChamados } from './fila.js?v=20261207-mfa2';
+import { DashboardChamados } from './dashboard.js?v=20261207-mfa2';
+import { ConfiguracoesChamados } from './configuracoes.js?v=20261207-mfa2';
 
 // Suporte TI (Conecta Tecnologia): abertura e gestão de chamados. As abas visíveis dependem das permissões do usuário,
 // nunca do nome do perfil. Quem só abre/acompanha (ex.: Supervisor) vê apenas a página "Chamados", sem barra de abas.

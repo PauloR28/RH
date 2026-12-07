@@ -9,8 +9,8 @@ import {
   salvarPerfilIdealResultadosAnaliticos,
   salvarMapeamentosResultadosAnaliticos,
   salvarPesosResultadosAnaliticos,
-} from '../../servico-api.js?v=20261126-senha';
-import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261126-senha';
+} from '../../servico-api.js?v=20261207-mfa2';
+import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261207-mfa2';
 import {
   obterProcessoResultadosAnaliticosPorRota,
   obterRotaAtual,
@@ -24,7 +24,7 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 

@@ -1,9 +1,9 @@
 import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { EmptyState, LoadingState, PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261201-duplicar';
-import { PageShell } from '../../../ui/components/layout-primitivas.js?v=20261201-duplicar';
+import { EmptyState, LoadingState, PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-mfa2';
+import { PageShell } from '../../../ui/components/layout-primitivas.js?v=20261207-mfa2';
 import { ModuleHeader } from '../../../ui/components/modulo-primitivas.js?v=20261126-senha';
 import { usePendenciasAprovacao, usePendenciasPresenca } from './pendencias.js?v=20261206-escala-operador';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261201-duplicar';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-mfa2';
 import { definirSelos } from '../../../ui/components/selos-subbarra.js?v=20261126-senha';
 import { Segmento } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { SeletorPeriodo, mesAtual, useContextoWfm } from './comum.js?v=20261206-escala-operador';
@@ -16,7 +16,7 @@ import { TelaMinhaEscala } from './minha.js?v=20261206-escala-operador';
 import { ListaEscalas } from './escalas.js?v=20261206-escala-operador';
 import { ModalConfigEscala } from './configuracao.js?v=20261206-escala-operador';
 import { TelaTrocas } from './trocas.js?v=20261206-escala-operador';
-import { TelaRelatorios } from './relatorios.js?v=20261206-escala-operador';
+import { TelaRelatorios } from './relatorios.js?v=20261207-mfa2';
 import { TelaPainelDia } from './painel-dia.js?v=20261206-escala-operador';
 
 // WFM — Turnos e Plantões. Um módulo de telas, cada uma com sua rota (screen-wfm*).

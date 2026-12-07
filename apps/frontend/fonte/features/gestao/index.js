@@ -1,5 +1,6 @@
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
-import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261201-duplicar';
+import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261207-mfa2';
+import { PassoCodigoLogin, PrimeiroAcessoMfa } from '../acesso/mfa.js?v=20261207-mfa2';
 import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261126-senha';
 import { listarMural } from '../../services/api/mural.js?v=20261126-senha';
 import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261126-senha';
@@ -75,7 +76,7 @@ import {
   vincularEmailRecebidoProcesso,
   lerRelatorioCandidatos,
   lerRelatorioProcessos,
-} from '../../app/controlador-aplicacao.js?v=20261126-senha';
+} from '../../app/controlador-aplicacao.js?v=20261207-mfa2';
 import {
   baixarBlob,
   formatarDataParaInput,
@@ -92,15 +93,15 @@ import {
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
 } from '../../shared/helpers-visuais.js?v=20261126-senha';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261201-duplicar';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261201-duplicar';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-mfa2';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-mfa2';
 import {
   ModalCompartilharVaga,
   REQUISITOS_PUBLICOS_PADRAO,
   RESPONSABILIDADES_PUBLICAS_PADRAO,
   montarItensPublicosPadrao,
   montarTextoCompartilhamentoVaga,
-} from '../../shared/components/share-job-modal.js?v=20261201-duplicar';
+} from '../../shared/components/share-job-modal.js?v=20261207-mfa2';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';
 import {
@@ -123,7 +124,7 @@ import {
 import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261126-senha';
 import { listarOperacoes } from '../../services/api/operations.js?v=20261126-senha';
 import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261126-senha';
-import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261126-senha';
+import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261207-mfa2';
 import {
   AcceptanceDonutChart,
   AvatarUsuario,
@@ -139,7 +140,7 @@ import {
   SectionCard,
   WizardStepper,
   WizardSummaryStrip,
-} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { TourGuiado } from '../../ui/tour-guiado.js?v=20261126-senha';
 
 const MENSAGEM_EMAIL_NAO_CONFIGURADO =
@@ -1689,6 +1690,33 @@ export function TelaLogin({ controlador }) {
   const [modo, setModo] = useState(() => (sessaoEncerrada ? 'encerrada' : 'entrar'));
   const [tourReopenSignal, setTourReopenSignal] = useState(0);
   const tourLogin = obterTourLogin();
+  const [mfaViaMicrosoft, setMfaViaMicrosoft] = useState(false);
+  const [tokenMfa, setTokenMfa] = useState('');
+
+  // Abre o passo do MFA quando o servidor pede código ou configuração.
+  const tratarMfa = (resultado, viaMicrosoft) => {
+    if (resultado.mfaCodigo) {
+      setMensagemErro('');
+      setMfaViaMicrosoft(viaMicrosoft);
+      setModo('mfa-codigo');
+      return true;
+    }
+    if (resultado.mfaConfigurar) {
+      setMensagemErro('');
+      setTokenMfa(resultado.mfaConfigurar);
+      setModo('mfa-configurar');
+      return true;
+    }
+    return false;
+  };
+
+  const confirmarCodigoMfa = async (codigo) => {
+    const resultado = mfaViaMicrosoft
+      ? await controlador.confirmarMfaMicrosoft(codigo)
+      : await controlador.fazerLogin(usuario.trim(), senha.trim(), codigo);
+    if (resultado.mfaConfigurar) tratarMfa(resultado, mfaViaMicrosoft);
+    return resultado.mfaConfigurar ? { ok: true } : resultado;
+  };
 
   const atualizarUsuario = (valor) => {
     setUsuario(valor);
@@ -1704,7 +1732,7 @@ export function TelaLogin({ controlador }) {
     window.history.replaceState({}, '', '/login');
     controlador.concluirLoginMicrosoft().then((resultado) => {
       if (!ativo) return;
-      if (!resultado.ok) {
+      if (!resultado.ok && !tratarMfa(resultado, true)) {
         setMensagemErro(resultado.mensagem);
         setExibirLoginLocal(true);
       }
@@ -1737,7 +1765,7 @@ export function TelaLogin({ controlador }) {
       senha.trim(),
     );
 
-    if (!resultado.ok) {
+    if (!resultado.ok && !tratarMfa(resultado, false)) {
       setMensagemErro(resultado.mensagem);
     }
   };
@@ -1803,7 +1831,15 @@ export function TelaLogin({ controlador }) {
             <span class="c-login-logo">
               <img alt="Conecta, da Central 24 Horas" src="/estilos/marca/conecta_colorido_assinatura.svg" />
             </span>
-            ${modo === 'recuperar'
+            ${modo === 'mfa-codigo'
+      ? html`<${PassoCodigoLogin} aoConfirmar=${confirmarCodigoMfa} aoVoltar=${() => voltarParaEntrar()} />`
+      : modo === 'mfa-configurar'
+        ? html`<${PrimeiroAcessoMfa}
+                  token=${tokenMfa}
+                  aoEntrar=${(sessao) => controlador.entrarComSessao(sessao, usuario.trim())}
+                  aoVoltar=${() => { setTokenMfa(''); voltarParaEntrar(); }}
+                />`
+        : modo === 'recuperar'
       ? html`<${RecuperarAcesso}
                   identificadorInicial=${usuario}
                   aoVoltar=${voltarParaEntrar}
@@ -1994,7 +2030,7 @@ export function TelaInicio({ controlador }) {
       .catch(() => {});
     // Mesmas "sessões" da Início por sessões (Treinamentos, Monitoria...), para o
     // bloco "Suas áreas" — mesma URL de módulo usada em aplicacao-raiz.js.
-    import('../monitoria/index.js?v=20261206-escala-operador')
+    import('../monitoria/index.js?v=20261207-mfa2')
       .then((modulo) => { if (ativo) setSessoesUsuario(modulo.sessoesDoUsuario(controlador)); })
       .catch(() => {});
     return () => { ativo = false; };

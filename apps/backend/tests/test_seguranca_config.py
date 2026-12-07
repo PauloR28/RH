@@ -28,6 +28,8 @@ def test_limites_e_exclusao_depois_do_bloqueio():
 
 def test_sessao_maxima_usa_servidor_quando_nao_gravada():
     sc.definir_carregador(lambda: {})
+    assert sc.sessao_maxima_minutos(480) == 720  # padrão da tela (MFA, 07/dez/2026)
+    sc.definir_carregador(lambda: {"sessao_maxima_minutos": "0"})
     assert sc.sessao_maxima_minutos(480) == 480
     sc.definir_carregador(lambda: {"sessao_maxima_minutos": "240"})
     assert sc.sessao_maxima_minutos(480) == 240

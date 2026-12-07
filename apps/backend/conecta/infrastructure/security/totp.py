@@ -53,6 +53,26 @@ def verify_code(
     )
 
 
+def matching_step(
+    secret: str,
+    code: str,
+    *,
+    timestamp: int | None = None,
+    valid_window: int = 1,
+    period: int = 30,
+) -> int | None:
+    """Passo de tempo em que o código bate (para recusar repetição) ou None."""
+    candidate = str(code or "").strip()
+    if len(candidate) != 6 or not candidate.isdigit() or not secret:
+        return None
+    current = int(time.time() if timestamp is None else timestamp)
+    for offset in range(-valid_window, valid_window + 1):
+        moment = current + offset * period
+        if hmac.compare_digest(generate_code(secret, timestamp=moment, period=period), candidate):
+            return moment // period
+    return None
+
+
 def provisioning_uri(secret: str, account: str, issuer: str = "Conecta") -> str:
     safe_issuer = str(issuer or "Conecta").strip()
     label = quote(f"{safe_issuer}:{account}")

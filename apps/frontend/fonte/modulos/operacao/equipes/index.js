@@ -1,6 +1,6 @@
 import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261201-duplicar';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261201-duplicar';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-mfa2';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-mfa2';
 import {
   adicionarOperadorEquipe,
   API_MURAL_EQUIPE,
@@ -10,7 +10,7 @@ import {
   listarSupervisoresDestinoEquipe,
   removerOperadorEquipe,
 } from '../../../services/api/equipes.js?v=20261206-equipes-operador2';
-import { TelaMural } from '../../../features/mural/index.js?v=20261201-duplicar';
+import { TelaMural } from '../../../features/mural/index.js?v=20261207-mfa2';
 import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261206-escala-operador';
 import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261206-escala-operador';
 import { TelaPresenca } from '../wfm/presenca.js?v=20261206-escala-operador';

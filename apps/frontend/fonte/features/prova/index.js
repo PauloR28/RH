@@ -14,7 +14,7 @@ import {
   lerEntrevistas,
   lerProcessos,
   navegarParaTela,
-} from '../../app/controlador-aplicacao.js?v=20261126-senha';
+} from '../../app/controlador-aplicacao.js?v=20261207-mfa2';
 import {
   formatarDataHora,
   formatarNotaVisual,
@@ -33,8 +33,8 @@ import {
   PerguntaGrupoCompacto,
   PerguntaMultipla,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
-import { CHAVE_REQUISITO_BUSCA } from '../../ui/busca-global.js?v=20261126-senha';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
+import { CHAVE_REQUISITO_BUSCA } from '../../ui/busca-global.js?v=20261207-mfa2';
 import {
   encontrarProcessoPorReferencia,
   obterChaveProcesso,

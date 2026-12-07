@@ -1,6 +1,6 @@
 import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261201-duplicar';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261201-duplicar';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261207-mfa2';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261207-mfa2';
 import { aceitarTermosDiario, lerContextoDiario } from '../../../services/api/diario.js?v=20261126-senha';
 import { Esqueleto, Estado, Ic } from '../../../ui/components/ds.js?v=20261201-duplicar';
 import { AbaHoje } from './hoje.js?v=20261206-fechamento';

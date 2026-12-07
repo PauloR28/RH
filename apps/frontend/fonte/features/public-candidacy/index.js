@@ -7,7 +7,7 @@ import {
 import {
   enviarCandidaturaPublica,
   lerPaginaPublicaCandidatura,
-} from '../../servico-api.js?v=20261126-senha';
+} from '../../servico-api.js?v=20261207-mfa2';
 import { obterSlugCandidaturaPorHash } from '../../rotas.js?v=20261126-senha';
 
 function quebrarTextoEmLinhas(valor) {

@@ -126,7 +126,9 @@ import {
   registrarSolicitacaoLgpd,
   retomarProcesso,
   cancelarProcesso,
-} from '../servico-api.js?v=20261126-senha';
+  salvarSessaoAutenticacao,
+} from '../servico-api.js?v=20261207-mfa2';
+import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261207-mfa2';
 import { criarLogger } from '../logger.js?v=20261126-senha';
 import {
   montarProvaPorBlueprint,
@@ -1349,44 +1351,59 @@ export function useControladorAplicacao() {
     }));
   };
 
+  // MFA: o servidor pede o código (`mfaCodigo`) ou devolve um token restrito para configurar (`mfaConfigurar`).
+  const falhaLogin = (error, padrao) => {
+    const mensagem = String(error?.message || padrao);
+    if (mensagem.startsWith('MFA_CODIGO_NECESSARIO')) return { ok: false, mfaCodigo: true, mensagem: '' };
+    return { ok: false, mensagem: mensagem.replace(/^MFA_[A-Z_]+:\s*/, '') };
+  };
+
+  const entrarComSessao = (sessao, usuarioFallback = '') => {
+    salvarSessaoAutenticacao(sessao.access_token, sessao);
+    aplicarSessaoAutenticada(sessao, usuarioFallback);
+    navegarParaTela('screen-menu', { replace: true });
+    return { ok: true };
+  };
+
   const fazerLogin = async (usuario, senha, mfaCode = '') => {
     try {
       const sessao = await fazerLoginApi(usuario, senha, mfaCode);
+      if (sessao?.mfa_pendente) return { ok: false, mfaConfigurar: sessao.access_token, mensagem: '' };
       aplicarSessaoAutenticada(sessao, usuario);
       navegarParaTela('screen-menu');
       return { ok: true };
     } catch (error) {
-      return {
-        ok: false,
-        mensagem: error?.message || 'Usuário ou senha inválidos.',
-      };
+      return falhaLogin(error, 'Usuário ou senha inválidos.');
     }
   };
 
   const concluirLoginMicrosoft = async () => {
     try {
       const sessao = await concluirLoginMicrosoftApi();
-      aplicarSessaoAutenticada(sessao);
-      navegarParaTela('screen-menu', { replace: true });
-      return { ok: true };
+      if (sessao?.mfa_pendente) return { ok: false, mfaConfigurar: sessao.access_token, mensagem: '' };
+      return entrarComSessao(sessao);
     } catch (error) {
-      return {
-        ok: false,
-        mensagem: error?.message || 'A autenticação Microsoft não foi concluída.',
-      };
+      return falhaLogin(error, 'A autenticação Microsoft não foi concluída.');
+    }
+  };
+
+  const confirmarMfaMicrosoft = async (codigo) => {
+    try {
+      return entrarComSessao(await confirmarMfaMicrosoftApi(codigo));
+    } catch (error) {
+      return falhaLogin(error, 'Código MFA inválido.');
     }
   };
 
   const autenticarAcessoAdministrativo = async (usuario, senha) => {
     try {
       const sessao = await fazerLoginApi(usuario, senha);
+      if (sessao?.mfa_pendente) throw new Error('Configure o MFA entrando pela tela de login.');
       aplicarSessaoAutenticada(sessao, usuario, { acessoRhLiberadoAposProva: true });
       return { ok: true };
     } catch (error) {
-      return {
-        ok: false,
-        mensagem: error?.message || 'Usuário ou senha inválidos.',
-      };
+      const falha = falhaLogin(error, 'Usuário ou senha inválidos.');
+      return falha.mfaCodigo ? { ok: false, mensagem: 'Esta conta usa MFA: entre pela tela de login.' } : falha;
     }
   };
 
@@ -1957,6 +1974,8 @@ export function useControladorAplicacao() {
     regrasCandidato: montarResumoRegrasDoCandidato(blueprint, estado.candidato),
     fazerLogin,
     concluirLoginMicrosoft,
+    confirmarMfaMicrosoft,
+    entrarComSessao,
     autenticarAcessoAdministrativo,
     sair,
     exigirNovoLogin,

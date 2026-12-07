@@ -4,7 +4,7 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
 import { Ic, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { sugerirSenhaTemporaria } from '../../services/api/settings.js?v=20261126-senha';
-import { RegrasSenha } from '../acesso/senha.js?v=20261201-duplicar';
+import { RegrasSenha } from '../acesso/senha.js?v=20261207-mfa2';
 
 export function BlocoSenhaUsuario({ criando, possuiSenha, nome = '', valor, aoMudar }) {
   const [aberto, setAberto] = useState(Boolean(criando || valor));

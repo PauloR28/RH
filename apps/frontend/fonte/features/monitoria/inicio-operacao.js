@@ -1,5 +1,5 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import { Esqueleto, Estado, Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261126-senha';

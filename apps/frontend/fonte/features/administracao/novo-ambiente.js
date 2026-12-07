@@ -5,7 +5,7 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 import {
   criarAmbienteSharePoint,

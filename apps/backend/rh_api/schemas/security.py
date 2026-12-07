@@ -45,6 +45,13 @@ class UserPasswordRequest(BaseSchema):
     justificativa: str = Field(default="")
 
 
+class UserMfaRequirementRequest(BaseSchema):
+    """TI: exigência de MFA da pessoa — padrao (do perfil), exigido ou dispensado (pede o motivo)."""
+
+    exigencia: str = Field(default="padrao", max_length=12)
+    justificativa: str = Field(default="", max_length=500)
+
+
 class UserStatusRequest(BaseSchema):
     acao: str = Field(default="")
     justificativa: str = Field(default="")

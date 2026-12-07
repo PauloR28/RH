@@ -8,7 +8,7 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261126-senha';
+} from '../../servico-api.js?v=20261207-mfa2';
 import { listarOperacoes } from '../../services/api/operations.js?v=20261126-senha';
 import {
   atualizarTrilhaOnboarding,
@@ -17,7 +17,7 @@ import {
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
 } from '../../services/api/onboarding.js?v=20261126-senha';
-import { LoadingState, MinistrantePicker, PageIntro, PainelRh, SectionCard, WizardStepper, WizardSummaryStrip } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { LoadingState, MinistrantePicker, PageIntro, PainelRh, SectionCard, WizardStepper, WizardSummaryStrip } from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 function limparHtmlVazioModulo(valor) {

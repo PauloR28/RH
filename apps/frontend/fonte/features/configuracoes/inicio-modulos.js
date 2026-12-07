@@ -3,7 +3,7 @@
 // ou atalho que o perfil não pode abrir continua escondido, mesmo ligado aqui. Substitui a aba "Tela inicial" que
 // ficava em Perfis e Permissões.
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { Ic, Segmento } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { listarPerfis } from '../../services/api/settings.js?v=20261126-senha';
 import {

@@ -6,8 +6,8 @@ import {
   lerAplicacaoDiscPublica,
   lerResultadoDiscCandidato,
   listarBlocosDisc,
-} from '../../servico-api.js?v=20261126-senha';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+} from '../../servico-api.js?v=20261207-mfa2';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261126-senha';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';

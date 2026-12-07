@@ -5,7 +5,7 @@ from fastapi.responses import Response
 
 from ..auth import AuthenticatedUser
 from ..dependencies import audit_action, get_current_user, get_repository, require_permissions
-from ..rbac import ACCESS_DENIED_MESSAGE
+from ..rbac import ACCESS_DENIED_MESSAGE, ROLE_ADMIN, normalize_role_id
 from ..repositories import DatabaseRepository
 from ..schemas.auth import DecideEmailChangeRequest
 from ..schemas.common import SuccessResponse
@@ -22,6 +22,7 @@ from ..schemas.security import (
     RolePermissionsUpdateRequest,
     TelaInicialConfigRequest,
     UserCreateRequest,
+    UserMfaRequirementRequest,
     UserPasswordRequest,
     UserStatusRequest,
     UserUpdateRequest,
@@ -232,6 +233,33 @@ def reset_user_mfa(
         id_usuario,
         actor=user,
         reason=justificativa,
+    )
+
+
+@router.get(
+    "/users/{id_usuario}/mfa",
+    dependencies=[Depends(require_permissions("usuarios.redefinir_senha"))],
+)
+def get_user_mfa(
+    id_usuario: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return repository.mfa_situacao_para_ti(id_usuario, actor=user)
+
+
+@router.post(
+    "/users/{id_usuario}/mfa/exigencia",
+    dependencies=[Depends(require_permissions("usuarios.redefinir_senha"))],
+)
+def set_user_mfa_requirement(
+    id_usuario: int,
+    payload: UserMfaRequirementRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return repository.set_user_mfa_requirement(
+        id_usuario, payload.exigencia, actor=user, reason=payload.justificativa
     )
 
 
@@ -533,10 +561,11 @@ def salvar_modulos_perfil(id_perfil: str, payload: ModulosValoresRequest, reques
 def get_seguranca():
     """Política global de senha, inatividade e sessão (as pessoais ficam no perfil de cada um)."""
     from ..config import get_settings
-    from ..services import seguranca_config
+    from ..services import mfa_politica, seguranca_config
 
     dados = seguranca_config.ler()
-    return {**dados, "sessao_maxima_servidor": get_settings().auth_token_ttl_minutes, "campos": {
+    return {**dados, "sessao_maxima_servidor": get_settings().auth_token_ttl_minutes,
+            "mfa_chave_configurada": mfa_politica.chave_configurada(get_settings()), "campos": {
         chave: {"padrao": v[0], "minimo": v[1], "maximo": v[2], "descricao": v[3]} for chave, v in seguranca_config.CAMPOS.items()
     }}
 
@@ -550,7 +579,11 @@ def put_seguranca(
     from ..services import seguranca_config
 
     anterior = seguranca_config.ler()
-    validos = {k: v for k, v in (payload or {}).items() if k in seguranca_config.CAMPOS or k in seguranca_config.LIGADOS}
+    validos = {k: v for k, v in (payload or {}).items() if k in seguranca_config.CAMPOS or k in seguranca_config.LIGADOS
+               or k in seguranca_config.LISTAS}
+    # Quem é dispensado do MFA só o Administrador decide; os outros campos salvam normalmente.
+    if normalize_role_id(user.perfil) != ROLE_ADMIN:
+        validos = {k: v for k, v in validos.items() if k not in seguranca_config.LISTAS}
     conn = repository._connect()
     try:
         novos = seguranca_config.salvar(conn.cursor(), validos, ator=user.username)

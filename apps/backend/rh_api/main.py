@@ -60,6 +60,7 @@ from .routers.system import router as system_router
 from .routers.tecnologia import router as tecnologia_router
 from .routers.wfm import router as wfm_router
 from .scheduler import start_scheduler, stop_scheduler
+from .services import mfa_politica
 
 configure_logging()
 logger = logging.getLogger(__name__)
@@ -300,6 +301,7 @@ def create_app() -> FastAPI:
         else:
             logger.info("Bootstrap automático de schema desativado; use migrations versionadas.")
 
+        mfa_politica.avisar_chave(settings)
         scheduler = start_scheduler(settings)
         try:
             yield

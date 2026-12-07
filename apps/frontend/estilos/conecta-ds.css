@@ -268,3 +268,37 @@ select.c-entrada--compacta { padding-right: var(--espaco-6); background-position
   .c-form { grid-template-columns: minmax(0, 1fr); }
   .c-filtros .c-busca { flex: 1 1 100%; }
 }
+
+/* ── Verificação em duas etapas (MFA) ───────────────────────────────── */
+.c-mfa-texto { margin: 0; font-size: 13px; color: var(--cor-texto-secundario); }
+.c-mfa-link { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; font-size: inherit; }
+.c-mfa-link--leve { font-weight: 400; }
+.c-mfa-passos { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--espaco-4); }
+.c-mfa-passos > li { display: flex; gap: var(--espaco-2); }
+.c-mfa-passo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--espaco-2); }
+.c-mfa-num { flex: none; width: var(--espaco-5); height: var(--espaco-5); border-radius: var(--raio-cheio); background: var(--cor-acao-fundo); color: var(--cor-acao-texto); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.c-mfa-qr { width: 136px; height: 136px; background: var(--cor-neutro-branco); border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-medio); padding: var(--espaco-2); }
+.c-mfa-chave { display: flex; justify-content: space-between; align-items: center; gap: var(--espaco-2); padding: var(--espaco-2); background: var(--cor-fundo-pagina); border-radius: var(--raio-pequeno); font-family: ui-monospace, Consolas, monospace; font-size: 13px; letter-spacing: 1px; overflow-wrap: anywhere; }
+.c-login-caixa .c-mfa-chave .c-botao { width: auto; flex: none; height: var(--altura-controle-compacto); }
+.c-login-campo .c-entrada.c-mfa-codigo { height: 48px; text-align: center; font-size: 22px; letter-spacing: var(--espaco-2); }
+.c-login-caixa:has(.c-mfa-passos), .c-login-caixa:has(.c-mfa-rec) { max-width: 420px; }
+.c-mfa-rec { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-2); }
+.c-mfa-rec span { padding: var(--espaco-2); text-align: center; background: var(--cor-fundo-pagina); border-radius: var(--raio-pequeno); font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.c-mfa-acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+.c-login-caixa .c-mfa-acoes .c-botao { width: auto; flex: 1; }
+.c-mfa-confere { display: flex; align-items: center; gap: var(--espaco-2); font-size: 13px; }
+.c-mfa-janela { display: flex; flex-direction: column; gap: var(--espaco-4); }
+.c-mfa-cartao { display: flex; flex-direction: column; gap: var(--espaco-4); max-width: 640px; }
+.c-janela-corpo > .c-mfa-cartao { margin-top: var(--espaco-4); padding-top: var(--espaco-4); border-top: var(--borda-fina) solid var(--cor-linha-divisoria); }
+.c-mfa-linha { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--espaco-2) var(--espaco-4); }
+.c-mfa-linha h3 { margin: 0 0 var(--espaco-1); font-size: 14px; }
+.c-mfa-linha p { margin: 0; font-size: 13px; color: var(--cor-texto-secundario); }
+@media print {
+  /* print.css esconde #screen-login; sem isto o PDF dos códigos sai em branco. */
+  body.c-mfa-imprimindo #screen-login { display: block !important; }
+  body.c-mfa-imprimindo .c-login { min-height: 0; height: 0; overflow: visible; }
+  body.c-mfa-imprimindo .c-login-tela { min-height: 0; }
+  body.c-mfa-imprimindo * { visibility: hidden; }
+  body.c-mfa-imprimindo .c-mfa-rec, body.c-mfa-imprimindo .c-mfa-rec * { visibility: visible; }
+  body.c-mfa-imprimindo .c-mfa-rec { position: fixed; top: 0; left: 0; right: 0; }
+}

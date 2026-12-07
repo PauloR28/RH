@@ -1,9 +1,9 @@
 import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { obterRotaAtual } from '../../../rotas.js?v=20261126-senha';
 import { marcarNotificacoesEntidadeLidas } from '../../../services/api/notifications.js?v=20261126-senha';
 import { atualizarChamadosNaoLidos } from '../../../shared/chamados-nao-lidos.js?v=20261126-senha';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261201-duplicar';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261207-mfa2';
 import {
   assumirChamado, atribuirChamado, baixarAnexoChamado, buscarAtendentesChamado, cancelarChamado, confirmarEncerramentoChamado,
   enviarMensagemChamado, excluirAnexoChamado, lerChamado, lerHistoricoChamado, listarEventosChamado, mudarStatusChamado,

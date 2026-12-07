@@ -1,10 +1,10 @@
 import { createContext, html, useContext, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { BuscaGlobalTopbar } from '../busca-global.js?v=20261126-senha';
+import { BuscaGlobalTopbar } from '../busca-global.js?v=20261207-mfa2';
 import { obterTourDaTela } from '../../shared/tour-config.js?v=20261126-senha';
 import { TourGuiado, orientacoesAtivas, useOrientacoesGlobais } from '../tour-guiado.js?v=20261126-senha';
 import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261126-senha';
 import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261126-senha';
-import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261126-senha';
+import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261207-mfa2';
 import { IconeSvg } from '../icone.js?v=20261126-senha';
 import { useModulos } from '../../modulos/estado.js?v=20261126-senha';
 import { telaEmAreaInativa } from '../../shared/areas.js?v=20261126-senha';

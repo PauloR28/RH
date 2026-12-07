@@ -12,19 +12,19 @@ export {
   SectionCard,
   Tabs,
   TabPanel,
-} from './components/layout.js?v=20261201-duplicar';
+} from './components/layout.js?v=20261207-mfa2';
 export {
   ModalConfirmacaoAcao,
   ModalDetalhesProva,
   ModalPadrao,
-} from './components/modals.js?v=20261201-duplicar';
+} from './components/modals.js?v=20261207-mfa2';
 export { MinistrantePicker } from './components/ministrante-picker.js?v=20261126-senha';
 export {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from './components/exam-fields.js?v=20261201-duplicar';
+} from './components/exam-fields.js?v=20261207-mfa2';
 export {
   Badge,
   Button,
@@ -33,7 +33,7 @@ export {
   Pagination,
   Table,
   ToastAlert,
-} from './components/primitives.js?v=20261201-duplicar';
+} from './components/primitives.js?v=20261207-mfa2';
 export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261126-senha';
 export {
   AcceptanceDonutChart,

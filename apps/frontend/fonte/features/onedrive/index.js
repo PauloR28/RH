@@ -6,7 +6,7 @@ import {
   excluirItemOneDrive,
   listarArquivosOneDrive,
   obterPreviewOneDrive,
-} from '../../servico-api.js?v=20261126-senha';
+} from '../../servico-api.js?v=20261207-mfa2';
 import { baixarBlob } from '../../utilitarios.js?v=20261126-senha';
 import {
   EmptyState,
@@ -18,8 +18,8 @@ import {
   SectionCard,
   Table,
   ToastAlert,
-} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261201-duplicar';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261207-mfa2';
 import { IconeSvg } from '../../ui/icone.js?v=20261126-senha';
 
 const CHAVE_MODO_VISUALIZACAO = 'rh_onedrive_modo_visualizacao_v1';

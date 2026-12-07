@@ -1,5 +1,5 @@
 import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261126-senha';
-import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { IconeSvg } from '../../../ui/icone.js?v=20261126-senha';
 import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261126-senha';
 import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261126-senha';

@@ -1,1 +1,1 @@
-export { TelaPipelineCandidatos } from './pipeline/index.js?v=20261201-duplicar';
+export { TelaPipelineCandidatos } from './pipeline/index.js?v=20261207-mfa2';

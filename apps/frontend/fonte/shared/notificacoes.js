@@ -4,7 +4,7 @@ import {
   lerEntrevistas,
   lerCandidatosProcessos,
   listarSolicitacoesAlteracaoEmailApi,
-} from '../app/controlador-aplicacao.js?v=20261126-senha';
+} from '../app/controlador-aplicacao.js?v=20261207-mfa2';
 import {
   excluirTodasNotificacoes,
   listarNotificacoes,

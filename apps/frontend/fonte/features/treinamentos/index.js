@@ -16,7 +16,7 @@ import {
   relatorioPresencaColaborador,
   relatorioTreinamentosStatus,
   salvarPresencaTreinamento,
-} from '../../servico-api.js?v=20261126-senha';
+} from '../../servico-api.js?v=20261207-mfa2';
 import { listarOperacoes } from '../../services/api/operations.js?v=20261126-senha';
 import {
   atribuirTreinamentoUsuarios,
@@ -24,7 +24,7 @@ import {
   listarOperacoesParaTreinamento,
   vincularTrilhaProcesso,
 } from '../../services/api/onboarding.js?v=20261126-senha';
-import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261201-duplicar';
+import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261207-mfa2';
 import { lerProcessos } from '../../services/api/processes.js?v=20261126-senha';
 import {
   MinistrantePicker,
@@ -32,7 +32,7 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+} from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261126-senha';
 import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261126-senha';
 import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261126-senha';

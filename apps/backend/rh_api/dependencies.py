@@ -16,11 +16,24 @@ from .rbac import ACCESS_DENIED_MESSAGE, is_critical_permission
 from .repositories import DatabaseRepository
 from .services import acesso as acesso_modulos
 from .services import acesso_cache, acesso_decisao
+from .services.mfa_politica import MSG_CONFIGURACAO_OBRIGATORIA
 from .services.monitoria_scope import escopo_global
 
 logger = logging.getLogger(__name__)
 
 bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def _caminho_da_rota(request: Request | None) -> str:
+    """Caminho que o roteador usa (escopo ASGI, sem o root_path). Nunca `request.url.path`: a URL é remontada com o
+    cabeçalho Host, que o cliente controla."""
+    if request is None:
+        return ""
+    caminho = str(request.scope.get("path") or "")
+    raiz = str(request.scope.get("root_path") or "").rstrip("/")
+    if raiz and caminho.startswith(raiz + "/"):
+        caminho = caminho[len(raiz):]
+    return caminho
 
 
 def get_repository() -> DatabaseRepository:
@@ -34,7 +47,7 @@ def _refresh_monitoria_scope(user: AuthenticatedUser, request: Request | None) -
     Falha na leitura = nenhuma operação (DENY por padrão)."""
     if request is None or not user.id_usuario:
         return user
-    caminho = request.url.path
+    caminho = _caminho_da_rota(request)
     if caminho.startswith("/wfm"):
         # WFM: só Administrador e Gestor são globais; Control Desk e demais usam os vínculos ATUAIS.
         from .alcance import TODOS, alcance
@@ -59,6 +72,13 @@ def _refresh_monitoria_scope(user: AuthenticatedUser, request: Request | None) -
     return replace(user, operacoes=operacoes)
 
 
+ROTAS_MFA_PENDENTE = frozenset({
+    ("GET", "/auth/me"),
+    ("POST", "/auth/logout"),
+    ("GET", "/auth/mfa"),
+    ("POST", "/auth/mfa/setup"),
+    ("POST", "/auth/mfa/enable"),
+})
 CABECALHO_MODULO = "X-Conecta-Modulo"
 MODULOS_COM_UNIDADES = frozenset({MODULO_RH, MODULO_OPERACAO, MODULO_TECNOLOGIA})
 
@@ -99,6 +119,13 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="SESSAO_SUBSTITUIDA: Seu acesso foi desativado. Fale com o administrador.",  # mesmo prefixo: a tela de login mostra o aviso
         )
+    if user.mfa_pendente:
+        # Token restrito: recusado em qualquer rota que não seja configurar o MFA, me ou logout.
+        caminho = _caminho_da_rota(request)
+        metodo = request.method if request is not None else ""
+        if (metodo, caminho) not in ROTAS_MFA_PENDENTE:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=MSG_CONFIGURACAO_OBRIGATORIA)
+        return user
     user = _refresh_monitoria_scope(user, request)
     # Central de Acessos, Etapa 2: permissões atuais do perfil (cache em memória), não as congeladas no token.
     # Mudou o perfil em Perfis e Permissões, vale no próximo pedido, sem sair e entrar. Sem cache = token, como antes.
@@ -141,7 +168,7 @@ def get_current_user(
         request.state.log_user_id = str(user.id_usuario or user.username)
     # Primeiro acesso: só as rotas de autenticação (trocar a senha, sessão,
     # logout) ficam liberadas até a senha inicial ser trocada.
-    if user.deve_trocar_senha and request is not None and not request.url.path.startswith("/auth/"):
+    if user.deve_trocar_senha and request is not None and not _caminho_da_rota(request).startswith("/auth/"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="TROCA_SENHA_OBRIGATORIA: altere a senha inicial para continuar.",

@@ -49,7 +49,7 @@ export {
   rejeitarSolicitacaoAlteracaoEmailApi,
   solicitarAlteracaoEmailApi,
   verificarSessaoApi,
-} from './services/api/auth.js?v=20261126-senha';
+} from './services/api/auth.js?v=20261207-mfa2';
 export {
   lerArquivosResposta,
   lerHistorico,

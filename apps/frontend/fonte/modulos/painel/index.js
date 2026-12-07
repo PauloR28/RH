@@ -2,7 +2,7 @@
 // Cada painel é montado pela Tecnologia (Configurações › Painéis). Os filtros só valem ao clicar em "Aplicar filtros" e
 // tudo (números, listas e Diário de Bordo) segue o período escolhido. Rebranding: só peças c- e tokens (estilos/painel.css).
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261126-senha';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261201-duplicar';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-mfa2';
 import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261201-duplicar';
 import { lerDadosPainel, lerFichaOperador, lerOpcoesPainel } from '../../services/api/painel.js?v=20261126-senha';
 import { obterEstadoModulos } from '../estado.js?v=20261126-senha';
