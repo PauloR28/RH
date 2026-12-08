@@ -1,7 +1,9 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-canais';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
 import {
   atualizarTrilhaOnboarding,
+  baixarAnexoTreinamento,
   baixarPdfSlideTreinamento,
+  lerTrilhaOnboarding,
   buscarCandidatosTreinamento,
   criarTrilhaOnboarding,
   excluirAtribuicaoTreinamento,
@@ -16,27 +18,29 @@ import {
   relatorioPresencaColaborador,
   relatorioTreinamentosStatus,
   salvarPresencaTreinamento,
-} from '../../servico-api.js?v=20261207-canais';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-canais';
+} from '../../servico-api.js?v=20261208-treinamento-provas';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-provas';
 import {
   atribuirTreinamentoUsuarios,
   buscarParticipantesTreinamento,
   listarOperacoesParaTreinamento,
   vincularTrilhaProcesso,
-} from '../../services/api/onboarding.js?v=20261207-canais';
-import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261207-canais';
-import { lerProcessos } from '../../services/api/processes.js?v=20261207-canais';
+} from '../../services/api/onboarding.js?v=20261208-treinamento-provas';
+import { ApresentacaoModulo, ChamadaAvulsa } from './apresentacao.js?v=20261208-chamada-escala';
+import { MinhasProvas, ResultadosProvas } from './provas.js?v=20261208-chamada-escala';
+import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261208-chamada-escala';
+import { lerProcessos } from '../../services/api/processes.js?v=20261208-treinamento-provas';
 import {
   MinistrantePicker,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-canais';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-canais';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-canais';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-treinamento-provas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-provas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
 
 // QA T2-TRE-01: quem recebe o treinamento pode ser um candidato, um usuário do
 // sistema (operador, funcionário...) ou uma operação inteira. Tudo vira uma
@@ -193,6 +197,9 @@ function normalizarItensParaEnvio(itens) {
   }));
 }
 
+// Sem data vai para o fim das listas.
+const ordemPorData = (item) => (item.data_prevista ? new Date(item.data_prevista).getTime() : Number.MAX_SAFE_INTEGER);
+
 function formatarDataHora(valor) {
   if (!valor) return '-';
   try {
@@ -223,11 +230,18 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
     ? 'gestao'
     : telaAtual === 'screen-training-assignments'
       ? 'atribuicoes'
+      : telaAtual === 'screen-training-results'
+        ? 'resultados'
       : telaAtual === 'screen-training-mine'
         ? 'meus-treinamentos'
         : 'trilhas';
-  const podeEditar = controlador?.possuiPermissao?.('onboarding.editar');
-  const podeCriar = controlador?.possuiPermissao?.('onboarding.criar');
+  // Ações de treinamento: `treinamentos.*`. Processo seletivo e candidatos exigem também `onboarding.editar` (V090).
+  const podeEditar = controlador?.possuiPermissao?.('treinamentos.editar');
+  const podeCandidatos = controlador?.possuiPermissao?.('onboarding.editar');
+  const podeGerirProcesso = podeEditar && podeCandidatos;
+  const podeLancarPresenca = controlador?.possuiPermissao?.('treinamentos.presenca');
+  const podeCriar = controlador?.possuiPermissao?.('treinamentos.criar');
+  const visaoOperador = controlador?.estado?.perfilUsuario === 'operador';
 
   const [trilhas, setTrilhas] = useState([]);
   const [operacoes, setOperacoes] = useState([]);
@@ -298,6 +312,9 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   const [pdfSlideUrl, setPdfSlideUrl] = useState('');
   const [carregandoPdfSlide, setCarregandoPdfSlide] = useState(false);
   const [erroPdfSlide, setErroPdfSlide] = useState('');
+  const [erroDocumento, setErroDocumento] = useState('');
+  const [trilhaApresentacao, setTrilhaApresentacao] = useState(null);
+  const [chamadaAberta, setChamadaAberta] = useState(null);
 
   // "Meus treinamentos" (visão do Supervisor/ministrante) e a marcação de
   // presença de uma ocorrência, com opção de adicionar alguém que não
@@ -787,7 +804,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   // -- Começar Treinamento (ministrante) -----------------------------------
 
   const dentroJanelaInicio = (dataPrevista) => {
-    if (!dataPrevista) return false;
+    if (!dataPrevista) return true; // sem data: pode começar quando for dar o treinamento
     const agora = Date.now();
     const previsto = new Date(dataPrevista).getTime();
     const duasHoras = 2 * 60 * 60 * 1000;
@@ -795,7 +812,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   };
 
   const podeComecarTreinamento = (atribuicao) => {
-    if (!atribuicao.data_prevista) return false;
+    if (!atribuicao.data_prevista && !['pendente_chamada', 'em_andamento'].includes(atribuicao.status)) return false;
     const nomeUsuario = normalizarBuscaTreino(controlador?.estado?.nomeUsuarioAutenticado || '');
     const ministrante = normalizarBuscaTreino(atribuicao.ministrante || '');
     if (!ministrante || !nomeUsuario || !ministrante.includes(nomeUsuario)) return false;
@@ -811,7 +828,33 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
     }
   };
 
+  const carregarModulosApresentacao = (idTrilha) => {
+    setTrilhaApresentacao(null);
+    setErroDocumento('');
+    lerTrilhaOnboarding(idTrilha)
+      .then(setTrilhaApresentacao)
+      .catch(() => setErroDocumento('Não foi possível carregar os módulos do treinamento.'));
+  };
+
+  const abrirDocumento = async (anexo) => {
+    setErroDocumento('');
+    try {
+      const arquivo = await baixarAnexoTreinamento(anexo.id_anexo);
+      const url = URL.createObjectURL(arquivo.blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = anexo.nome_arquivo_original;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      setErroDocumento(error?.message || 'Não foi possível abrir o documento.');
+    }
+  };
+
   const comecarTreinamento = async (atribuicao) => {
+    // Precisa ocorrer ainda no clique; se o navegador negar, a sobreposição cobre a página.
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    carregarModulosApresentacao(atribuicao.trilha_id);
     const trilha = trilhas.find((item) => String(item.id_trilha) === String(atribuicao.trilha_id));
     setSlideAtual(0);
     setPdfSlideUrl('');
@@ -835,6 +878,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   };
 
   const fecharTreinamentoEmAndamento = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (pdfSlideUrl) URL.revokeObjectURL(pdfSlideUrl);
     setTreinamentoEmAndamento(null);
     setPdfSlideUrl('');
@@ -854,7 +898,6 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
     atribuicoes.forEach((item) => {
       const ministrante = normalizarBuscaTreino(item.ministrante || '');
       if (!ministrante || !nomeUsuarioAtual || !ministrante.includes(nomeUsuarioAtual)) return;
-      if (!item.data_prevista) return;
       if (!['pendente_chamada', 'em_andamento'].includes(item.status)) return;
       const chave = chaveOcorrencia(item);
       if (!grupos.has(chave)) {
@@ -871,13 +914,14 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
       grupos.get(chave).participantes.push(item);
     });
     return Array.from(grupos.values()).sort(
-      (a, b) => new Date(a.data_prevista) - new Date(b.data_prevista),
+      (a, b) => ordemPorData(a) - ordemPorData(b),
     );
   }, [atribuicoes, nomeUsuarioAtual]);
 
   const meusTreinamentosHoje = useMemo(() => {
     const hoje = new Date();
     return meusTreinamentos.filter((grupo) => {
+      if (!grupo.data_prevista) return false;
       const data = new Date(grupo.data_prevista);
       return (
         data.getFullYear() === hoje.getFullYear() &&
@@ -910,22 +954,6 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [atribuicoes, modalPresencaAberto]);
 
-  const irParaPresencaDoTreinamentoEmAndamento = () => {
-    const atribuicao = treinamentoEmAndamento?.atribuicao;
-    if (!atribuicao) return;
-    const grupo = {
-      chave: chaveOcorrencia(atribuicao),
-      trilha_id: atribuicao.trilha_id,
-      trilha_nome: atribuicao.trilha_nome,
-      data_prevista: atribuicao.data_prevista,
-      local: atribuicao.local,
-      ministrante: atribuicao.ministrante,
-      participantes: atribuicoes.filter((item) => chaveOcorrencia(item) === chaveOcorrencia(atribuicao)),
-    };
-    fecharTreinamentoEmAndamento();
-    abrirPresencaOcorrencia(grupo);
-  };
-
   // -- "Próximos treinos" (Ações da trilha, qualquer ministrante) ---------
 
   const abrirProximosTreinos = (trilha) => {
@@ -934,7 +962,6 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
       .filter(
         (item) =>
           String(item.trilha_id) === String(trilha.id_trilha) &&
-          item.data_prevista &&
           ['pendente_chamada', 'em_andamento'].includes(item.status),
       )
       .forEach((item) => {
@@ -951,7 +978,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
       });
     setTrilhaProximosTreinos({
       trilha,
-      ocorrencias: Array.from(grupos.values()).sort((a, b) => new Date(a.data_prevista) - new Date(b.data_prevista)),
+      ocorrencias: Array.from(grupos.values()).sort((a, b) => ordemPorData(a) - ordemPorData(b)),
     });
     setModalProximosTreinosAberto(true);
   };
@@ -1069,7 +1096,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
               {
                 label: 'Adicionar a processo seletivo',
                 icon: 'link',
-                disabled: !podeEditar,
+                disabled: !podeGerirProcesso,
                 title: 'Vincular este treinamento a um processo seletivo já aberto',
                 onClick: () => abrirVincularProcesso(item),
               },
@@ -1157,7 +1184,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
                       <td>
                         <select
                           class="form-select form-select-sm"
-                          disabled=${!podeEditar}
+                          disabled=${!podeLancarPresenca || (item.id_registro && !podeCandidatos)}
                           value=${presencasPendentes[item.id_onboarding] === undefined
               ? (item.presenca || '')
               : (presencasPendentes[item.id_onboarding] ? 'presente' : 'falta')}
@@ -1170,8 +1197,11 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
                       </td>
                       <td>
                         <div class="d-flex flex-wrap gap-2">
-                          <button type="button" class="btn btn-outline-danger btn-sm" disabled=${!podeEditar} onClick=${() => encerrarTreinamentoColaborador(item)} title="Encerrar">
+                          <button type="button" class="btn btn-outline-danger btn-sm" disabled=${!podeEditar || (item.id_registro && !podeCandidatos)} onClick=${() => encerrarTreinamentoColaborador(item)} title="Encerrar">
                             <span class="material-symbols-outlined">${IconeSvg('stop_circle')}</span>
+                          </button>
+                          <button type="button" class="btn btn-outline-primary btn-sm" disabled=${!podeLancarPresenca || (item.id_registro && !podeCandidatos)} onClick=${() => setChamadaAberta(item)} title="Chamada e prova" aria-label="Chamada e prova">
+                            <span class="material-symbols-outlined">${IconeSvg('assignment_ind')}</span>
                           </button>
                           ${podeComecarTreinamento(item)
               ? html`
@@ -1262,7 +1292,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
           (grupo) => html`
                     <tr key=${grupo.chave}>
                       <td><strong>${grupo.trilha_nome}</strong></td>
-                      <td>${formatarDataHora(grupo.data_prevista)}</td>
+                      <td>${grupo.data_prevista ? formatarDataHora(grupo.data_prevista) : 'Sem data'}</td>
                       <td>${grupo.local || '-'}</td>
                       <td>${grupo.participantes.length}</td>
                       <td>
@@ -1338,7 +1368,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
                         <button
                           type="button"
                           class="btn btn-outline-primary btn-sm"
-                          disabled=${!podeEditar || item.vagas_bloqueadas <= 0}
+                          disabled=${!podeGerirProcesso || item.vagas_bloqueadas <= 0}
                           onClick=${() => abrirLiberarVagas(item)}
                         >
                           <span class="material-symbols-outlined">${IconeSvg('lock_open')}</span>
@@ -1478,7 +1508,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   return html`
     <${PainelRh}
       screenId="screen-training"
-      navAtiva=${['screen-training-assignments', 'screen-training-manage', 'screen-training-mine'].includes(telaAtual) ? telaAtual : 'screen-training-trilhas'}
+      navAtiva=${['screen-training-assignments', 'screen-training-manage', 'screen-training-mine', 'screen-training-results'].includes(telaAtual) ? telaAtual : 'screen-training-trilhas'}
       subtituloMarca="Treinamentos"
       placeholderBusca="Treinamentos"
       controlador=${controlador}
@@ -1507,7 +1537,9 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
 
       
 
-      ${abaAtiva === 'trilhas'
+      ${!visaoOperador && abaAtiva === 'meus-treinamentos' ? html`<${MinhasProvas} ocultarVazio />` : null}
+
+      ${visaoOperador ? html`<${MinhasProvas} />` : abaAtiva === 'resultados' ? html`<${ResultadosProvas} podeLiberar=${!!podeLancarPresenca} />` : abaAtiva === 'trilhas'
       ? renderTrilhas()
       : abaAtiva === 'gestao'
         ? renderGestao()
@@ -2095,75 +2127,32 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
         </footer>
       </${ModalPadrao}>
 
-      <${ModalPadrao}
-        aberto=${!!treinamentoEmAndamento}
-        titulo="Começar treinamento"
-        subtitulo=${treinamentoEmAndamento?.atribuicao?.trilha_nome || ''}
-        onClose=${fecharTreinamentoEmAndamento}
-        className="rh-modal-dialog--lg"
-      >
-        ${treinamentoEmAndamento
-      ? html`
-              <div class="rh-details-body">
-                ${carregandoPdfSlide
-          ? html`<p class="text-muted">Carregando o slide enviado...</p>`
-          : pdfSlideUrl
-            ? html`
-                      <iframe
-                        src=${pdfSlideUrl}
-                        title="Slide do treinamento"
-                        style=${{ width: '100%', height: '65vh', border: '1px solid var(--color-border)', borderRadius: '8px' }}
-                      ></iframe>
-                    `
-            : treinamentoEmAndamento.slides.length
-              ? html`
-                      <div class="rh-section-card rh-section-card--flat" style=${{ padding: '20px' }}>
-                        ${erroPdfSlide ? html`<div class="alert alert-warning">${erroPdfSlide}</div>` : null}
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                          <strong>${treinamentoEmAndamento.slides[slideAtual]?.titulo || `Slide ${slideAtual + 1}`}</strong>
-                          <span class="text-muted small">${slideAtual + 1} / ${treinamentoEmAndamento.slides.length}</span>
-                        </div>
-                        <p style=${{ whiteSpace: 'pre-wrap' }}>${treinamentoEmAndamento.slides[slideAtual]?.texto || ''}</p>
-                        <div class="progress" style=${{ height: '8px' }}>
-                          <div
-                            class="progress-bar"
-                            style=${{ width: `${Math.round(((slideAtual + 1) / treinamentoEmAndamento.slides.length) * 100)}%` }}
-                          ></div>
-                        </div>
-                        <div class="d-flex justify-content-between mt-3">
-                          <button type="button" class="btn btn-outline-secondary btn-sm" disabled=${slideAtual === 0} onClick=${() => setSlideAtual((atual) => Math.max(0, atual - 1))}>
-                            Anterior
-                          </button>
-                          <button
-                            type="button"
-                            class="btn btn-primary btn-sm"
-                            disabled=${slideAtual >= treinamentoEmAndamento.slides.length - 1}
-                            onClick=${() => setSlideAtual((atual) => Math.min(treinamentoEmAndamento.slides.length - 1, atual + 1))}
-                          >
-                            Próximo
-                          </button>
-                        </div>
-                      </div>
-                    `
-              : html`<p class="text-muted">Este treinamento ainda não tem slide enviado nem script cadastrado — cadastre em "Editar treinamento".</p>`}
-                <p class="text-muted small mt-3">
-                  Ao final da apresentação, use "Ir para presença" para marcar quem assistiu.
-                </p>
-              </div>
-            `
+      ${chamadaAberta
+      ? html`<${ChamadaAvulsa}
+            idTrilha=${chamadaAberta.trilha_id}
+            idOnboarding=${chamadaAberta.id_onboarding}
+            onSalvar=${carregarAtribuicoes}
+            onFechar=${() => setChamadaAberta(null)}
+          />`
       : null}
-        <footer class="rh-modal-footer">
-          <div class="rh-modal-footer-actions">
-            <button type="button" class="btn btn-outline-secondary" onClick=${fecharTreinamentoEmAndamento}>
-              Fechar
-            </button>
-            <button type="button" class="btn btn-primary" onClick=${irParaPresencaDoTreinamentoEmAndamento}>
-              <span class="material-symbols-outlined">${IconeSvg('how_to_reg')}</span>
-              Ir para presença
-            </button>
-          </div>
-        </footer>
-      </${ModalPadrao}>
+
+      ${treinamentoEmAndamento
+      ? html`<${ApresentacaoModulo}
+            idTrilha=${treinamentoEmAndamento.atribuicao.trilha_id}
+            idOnboarding=${treinamentoEmAndamento.atribuicao.id_onboarding}
+            podeChamada=${!!podeLancarPresenca}
+            onChamadaSalva=${carregarAtribuicoes}
+            onBaixar=${baixarAnexoTreinamento}
+            nomeTreinamento=${treinamentoEmAndamento.atribuicao.trilha_nome}
+            trilha=${trilhaApresentacao}
+            slides=${treinamentoEmAndamento.slides}
+            pdfSlideUrl=${pdfSlideUrl}
+            carregandoSlide=${carregandoPdfSlide}
+            erro=${erroDocumento || erroPdfSlide}
+            onAbrirDocumento=${abrirDocumento}
+            onFechar=${fecharTreinamentoEmAndamento}
+          />`
+      : null}
 
       <${ModalPadrao}
         aberto=${modalPresencaAberto}
@@ -2274,7 +2263,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
                             ${trilhaProximosTreinos.ocorrencias.map(
               (ocorrencia, index) => html`
                                 <tr key=${index}>
-                                  <td>${formatarDataHora(ocorrencia.data_prevista)}</td>
+                                  <td>${ocorrencia.data_prevista ? formatarDataHora(ocorrencia.data_prevista) : 'Sem data'}</td>
                                   <td>${ocorrencia.local || '-'}</td>
                                   <td>${ocorrencia.ministrante || '-'}</td>
                                   <td>${ocorrencia.alunos}</td>

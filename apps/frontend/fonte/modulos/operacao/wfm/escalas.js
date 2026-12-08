@@ -1,7 +1,7 @@
-import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-canais';
-import { aprovarEscalaWfm, criarEscalaWfm, declinarEscalaWfm, duplicarEscalaMesWfm, gestaoEscalasWfm, previaDuplicarEscalaMesWfm, publicarEscalaWfm } from '../../../services/api/wfm.js?v=20261207-canais';
-import { dataHora, falhaAo } from './comum.js?v=20261207-canais';
-import { CabPagina, Campo, Esqueleto, Estado, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261207-canais';
+import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { aprovarEscalaWfm, criarEscalaWfm, declinarEscalaWfm, duplicarEscalaMesWfm, gestaoEscalasWfm, previaDuplicarEscalaMesWfm, publicarEscalaWfm } from '../../../services/api/wfm.js?v=20261208-treinamento-provas';
+import { dataHora, falhaAo } from './comum.js?v=20261208-treinamento-provas';
+import { CabPagina, Campo, Esqueleto, Estado, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261208-treinamento-provas';
 
 // Tela inicial da aba Escalas: a lista de escalas do mês (redesign Fase 15, amostra "Escalas" da Fase 12).
 //  - Quem cria escalas (Supervisor, Control Desk, Analista de TI): vê todas (ativas e inativas), abre a escala para montar,

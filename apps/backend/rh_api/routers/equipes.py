@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
 
+from ..areas import TREINAMENTOS, area_ativa
 from ..auth import AuthenticatedUser
 from ..config import Settings, get_settings
 from ..dependencies import audit_action, get_current_user, get_repository, require_permissions
@@ -14,6 +15,7 @@ from ..repositories import DatabaseRepository
 from ..schemas.equipes import EquipeOperadorRequest, EquipeRemoverRequest, OperadorFeriasRequest
 from ..schemas.mural import MuralPublicacaoCreateRequest, MuralPublicacaoUpdateRequest, MuralPublicarRequest
 from ..services.training_uploads import CATEGORIA_IMAGEM, save_training_upload, validate_training_upload
+from ..services.treinamento_provas import notas_do_operador
 
 router = APIRouter(prefix="/equipes", tags=["equipes"], dependencies=[Depends(get_current_user)])
 
@@ -80,7 +82,10 @@ def resumo_operador(
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
-    return repository.eqo_resumo(user, id_operador, pagina=pagina, limite=limite)
+    resumo = repository.eqo_resumo(user, id_operador, pagina=pagina, limite=limite)
+    # Só depois de o operador passar pelo escopo de Equipes (eqo_resumo).
+    resumo["treinamentos"] = notas_do_operador(repository, user, id_operador) if area_ativa(TREINAMENTOS) else None
+    return resumo
 
 
 @router.get("/operadores/{id_operador}/presencas", dependencies=[Depends(require_permissions(_VER))])

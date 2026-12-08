@@ -1,22 +1,22 @@
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261207-canais';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261208-treinamento-provas';
 import {
   lerProcessos,
   lerEntrevistas,
   lerCandidatosProcessos,
   listarSolicitacoesAlteracaoEmailApi,
-} from '../app/controlador-aplicacao.js?v=20261207-canais';
+} from '../app/controlador-aplicacao.js?v=20261208-treinamento-provas';
 import {
   excluirTodasNotificacoes,
   listarNotificacoes,
   marcarNotificacaoLida,
   obterEstadoNotificacoesUsuario,
   registrarEstadoNotificacoesUsuario,
-} from '../services/api/notifications.js?v=20261207-canais';
-import { listarOperacoes } from '../services/api/operations.js?v=20261207-canais';
-import { listarUsuarios } from '../services/api/settings.js?v=20261207-canais';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261207-canais';
+} from '../services/api/notifications.js?v=20261208-treinamento-provas';
+import { listarOperacoes } from '../services/api/operations.js?v=20261208-treinamento-provas';
+import { listarUsuarios } from '../services/api/settings.js?v=20261208-treinamento-provas';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261208-treinamento-provas';
 
-import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261207-canais';
+import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261208-treinamento-provas';
 
 export const CATEGORIAS_NOTIFICACAO = [
   {

@@ -13,6 +13,8 @@ from .bootstrap import (
     ensure_onboarding_tables,
     ensure_process_trainings_table,
 )
+from .treinamento_chamada import TreinamentoChamadaMixin
+from .treinamento_provas import TreinamentoProvasMixin
 
 _TRILHA_COLUMNS = """
     id_trilha,
@@ -54,6 +56,7 @@ _TRILHA_ITEM_COLUMNS = """
     dica_texto,
     saiba_mais_itens_json,
     secoes_json,
+    apenas_documento,
     criado_em
 """
 
@@ -98,6 +101,7 @@ def _decorate_trilha_item(item: dict) -> dict:
     item["tabela"] = _parse_json(item.pop("tabela_json", None))
     item["saiba_mais"] = _parse_json(item.pop("saiba_mais_itens_json", None)) or []
     item["secoes"] = _parse_json(item.pop("secoes_json", None)) or []
+    item["apenas_documento"] = bool(item.get("apenas_documento"))
     return item
 
 
@@ -143,7 +147,8 @@ def compute_training_call_escalation(atribuicoes: list[dict], *, agora) -> dict:
         if vira_pendente:
             promover_pendente.append(int(linha["id_onboarding"]))
 
-        if data_prevista <= limite_5_dias:
+        # Com chamada parcial: só alerta; nunca encerra como "sem chamada".
+        if data_prevista <= limite_5_dias and not linha.get("tem_chamada"):
             encerrar_5_dias.append(linha)
         elif data_prevista <= limite_3_dias and not linha.get("notificado_pendente_em"):
             notificar_3_dias.append(linha)
@@ -221,7 +226,7 @@ METODOS_LOGIN_TREINAMENTO = ("microsoft", "telefone", "email", "nome")
 _PAPEIS_GESTAO_TREINAMENTO = ("rh", "gestor", "administrador")
 
 
-class OnboardingRepositoryMixin:
+class OnboardingRepositoryMixin(TreinamentoChamadaMixin, TreinamentoProvasMixin):
     """Trilhas de onboarding (checklist configurável) e progresso por candidato."""
 
     # ------------------------------------------------------------------
@@ -353,6 +358,8 @@ class OnboardingRepositoryMixin:
                     "tabela_json": _dump_json(item.get("tabela")),
                     "saiba_mais_itens_json": _dump_json(item.get("saiba_mais")),
                     "secoes_json": _dump_json(item.get("secoes")),
+                    "apenas_documento": None if item.get("apenas_documento") is None else int(bool(item["apenas_documento"])),
+                    "prova": item.get("prova"),
                 }
             )
         return (
@@ -429,8 +436,9 @@ class OnboardingRepositoryMixin:
                     """
                     INSERT INTO trilhas_onboarding_itens
                     (trilha_id, titulo, descricao, ordem, obrigatorio, tipo_conteudo, conteudo_url,
-                     subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, criado_em)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
+                     subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, apenas_documento, criado_em)
+                    OUTPUT INSERTED.id_item
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
                     """,
                     (
                         id_trilha,
@@ -446,8 +454,11 @@ class OnboardingRepositoryMixin:
                         item["tabela_json"],
                         item["saiba_mais_itens_json"],
                         item["secoes_json"],
+                        item["apenas_documento"] or 0,
                     ),
                 )
+                id_item = int(cursor.fetchone()[0])
+                self._gravar_prova(cursor, id_trilha, id_item, item["titulo"], item["prova"], actor=actor)
             conn.commit()
         finally:
             conn.close()
@@ -526,7 +537,8 @@ class OnboardingRepositoryMixin:
                         UPDATE trilhas_onboarding_itens
                         SET titulo = ?, descricao = ?, ordem = ?, obrigatorio = ?, tipo_conteudo = ?,
                             conteudo_url = ?, subtitulo = ?, texto_principal = ?, dica_texto = ?,
-                            tabela_json = ?, saiba_mais_itens_json = ?, secoes_json = ?
+                            tabela_json = ?, saiba_mais_itens_json = ?, secoes_json = ?,
+                            apenas_documento = COALESCE(?, apenas_documento)
                         WHERE id_item = ? AND trilha_id = ?
                         """,
                         (
@@ -542,18 +554,21 @@ class OnboardingRepositoryMixin:
                             item["tabela_json"],
                             item["saiba_mais_itens_json"],
                             item["secoes_json"],
+                            item["apenas_documento"],
                             id_item,
                             int(id_trilha or 0),
                         ),
                     )
                     ids_mantidos.add(id_item)
+                    self._gravar_prova(cursor, id_trilha, id_item, item["titulo"], item["prova"], actor=actor)
                 else:
                     cursor.execute(
                         """
                         INSERT INTO trilhas_onboarding_itens
                         (trilha_id, titulo, descricao, ordem, obrigatorio, tipo_conteudo, conteudo_url,
-                         subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, criado_em)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
+                         subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, apenas_documento, criado_em)
+                        OUTPUT INSERTED.id_item
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
                         """,
                         (
                             int(id_trilha or 0),
@@ -569,8 +584,11 @@ class OnboardingRepositoryMixin:
                             item["tabela_json"],
                             item["saiba_mais_itens_json"],
                             item["secoes_json"],
+                            item["apenas_documento"] or 0,
                         ),
                     )
+                    id_item = int(cursor.fetchone()[0])
+                    self._gravar_prova(cursor, id_trilha, id_item, item["titulo"], item["prova"], actor=actor)
 
             ids_removidos = ids_existentes - ids_mantidos
             for id_item_removido in ids_removidos:
@@ -1056,6 +1074,8 @@ class OnboardingRepositoryMixin:
         "tabela": None,
         "saiba_mais": [],
         "secoes": [],
+        "apenas_documento": False,
+        "anexos": [],
     }
 
     def _load_my_training_content(self, cursor, id_trilha_item: int | None) -> dict:
@@ -1064,7 +1084,7 @@ class OnboardingRepositoryMixin:
         cursor.execute(
             """
             SELECT tipo_conteudo, conteudo_url, subtitulo, texto_principal, video_path, video_nome_original,
-                   dica_texto, tabela_json, saiba_mais_itens_json, secoes_json
+                   dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, apenas_documento
             FROM trilhas_onboarding_itens
             WHERE id_item = ?
             """,
@@ -1077,7 +1097,104 @@ class OnboardingRepositoryMixin:
         content["tabela"] = _parse_json(content.pop("tabela_json", None))
         content["saiba_mais"] = _parse_json(content.pop("saiba_mais_itens_json", None)) or []
         content["secoes"] = _parse_json(content.pop("secoes_json", None)) or []
-        return content
+        content["apenas_documento"] = bool(content.get("apenas_documento"))
+        content["anexos"] = []
+        if not content["apenas_documento"]:
+            return content
+        # Só o documento aparece; o que foi digitado continua salvo na trilha, mas não é exibido.
+        cursor.execute(
+            """
+            SELECT id_anexo, nome_arquivo_original, tipo_arquivo, permite_download
+            FROM trilhas_onboarding_anexos
+            WHERE trilha_item_id = ?
+            ORDER BY criado_em, id_anexo
+            """,
+            (int(id_trilha_item),),
+        )
+        anexos = rows_to_dicts(cursor, cursor.fetchall())
+        return {**self._MY_TRAINING_CONTENT_EMPTY, "descricao": None, "apenas_documento": True, "anexos": anexos}
+
+    # Consultas usadas pela regra de acesso (services/treinamento_acesso.py).
+    def ids_registro_do_email(self, email: str) -> list[int]:
+        conn = self._connect()
+        try:
+            return self._resolve_id_registros_por_email(conn.cursor(), email)
+        finally:
+            conn.close()
+
+    def alvos_das_atribuicoes(self, ids_onboarding: list[int]) -> list[dict]:
+        if not ids_onboarding:
+            return []
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            marcadores = ", ".join("?" for _ in ids_onboarding)
+            cursor.execute(
+                f"SELECT id_onboarding, trilha_id, id_usuario, id_registro, ministrante, ministrante_email, iniciado_por FROM onboarding_candidatos WHERE id_onboarding IN ({marcadores})",  # nosec B608
+                tuple(int(i) for i in ids_onboarding),
+            )
+            return rows_to_dicts(cursor, cursor.fetchall())
+        finally:
+            conn.close()
+
+    def ministrantes_da_trilha(self, id_trilha: int) -> list[dict]:
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT DISTINCT ministrante, ministrante_email FROM onboarding_candidatos WHERE trilha_id = ?",
+                (int(id_trilha or 0),),
+            )
+            return rows_to_dicts(cursor, cursor.fetchall())
+        finally:
+            conn.close()
+
+    def operacoes_dos_usuarios(self, ids_usuarios: list[int]) -> dict[int, set[str]]:
+        if not ids_usuarios:
+            return {}
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            marcadores = ", ".join("?" for _ in ids_usuarios)
+            cursor.execute(
+                f"SELECT id_usuario, operacao FROM usuarios_operacoes WHERE id_usuario IN ({marcadores})",  # nosec B608
+                tuple(int(i) for i in ids_usuarios),
+            )
+            vinculos: dict[int, set[str]] = {}
+            for id_usuario, operacao in cursor.fetchall():
+                vinculos.setdefault(int(id_usuario), set()).add(str(operacao or ""))
+            return vinculos
+        finally:
+            conn.close()
+
+    def _consultar_id(self, sql: str, valor: int, nao_encontrado: str) -> int:
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(sql, (int(valor or 0),))
+            row = cursor.fetchone()
+        finally:
+            conn.close()
+        if not row:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=nao_encontrado)
+        return int(row[0])
+
+    def trilha_do_item(self, id_item: int) -> int:
+        return self._consultar_id("SELECT trilha_id FROM trilhas_onboarding_itens WHERE id_item = ?", id_item, "Módulo não encontrado.")
+
+    def atribuicao_do_item(self, id_onboarding_item: int) -> int:
+        return self._consultar_id(
+            "SELECT onboarding_candidato_id FROM onboarding_candidatos_itens WHERE id_onboarding_item = ?",
+            id_onboarding_item,
+            "Item de onboarding não encontrado.",
+        )
+
+    def trilha_do_processo_treinamento(self, id_processo_treinamento: int) -> int:
+        return self._consultar_id(
+            "SELECT trilha_id FROM processos_treinamentos WHERE id_processo_treinamento = ?",
+            id_processo_treinamento,
+            "Treinamento do processo não encontrado.",
+        )
 
     def get_my_trainings(self, email: str, *, apenas_presenciais: bool = False) -> list[dict]:
         conn = self._connect()
@@ -1212,6 +1329,7 @@ class OnboardingRepositoryMixin:
                     oc.data_prevista,
                     oc.local,
                     oc.ministrante,
+                    oc.ministrante_email,
                     oc.status,
                     oc.id_usuario,
                     COALESCE(cp.nome_candidato, u.nome) AS nome_candidato,
@@ -1287,7 +1405,9 @@ class OnboardingRepositoryMixin:
                 """
                 UPDATE onboarding_candidatos
                 SET data_prevista = ?, local = ?, ministrante = ?, status = ?,
-                    acesso_plataforma = ?, metodo_login = ?
+                    acesso_plataforma = ?, metodo_login = ?,
+                    -- Nome e e-mail andam juntos: trocou o ministrante sem informar e-mail, o antigo é apagado.
+                    ministrante_email = CASE WHEN ? <> '' THEN ? WHEN ISNULL(ministrante, '') = ? THEN ministrante_email ELSE NULL END
                 WHERE id_onboarding = ?
                 """,
                 (
@@ -1297,6 +1417,9 @@ class OnboardingRepositoryMixin:
                     status_valor,
                     1 if data.get("acesso_plataforma") else 0,
                     metodo_login or None,
+                    normalize_text(data.get("ministrante_email")),
+                    normalize_text(data.get("ministrante_email")),
+                    normalize_text(data.get("ministrante")),
                     int(id_onboarding or 0),
                 ),
             )
@@ -1782,10 +1905,10 @@ class OnboardingRepositoryMixin:
         Sem tabela de "sessão" nova — a ocorrência é identificada pela tupla
         (trilha_id, data_prevista, ministrante) já existente em
         onboarding_candidatos (plano técnico §1.4)."""
-        trilha = self.create_onboarding_trilha(data, actor=actor)
-        id_trilha = int(trilha["id_trilha"])
-
-        ocorrencias = data.get("ocorrencias") or []
+        # Sem data: uma atribuição por participante, com data nula (o ministrante padrão continua valendo).
+        ocorrencias = data.get("ocorrencias") or [
+            {"ministrante": data.get("ministrante_padrao"), "ministrante_email": data.get("ministrante_padrao_email")}
+        ]
         participantes = [int(item) for item in (data.get("participantes") or []) if item]
         # QA T2-TRE-01: usuários do sistema e operações inteiras também podem
         # receber o treinamento já na criação.
@@ -1795,6 +1918,12 @@ class OnboardingRepositoryMixin:
         ):
             if id_usuario not in usuarios_alvo:
                 usuarios_alvo.append(id_usuario)
+        # Operação escolhida sem nenhum usuário ativo não pode virar treinamento sem ninguém.
+        if not participantes and not usuarios_alvo:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Inclua ao menos um participante esperado.")
+
+        trilha = self.create_onboarding_trilha(data, actor=actor)
+        id_trilha = int(trilha["id_trilha"])
 
         criadas: list[int] = []
         falhas: list[dict] = []
@@ -2116,13 +2245,20 @@ class OnboardingRepositoryMixin:
             cursor.execute(
                 """
                 SELECT oc.id_onboarding, oc.status, oc.presenca, oc.data_prevista, oc.notificado_pendente_em,
-                       t.nome AS trilha_nome, COALESCE(cp.nome_candidato, u.nome) AS nome_candidato
+                       t.nome AS trilha_nome, COALESCE(cp.nome_candidato, u.nome) AS nome_candidato,
+                       CASE WHEN EXISTS (SELECT 1 FROM treinamentos_chamadas c WHERE c.onboarding_id = oc.id_onboarding)
+                            THEN 1 ELSE 0 END AS tem_chamada
                 FROM onboarding_candidatos oc
                 JOIN trilhas_onboarding t ON t.id_trilha = oc.trilha_id
                 LEFT JOIN candidatos_processos cp ON cp.id_registro = oc.id_registro
                 LEFT JOIN usuarios u ON u.id_usuario = oc.id_usuario
                 WHERE oc.status IN ('em_andamento', 'pendente_chamada')
                   AND oc.data_prevista IS NOT NULL AND oc.presenca IS NULL
+                  AND (NOT EXISTS (SELECT 1 FROM treinamentos_chamadas c WHERE c.onboarding_id = oc.id_onboarding)
+                       OR EXISTS (SELECT 1 FROM trilhas_onboarding_itens i
+                                  WHERE i.trilha_id = oc.trilha_id AND NOT EXISTS (
+                                      SELECT 1 FROM treinamentos_chamadas c
+                                      WHERE c.trilha_item_id = i.id_item AND c.onboarding_id = oc.id_onboarding)))
                 """
             )
             atribuicoes = rows_to_dicts(cursor, cursor.fetchall())

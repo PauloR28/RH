@@ -342,6 +342,10 @@ PERMISSION_DEFINITIONS: dict[str, PermissionDefinition] = {
             "Onboarding",
             "Marcar como concluído um módulo do próprio treinamento (app do colaborador).",
         ),
+        _permission("treinamentos.visualizar", "Treinamentos", "Ver os treinamentos da operação e quem participa deles."),
+        _permission("treinamentos.criar", "Treinamentos", "Criar treinamentos.", critical=True),
+        _permission("treinamentos.editar", "Treinamentos", "Editar treinamentos e atribuir, reagendar ou encerrar participantes.", critical=True),
+        _permission("treinamentos.presenca", "Treinamentos", "Lançar a presença nos treinamentos.", critical=True),
         _permission("documentos_templates.visualizar", "Templates de Documentos", "Visualizar templates e gerar documentos a partir deles."),
         _permission(
             "documentos_templates.editar",
@@ -760,6 +764,26 @@ _MONITORIA_ROLE_PERMISSIONS: dict[str, set[str]] = {
 for _role_id, _perms in _MONITORIA_ROLE_PERMISSIONS.items():
     ROLE_PERMISSIONS.setdefault(_role_id, set()).update(_perms)
 
+# V090 (07/dez/2026): Supervisor e Qualidade veem, criam, editam e lançam presença. Chaves próprias porque `onboarding.criar/
+# editar` também abrem dados de processo seletivo. (perfil, chaves que começam ligadas); a V090 lê daqui.
+CHAVES_TREINAMENTOS_V090 = ("treinamentos.visualizar", "treinamentos.criar", "treinamentos.editar", "treinamentos.presenca")
+PERMISSOES_TREINAMENTOS_V090: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (ROLE_ADMIN, CHAVES_TREINAMENTOS_V090),
+    (ROLE_SUPERVISOR, CHAVES_TREINAMENTOS_V090),
+    # Qualidade não tinha a Central: recebe também o próprio autoatendimento (onboarding.visualizar sozinho = só o próprio).
+    (ROLE_QUALIDADE, CHAVES_TREINAMENTOS_V090 + ("onboarding.visualizar", "onboarding.concluir_proprio", "sessao.treinamentos.acessar")),
+)
+for _role_id, _chaves in PERMISSOES_TREINAMENTOS_V090:
+    ROLE_PERMISSIONS.setdefault(_role_id, set()).update(_chaves)
+# Como as ações de treinamento passaram a exigir `treinamentos.*`, quem já tinha a chave antiga recebe a equivalente (no banco:
+# mesma regra, em repositories/treinamentos_permissoes_schema.py). Operador/Candidato/Colaborador ficam de fora.
+EQUIVALENCIAS_TREINAMENTOS_V090: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("onboarding.editar", CHAVES_TREINAMENTOS_V090),
+    ("onboarding.criar", ("treinamentos.visualizar", "treinamentos.criar")),
+    ("onboarding.gerenciar", ("treinamentos.visualizar",)),
+)
+PERFIS_SEM_EQUIVALENCIA_V090 = (ROLE_OPERATOR, ROLE_CANDIDATE, ROLE_EMPLOYEE)
+
 # Sessões do Conecta (Perfis e Permissões: uma chave-mestra liga/desliga a
 # sessão inteira para o nível). Perfis existentes recebem a chave das sessões
 # em que já possuem alguma permissão (sem regressão de acesso); o Administrador
@@ -770,7 +794,7 @@ SESSION_MODULES: dict[str, set[str]] = {
     "provas": {"Provas", "Fit Cultural"},
     "gestao": {"Relatórios", "Calendário"},
     "drive": {"OneDrive", "Documentos"},
-    "treinamentos": {"Onboarding"},
+    "treinamentos": {"Onboarding", "Treinamentos"},
     "equipe": {"Equipes"},
     "configuracoes": {"Configurações", "Usuários", "LGPD", "E-mails", "Templates de Documentos", "Central de Ajuda", "Logs", "Políticas"},
 }
@@ -895,6 +919,7 @@ PERMISSOES_ADMINISTRACAO_TI = frozenset(
     if modulo_dono_padrao(chave, PERMISSION_DEFINITIONS[chave].module) in (MODULO_CORE, MODULO_TECNOLOGIA)
     and not chave.startswith("chamados.")  # Chamados tem seed próprio (abaixo); a V057 já aplicada não pode mudar
     and not chave.startswith("relhub.") and chave != "sessao.relatorios.acessar"  # Relatórios: só pelo que o perfil já tem (semente no fim)
+    and not chave.startswith("treinamentos.")  # V090: a TI não ganha chave nova da Operação (a V057 já aplicada não muda)
     and not chave.startswith("chat.")  # Chat (core): chat.usar vem da semente própria (abaixo); chat.administrar fica só com o Administrador
     and chave not in ("painel.visualizar", "sessao.painel.acessar")  # Painel: a TI configura (painel.configurar), não assiste
 )
@@ -1074,6 +1099,14 @@ def get_role_definition(role_id: str | None) -> RoleDefinition:
         base = ROLE_DEFINITIONS.get(novo["funciona_como"], ROLE_DEFINITIONS[ROLE_ADMIN])
         return RoleDefinition(id=chave, name=novo["nome"], level=base.level, description=novo["descricao"] or base.description)
     return ROLE_DEFINITIONS[ROLE_ADMIN]
+
+
+# V090: equivalências de Treinamentos, depois de todas as sementes (inclusive a da TI).
+for _role_id, _perms in ROLE_PERMISSIONS.items():
+    if _role_id not in PERFIS_SEM_EQUIVALENCIA_V090:
+        for _base, _novas in EQUIVALENCIAS_TREINAMENTOS_V090:
+            if _base in _perms:
+                _perms.update(_novas)
 
 
 # ── Perfis no banco (reestruturação, Etapa 9 — amostra aprovada em 21/nov/2026) ──────────────────────────────────────

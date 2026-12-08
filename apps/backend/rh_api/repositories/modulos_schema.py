@@ -83,6 +83,7 @@ PERMISSOES_POSTERIORES_A_V056 = frozenset({
     "ambiente.seguranca",
     "equipes.controle.visualizar", "equipes.membros.editar", "equipes.mural.publicar",
     "equipes.visualizar", "equipes.administrar", "equipes.mover", "equipes.exportar",  # V076
+    "treinamentos.visualizar", "treinamentos.criar", "treinamentos.editar", "treinamentos.presenca",  # V090
     "relhub.monitoria.dashboard", "relhub.monitoria.historico", "relhub.monitoria.logs", "relhub.monitoria.planos",
     "relhub.monitoria.qualidade",
     "relhub.rh.candidatos", "relhub.rh.exames", "relhub.rh.funil", "relhub.rh.processos", "relhub.rh.ranking",

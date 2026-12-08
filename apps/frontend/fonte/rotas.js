@@ -44,6 +44,7 @@ export const ROTAS_POR_TELA = {
   'screen-training-mine': 'processos/treinamentos/meus',
   'screen-training-trilhas': 'processos/treinamentos/trilhas',
   'screen-training-assignments': 'processos/treinamentos/atribuicoes',
+  'screen-training-results': 'processos/treinamentos/resultados',
   'screen-training-create': 'processos/treinamentos/criar',
   'screen-config': 'configuracao',
   'screen-candidate': 'candidato',

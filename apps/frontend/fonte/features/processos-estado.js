@@ -3,4 +3,4 @@ export {
   CHAVE_PIPELINE_CANDIDATO,
   CHAVE_PIPELINE_PROCESSO,
   CHAVE_PROCESSO_DETALHE,
-} from './processos/state.js?v=20261207-canais';
+} from './processos/state.js?v=20261208-treinamento-provas';

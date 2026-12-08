@@ -16,6 +16,7 @@ from ..schemas.onboarding import (
     TERMO_LGPD_ANEXO_TREINAMENTO_VERSAO,
     AnexoDownloadToggleRequest,
     AtribuirTreinamentoUsuariosRequest,
+    ChamadaModuloRequest,
     ModuloImportSchema,
     OnboardingAssignmentUpdateRequest,
     OnboardingAttendanceRequest,
@@ -24,9 +25,14 @@ from ..schemas.onboarding import (
     OnboardingTrilhaCreateRequest,
     OnboardingTrilhaUpdateRequest,
     ProcessTrainingReleaseRequest,
+    RespostasProvaRequest,
+    SegundaProvaRequest,
     TreinamentoWizardCreateRequest,
     VincularTrilhaProcessoRequest,
 )
+from ..services import treinamento_acesso as acesso_treinamento
+from ..services import treinamento_chamada as chamada_modulo
+from ..services import treinamento_provas as provas
 from ..services.office_conversion import convert_office_document_to_pdf
 from ..services.operacao_escopo import exigir_trilha_visivel, trilhas_visiveis, usuario_restrito
 from ..services.training_uploads import (
@@ -47,7 +53,15 @@ _NOME_ARQUIVO_SECAO_IMAGEM_PATTERN = re.compile(r"^[a-z0-9]{4,20}\.(png|jpg|jpeg
 _MIME_POR_EXTENSAO = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
-@router.get("/trilhas", dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))])
+def _sem_gabarito(payload) -> dict:
+    """O gabarito não vai para o log de auditoria."""
+    dados = payload.model_dump()
+    for item in dados.get("itens") or []:
+        item.pop("prova", None)
+    return dados
+
+
+@router.get("/trilhas", dependencies=[Depends(require_permissions(*acesso_treinamento.VER))])
 def list_onboarding_trilhas(
     categoria: str = "",
     id_operacao: int = 0,
@@ -55,32 +69,33 @@ def list_onboarding_trilhas(
     repository: DatabaseRepository = Depends(get_repository),
 ):
     trilhas = repository.list_onboarding_trilhas(categoria=categoria or None, id_operacao=id_operacao or None)
-    return trilhas_visiveis(repository, user, trilhas)
+    return [acesso_treinamento.sem_dados_de_pessoas(user, item) for item in trilhas_visiveis(repository, user, trilhas)]
 
 
-@router.get("/assignments", dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))])
+@router.get("/assignments", dependencies=[Depends(require_permissions(*acesso_treinamento.VER))])
 def list_onboarding_assignments(
     status: str = "",
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
     atribuicoes = repository.list_onboarding_assignments(status_filtro=status or None)
-    if not usuario_restrito(user):
-        return atribuicoes
-    visiveis = {
-        int(item["id_trilha"])
-        for item in trilhas_visiveis(repository, user, repository.list_onboarding_trilhas())
-    }
-    return [item for item in atribuicoes if int(item.get("trilha_id") or 0) in visiveis]
+    if not acesso_treinamento.so_o_proprio(user) and usuario_restrito(user):
+        visiveis = {
+            int(item["id_trilha"])
+            for item in trilhas_visiveis(repository, user, repository.list_onboarding_trilhas())
+        }
+        atribuicoes = [item for item in atribuicoes if int(item.get("trilha_id") or 0) in visiveis]
+    return acesso_treinamento.atribuicoes_visiveis(repository, user, atribuicoes)
 
 
-@router.put("/assignments/{id_onboarding}", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.put("/assignments/{id_onboarding}", dependencies=[Depends(require_permissions(*acesso_treinamento.EDITAR))])
 def update_onboarding_assignment(
     id_onboarding: int,
     payload: OnboardingAssignmentUpdateRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    acesso_treinamento.exigir_atribuicoes_no_escopo(repository, user, [id_onboarding])
     result = repository.update_onboarding_assignment(id_onboarding, payload.model_dump(), actor=user.username)
     audit_action(
         repository,
@@ -94,12 +109,13 @@ def update_onboarding_assignment(
     return result
 
 
-@router.delete("/assignments/{id_onboarding}", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.delete("/assignments/{id_onboarding}", dependencies=[Depends(require_permissions(*acesso_treinamento.EDITAR))])
 def delete_onboarding_assignment(
     id_onboarding: int,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    acesso_treinamento.exigir_atribuicoes_no_escopo(repository, user, [id_onboarding])
     result = repository.delete_onboarding_assignment(id_onboarding, actor=user.username)
     audit_action(
         repository,
@@ -112,12 +128,13 @@ def delete_onboarding_assignment(
     return result
 
 
-@router.post("/assignments/presenca", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.post("/assignments/presenca", dependencies=[Depends(require_permissions(*acesso_treinamento.PRESENCA))])
 def save_onboarding_attendance(
     payload: OnboardingAttendanceRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    acesso_treinamento.exigir_atribuicoes_no_escopo(repository, user, [item.id_onboarding for item in payload.presencas])
     result = repository.save_onboarding_attendance(
         [item.model_dump() for item in payload.presencas],
         actor=user.username,
@@ -136,15 +153,21 @@ def save_onboarding_attendance(
 
 @router.get(
     "/processos-treinamentos",
-    dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))],
+    dependencies=[Depends(require_permissions(*acesso_treinamento.VER))],
 )
-def list_process_trainings(id_processo: str = "", repository: DatabaseRepository = Depends(get_repository)):
+def list_process_trainings(
+    id_processo: str = "",
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    if not acesso_treinamento.ve_candidatos(user):
+        return []
     return repository.list_process_trainings(id_processo=id_processo or None)
 
 
 @router.get(
     "/processos-treinamentos/{id_processo_treinamento}/candidatos",
-    dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))],
+    dependencies=[Depends(require_permissions(*acesso_treinamento.GESTAO_CANDIDATOS))],
 )
 def list_process_training_release_candidates(
     id_processo_treinamento: int,
@@ -155,7 +178,7 @@ def list_process_training_release_candidates(
 
 @router.post(
     "/processos-treinamentos/{id_processo_treinamento}/liberar",
-    dependencies=[Depends(require_permissions("onboarding.editar"))],
+    dependencies=[Depends(require_permissions(*acesso_treinamento.RECRUTAMENTO))],
 )
 def release_process_training_slots(
     id_processo_treinamento: int,
@@ -163,6 +186,9 @@ def release_process_training_slots(
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    acesso_treinamento.exigir_treinamento_com_candidato(user)
+    if usuario_restrito(user):
+        acesso_treinamento.exigir_trilha_no_escopo(repository, user, repository.trilha_do_processo_treinamento(id_processo_treinamento))
     result = repository.release_process_training_slots(
         id_processo_treinamento,
         candidatos=payload.candidatos,
@@ -182,7 +208,7 @@ def release_process_training_slots(
 
 @router.post(
     "/trilhas/{id_trilha}/vincular-processo",
-    dependencies=[Depends(require_permissions("onboarding.editar"))],
+    dependencies=[Depends(require_permissions(*acesso_treinamento.RECRUTAMENTO))],
 )
 def vincular_trilha_a_processo(
     id_trilha: int,
@@ -190,6 +216,8 @@ def vincular_trilha_a_processo(
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    acesso_treinamento.exigir_treinamento_com_candidato(user)
+    acesso_treinamento.exigir_trilha_no_escopo(repository, user, id_trilha)
     result = repository.vincular_trilha_a_processo(id_trilha, payload.id_processo)
     audit_action(
         repository,
@@ -203,7 +231,7 @@ def vincular_trilha_a_processo(
     return result
 
 
-@router.get("/trilhas/{id_trilha}", dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))])
+@router.get("/trilhas/{id_trilha}", dependencies=[Depends(require_permissions(*acesso_treinamento.VER))])
 def get_onboarding_trilha(
     id_trilha: int,
     user: AuthenticatedUser = Depends(get_current_user),
@@ -211,15 +239,22 @@ def get_onboarding_trilha(
 ):
     trilha = repository.get_onboarding_trilha(id_trilha)
     exigir_trilha_visivel(repository, user, trilha)
-    return trilha
+    if acesso_treinamento.ve_gabarito(repository, user, trilha):
+        provas = repository.provas_ativas(id_trilha)
+        for item in trilha.get("itens") or []:
+            item["prova"] = provas.get(item.get("id_item")) or {"tem": False}
+    return acesso_treinamento.sem_dados_de_pessoas(user, trilha)
 
 
-@router.post("/trilhas", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.post("/trilhas", dependencies=[Depends(require_permissions(*acesso_treinamento.CRIAR))])
 def create_onboarding_trilha(
     payload: OnboardingTrilhaCreateRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    if not payload.id_operacao:
+        raise HTTPException(status_code=422, detail="Selecione a operação do treinamento.")
+    acesso_treinamento.exigir_operacao_da_trilha(repository, user, payload.id_operacao)
     result = repository.create_onboarding_trilha(payload.model_dump(), actor=user.username)
     audit_action(
         repository,
@@ -228,19 +263,26 @@ def create_onboarding_trilha(
         acao="criar_trilha_onboarding",
         entidade="trilha_onboarding",
         entidade_id=str(result.get("id_trilha") or ""),
-        valor_novo=payload.model_dump(),
+        valor_novo=_sem_gabarito(payload),
     )
     return result
 
 
-@router.put("/trilhas/{id_trilha}", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.put("/trilhas/{id_trilha}", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 def update_onboarding_trilha(
     id_trilha: int,
     payload: OnboardingTrilhaUpdateRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
-    exigir_trilha_visivel(repository, user, repository.get_onboarding_trilha(id_trilha))
+    atual = repository.get_onboarding_trilha(id_trilha)
+    exigir_trilha_visivel(repository, user, atual)
+    acesso_treinamento.exigir_conteudo(repository, user, lambda: id_trilha)
+    # Treinamento antigo sem operação continua editável; quem já tem operação não pode ficar sem.
+    if atual.get("id_operacao") and not payload.id_operacao:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Selecione a operação do treinamento.")
+    if payload.id_operacao != atual.get("id_operacao"):
+        acesso_treinamento.exigir_operacao_da_trilha(repository, user, payload.id_operacao)
     result = repository.update_onboarding_trilha(id_trilha, payload.model_dump(), actor=user.username)
     audit_action(
         repository,
@@ -249,12 +291,12 @@ def update_onboarding_trilha(
         acao="editar_trilha_onboarding",
         entidade="trilha_onboarding",
         entidade_id=str(id_trilha),
-        valor_novo=payload.model_dump(),
+        valor_novo=_sem_gabarito(payload),
     )
     return result
 
 
-@router.delete("/trilhas/{id_trilha}", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.delete("/trilhas/{id_trilha}", dependencies=[Depends(require_permissions(*acesso_treinamento.EDITAR))])
 def delete_onboarding_trilha(
     id_trilha: int,
     user: AuthenticatedUser = Depends(get_current_user),
@@ -273,12 +315,14 @@ def delete_onboarding_trilha(
     return result
 
 
-@router.post("/candidatos/iniciar", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.post("/candidatos/iniciar", dependencies=[Depends(require_permissions(*acesso_treinamento.RECRUTAMENTO))])
 def start_onboarding(
     payload: OnboardingStartRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    acesso_treinamento.exigir_treinamento_com_candidato(user)
+    acesso_treinamento.exigir_trilha_no_escopo(repository, user, payload.trilha_id)
     result = repository.start_onboarding(
         payload.id_registro,
         payload.trilha_id,
@@ -304,19 +348,30 @@ def start_onboarding(
 
 @router.get(
     "/candidatos/{id_registro}",
-    dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))],
+    dependencies=[Depends(require_permissions(*acesso_treinamento.VER))],
 )
-def get_onboarding_progress(id_registro: int, repository: DatabaseRepository = Depends(get_repository)):
+def get_onboarding_progress(
+    id_registro: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    acesso_treinamento.exigir_progresso_visivel(repository, user, id_registro)
     return repository.get_onboarding_progress(id_registro)
 
 
-@router.put("/itens/{id_onboarding_item}", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.put("/itens/{id_onboarding_item}", dependencies=[Depends(require_permissions(*acesso_treinamento.CHECKLIST))])
 def set_onboarding_item_status(
     id_onboarding_item: int,
     payload: OnboardingItemToggleRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    id_atribuicao = repository.atribuicao_do_item(id_onboarding_item)
+    alvos = repository.alvos_das_atribuicoes([id_atribuicao])
+    # Checklist de candidato é recrutamento (`onboarding.editar`); o de colaborador é treinamento.
+    if any(alvo.get("id_registro") is None for alvo in alvos) and not user.has_permission("treinamentos.editar"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Seu perfil não pode alterar treinamentos.")
+    acesso_treinamento.exigir_atribuicoes_no_escopo(repository, user, [id_atribuicao])
     result = repository.set_onboarding_item_status(id_onboarding_item, payload.concluido, actor=user.username)
     audit_action(
         repository,
@@ -379,12 +434,16 @@ def complete_my_training_item(
 # Wizard de criação de treinamento (Prompt.txt, rodada 06/set/2026) — ver
 # docs/central-treinamentos/01-plano-tecnico.md.
 # ----------------------------------------------------------------------
-@router.post("/treinamentos", dependencies=[Depends(require_permissions("onboarding.criar"))])
+@router.post("/treinamentos", dependencies=[Depends(require_permissions(*acesso_treinamento.CRIAR))])
 def create_treinamento_wizard(
     payload: TreinamentoWizardCreateRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    if payload.participantes and not acesso_treinamento.ve_candidatos(user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Seu perfil não pode incluir candidatos de processo seletivo.")
+    acesso_treinamento.exigir_operacao_da_trilha(repository, user, payload.id_operacao)
+    acesso_treinamento.exigir_destinatarios(repository, user, ids_usuarios=payload.participantes_usuarios, operacoes=payload.operacoes)
     result = repository.create_treinamento_wizard(payload.model_dump(), actor=user.username)
     audit_action(
         repository,
@@ -413,22 +472,38 @@ def search_candidatos_para_treinamento(busca: str = "", repository: DatabaseRepo
 
 @router.get(
     "/participantes/busca",
-    dependencies=[Depends(require_permissions("onboarding.criar", "onboarding.editar"))],
+    dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))],
 )
-def search_participantes_treinamento(busca: str = "", repository: DatabaseRepository = Depends(get_repository)):
+def search_participantes_treinamento(
+    busca: str = "",
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
     """QA T2-TRE-01: candidatos E usuários do sistema (operadores, funcionários...)."""
-    return repository.search_participantes_treinamento(busca)
+    resultado = repository.search_participantes_treinamento(busca)
+    usuarios = resultado.get("usuarios") or []
+    fora = acesso_treinamento.usuarios_fora_do_escopo(repository, user, [item.get("id_usuario") for item in usuarios])
+    return {
+        "candidatos": resultado.get("candidatos") or [] if acesso_treinamento.ve_candidatos(user) else [],
+        "usuarios": [item for item in usuarios if item.get("id_usuario") not in fora],
+    }
 
 
 @router.get(
     "/participantes/operacoes",
-    dependencies=[Depends(require_permissions("onboarding.criar", "onboarding.editar"))],
+    dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))],
 )
-def list_operacoes_para_treinamento(repository: DatabaseRepository = Depends(get_repository)):
-    return repository.list_operacoes_para_treinamento()
+def list_operacoes_para_treinamento(
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    operacoes = repository.list_operacoes_para_treinamento()
+    if not usuario_restrito(user):
+        return operacoes
+    return [item for item in operacoes if user.allows_operacao(item.get("chave"))]
 
 
-@router.post("/usuarios/iniciar", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.post("/usuarios/iniciar", dependencies=[Depends(require_permissions(*acesso_treinamento.EDITAR))])
 def atribuir_treinamento_usuarios(
     payload: AtribuirTreinamentoUsuariosRequest,
     user: AuthenticatedUser = Depends(get_current_user),
@@ -436,6 +511,7 @@ def atribuir_treinamento_usuarios(
 ):
     """Atribui um treinamento existente a usuários e/ou operações inteiras."""
     exigir_trilha_visivel(repository, user, repository.get_onboarding_trilha(payload.trilha_id))
+    acesso_treinamento.exigir_destinatarios(repository, user, ids_usuarios=payload.ids_usuarios, operacoes=payload.operacoes)
     result = repository.atribuir_treinamento_usuarios(
         payload.trilha_id,
         ids_usuarios=payload.ids_usuarios,
@@ -465,16 +541,22 @@ def atribuir_treinamento_usuarios(
 
 @router.get(
     "/usuarios/busca",
-    dependencies=[Depends(require_permissions("onboarding.criar", "onboarding.editar"))],
+    dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))],
 )
-def search_usuarios_ministrante(busca: str = "", repository: DatabaseRepository = Depends(get_repository)):
-    return repository.search_usuarios_ministrante(busca)
+def search_usuarios_ministrante(
+    busca: str = "",
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    usuarios = repository.search_usuarios_ministrante(busca)
+    fora = acesso_treinamento.usuarios_fora_do_escopo(repository, user, [item.get("id_usuario") for item in usuarios])
+    return [item for item in usuarios if item.get("id_usuario") not in fora]
 
 
 # ----------------------------------------------------------------------
 # Uploads: slide .pptx (trilha), vídeo (módulo), documentos/imagens (Saiba +)
 # ----------------------------------------------------------------------
-@router.post("/trilhas/{id_trilha}/pptx", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.post("/trilhas/{id_trilha}/pptx", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 async def upload_trilha_pptx(
     id_trilha: int,
     arquivo: UploadFile = File(...),
@@ -482,6 +564,7 @@ async def upload_trilha_pptx(
     repository: DatabaseRepository = Depends(get_repository),
     settings: Settings = Depends(get_settings),
 ):
+    acesso_treinamento.exigir_conteudo(repository, user, lambda: id_trilha)
     content = await arquivo.read()
     upload = validate_training_upload(
         original_filename=arquivo.filename or "slide.pptx",
@@ -518,7 +601,7 @@ async def upload_trilha_pptx(
     return result
 
 
-@router.post("/itens/{id_item}/video", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.post("/itens/{id_item}/video", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 async def upload_item_video(
     id_item: int,
     arquivo: UploadFile = File(...),
@@ -526,6 +609,7 @@ async def upload_item_video(
     repository: DatabaseRepository = Depends(get_repository),
     settings: Settings = Depends(get_settings),
 ):
+    acesso_treinamento.exigir_conteudo(repository, user, lambda: repository.trilha_do_item(id_item))
     content = await arquivo.read()
     upload = validate_training_upload(
         original_filename=arquivo.filename or "video.mp4",
@@ -547,9 +631,138 @@ async def upload_item_video(
     return result
 
 
+@router.get("/chamada/{id_item}", dependencies=[Depends(require_permissions(*acesso_treinamento.PRESENCA))])
+def ler_chamada_modulo(
+    id_item: int,
+    id_onboarding: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return chamada_modulo.ler_chamada(repository, user, id_item, id_onboarding)
+
+
+@router.post("/chamada/{id_item}", dependencies=[Depends(require_permissions(*acesso_treinamento.PRESENCA))])
+def salvar_chamada_modulo(
+    id_item: int,
+    payload: ChamadaModuloRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    result = chamada_modulo.salvar_chamada(
+        repository,
+        user,
+        id_item,
+        payload.id_onboarding_ref,
+        payload.data_modulo,
+        [item.model_dump() for item in payload.participantes],
+    )
+    audit_action(
+        repository,
+        user,
+        modulo="Onboarding",
+        acao="salvar_chamada_modulo",
+        entidade="trilha_onboarding_item",
+        entidade_id=str(id_item),
+        valor_novo=payload.model_dump(mode="json"),
+    )
+    return result
+
+
+# ---------------------------------------------------------------- Prova do participante (V093): só o próprio.
+_PARTICIPANTE = require_permissions(*acesso_treinamento.VER, "onboarding.concluir_proprio")
+_RESULTADOS = require_permissions("treinamentos.visualizar")
+
+
+@router.get("/provas/minhas", dependencies=[Depends(_PARTICIPANTE)])
+def minhas_provas(
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.meus(repository, user)
+
+
+@router.post("/provas/minhas/{id_item}/{id_onboarding}/iniciar", dependencies=[Depends(_PARTICIPANTE)])
+def iniciar_prova(
+    id_item: int,
+    id_onboarding: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.iniciar(repository, user, id_item, id_onboarding)
+
+
+@router.get("/provas/minhas/{id_item}/{id_onboarding}", dependencies=[Depends(_PARTICIPANTE)])
+def meu_resultado_prova(
+    id_item: int,
+    id_onboarding: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.meu_resultado(repository, user, id_item, id_onboarding)
+
+
+@router.put("/provas/tentativas/{id_tentativa}", dependencies=[Depends(_PARTICIPANTE)])
+def salvar_rascunho_prova(
+    id_tentativa: int,
+    payload: RespostasProvaRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.salvar_rascunho(repository, user, id_tentativa, payload.respostas)
+
+
+@router.post("/provas/tentativas/{id_tentativa}/enviar", dependencies=[Depends(_PARTICIPANTE)])
+def enviar_prova(
+    id_tentativa: int,
+    payload: RespostasProvaRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.enviar(repository, user, id_tentativa, payload.respostas, "saida" if payload.saida else "envio")
+
+
+@router.get("/provas/resultados", dependencies=[Depends(_RESULTADOS)])
+def resultados_provas(
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.resultados(repository, user)
+
+
+@router.get("/provas/resultados/{id_item}/{id_onboarding}", dependencies=[Depends(_RESULTADOS)])
+def resultado_prova_individual(
+    id_item: int,
+    id_onboarding: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.resultado_individual(repository, user, id_item, id_onboarding)
+
+
+@router.post("/provas/segunda", dependencies=[Depends(require_permissions(*acesso_treinamento.PRESENCA))])
+def liberar_segunda_prova(
+    payload: SegundaProvaRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    result = provas.liberar_segunda(
+        repository, user, [(item.id_item, item.id_onboarding) for item in payload.itens], payload.disponivel_em
+    )
+    audit_action(
+        repository,
+        user,
+        modulo="Onboarding",
+        acao="liberar_segunda_prova",
+        entidade="treinamento_prova",
+        entidade_id=str(payload.itens[0].id_item),
+        valor_novo=payload.model_dump(mode="json"),
+    )
+    return result
+
+
 @router.get(
     "/itens/{id_item}/video",
-    dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))],
+    dependencies=[Depends(require_permissions(*acesso_treinamento.VER))],
 )
 def baixar_item_video(id_item: int, repository: DatabaseRepository = Depends(get_repository)):
     video = repository.get_trilha_item_video(id_item)
@@ -560,7 +773,7 @@ def baixar_item_video(id_item: int, repository: DatabaseRepository = Depends(get
     return FileResponse(caminho, media_type=media_type, filename=video.get("video_nome_original") or caminho.name)
 
 
-@router.post("/itens/{id_item}/secoes-imagens", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.post("/itens/{id_item}/secoes-imagens", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 async def upload_secao_imagem(
     id_item: int,
     arquivo: UploadFile = File(...),
@@ -573,6 +786,7 @@ async def upload_secao_imagem(
     não precisa de linha própria no banco — o arquivo em disco já é a fonte da
     verdade, e a URL retornada aqui é o que entra na lista `imagens` da seção
     (mesmo formato de uma imagem informada por link)."""
+    acesso_treinamento.exigir_conteudo(repository, user, lambda: repository.trilha_do_item(id_item))
     content = await arquivo.read()
     upload = validate_training_upload(
         original_filename=arquivo.filename or "imagem.png",
@@ -593,7 +807,7 @@ async def upload_secao_imagem(
     return {"url": f"/onboarding/secoes-imagens/{upload.stored_filename}", "nome_arquivo": upload.original_filename}
 
 
-@router.get("/secoes-imagens/{nome_arquivo}", dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))])
+@router.get("/secoes-imagens/{nome_arquivo}", dependencies=[Depends(require_permissions(*acesso_treinamento.VER))])
 def baixar_secao_imagem(nome_arquivo: str, settings: Settings = Depends(get_settings)):
     if not _NOME_ARQUIVO_SECAO_IMAGEM_PATTERN.fullmatch(nome_arquivo):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Imagem não encontrada.")
@@ -603,7 +817,7 @@ def baixar_secao_imagem(nome_arquivo: str, settings: Settings = Depends(get_sett
     return FileResponse(caminho, media_type=_MIME_POR_EXTENSAO.get(caminho.suffix.lower(), "application/octet-stream"))
 
 
-@router.post("/trilhas/{id_trilha}/anexos", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.post("/trilhas/{id_trilha}/anexos", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 async def upload_trilha_anexo(
     id_trilha: int,
     arquivo: UploadFile = File(...),
@@ -615,6 +829,7 @@ async def upload_trilha_anexo(
     """Documento ou imagem da aba "Saiba +" (nível treinamento se trilha_item_id=0,
     nível módulo caso contrário). Nasce sempre com download desligado — ver
     PUT /anexos/{id_anexo}/download para o fluxo de liberação LGPD."""
+    acesso_treinamento.exigir_conteudo(repository, user, lambda: id_trilha)
     content = await arquivo.read()
     filename = arquivo.filename or "arquivo"
     extensao = ("." + filename.rsplit(".", 1)[-1].lower()) if "." in filename else ""
@@ -649,13 +864,14 @@ async def upload_trilha_anexo(
     return result
 
 
-@router.put("/anexos/{id_anexo}/download", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.put("/anexos/{id_anexo}/download", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 def toggle_anexo_download(
     id_anexo: int,
     payload: AnexoDownloadToggleRequest,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    acesso_treinamento.exigir_conteudo(repository, user, lambda: repository.get_trilha_anexo(id_anexo)["trilha_id"])
     result = repository.toggle_anexo_download(
         id_anexo,
         permite_download=payload.permite_download,
@@ -682,12 +898,13 @@ def toggle_anexo_download(
     return result
 
 
-@router.delete("/anexos/{id_anexo}", dependencies=[Depends(require_permissions("onboarding.editar"))])
+@router.delete("/anexos/{id_anexo}", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 def delete_trilha_anexo(
     id_anexo: int,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    acesso_treinamento.exigir_conteudo(repository, user, lambda: repository.get_trilha_anexo(id_anexo)["trilha_id"])
     result = repository.delete_trilha_anexo(id_anexo)
     audit_action(
         repository,
@@ -700,16 +917,14 @@ def delete_trilha_anexo(
     return result
 
 
-@router.get("/anexos/{id_anexo}/arquivo", dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))])
+@router.get("/anexos/{id_anexo}/arquivo", dependencies=[Depends(require_permissions(*acesso_treinamento.VER))])
 def baixar_anexo(
     id_anexo: int,
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
     anexo = repository.get_trilha_anexo(id_anexo)
-    pode_editar = user.has_permission("onboarding.editar")
-    if not anexo.get("permite_download") and not pode_editar:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Download deste documento não está liberado.")
+    acesso_treinamento.exigir_anexo(repository, user, anexo)
     return FileResponse(
         anexo["caminho_arquivo"],
         media_type=anexo.get("tipo_arquivo") or "application/octet-stream",
@@ -717,7 +932,7 @@ def baixar_anexo(
     )
 
 
-@router.get("/trilhas/{id_trilha}/pptx-pdf", dependencies=[Depends(require_permissions("onboarding.visualizar", "onboarding.editar"))])
+@router.get("/trilhas/{id_trilha}/pptx-pdf", dependencies=[Depends(require_permissions(*acesso_treinamento.VER))])
 def baixar_pptx_pdf(id_trilha: int, repository: DatabaseRepository = Depends(get_repository)):
     trilha = repository.get_onboarding_trilha(id_trilha)
     pdf_path = trilha.get("pptx_pdf_path")
@@ -774,12 +989,12 @@ _MODELO_MODULO_JSON = {
 }
 
 
-@router.get("/modulos/schema", dependencies=[Depends(require_permissions("onboarding.criar", "onboarding.editar"))])
+@router.get("/modulos/schema", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 def get_modulo_schema():
     return ModuloImportSchema.model_json_schema()
 
 
-@router.get("/modulos/modelo", dependencies=[Depends(require_permissions("onboarding.criar", "onboarding.editar"))])
+@router.get("/modulos/modelo", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 def download_modulo_modelo():
     conteudo = json.dumps(_MODELO_MODULO_JSON, ensure_ascii=False, indent=2)
     return Response(
@@ -789,7 +1004,7 @@ def download_modulo_modelo():
     )
 
 
-@router.post("/modulos/validar", dependencies=[Depends(require_permissions("onboarding.criar", "onboarding.editar"))])
+@router.post("/modulos/validar", dependencies=[Depends(require_permissions(*acesso_treinamento.CONTEUDO))])
 def validar_modulo_json(payload: ModuloImportSchema):
     """Se o JSON enviado não bater com o schema, o FastAPI já responde 422 com
     a lista de erros por campo (nunca falha silenciosamente) — chegar aqui

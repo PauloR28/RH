@@ -1,6 +1,6 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
 
-﻿import { html, useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261207-canais';
+﻿import { html, useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261208-treinamento-provas';
 import {
   OPCOES_OPERACOES,
   OPCOES_TRILHAS_PROVA,
@@ -8,20 +8,20 @@ import {
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261207-canais';
+} from '../../perguntas.js?v=20261208-treinamento-provas';
 import {
   atualizarEntrevista,
   lerEntrevistas,
   lerProcessos,
   navegarParaTela,
-} from '../../app/controlador-aplicacao.js?v=20261207-canais';
+} from '../../app/controlador-aplicacao.js?v=20261208-treinamento-provas';
 import {
   formatarDataHora,
   formatarNotaVisual,
   formatarTempoRestante,
   montarDescricaoFluxo,
   obterClasseEtapaResultado,
-} from '../../shared/helpers-visuais.js?v=20261207-canais';
+} from '../../shared/helpers-visuais.js?v=20261208-treinamento-provas';
 import {
   EditorTextoRich,
   EmptyState,
@@ -33,13 +33,13 @@ import {
   PerguntaGrupoCompacto,
   PerguntaMultipla,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { CHAVE_REQUISITO_BUSCA } from '../../ui/busca-global.js?v=20261207-canais';
+} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { CHAVE_REQUISITO_BUSCA } from '../../ui/busca-global.js?v=20261208-treinamento-provas';
 import {
   encontrarProcessoPorReferencia,
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261207-canais';
+} from '../../shared/process-reference.js?v=20261208-treinamento-provas';
 import {
   NIVEIS_PERSONALIZACAO,
   PERFIS_OPERACAO,
@@ -48,8 +48,8 @@ import {
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
   registrarHistoricoPersonalizacao,
-} from './services/personalizacao-inteligente.js?v=20261207-canais';
-import { isProcessClosed } from '../../shared/process-flow.js?v=20261207-canais';
+} from './services/personalizacao-inteligente.js?v=20261208-treinamento-provas';
+import { isProcessClosed } from '../../shared/process-flow.js?v=20261208-treinamento-provas';
 
 const STATUS_CANDIDATOS_AGENDADOS = new Set(['Agendado', 'Confirmado']);
 const OPCAO_OUTRO = 'Outro';

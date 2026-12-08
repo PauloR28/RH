@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261207-canais';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261208-treinamento-provas';
 
 // RH: administração de valores da empresa e frases associadas.
 export async function listarValoresEmpresa() {
