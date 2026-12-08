@@ -150,11 +150,11 @@ export const RELATORIOS = [
   })),
   { id: 'monitoria.dashboard', area: 'monitoria', rotulo: 'Dashboard', descricao: 'Indicadores e gráficos da Monitoria (também em Monitoria > Dashboard).', permissao: 'relhub.monitoria.dashboard', filtros: [], tela: 'dashboard-monitoria' },
   {
-    id: 'monitoria.logs', area: 'monitoria', rotulo: 'Logs da Monitoria', descricao: 'Trilha de auditoria da Monitoria (escopo das suas operações).',
-    permissao: 'relhub.monitoria.logs', filtros: ['periodo', 'operacao', 'busca'],
+    id: 'monitoria.logs', area: 'sistema', rotulo: 'Logs da Monitoria', descricao: 'Trilha de auditoria da Monitoria (só Administrador).',
+    permissao: 'relhub.monitoria.logs', filtros: ['periodo', 'busca'],
     async carregar(f) {
       const { linhas, truncado } = await lerTudo(async (pagina) => {
-        const r = await listarLogsMonitoria({ operacao: f.operacao || '', usuario: f.busca || '', data_inicio: f.ini, data_fim: f.fim, pagina, por_pagina: 500 });
+        const r = await listarLogsMonitoria({ usuario: f.busca || '', data_inicio: f.ini, data_fim: f.fim, pagina, por_pagina: 500 });
         return { itens: r.itens || [], total: r.total };
       });
       return {

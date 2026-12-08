@@ -23,9 +23,9 @@ CROSS APPLY (SELECT
     CASE WHEN a.entidade IN {_ENTIDADES_COM_PLANTAO} AND CHARINDEX(':', a.entidade_id) > 1
          THEN TRY_CAST(SUBSTRING(a.entidade_id, CHARINDEX(':', a.entidade_id) + 1, 10) AS DATE) END AS dia) k
 LEFT JOIN dbo.wfm_trocas tr ON a.entidade = 'troca' AND tr.id_troca = TRY_CAST(a.entidade_id AS INT)
-LEFT JOIN dbo.wfm_escala_itens it ON it.operacao = a.operacao AND (
-        (k.id_op IS NOT NULL AND it.id_operador = k.id_op AND it.data = k.dia)
-     OR (tr.id_troca IS NOT NULL AND it.id_operador = tr.id_solicitante AND it.data = tr.data_a))
+LEFT JOIN dbo.wfm_escala_itens it ON it.operacao = a.operacao
+    AND it.id_operador = COALESCE(k.id_op, tr.id_solicitante)
+    AND it.data = COALESCE(k.dia, tr.data_a)
 LEFT JOIN dbo.wfm_turnos t ON t.id_turno = it.id_turno
 LEFT JOIN dbo.usuarios s ON s.id_usuario = t.id_supervisor
 """
@@ -132,6 +132,9 @@ class WfmHistoricoRepositoryMixin:
         try:
             cursor = conn.cursor()
             permitidas = self._hist_escopo(cursor, user, filtro)
+            if ids is not None and permitidas is None:
+                # "Selecionados": os ids vêm do navegador, então o escopo do usuário (e o corte por módulo) vale sempre.
+                permitidas = wfm_scope.operacoes_do_usuario(user)
             where, params = hist.montar_where(filtro, permitidas=permitidas, ids=ids)
             cursor.execute(f"SELECT COUNT(*) {_FROM} WHERE {where}", params)
             total = int(cursor.fetchone()[0])

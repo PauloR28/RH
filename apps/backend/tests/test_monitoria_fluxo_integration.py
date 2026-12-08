@@ -672,7 +672,7 @@ def test_identidade_cor_logo_e_isolamento_do_contexto(repo, cenario, admin):
     repo.mon_identidade_salvar(admin, OP, "")  # remove a cor de teste
 
 
-def test_rotas_negam_perfis_sem_permissao_e_operador_nao_exporta(repo, cenario):
+def test_rotas_negam_perfis_sem_permissao_e_operador_nao_exporta(repo, cenario, admin):
     from fastapi.testclient import TestClient
 
     from rh_api.auth import _build_token
@@ -686,7 +686,8 @@ def test_rotas_negam_perfis_sem_permissao_e_operador_nao_exporta(repo, cenario):
     assert cliente.get("/monitoria/relatorios/monitorias", headers=cab(cenario["op1"])).status_code == 403
     assert cliente.get("/monitoria/relatorios/monitorias/exportar", headers=cab(cenario["op1"])).status_code == 403
     assert cliente.get("/monitoria/logs", headers=cab(cenario["qual"])).status_code == 403  # Qualidade não vê logs por padrão
-    assert cliente.get("/monitoria/logs", headers=cab(cenario["sup1"])).status_code == 200
+    assert cliente.get("/monitoria/logs", headers=cab(cenario["sup1"])).status_code == 403  # só Administrador (08/12/2026)
+    assert cliente.get("/monitoria/logs", headers=cab(admin)).status_code == 200
     assert cliente.post("/monitoria/monitorias", json=_dados(cenario), headers=cab(cenario["op1"])).status_code == 403
     assert cliente.get("/monitoria/dashboard", headers=cab(cenario["op1"])).status_code == 403  # Operador não tem Dashboard
     assert cliente.get("/monitoria/planos", headers=cab(cenario["op1"])).status_code == 403

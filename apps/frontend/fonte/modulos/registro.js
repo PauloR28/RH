@@ -39,6 +39,7 @@ export const MODULO_DO_GRUPO = {
 export const MODULO_DA_TELA_CONFIGURACAO = {
   'screen-settings-monitoria': MODULO_OPERACAO,
   'screen-settings-monitoria-equipes': MODULO_OPERACAO,
+  'screen-settings-monitoria-logs': MODULO_TECNOLOGIA, // Logs da Monitoria: só Administrador, na Tecnologia (08/12/2026)
   'screen-wfm-auditoria': MODULO_OPERACAO,
   'screen-settings-etapas': MODULO_RH,
   'screen-settings-motivos-eliminacao': MODULO_RH,

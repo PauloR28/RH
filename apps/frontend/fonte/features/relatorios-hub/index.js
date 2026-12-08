@@ -276,7 +276,8 @@ export function TelaRelatoriosHub({ controlador }) {
   const modulos = useModulos();
   const noModulo = (a) => !modulos.carregado || !modulos.moduloAtual || modulos.moduloAtual === MODULO_TECNOLOGIA || a.modulo === modulos.moduloAtual;
   const areasDoModulo = new Set(AREAS.filter(noModulo).map((a) => a.id));
-  const disponiveis = RELATORIOS.filter((r) => areasDoModulo.has(r.area) && controlador.possuiPermissao(r.permissao) && controlador.possuiPermissao(PERMISSAO_BASE[r.id]) && !telaEmAreaInativa(r.origem));
+  const disponiveis = RELATORIOS.filter((r) => areasDoModulo.has(r.area) && controlador.possuiPermissao(r.permissao) && controlador.possuiPermissao(PERMISSAO_BASE[r.id]) && !telaEmAreaInativa(r.origem)
+    && (r.id !== 'monitoria.logs' || controlador.estado?.perfilUsuario === 'administrador'));
   const porArea = AREAS.map((a) => ({ ...a, itens: disponiveis.filter((r) => r.area === a.id) })).filter((a) => a.itens.length);
   // Relatório com tela própria na seção: abre lá (se a pessoa abre a seção); senão, segue embutido aqui.
   const naSecao = (r) => (DESTINO_SECAO[r.id] && controlador.podeAcessarTela(DESTINO_SECAO[r.id]) ? DESTINO_SECAO[r.id] : null);

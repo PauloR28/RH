@@ -198,12 +198,12 @@ def _linhas_escala():
 
 def _linhas_presenca():
     d = lambda n: date(2026, 12, n)  # noqa: E731
-    return [
+    return [(*linha, None) for linha in [  # última coluna: atualizado_em
         ("ZZTESTE", d(1), "PRESENTE", None, "Fulano"), ("ZZTESTE", d(2), "PRESENTE", None, "Fulano"), ("ZZTESTE", d(3), "PRESENTE", None, "Fulano"),
         ("ZZTESTE", d(4), "FALTA", "sem aviso", "Fulano"), ("ZZTESTE", d(5), "FOLGA", None, "Fulano"), ("ZZTESTE", d(7), "FALTA_JUSTIFICADA", None, "Fulano"),
         ("ZZTESTE", d(8), "PRESENTE", None, "Fulano"), ("ZZTESTE", d(9), "PRESENTE", None, "Automática (1º login)"),
         ("ZZTESTE", d(2).replace(month=11), "TURNOVER", None, "Fulano"),  # TO antigo: fora das contas
-    ]
+    ]]
 
 
 def _regras(extra=None):
@@ -474,7 +474,7 @@ def _cursor_ferias(turno_ferias=((3, "FER"),), itens=None, presencas=None, outra
         ("FROM dbo.usuarios_supervisores WHERE id_operador", [(1,)]),
         ("SELECT operacao, COUNT(*) FROM dbo.wfm_escala_itens", [("ZZTESTE", 10)]),
         ("FROM dbo.wfm_turnos", list(turno_ferias)),
-        ("FROM dbo.wfm_presencas", presencas or []),
+        ("FROM dbo.wfm_presencas", [(*linha, None) for linha in presencas or []]),  # + atualizado_em
         ("SELECT id_item, data, id_turno FROM dbo.wfm_escala_itens", itens or []),
         ("JOIN dbo.wfm_turnos t", outras or []),
     ])
