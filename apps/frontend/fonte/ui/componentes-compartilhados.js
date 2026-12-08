@@ -4,7 +4,7 @@ export {
   IlustracaoEstadoVazio,
   LoadingState,
   MetricGrid,
-} from './components/feedback.js?v=20261208-treinamento-provas';
+} from './components/feedback.js?v=20261208-relatorios';
 export {
   AvatarUsuario,
   PainelRh,
@@ -12,19 +12,19 @@ export {
   SectionCard,
   Tabs,
   TabPanel,
-} from './components/layout.js?v=20261208-treinamento-provas';
+} from './components/layout.js?v=20261208-relatorios';
 export {
   ModalConfirmacaoAcao,
   ModalDetalhesProva,
   ModalPadrao,
-} from './components/modals.js?v=20261208-treinamento-provas';
-export { MinistrantePicker } from './components/ministrante-picker.js?v=20261208-treinamento-provas';
+} from './components/modals.js?v=20261208-relatorios';
+export { MinistrantePicker } from './components/ministrante-picker.js?v=20261208-relatorios';
 export {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from './components/exam-fields.js?v=20261208-treinamento-provas';
+} from './components/exam-fields.js?v=20261208-relatorios';
 export {
   Badge,
   Button,
@@ -33,8 +33,8 @@ export {
   Pagination,
   Table,
   ToastAlert,
-} from './components/primitives.js?v=20261208-treinamento-provas';
-export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261208-treinamento-provas';
+} from './components/primitives.js?v=20261208-relatorios';
+export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261208-relatorios';
 export {
   AcceptanceDonutChart,
   BarComparisonChart,
@@ -42,4 +42,4 @@ export {
   ScoreDistributionChart,
   ScoreRadarChart,
   StageFunnelChart,
-} from './components/charts.js?v=20261208-treinamento-provas';
+} from './components/charts.js?v=20261208-relatorios';

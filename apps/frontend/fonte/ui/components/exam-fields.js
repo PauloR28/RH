@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../icone.js?v=20261208-relatorios';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+} from '../../infraestrutura-react.js?v=20261208-relatorios';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js?v=20261208-treinamento-provas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-treinamento-provas';
+} from '../../regras-prova.js?v=20261208-relatorios';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-relatorios';
 
 function escaparHtml(valor) {
   return String(valor || '')

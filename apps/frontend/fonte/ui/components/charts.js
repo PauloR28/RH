@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { html } from '../../infraestrutura-react.js?v=20261208-relatorios';
 
 const SEQUENCIAL = [
   'var(--color-chart-sequential-1)',

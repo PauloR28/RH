@@ -1,11 +1,11 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
 import {
   OPCOES_OPERACOES,
   OPCOES_VAGAS_PROVA,
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261208-treinamento-provas';
+} from '../../perguntas.js?v=20261208-relatorios';
 import {
   NIVEIS_PERSONALIZACAO,
   TIPOS_ATENDIMENTO_PERSONALIZACAO,
@@ -13,11 +13,11 @@ import {
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
   registrarHistoricoPersonalizacao,
-} from '../prova/services/personalizacao-inteligente.js?v=20261208-treinamento-provas';
+} from '../prova/services/personalizacao-inteligente.js?v=20261208-relatorios';
 import {
   avaliarRespostaTexto,
   obterFormatacoesAplicadas,
-} from '../../regras-prova.js?v=20261208-treinamento-provas';
+} from '../../regras-prova.js?v=20261208-relatorios';
 import {
   atualizarProvaGerada,
   cancelarProvaGerada,
@@ -31,18 +31,18 @@ import {
   recalcularScoreProva,
   registrarDecisaoRhProva,
   salvarAvaliacaoManualProva,
-} from '../../servico-api.js?v=20261208-treinamento-provas';
-import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261208-treinamento-provas';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-provas';
-import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261208-treinamento-provas';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261208-treinamento-provas';
-import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261208-treinamento-provas';
-import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261208-treinamento-provas';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261208-treinamento-provas';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261208-treinamento-provas';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261208-treinamento-provas';
-import { copiarTexto } from '../../shared/browser-utils.js?v=20261208-treinamento-provas';
-import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261208-treinamento-provas';
+} from '../../servico-api.js?v=20261208-relatorios';
+import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261208-relatorios';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-relatorios';
+import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261208-relatorios';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261208-relatorios';
+import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261208-relatorios';
+import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261208-relatorios';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261208-relatorios';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261208-relatorios';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261208-relatorios';
+import { copiarTexto } from '../../shared/browser-utils.js?v=20261208-relatorios';
+import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261208-relatorios';
 import {
   EmptyState,
   IlustracaoEstadoVazio,
@@ -55,9 +55,9 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-treinamento-provas';
+} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-relatorios';
 
 const LINK_CONECTA_PROVAS = '/conecta-provas';
 const CHAVE_ABRIR_MODAL_GERAR_PROVA = 'rh_open_generated_exam_modal_v1';

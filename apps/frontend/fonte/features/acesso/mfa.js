@@ -1,11 +1,11 @@
 // Verificação em duas etapas (MFA) — amostra aprovada: login com código, primeiro acesso, códigos de recuperação,
 // Configurações › Ambiente › Segurança e a seção do TI em Editar usuário.
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261208-relatorios';
 import {
   ativarMfaApi, definirExigenciaMfaUsuario, gerarCodigosMfaApi, iniciarMfaApi, lerMeuMfa, lerMfaUsuario,
-} from '../../services/api/mfa.js?v=20261208-treinamento-provas';
-import { redefinirMfaUsuario } from '../../services/api/settings.js?v=20261208-treinamento-provas';
+} from '../../services/api/mfa.js?v=20261208-relatorios';
+import { redefinirMfaUsuario } from '../../services/api/settings.js?v=20261208-relatorios';
 
 export const semPrefixoMfa = (texto) => String(texto || '').replace(/^MFA_[A-Z_]+:\s*/, '');
 

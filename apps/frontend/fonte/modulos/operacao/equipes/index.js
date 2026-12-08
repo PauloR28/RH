@@ -1,6 +1,6 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261208-treinamento-provas';
+import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-relatorios';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261208-relatorios';
 import {
   adicionarOperadorEquipe,
   API_MURAL_EQUIPE,
@@ -9,16 +9,16 @@ import {
   listarCandidatosEquipe,
   listarSupervisoresDestinoEquipe,
   removerOperadorEquipe,
-} from '../../../services/api/equipes.js?v=20261208-treinamento-provas';
-import { TelaMural } from '../../../features/mural/index.js?v=20261208-treinamento-provas';
-import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261208-treinamento-provas';
-import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261208-treinamento-provas';
-import { TelaPresenca } from '../wfm/presenca.js?v=20261208-treinamento-provas';
-import { TelaCadastros } from '../wfm/cadastros.js?v=20261208-treinamento-provas';
-import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261208-treinamento-provas';
-import { Campo, Esqueleto, Estado, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261208-treinamento-provas';
-import { JanelaResumoOperador } from './resumo-operador.js?v=20261208-treinamento-provas';
-import { tomarFocoPessoa } from '../wfm/foco-pessoa.js?v=20261208-treinamento-provas';
+} from '../../../services/api/equipes.js?v=20261208-relatorios';
+import { TelaMural } from '../../../features/mural/index.js?v=20261208-relatorios';
+import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261208-relatorios';
+import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261208-relatorios';
+import { TelaPresenca } from '../wfm/presenca.js?v=20261208-relatorios';
+import { TelaCadastros } from '../wfm/cadastros.js?v=20261208-relatorios';
+import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261208-relatorios';
+import { Campo, Esqueleto, Estado, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261208-relatorios';
+import { JanelaResumoOperador } from './resumo-operador.js?v=20261208-relatorios';
+import { tomarFocoPessoa } from '../wfm/foco-pessoa.js?v=20261208-relatorios';
 
 // Equipes (redesign Fase 15, amostra "Equipe" da Fase 12): visão macro da própria equipe do Supervisor. Presença, escala e
 // horários reaproveitam as telas do WFM (com o escopo de operação/equipe aplicado no servidor); equipe, monitorias e Mural

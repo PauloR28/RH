@@ -1,1 +1,1 @@
-export { Aplicacao } from './app/aplicacao-raiz.js?v=20261208-chamada-escala';
+export { Aplicacao } from './app/aplicacao-raiz.js?v=20261208-relatorios';

@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+} from '../../infraestrutura-react.js?v=20261208-relatorios';
 import {
   baixarCvCandidato,
   criarCardPipeline,
@@ -11,11 +11,11 @@ import {
   lerPipelineCandidatos,
   lerProcessos,
   moverCardPipeline,
-} from '../../app/controlador-aplicacao.js?v=20261208-treinamento-provas';
+} from '../../app/controlador-aplicacao.js?v=20261208-relatorios';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261208-treinamento-provas';
+} from '../../shared/helpers-visuais.js?v=20261208-relatorios';
 import {
   CANDIDATE_STATUS_SCHEDULED,
   canonicalizeCandidateStatus,
@@ -23,14 +23,14 @@ import {
   getCandidateVisibleStatus,
   getPipelineStageLabel,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261208-treinamento-provas';
-import { validarCardPipeline } from '../../shared/validacoes.js?v=20261208-treinamento-provas';
-import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261208-treinamento-provas';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261208-treinamento-provas';
+} from '../../shared/process-flow.js?v=20261208-relatorios';
+import { validarCardPipeline } from '../../shared/validacoes.js?v=20261208-relatorios';
+import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261208-relatorios';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261208-relatorios';
 import {
   CHAVE_PIPELINE_CANDIDATO,
   CHAVE_PIPELINE_PROCESSO,
-} from '../processos/state.js?v=20261208-treinamento-provas';
+} from '../processos/state.js?v=20261208-relatorios';
 import {
   EmptyState,
   LoadingState,
@@ -39,13 +39,13 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
 import {
   montarPayloadProcessoSelecionado,
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+} from '../../shared/process-reference.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
 
 const ETAPAS_PIPELINE = [
   'Triagem',

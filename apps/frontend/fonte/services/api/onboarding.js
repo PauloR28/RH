@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261208-treinamento-provas';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261208-relatorios';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

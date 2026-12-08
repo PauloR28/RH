@@ -1,17 +1,17 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261208-treinamento-provas';
-import { aceitarTermosDiario, lerContextoDiario } from '../../../services/api/diario.js?v=20261208-treinamento-provas';
-import { Esqueleto, Estado, Ic } from '../../../ui/components/ds.js?v=20261208-treinamento-provas';
-import { AbaHoje } from './hoje.js?v=20261208-treinamento-provas';
-import { AbaHistorico } from './historico.js?v=20261208-treinamento-provas';
-import { AbaCadastros } from './cadastros.js?v=20261208-treinamento-provas';
-import { tomarDiaPedido } from './ligacoes.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261208-relatorios';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261208-relatorios';
+import { aceitarTermosDiario, lerContextoDiario } from '../../../services/api/diario.js?v=20261208-relatorios';
+import { Esqueleto, Estado, Ic } from '../../../ui/components/ds.js?v=20261208-relatorios';
+import { AbaHoje } from './hoje.js?v=20261208-relatorios';
+import { AbaHistorico } from './historico.js?v=20261208-relatorios';
+import { AbaCadastros } from './cadastros.js?v=20261208-relatorios';
+import { tomarDiaPedido } from './ligacoes.js?v=20261208-relatorios';
 
 // Diário de bordo (seção própria na barra de cima, D1 aprovada em 08/11/2026): Hoje · Histórico · Cadastros.
 // O registro do DIA DA OPERAÇÃO por turno (não é o "Diário do operador" de Equipes, que é sobre uma pessoa).
 
-export { pedirDiaDiario } from './ligacoes.js?v=20261208-treinamento-provas';
+export { pedirDiaDiario } from './ligacoes.js?v=20261208-relatorios';
 
 function Termos({ onAceitar }) {
   const [li, setLi] = useState(false);
