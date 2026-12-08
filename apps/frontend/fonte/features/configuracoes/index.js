@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
-import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261207-treinamentos';
-import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261207-treinamentos';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261208-treinamento-tela';
+import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261208-treinamento-tela';
 import {
   alterarStatusUsuario,
   aprovarSolicitacaoAlteracaoEmailApi,
@@ -21,19 +21,19 @@ import {
   listarUsuarios,
   redefinirSenhaUsuario,
   rejeitarSolicitacaoAlteracaoEmailApi,
-} from '../../app/controlador-aplicacao.js?v=20261207-treinamentos';
-import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261207-treinamentos';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261207-treinamentos';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261207-treinamentos';
-import { excluirItemConfiguracao, lerModulosUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261207-treinamentos';
-import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261207-treinamentos';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treinamentos';
-import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261207-treinamentos';
-import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261207-treinamentos';
-import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261207-treinamentos';
-import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261207-treinamentos';
-import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261207-treinamentos';
+} from '../../app/controlador-aplicacao.js?v=20261208-treinamento-tela';
+import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261208-treinamento-tela';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261208-treinamento-tela';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261208-treinamento-tela';
+import { excluirItemConfiguracao, lerModulosUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261208-treinamento-tela';
+import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261208-treinamento-tela';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-tela';
+import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261208-treinamento-tela';
+import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261208-treinamento-tela';
+import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261208-treinamento-tela';
+import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261208-treinamento-tela';
+import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261208-treinamento-tela';
 import {
   CATEGORIAS_NOTIFICACAO,
   categoriasNotificacaoVisiveis,
@@ -41,9 +41,9 @@ import {
   lerPreferenciasNotificacao,
   salvarCorNotificacao,
   salvarPreferenciasNotificacao,
-} from '../../shared/notificacoes.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-treinamentos';
+} from '../../shared/notificacoes.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-treinamento-tela';
 import {
   AbaEquipesCatalogos,
   AbaLogsMonitoria,
@@ -53,23 +53,23 @@ import {
   PERFIS_MONITORIA,
   VINCULOS_INICIAIS,
   validarVinculosMonitoria,
-} from './monitoria-config.js?v=20261207-treinamentos';
-import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261207-treinamentos';
-import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261207-treinamentos';
-import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261207-treinamentos';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261207-treinamentos';
-import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261207-treinamentos';
-import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261207-treinamentos';
-import { obterEstadoModulos } from '../../modulos/estado.js?v=20261207-treinamentos';
-import { CentralAcessos } from './central-acessos.js?v=20261207-treinamentos';
-import { AbaEquipesAdmin } from './equipes-admin.js?v=20261207-treinamentos';
-import { ConfigPaineis } from './paineis.js?v=20261207-treinamentos';
-import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261207-treinamentos';
-import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261207-treinamentos';
-import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261207-treinamentos';
-import { senhaCumpreRegras } from '../acesso/senha.js?v=20261207-treinamentos';
-import { MeuMfa, MfaDoUsuario, SELOS_MFA } from '../acesso/mfa.js?v=20261207-treinamentos';
-import { BlocoAvisosChat } from '../chat/avisos.js?v=20261207-treinamentos';
+} from './monitoria-config.js?v=20261208-treinamento-tela';
+import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261208-treinamento-tela';
+import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261208-treinamento-tela';
+import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261208-treinamento-tela';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261208-treinamento-tela';
+import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261208-treinamento-tela';
+import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261208-treinamento-tela';
+import { obterEstadoModulos } from '../../modulos/estado.js?v=20261208-treinamento-tela';
+import { CentralAcessos } from './central-acessos.js?v=20261208-treinamento-tela';
+import { AbaEquipesAdmin } from './equipes-admin.js?v=20261208-treinamento-tela';
+import { ConfigPaineis } from './paineis.js?v=20261208-treinamento-tela';
+import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261208-treinamento-tela';
+import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261208-treinamento-tela';
+import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261208-treinamento-tela';
+import { senhaCumpreRegras } from '../acesso/senha.js?v=20261208-treinamento-tela';
+import { MeuMfa, MfaDoUsuario, SELOS_MFA } from '../acesso/mfa.js?v=20261208-treinamento-tela';
+import { BlocoAvisosChat } from '../chat/avisos.js?v=20261208-treinamento-tela';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];

@@ -1,8 +1,8 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
-import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
-import { listarGuia } from '../../services/api/monitoria.js?v=20261207-treinamentos';
-import { GUIA_SESSOES } from './conteudo-guia.js?v=20261207-treinamentos';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
+import { listarGuia } from '../../services/api/monitoria.js?v=20261208-treinamento-tela';
+import { GUIA_SESSOES } from './conteudo-guia.js?v=20261208-treinamento-tela';
 
 // Central de Ajuda — guia de processos do Conecta organizado por sessão.
 

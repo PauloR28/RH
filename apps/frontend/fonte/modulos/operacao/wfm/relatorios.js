@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
-import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../../ui/icone.js?v=20261207-treinamentos';
-import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261207-treinamentos';
-import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261207-treinamentos';
-import { Icone } from './escala-ui.js?v=20261207-treinamentos';
-import { horasDec } from './comum.js?v=20261207-treinamentos';
-import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261207-treinamentos';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261207-treinamentos';
-import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261207-treinamentos';
-import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261207-treinamentos';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../../ui/icone.js?v=20261208-treinamento-tela';
+import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261208-treinamento-tela';
+import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261208-treinamento-tela';
+import { Icone } from './escala-ui.js?v=20261208-treinamento-tela';
+import { horasDec } from './comum.js?v=20261208-treinamento-tela';
+import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261208-treinamento-tela';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261208-treinamento-tela';
+import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261208-treinamento-tela';
+import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261208-treinamento-tela';
 
 // Relatórios do WFM (Supervisor, Control Desk, Gestor, Analista de TI). Seis visões sobre um período de UMA escala:
 // Painel (indicadores com comparação ao período anterior + gráficos), Resumo por operador, Escalas, Presenças, Trocas e Aprovações.

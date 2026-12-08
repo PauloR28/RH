@@ -1,15 +1,15 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   cancelarTrocaWfm,
   decidirTrocaWfm,
   desfazerTrocaWfm,
   listarTrocasWfm,
   responderTrocaWfm,
-} from '../../../services/api/wfm.js?v=20261207-treinamentos';
-import { dataHora } from './comum.js?v=20261207-treinamentos';
-import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261207-treinamentos';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-treinamentos';
-import { tomarFocoPessoa } from './foco-pessoa.js?v=20261207-treinamentos';
+} from '../../../services/api/wfm.js?v=20261208-treinamento-tela';
+import { dataHora } from './comum.js?v=20261208-treinamento-tela';
+import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261208-treinamento-tela';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261208-treinamento-tela';
+import { tomarFocoPessoa } from './foco-pessoa.js?v=20261208-treinamento-tela';
 
 // Trocas de plantão (redesign Fase 15, amostra "Trocas" da Fase 12). Nenhuma troca é automática: mesmo com o colega
 // de acordo, um Supervisor, Control Desk ou Gestor/RH aprova. Todas as regras (janela, prazo, skills, motor) rodam

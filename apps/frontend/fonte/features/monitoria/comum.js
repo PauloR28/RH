@@ -1,6 +1,6 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
-import { lerContextoMonitoria } from '../../services/api/monitoria.js?v=20261207-treinamentos';
+import { html, useCallback, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
+import { lerContextoMonitoria } from '../../services/api/monitoria.js?v=20261208-treinamento-tela';
 
 // Vertente Monitoria — peças compartilhadas pelas telas (tags, badges, formatação,
 // carregamento do contexto do usuário: operações visíveis, tema, vínculos).

@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js?v=20261207-treinamentos';
+import { IconeSvg } from '../icone.js?v=20261208-treinamento-tela';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-treinamentos';
+} from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js?v=20261207-treinamentos';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-treinamentos';
+} from '../../regras-prova.js?v=20261208-treinamento-tela';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-treinamento-tela';
 
 function escaparHtml(valor) {
   return String(valor || '')

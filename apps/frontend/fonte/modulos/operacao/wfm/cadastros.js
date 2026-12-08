@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   definirSkillsOperadorWfm,
   lerEscalaWfm,
@@ -22,12 +22,12 @@ import {
   listarStatusPresencaWfm,
   salvarStatusPresencaWfm,
   excluirStatusPresencaWfm,
-} from '../../../services/api/wfm.js?v=20261207-treinamentos';
-import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261207-treinamentos';
-import { semAcento } from './escala-ui.js?v=20261207-treinamentos';
-import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261207-treinamentos';
-import { TabelaHistorico } from './historico.js?v=20261207-treinamentos';
-import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-treinamentos';
+} from '../../../services/api/wfm.js?v=20261208-treinamento-tela';
+import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261208-treinamento-tela';
+import { semAcento } from './escala-ui.js?v=20261208-treinamento-tela';
+import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261208-treinamento-tela';
+import { TabelaHistorico } from './historico.js?v=20261208-treinamento-tela';
+import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261208-treinamento-tela';
 
 // Cadastros do WFM (redesign Fase 15, amostra Q3 do lote 1): lista lateral em caixa branca (como Relatórios) —
 // Escala › Turnos · Jornadas e limites · Calendário especial · Skills · Tipos de escala; Registro › Histórico de alterações.

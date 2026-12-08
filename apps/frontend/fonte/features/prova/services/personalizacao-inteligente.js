@@ -1,4 +1,4 @@
-import { obterQuestaoPersonalizadaDoBanco } from '../../../banco-questoes.js?v=20261207-treinamentos';
+import { obterQuestaoPersonalizadaDoBanco } from '../../../banco-questoes.js?v=20261208-treinamento-tela';
 
 const CHAVE_HISTORICO_PERSONALIZACAO =
   'rh_exam_personalization_history_v1';
@@ -1676,4 +1676,4 @@ export function registrarHistoricoPersonalizacao(item) {
   }
 }
 
-export { corrigirRespostaDiscursivaInteligente } from './analise-resposta.js?v=20261207-treinamentos';
+export { corrigirRespostaDiscursivaInteligente } from './analise-resposta.js?v=20261208-treinamento-tela';

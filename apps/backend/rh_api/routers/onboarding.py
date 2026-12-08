@@ -235,6 +235,8 @@ def create_onboarding_trilha(
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
 ):
+    if not payload.id_operacao:
+        raise HTTPException(status_code=422, detail="Selecione a operação do treinamento.")
     acesso_treinamento.exigir_operacao_da_trilha(repository, user, payload.id_operacao)
     result = repository.create_onboarding_trilha(payload.model_dump(), actor=user.username)
     audit_action(
@@ -259,6 +261,9 @@ def update_onboarding_trilha(
     atual = repository.get_onboarding_trilha(id_trilha)
     exigir_trilha_visivel(repository, user, atual)
     acesso_treinamento.exigir_conteudo(repository, user, lambda: id_trilha)
+    # Treinamento antigo sem operação continua editável; quem já tem operação não pode ficar sem.
+    if atual.get("id_operacao") and not payload.id_operacao:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Selecione a operação do treinamento.")
     if payload.id_operacao != atual.get("id_operacao"):
         acesso_treinamento.exigir_operacao_da_trilha(repository, user, payload.id_operacao)
     result = repository.update_onboarding_trilha(id_trilha, payload.model_dump(), actor=user.username)
@@ -773,10 +778,7 @@ def baixar_anexo(
     repository: DatabaseRepository = Depends(get_repository),
 ):
     anexo = repository.get_trilha_anexo(id_anexo)
-    if not anexo.get("permite_download"):
-        if not any(user.has_permission(chave) for chave in ("treinamentos.criar", "treinamentos.editar")):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Download deste documento não está liberado.")
-        acesso_treinamento.exigir_trilha_no_escopo(repository, user, anexo["trilha_id"])
+    acesso_treinamento.exigir_anexo(repository, user, anexo)
     return FileResponse(
         anexo["caminho_arquivo"],
         media_type=anexo.get("tipo_arquivo") or "application/octet-stream",

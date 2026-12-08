@@ -1,1 +1,1 @@
-export * from '../infraestrutura-react.js?v=20261207-treinamentos';
+export * from '../infraestrutura-react.js?v=20261208-treinamento-tela';

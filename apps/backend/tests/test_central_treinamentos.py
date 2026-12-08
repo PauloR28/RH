@@ -221,14 +221,9 @@ def test_texto_encerramento_customizado_e_preservado():
     assert trilha.texto_encerramento == "Obrigado a todos!"
 
 
-def test_ocorrencia_exige_data_ou_sem_horario_definido():
-    with pytest.raises(ValidationError):
-        OcorrenciaTreinamentoInput(data_prevista=None, sem_horario_definido=False)
-    # Não levanta quando tem data OU quando marca "sem horário definido":
-    OcorrenciaTreinamentoInput(data_prevista=datetime(2026, 10, 1, 9, 0))
-    OcorrenciaTreinamentoInput(sem_horario_definido=True)
+def test_ocorrencia_aceita_sem_data():
+    assert OcorrenciaTreinamentoInput().data_prevista is None
 
 
-def test_wizard_exige_ao_menos_uma_ocorrencia():
-    with pytest.raises(ValidationError):
-        TreinamentoWizardCreateRequest(nome="Treinamento X", ocorrencias=[])
+def test_wizard_aceita_lista_de_datas_vazia():
+    assert TreinamentoWizardCreateRequest(nome="X", id_operacao=1, participantes_usuarios=[1]).ocorrencias == []

@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   atualizarStatusCandidato,
   compararResultadosAnaliticos,
@@ -9,12 +9,12 @@ import {
   salvarPerfilIdealResultadosAnaliticos,
   salvarMapeamentosResultadosAnaliticos,
   salvarPesosResultadosAnaliticos,
-} from '../../servico-api.js?v=20261207-treinamentos';
-import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261207-treinamentos';
+} from '../../servico-api.js?v=20261208-treinamento-tela';
+import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261208-treinamento-tela';
 import {
   obterProcessoResultadosAnaliticosPorRota,
   obterRotaAtual,
-} from '../../rotas.js?v=20261207-treinamentos';
+} from '../../rotas.js?v=20261208-treinamento-tela';
 import {
   EmptyState,
   GrupoPaginacao,
@@ -24,8 +24,8 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
+} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
 
 
 function numero(value, digits = 1) {

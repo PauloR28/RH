@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261207-treinamentos';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261208-treinamento-tela';
 import {
   baixarModeloModulo,
   criarTreinamentoWizard,
@@ -8,17 +8,17 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261207-treinamentos';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treinamentos';
+} from '../../servico-api.js?v=20261208-treinamento-tela';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-tela';
 import {
   atualizarTrilhaOnboarding,
   buscarParticipantesTreinamento,
   lerTrilhaOnboarding,
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
-} from '../../services/api/onboarding.js?v=20261207-treinamentos';
-import { LoadingState, MinistrantePicker, PageIntro, PainelRh, SectionCard, WizardStepper, WizardSummaryStrip } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
+} from '../../services/api/onboarding.js?v=20261208-treinamento-tela';
+import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
 
 function limparHtmlVazioModulo(valor) {
   const conteudo = String(valor || '').trim();
@@ -132,7 +132,7 @@ function EditorRicoModulo({ valor, onChange, placeholder }) {
   `;
 }
 
-const CATEGORIAS_TREINAMENTO = ['LGPD', 'Segurança da Informação', 'Tecnologia', 'Operações', 'Onboarding', 'Produto', 'Outro'];
+const CATEGORIAS_TREINAMENTO = ['LGPD', 'Segurança da Informação', 'Tecnologia', 'Operações', 'Onboarding', 'Outro'];
 const MODALIDADES_TREINAMENTO = [
   { value: '', label: 'Não definida' },
   { value: 'presencial', label: 'Presencial' },
@@ -189,6 +189,7 @@ const MODULO_INICIAL = {
   saiba_mais: [],
   secoes: [],
   anexos: [],
+  apenas_documento: false,
   _videoFile: null,
 };
 
@@ -220,6 +221,8 @@ function mapearTrilhaParaFormulario(trilha) {
     saiba_mais: Array.isArray(item.saiba_mais) ? item.saiba_mais : [],
     secoes: normalizarSecoesImportadas(item.secoes),
     anexos: [],
+    apenas_documento: !!item.apenas_documento,
+    anexos_salvos: (trilha.anexos || []).filter((anexo) => anexo.trilha_item_id === item.id_item),
     _videoFile: null,
     video_nome_original: item.video_nome_original || '',
   }));
@@ -247,8 +250,9 @@ function mapearTrilhaParaFormulario(trilha) {
 // não pode sobrescrever o que já foi digitado na Etapa 1 (QA T2-TRE-01).
 function dataOcorrenciaIso(valor) {
   const data = new Date(valor);
-  if (!valor || Number.isNaN(data.getTime())) {
-    throw new Error('Informe a data/horário de todas as ocorrências na Etapa 1, ou marque "sem horário definido".');
+  if (!valor) return null;
+  if (Number.isNaN(data.getTime())) {
+    throw new Error('Data ou horário inválido na Etapa 1.');
   }
   return data.toISOString();
 }
@@ -268,7 +272,7 @@ const FORM_INICIAL = {
   ministrante_padrao: '',
   ministrante_padrao_email: '',
   tipo_obrigatorio: false,
-  ocorrencias: [{ ...OCORRENCIA_INICIAL }],
+  ocorrencias: [],
   participantes: [],
   participantes_usuarios: [],
   operacoes_participantes: [],
@@ -281,9 +285,8 @@ const ETAPAS = [
   ['1', 'Dados do Treinamento'],
   ['2', 'Montar Treinamento'],
   ['3', 'Módulos'],
-  ['4', 'Slide de Apresentação'],
-  ['5', 'Encerramento'],
-  ['6', 'Revisão e Publicação'],
+  ['4', 'Encerramento'],
+  ['5', 'Revisão e Publicação'],
 ];
 
 function gerarId() {
@@ -315,6 +318,8 @@ export function TelaCriarTreinamento({ controlador }) {
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [progressoPublicacao, setProgressoPublicacao] = useState('');
+  // Treinamento já criado nesta tela (um envio falhou): repetir atualiza o mesmo, nunca cria outro.
+  const [idCriado, setIdCriado] = useState('');
 
   const [trilhaOriginal, setTrilhaOriginal] = useState(null);
   const [carregandoEdicao, setCarregandoEdicao] = useState(modoEdicao);
@@ -339,15 +344,8 @@ export function TelaCriarTreinamento({ controlador }) {
   const [modalTermoAberto, setModalTermoAberto] = useState(null); // { moduloIndex, anexoId }
   const [importandoTreinamento, setImportandoTreinamento] = useState(false);
   const [avisoImportacao, setAvisoImportacao] = useState('');
-  const [modulosColapsados, setModulosColapsados] = useState(() => new Set());
-  const alternarColapsoModulo = (index) => {
-    setModulosColapsados((atual) => {
-      const proximo = new Set(atual);
-      if (proximo.has(index)) proximo.delete(index);
-      else proximo.add(index);
-      return proximo;
-    });
-  };
+  const [moduloSelecionado, setModuloSelecionado] = useState(0);
+  const [abaModulo, setAbaModulo] = useState('conteudo');
 
   useEffect(() => {
     listarOperacoes()
@@ -402,7 +400,7 @@ export function TelaCriarTreinamento({ controlador }) {
   const removerOcorrencia = (index) => {
     setFormulario((atual) => ({
       ...atual,
-      ocorrencias: atual.ocorrencias.length > 1 ? atual.ocorrencias.filter((_, idx) => idx !== index) : atual.ocorrencias,
+      ocorrencias: atual.ocorrencias.filter((_, idx) => idx !== index),
     }));
   };
 
@@ -559,7 +557,6 @@ export function TelaCriarTreinamento({ controlador }) {
         descricao: 'Ex: Objetivo do treinamento (opcional).',
         categoria: 'Onboarding',
         modalidade: '',
-        local_padrao: '',
         tipo_obrigatorio: false,
         texto_encerramento: TEXTO_ENCERRAMENTO_PADRAO,
         itens: [moduloExemplo],
@@ -605,32 +602,20 @@ export function TelaCriarTreinamento({ controlador }) {
       const nomeJson = textoRealDoJson(dados.nome);
       const descricaoJson = textoRealDoJson(dados.descricao);
       const nomeFinal = nomeJson || formulario.nome.trim();
-      // Importação direto da Etapa 1 ("criação rápida"): ocorrência ainda sem
-      // data vira "sem horário definido" em vez de travar a publicação.
-      const ocorrenciasSemData = formulario.ocorrencias.some((item) => !item.data_prevista && !item.sem_horario_definido);
       setFormulario((atual) => ({
         ...atual,
         nome: nomeJson || atual.nome,
         descricao: descricaoJson || atual.descricao,
-        categoria: dados.categoria || atual.categoria,
+        categoria: CATEGORIAS_TREINAMENTO.includes(dados.categoria) ? dados.categoria : atual.categoria,
         modalidade: dados.modalidade !== undefined ? String(dados.modalidade || '') : atual.modalidade,
-        local_padrao: dados.local_padrao !== undefined ? textoRealDoJson(dados.local_padrao) || atual.local_padrao : atual.local_padrao,
         tipo_obrigatorio: dados.tipo_obrigatorio !== undefined ? !!dados.tipo_obrigatorio : atual.tipo_obrigatorio,
         texto_encerramento:
           dados.texto_encerramento !== undefined && textoRealDoJson(dados.texto_encerramento)
             ? String(dados.texto_encerramento)
             : atual.texto_encerramento,
-        ocorrencias: ocorrenciasSemData
-          ? atual.ocorrencias.map((item) =>
-              item.data_prevista || item.sem_horario_definido ? item : { ...item, sem_horario_definido: true },
-            )
-          : atual.ocorrencias,
         itens: itensValidados,
       }));
       const avisos = [`${itensValidados.length} módulo(s) importado(s).`];
-      if (ocorrenciasSemData) {
-        avisos.push('A data ficou como "sem horário definido" — ajuste na Etapa 1 se quiser agendar.');
-      }
       if (!nomeFinal) {
         setAvisoImportacao(avisos.join(' '));
         setErro('Módulos importados. Informe agora o nome do treinamento para continuar.');
@@ -867,17 +852,17 @@ export function TelaCriarTreinamento({ controlador }) {
   const validarEtapa = (etapa) => {
     if (etapa === 1) {
       if (!formulario.nome.trim()) return 'Informe o nome do treinamento.';
-      // Correções.txt item 8: ao editar um treinamento já realizado, as
-      // ocorrências passadas não precisam de data/horário reconfirmados.
-      if (!modoEdicao) {
-        const semData = formulario.ocorrencias.some((item) => !item.data_prevista && !item.sem_horario_definido);
-        if (semData) return 'Informe a data/horário de todas as ocorrências, ou marque "sem horário definido".';
-      }
+      if (!formulario.id_operacao) return 'Selecione a operação.';
+      if (!modoEdicao && !totalParticipantesSelecionados) return 'Inclua ao menos um participante esperado.';
       return '';
     }
     if (etapa === 3) {
       const semTitulo = formulario.itens.some((item) => !item.titulo.trim());
       if (semTitulo) return 'Informe o título de todos os módulos.';
+      const semArquivo = formulario.itens.find(
+        (item) => item.apenas_documento && !(item.anexos || []).length && !(item.anexos_salvos || []).length,
+      );
+      if (semArquivo) return `Envie o documento do módulo "${semArquivo.titulo}".`;
       return '';
     }
     return '';
@@ -891,7 +876,7 @@ export function TelaCriarTreinamento({ controlador }) {
     }
     setErro('');
     setAvisoImportacao('');
-    setEtapaAtual((atual) => Math.min(6, atual + 1));
+    setEtapaAtual((atual) => Math.min(5, atual + 1));
   };
 
   const voltar = () => {
@@ -912,6 +897,7 @@ export function TelaCriarTreinamento({ controlador }) {
     descricao: (item.descricao || '').trim(),
     ordem: index,
     obrigatorio: !!item.obrigatorio,
+    apenas_documento: !!item.apenas_documento,
     tipo_conteudo: item.tipo_conteudo || '',
     conteudo_url: (item.conteudo_url || '').trim(),
     subtitulo: (item.subtitulo || '').trim(),
@@ -935,6 +921,16 @@ export function TelaCriarTreinamento({ controlador }) {
   // possível depois que o módulo já existe, com id_item) e devolve os itens
   // locais com as URLs de imagem resolvidas + se algo foi enviado — usado
   // tanto na criação quanto na edição (mesma lógica, muda só o payload base).
+  const mudarModulo = (index, mudar) =>
+    setFormulario((atual) => ({ ...atual, itens: atual.itens.map((item, idx) => (idx === index ? mudar(item) : item)) }));
+
+  const fixarIdsDosModulos = (itensServidor) =>
+    setFormulario((atual) => ({
+      ...atual,
+      itens: atual.itens.map((item, idx) => ({ ...item, id_item: itensServidor[idx]?.id_item || item.id_item || null })),
+    }));
+
+  // Cada envio concluído sai da fila no próprio formulário: ao repetir, vai só o que faltou.
   const enviarArquivosPendentesDosModulos = async (idTrilha, itensCriados) => {
     const itensAtualizados = formulario.itens.map((item) => ({
       ...item,
@@ -950,14 +946,30 @@ export function TelaCriarTreinamento({ controlador }) {
       if (moduloLocal._videoFile) {
         setProgressoPublicacao(`Enviando vídeo do módulo "${moduloLocal.titulo}"...`);
         await uploadVideoModulo(moduloCriado.id_item, moduloLocal._videoFile);
+        mudarModulo(index, (item) => ({ ...item, _videoFile: null, video_nome_original: moduloLocal._videoFile.name }));
       }
 
       for (const anexo of moduloLocal.anexos || []) {
         setProgressoPublicacao(`Enviando anexo "${anexo.file.name}" (${moduloLocal.titulo})...`);
-        const resultadoAnexo = await uploadAnexoTreinamento(idTrilha, anexo.file, moduloCriado.id_item);
-        if (anexo.permite_download && resultadoAnexo?.id_anexo) {
-          await alternarDownloadAnexo(resultadoAnexo.id_anexo, { permite_download: true, termo_aceito: true });
+        let idAnexo = anexo.id_anexo;
+        if (!idAnexo) {
+          idAnexo = (await uploadAnexoTreinamento(idTrilha, anexo.file, moduloCriado.id_item))?.id_anexo;
+          mudarModulo(index, (item) => ({
+            ...item,
+            anexos: item.anexos.map((outro) => (outro.id === anexo.id ? { ...outro, id_anexo: idAnexo } : outro)),
+          }));
         }
+        if (anexo.permite_download && idAnexo) {
+          await alternarDownloadAnexo(idAnexo, { permite_download: true, termo_aceito: true });
+        }
+        mudarModulo(index, (item) => ({
+          ...item,
+          anexos: item.anexos.filter((outro) => outro.id !== anexo.id),
+          anexos_salvos: [
+            ...(item.anexos_salvos || []),
+            { id_anexo: idAnexo, nome_arquivo_original: anexo.file.name, permite_download: anexo.permite_download },
+          ],
+        }));
       }
 
       const secoesModulo = moduloLocal.secoes || [];
@@ -967,8 +979,15 @@ export function TelaCriarTreinamento({ controlador }) {
           const imagem = imagensSecao[i];
           if (imagem.tipo !== 'upload' || !imagem.file) continue;
           setProgressoPublicacao(`Enviando imagem "${imagem.nome}" (${moduloLocal.titulo})...`);
-          const resultadoImagem = await uploadImagemSecaoModulo(moduloCriado.id_item, imagem.file);
-          itensAtualizados[index].secoes[s].imagens[i] = { ...imagem, _urlResolvida: resultadoImagem.url };
+          const { url } = await uploadImagemSecaoModulo(moduloCriado.id_item, imagem.file);
+          const enviada = { tipo: 'link', valor: url };
+          itensAtualizados[index].secoes[s].imagens[i] = enviada;
+          mudarModulo(index, (item) => ({
+            ...item,
+            secoes: item.secoes.map((secao, si) =>
+              si === s ? { ...secao, imagens: secao.imagens.map((outra, ii) => (ii === i ? enviada : outra)) } : secao,
+            ),
+          }));
           houveUploadDeImagem = true;
         }
       }
@@ -980,8 +999,9 @@ export function TelaCriarTreinamento({ controlador }) {
   const publicar = async () => {
     setSalvando(true);
     setErro('');
+    let idTrilha = idCriado;
     try {
-      setProgressoPublicacao('Criando treinamento...');
+      setProgressoPublicacao(idTrilha ? 'Concluindo o envio...' : 'Criando treinamento...');
       const payload = {
         nome: formulario.nome.trim(),
         descricao: formulario.descricao.trim(),
@@ -990,12 +1010,14 @@ export function TelaCriarTreinamento({ controlador }) {
         id_operacao: formulario.id_operacao ? Number(formulario.id_operacao) : null,
         modalidade: formulario.modalidade,
         local_padrao: formulario.local_padrao.trim(),
+        ministrante_padrao: formulario.ministrante_padrao.trim(),
+        ministrante_padrao_email: (formulario.ministrante_padrao_email || '').trim(),
         tipo_obrigatorio: !!formulario.tipo_obrigatorio,
         texto_encerramento: formulario.texto_encerramento.trim(),
         itens: formulario.itens.map((item, index) => montarPayloadItem(item, index, null)),
         ocorrencias: formulario.ocorrencias.map((item) => ({
           data_prevista: item.sem_horario_definido ? null : dataOcorrenciaIso(item.data_prevista),
-          sem_horario_definido: !!item.sem_horario_definido,
+          sem_horario_definido: !!item.sem_horario_definido || !item.data_prevista,
           local: item.local.trim(),
           ministrante: item.ministrante.trim(),
           ministrante_email: (item.ministrante_email || '').trim(),
@@ -1006,9 +1028,20 @@ export function TelaCriarTreinamento({ controlador }) {
         operacoes: formulario.operacoes_participantes.map((item) => item.chave),
       };
 
-      const resultado = await criarTreinamentoWizard(payload);
-      const idTrilha = resultado.trilha.id_trilha;
-      const itensCriados = resultado.trilha.itens || [];
+      let itensCriados;
+      if (idTrilha) {
+        const atualizada = await atualizarTrilhaOnboarding(
+          idTrilha,
+          montarPayloadBaseEdicao(formulario.itens.map((item, index) => montarPayloadItem(item, index, item.id_item || null))),
+        );
+        itensCriados = atualizada.itens || [];
+      } else {
+        const resultado = await criarTreinamentoWizard(payload);
+        idTrilha = resultado.trilha.id_trilha;
+        itensCriados = resultado.trilha.itens || [];
+        setIdCriado(idTrilha);
+      }
+      fixarIdsDosModulos(itensCriados);
 
       if (formulario.pptxFile) {
         setProgressoPublicacao('Enviando slide de apresentação...');
@@ -1019,23 +1052,17 @@ export function TelaCriarTreinamento({ controlador }) {
 
       if (houveUploadDeImagem) {
         setProgressoPublicacao('Salvando imagens dos módulos...');
-        await atualizarTrilhaOnboarding(idTrilha, {
-          nome: formulario.nome.trim(),
-          descricao: formulario.descricao.trim(),
-          ativo: true,
-          categoria: formulario.categoria,
-          id_operacao: formulario.id_operacao ? Number(formulario.id_operacao) : null,
-          modalidade: formulario.modalidade,
-          local_padrao: formulario.local_padrao.trim(),
-          tipo_obrigatorio: !!formulario.tipo_obrigatorio,
-          texto_encerramento: formulario.texto_encerramento.trim(),
-          itens: itensAtualizados.map((item, index) => montarPayloadItem(item, index, itensCriados[index]?.id_item)),
-        });
+        await atualizarTrilhaOnboarding(
+          idTrilha,
+          montarPayloadBaseEdicao(itensAtualizados.map((item, index) => montarPayloadItem(item, index, itensCriados[index]?.id_item))),
+        );
       }
 
       controlador.irParaTelaProtegida('screen-training-trilhas');
     } catch (error) {
-      setErro(error?.message || 'Não foi possível publicar o treinamento.');
+      setErro(idTrilha
+        ? `Treinamento criado, falta concluir o envio. Publique novamente. ${error?.message || ''}`
+        : error?.message || 'Não foi possível publicar o treinamento.');
     } finally {
       setSalvando(false);
       setProgressoPublicacao('');
@@ -1055,6 +1082,8 @@ export function TelaCriarTreinamento({ controlador }) {
     id_operacao: formulario.id_operacao ? Number(formulario.id_operacao) : null,
     modalidade: formulario.modalidade,
     local_padrao: formulario.local_padrao.trim(),
+    ministrante_padrao: formulario.ministrante_padrao.trim(),
+    ministrante_padrao_email: (formulario.ministrante_padrao_email || '').trim(),
     tipo_obrigatorio: !!formulario.tipo_obrigatorio,
     texto_encerramento: formulario.texto_encerramento.trim(),
     conteudo_json: trilhaOriginal?.conteudo_json ?? null,
@@ -1065,6 +1094,7 @@ export function TelaCriarTreinamento({ controlador }) {
   const salvarEdicao = async () => {
     setSalvando(true);
     setErro('');
+    let salvouDados = false;
     try {
       const idTrilha = trilhaOriginal.id_trilha;
       setProgressoPublicacao('Salvando alterações...');
@@ -1073,6 +1103,8 @@ export function TelaCriarTreinamento({ controlador }) {
         montarPayloadBaseEdicao(formulario.itens.map((item, index) => montarPayloadItem(item, index, item.id_item || null))),
       );
       let itensAtuais = resultado.itens || [];
+      salvouDados = true;
+      fixarIdsDosModulos(itensAtuais);
 
       if (formulario.pptxFile) {
         setProgressoPublicacao('Enviando novo slide de apresentação...');
@@ -1092,7 +1124,9 @@ export function TelaCriarTreinamento({ controlador }) {
       sessionStorage.removeItem(CHAVE_TRILHA_EDICAO);
       controlador.irParaTelaProtegida('screen-training-trilhas');
     } catch (error) {
-      setErro(error?.message || 'Não foi possível salvar as alterações do treinamento.');
+      setErro(salvouDados
+        ? `Dados salvos, falta concluir o envio. Salve novamente. ${error?.message || ''}`
+        : error?.message || 'Não foi possível salvar as alterações do treinamento.');
     } finally {
       setSalvando(false);
       setProgressoPublicacao('');
@@ -1106,396 +1140,276 @@ export function TelaCriarTreinamento({ controlador }) {
 
   // -- Renderização das etapas -------------------------------------------------
 
+  const chip = (chave, texto, aoRemover) => html`
+    <span key=${chave} class="tw-chip">
+      <span>${texto}</span>
+      <button type="button" aria-label="Remover" onClick=${aoRemover}><span class="c-ic">${IconeSvg('close')}</span></button>
+    </span>
+  `;
+
   const renderEtapa1 = () => html`
-    ${!modoEdicao
-      ? html`
-          <section class="process-create-card mb-3">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-              <div>
-                <strong>Já tem o treinamento pronto em JSON?</strong>
-                <p class="text-muted small mb-0">
-                  Importe o arquivo agora: nome, descrição e módulos são preenchidos de uma vez. Você ainda pode revisar tudo
-                  antes de publicar.
-                </p>
-              </div>
-              <div class="d-flex flex-wrap gap-2">
-                <label class="btn btn-outline-primary btn-sm mb-0">
-                  <span class="material-symbols-outlined">${IconeSvg('upload_file')}</span>
-                  ${importandoTreinamento ? 'Importando...' : 'Importar JSON'}
-                  <input
-                    type="file"
-                    accept="application/json"
-                    style=${{ display: 'none' }}
-                    disabled=${importandoTreinamento}
-                    onChange=${handleUploadJsonTreinamentoCompleto}
-                  />
-                </label>
-                <button type="button" class="btn btn-outline-secondary btn-sm" onClick=${handleBaixarModeloTreinamentoCompleto}>
-                  <span class="material-symbols-outlined">${IconeSvg('download')}</span>
-                  Baixar molde
-                </button>
-              </div>
+    <div class=${`tw-colunas ${modoEdicao || idCriado ? 'tw-colunas--uma' : ''}`}>
+      <div class="tw-esquerda">
+        <section class="c-cartao c-cartao-corpo">
+          <div class="c-form" style=${{ '--colunas': 4 }}>
+            <label class="c-campo tw-2">
+              <span class="c-rotulo">Nome do treinamento*</span>
+              <input class="c-entrada" value=${formulario.nome} onInput=${(event) => atualizarCampo('nome', event.target.value)} placeholder="Ex.: LGPD para novos colaboradores" />
+            </label>
+            <label class="c-campo">
+              <span class="c-rotulo">Categoria</span>
+              <select class="c-entrada" value=${formulario.categoria} onChange=${(event) => atualizarCampo('categoria', event.target.value)}>
+                ${(CATEGORIAS_TREINAMENTO.includes(formulario.categoria) ? CATEGORIAS_TREINAMENTO : [...CATEGORIAS_TREINAMENTO, formulario.categoria])
+                  .map((categoria) => html`<option key=${categoria} value=${categoria}>${categoria}</option>`)}
+              </select>
+            </label>
+            <label class="c-campo">
+              <span class="c-rotulo">Operação*</span>
+              <select class="c-entrada" value=${formulario.id_operacao} onChange=${(event) => atualizarCampo('id_operacao', event.target.value)}>
+                <option value="">Selecione...</option>
+                ${operacoes.map((operacao) => html`<option key=${operacao.id_item} value=${operacao.id_item}>${operacao.nome}</option>`)}
+              </select>
+            </label>
+            <label class="c-campo">
+              <span class="c-rotulo">Modalidade</span>
+              <select class="c-entrada" value=${formulario.modalidade} onChange=${(event) => atualizarCampo('modalidade', event.target.value)}>
+                ${MODALIDADES_TREINAMENTO.map((opcao) => html`<option key=${opcao.value} value=${opcao.value}>${opcao.label}</option>`)}
+              </select>
+            </label>
+            <div class="c-campo">
+              <span class="c-rotulo">Ministrante</span>
+              <${MinistrantePicker}
+                nome=${formulario.ministrante_padrao}
+                inputClassName="c-entrada"
+                placeholder="Quem aplica"
+                onChange=${(nomeSelecionado, emailSelecionado) => {
+                  atualizarCampo('ministrante_padrao', nomeSelecionado);
+                  atualizarCampo('ministrante_padrao_email', emailSelecionado);
+                }}
+              />
             </div>
+            <div class="c-campo tw-2">
+              <span class="c-rotulo">Obrigatório</span>
+              <label class="c-marcar tw-alto">
+                <input type="checkbox" checked=${formulario.tipo_obrigatorio} onChange=${(event) => atualizarCampo('tipo_obrigatorio', !!event.target.checked)} />
+                <span>Treinamento obrigatório</span>
+              </label>
+            </div>
+            <label class="c-campo c-cheio">
+              <span class="c-rotulo">Descrição / objetivo</span>
+              <textarea class="c-entrada tw-descricao" rows="2" value=${formulario.descricao} onInput=${(event) => atualizarCampo('descricao', event.target.value)}></textarea>
+            </label>
+          </div>
+        </section>
+
+        ${modoEdicao || idCriado ? null : html`
+          <section class=${`c-cartao tw-painel ${formulario.ocorrencias.length ? 'tw-cresce' : ''}`}>
+            <div class="c-cartao-cab">
+              <h2>Datas do treinamento (opcional)</h2>
+              <button type="button" class="c-botao c-botao--secundario c-botao--compacto" onClick=${adicionarOcorrencia}><span class="c-ic">${IconeSvg('add')}</span> Adicionar data</button>
+            </div>
+            ${!formulario.ocorrencias.length ? html`<div class="c-cartao-corpo c-ajuda">Sem data definida. O dia é informado na chamada.</div>` : html`<div class="tw-rola">
+              <table class="c-tabela c-tabela--compacta tw-ocorrencias">
+                <thead><tr>
+                  <th>Data e horário</th><th class="c-centro">Sem horário</th><th>Local</th><th>Responsável</th><th>Duração</th><th class="c-centro">Lembrete</th><th></th>
+                </tr></thead>
+                <tbody>
+                  ${formulario.ocorrencias.map((ocorrencia, index) => html`
+                    <tr key=${index}>
+                      <td><input class="c-entrada c-entrada--compacta tw-data" type="datetime-local" aria-label="Data e horário" disabled=${ocorrencia.sem_horario_definido} value=${ocorrencia.data_prevista} onInput=${(event) => atualizarOcorrencia(index, 'data_prevista', event.target.value)} /></td>
+                      <td class="c-centro"><input type="checkbox" aria-label="Sem horário definido" checked=${ocorrencia.sem_horario_definido} onChange=${(event) => atualizarOcorrencia(index, 'sem_horario_definido', !!event.target.checked)} /></td>
+                      <td class="c-estica"><input class="c-entrada c-entrada--compacta" aria-label="Local" value=${ocorrencia.local} onInput=${(event) => atualizarOcorrencia(index, 'local', event.target.value)} /></td>
+                      <td class="tw-resp">
+                        <${MinistrantePicker}
+                          nome=${ocorrencia.ministrante}
+                          inputClassName="c-entrada c-entrada--compacta"
+                          placeholder="Supervisor/gestor"
+                          onChange=${(nomeSelecionado, emailSelecionado) => {
+                            atualizarOcorrencia(index, 'ministrante', nomeSelecionado);
+                            atualizarOcorrencia(index, 'ministrante_email', emailSelecionado);
+                            if (!emailSelecionado) atualizarOcorrencia(index, 'enviar_lembrete_calendario', false);
+                          }}
+                        />
+                      </td>
+                      <td><select class="c-entrada c-entrada--compacta tw-duracao" aria-label="Duração" value=${ocorrencia.duracao_minutos} onChange=${(event) => atualizarOcorrencia(index, 'duracao_minutos', Number(event.target.value))}>
+                        ${DURACOES_OCORRENCIA.map((opcao) => html`<option key=${opcao.value} value=${opcao.value}>${opcao.label}</option>`)}
+                      </select></td>
+                      <td class="c-centro"><input type="checkbox" aria-label="Lembrete no calendário do ministrante" title=${ocorrencia.ministrante_email ? 'Lembrete no calendário do ministrante' : 'Escolha um usuário do sistema como responsável'} disabled=${!ocorrencia.ministrante_email} checked=${ocorrencia.enviar_lembrete_calendario} onChange=${(event) => atualizarOcorrencia(index, 'enviar_lembrete_calendario', !!event.target.checked)} /></td>
+                      <td class="c-acoes"><button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Remover data" onClick=${() => removerOcorrencia(index)}><span class="c-ic">${IconeSvg('delete')}</span></button></td>
+                    </tr>
+                  `)}
+                </tbody>
+              </table>
+            </div>`}
           </section>
-        `
-      : null}
-    <section class="process-create-card">
-      <div class="process-create-section-title">
-        <span class="material-symbols-outlined">${IconeSvg('school')}</span>
-        <h2>Dados do Treinamento</h2>
-      </div>
-      <div class="process-create-form-grid">
-        <label class="process-create-field is-wide">
-          <span>Nome do treinamento</span>
-          <input value=${formulario.nome} onInput=${(event) => atualizarCampo('nome', event.target.value)} placeholder="Ex.: LGPD para novos colaboradores" />
-        </label>
-        <label class="process-create-field">
-          <span>Categoria</span>
-          <select value=${formulario.categoria} onChange=${(event) => atualizarCampo('categoria', event.target.value)}>
-            ${CATEGORIAS_TREINAMENTO.map((categoria) => html`<option key=${categoria} value=${categoria}>${categoria}</option>`)}
-          </select>
-        </label>
-        <label class="process-create-field">
-          <span>Operação (opcional)</span>
-          <select value=${formulario.id_operacao} onChange=${(event) => atualizarCampo('id_operacao', event.target.value)}>
-            <option value="">Todas as operações</option>
-            ${operacoes.map((operacao) => html`<option key=${operacao.id_item} value=${operacao.id_item}>${operacao.nome}</option>`)}
-          </select>
-        </label>
-        <label class="process-create-field">
-          <span>Modalidade</span>
-          <select value=${formulario.modalidade} onChange=${(event) => atualizarCampo('modalidade', event.target.value)}>
-            ${MODALIDADES_TREINAMENTO.map((opcao) => html`<option key=${opcao.value} value=${opcao.value}>${opcao.label}</option>`)}
-          </select>
-        </label>
-        <label class="process-create-field">
-          <span>Local padrão (opcional)</span>
-          <input value=${formulario.local_padrao} onInput=${(event) => atualizarCampo('local_padrao', event.target.value)} placeholder="Sala 2, ou link da sala virtual" />
-        </label>
-        <label class="process-create-field">
-          <span>Ministrante padrão (opcional)</span>
-          <${MinistrantePicker}
-            nome=${formulario.ministrante_padrao}
-            placeholder="Nome do responsável por aplicar..."
-            onChange=${(nomeSelecionado, emailSelecionado) => {
-      atualizarCampo('ministrante_padrao', nomeSelecionado);
-      atualizarCampo('ministrante_padrao_email', emailSelecionado);
-    }}
-          />
-        </label>
-        <label class="process-create-field is-wide">
-          <span>Descrição / objetivo do treinamento</span>
-          <textarea rows="2" value=${formulario.descricao} onInput=${(event) => atualizarCampo('descricao', event.target.value)}></textarea>
-        </label>
+        `}
       </div>
 
-      <label class="d-flex align-items-center gap-2 mt-2">
-        <input type="checkbox" checked=${formulario.tipo_obrigatorio} onChange=${(event) => atualizarCampo('tipo_obrigatorio', !!event.target.checked)} />
-        <span>Treinamento obrigatório</span>
-      </label>
-    </section>
-
-    ${modoEdicao
-      ? null
-      : html`
-    <section class="process-create-card mt-3">
-      <div class="process-create-section-title">
-        <span class="material-symbols-outlined">${IconeSvg('event')}</span>
-        <h2>Data(s) programada(s)</h2>
-      </div>
-      <p class="text-muted small">Cadastre uma ou mais ocorrências (recorrência simples — ex.: mesma turma em dias diferentes).</p>
-      ${formulario.ocorrencias.map(
-        (ocorrencia, index) => html`
-          <div key=${index} class="rh-section-card rh-section-card--flat" style=${{ padding: '12px', marginBottom: '8px' }}>
-            <div class="row g-2 align-items-end">
-              <div class="col-md-3">
-                <label class="process-create-field mb-0">
-                  <span>Data e horário</span>
-                  <input
-                    type="datetime-local"
-                    disabled=${ocorrencia.sem_horario_definido}
-                    value=${ocorrencia.data_prevista}
-                    onInput=${(event) => atualizarOcorrencia(index, 'data_prevista', event.target.value)}
-                  />
-                </label>
-              </div>
-              <div class="col-md-3">
-                <label class="process-create-field mb-0">
-                  <span>Local</span>
-                  <input value=${ocorrencia.local} onInput=${(event) => atualizarOcorrencia(index, 'local', event.target.value)} />
-                </label>
-              </div>
-              <div class="col-md-3">
-                <label class="process-create-field mb-0">
-                  <span>Responsável por aplicar</span>
-                  <${MinistrantePicker}
-                    nome=${ocorrencia.ministrante}
-                    placeholder="Nome do supervisor/gestor"
-                    onChange=${(nomeSelecionado, emailSelecionado) => {
-      atualizarOcorrencia(index, 'ministrante', nomeSelecionado);
-      atualizarOcorrencia(index, 'ministrante_email', emailSelecionado);
-      if (!emailSelecionado) atualizarOcorrencia(index, 'enviar_lembrete_calendario', false);
-    }}
-                  />
-                </label>
-              </div>
-              <div class="col-md-2">
-                <label class="d-flex align-items-center gap-1 mb-2">
-                  <input
-                    type="checkbox"
-                    checked=${ocorrencia.sem_horario_definido}
-                    onChange=${(event) => atualizarOcorrencia(index, 'sem_horario_definido', !!event.target.checked)}
-                  />
-                  <span class="small">Sem horário definido</span>
-                </label>
-              </div>
-              <div class="col-md-1">
-                <button type="button" class="btn btn-outline-danger btn-sm" onClick=${() => removerOcorrencia(index)} disabled=${formulario.ocorrencias.length <= 1}>
-                  <span class="material-symbols-outlined">${IconeSvg('delete')}</span>
-                </button>
-              </div>
+      ${modoEdicao || idCriado ? null : html`
+        <section class="c-cartao tw-painel">
+          <div class="c-cartao-cab">
+            <h2>Participantes esperados*</h2>
+            <span class="c-selo c-selo--neutro">${totalParticipantesSelecionados}</span>
+          </div>
+          <div class="tw-participantes">
+            <div class="tw-busca">
+              <span class="c-com-icone">
+                <span class="c-ic">${IconeSvg('search')}</span>
+                <input class="c-entrada" aria-label="Buscar participante" placeholder="Buscar por nome ou e-mail" value=${buscaParticipante} onInput=${(event) => setBuscaParticipante(event.target.value)} />
+              </span>
+              ${buscaParticipante.trim() ? html`
+                <div class="tw-resultados">
+                  ${buscandoParticipantes ? html`<div class="c-ajuda">Buscando...</div>`
+                    : resultadosBusca.usuarios.length || resultadosBusca.candidatos.length
+                      ? html`
+                        ${resultadosBusca.usuarios.map((usuario) => html`
+                          <button key=${`u-${usuario.id_usuario}`} type="button" class="c-botao c-botao--texto" onClick=${() => adicionarUsuarioParticipante(usuario)}>
+                            ${usuario.nome} · ${usuario.perfil_nome || usuario.perfil || 'Usuário'}
+                          </button>`)}
+                        ${resultadosBusca.candidatos.map((candidato) => html`
+                          <button key=${`c-${candidato.id_registro}`} type="button" class="c-botao c-botao--texto" onClick=${() => adicionarParticipante(candidato)}>
+                            ${candidato.nome_candidato} · ${candidato.vaga || 'Candidato'}
+                          </button>`)}
+                      `
+                      : html`<div class="c-ajuda">Nenhum resultado.</div>`}
+                </div>` : null}
             </div>
-            <div class="row g-2 mt-1 align-items-end">
-              <div class="col-md-3">
-                <label class="process-create-field mb-0">
-                  <span>Duração</span>
-                  <select
-                    value=${ocorrencia.duracao_minutos}
-                    onChange=${(event) => atualizarOcorrencia(index, 'duracao_minutos', Number(event.target.value))}
-                  >
-                    ${DURACOES_OCORRENCIA.map((opcao) => html`<option key=${opcao.value} value=${opcao.value}>${opcao.label}</option>`)}
-                  </select>
-                </label>
-              </div>
-              <div class="col-md-5">
-                <label class="d-flex align-items-center gap-1 mb-2">
-                  <input
-                    type="checkbox"
-                    disabled=${!ocorrencia.ministrante_email}
-                    checked=${ocorrencia.enviar_lembrete_calendario}
-                    onChange=${(event) => atualizarOcorrencia(index, 'enviar_lembrete_calendario', !!event.target.checked)}
-                  />
-                  <span class="small">
-                    Adicionar lembrete no calendário do ministrante
-                    ${!ocorrencia.ministrante_email ? html`<span class="text-muted"> (escolha um usuário do sistema acima)</span>` : null}
-                  </span>
-                </label>
-              </div>
+            <div class="tw-linha">
+              <select class="c-entrada" aria-label="Operação inteira" value=${operacaoParaAdicionar} onChange=${(event) => setOperacaoParaAdicionar(event.target.value)}>
+                <option value="">Operação inteira...</option>
+                ${operacoesTreinamento.map((operacao) => html`<option key=${operacao.chave} value=${operacao.chave}>${operacao.nome} (${Number(operacao.total_usuarios || 0)})</option>`)}
+              </select>
+              <button type="button" class="c-botao c-botao--secundario" disabled=${!operacaoParaAdicionar} onClick=${adicionarOperacaoParticipante}>Adicionar</button>
+            </div>
+            <div class="tw-chips">
+              ${formulario.operacoes_participantes.map((operacao) => chip(`o-${operacao.chave}`, `Operação ${operacao.nome} (${Number(operacao.total_usuarios || 0)})`, () => removerOperacaoParticipante(operacao.chave)))}
+              ${formulario.participantes_usuarios.map((usuario) => chip(`u-${usuario.id_usuario}`, `${usuario.nome} · ${usuario.perfil_nome || 'Usuário'}`, () => removerUsuarioParticipante(usuario.id_usuario)))}
+              ${formulario.participantes.map((candidato) => chip(`c-${candidato.id_registro}`, `${candidato.nome_candidato} · Candidato`, () => removerParticipante(candidato.id_registro)))}
+              ${!totalParticipantesSelecionados ? html`<span class="c-ajuda">Nenhum participante.</span>` : null}
             </div>
           </div>
-        `,
-      )}
-      <button type="button" class="btn btn-outline-primary btn-sm" onClick=${adicionarOcorrencia}>
-        <span class="material-symbols-outlined">${IconeSvg('add')}</span>
-        Adicionar outra ocorrência
-      </button>
-    </section>
-
-    <section class="process-create-card mt-3">
-      <div class="process-create-section-title">
-        <span class="material-symbols-outlined">${IconeSvg('groups')}</span>
-        <h2>Participantes esperados (opcional)</h2>
-      </div>
-      <p class="text-muted small">
-        Busque pelo nome ou e-mail: aparecem candidatos de processos seletivos e usuários do sistema (operadores,
-        funcionários, supervisores...). Você também pode incluir todos os usuários ativos de uma operação de uma vez.
-      </p>
-      <div class="rh-filter-field position-relative">
-        <input
-          class="form-control"
-          placeholder="Buscar candidato ou usuário por nome ou e-mail..."
-          value=${buscaParticipante}
-          onInput=${(event) => setBuscaParticipante(event.target.value)}
-        />
-        ${buscaParticipante.trim()
-          ? html`
-              <div class="rh-section-card rh-section-card--flat mt-1" style=${{ maxHeight: '280px', overflowY: 'auto' }}>
-                ${buscandoParticipantes
-                  ? html`<div class="p-2 text-muted small">Buscando...</div>`
-                  : resultadosBusca.usuarios.length || resultadosBusca.candidatos.length
-                    ? html`
-                        ${resultadosBusca.usuarios.length
-                          ? html`<div class="px-2 pt-2 pb-1 text-muted small fw-semibold">Usuários do sistema</div>`
-                          : null}
-                        ${resultadosBusca.usuarios.map(
-                          (usuario) => html`
-                            <button
-                              key=${`u-${usuario.id_usuario}`}
-                              type="button"
-                              class="btn btn-light btn-sm w-100 text-start"
-                              onClick=${() => adicionarUsuarioParticipante(usuario)}
-                            >
-                              ${usuario.nome}
-                              <span class="text-muted small">
-                                — ${usuario.perfil_nome || usuario.perfil || 'Usuário'}${usuario.operacoes ? ` · ${usuario.operacoes}` : ''}
-                              </span>
-                            </button>
-                          `,
-                        )}
-                        ${resultadosBusca.candidatos.length
-                          ? html`<div class="px-2 pt-2 pb-1 text-muted small fw-semibold">Candidatos</div>`
-                          : null}
-                        ${resultadosBusca.candidatos.map(
-                          (candidato) => html`
-                            <button
-                              key=${`c-${candidato.id_registro}`}
-                              type="button"
-                              class="btn btn-light btn-sm w-100 text-start"
-                              onClick=${() => adicionarParticipante(candidato)}
-                            >
-                              ${candidato.nome_candidato} <span class="text-muted small">— ${candidato.vaga || 'Candidato'}</span>
-                            </button>
-                          `,
-                        )}
-                      `
-                    : html`<div class="p-2 text-muted small">Nenhum resultado.</div>`}
-              </div>
-            `
-          : null}
-      </div>
-      <div class="d-flex flex-wrap align-items-end gap-2 mt-2">
-        <div class="rh-filter-field" style=${{ minWidth: '240px' }}>
-          <label class="form-label small mb-1">Incluir uma operação inteira</label>
-          <select
-            class="form-select form-select-sm"
-            value=${operacaoParaAdicionar}
-            onChange=${(event) => setOperacaoParaAdicionar(event.target.value)}
-          >
-            <option value="">Selecione a operação...</option>
-            ${operacoesTreinamento.map(
-              (operacao) => html`
-                <option key=${operacao.chave} value=${operacao.chave}>
-                  ${operacao.nome} (${Number(operacao.total_usuarios || 0)} usuário(s) ativo(s))
-                </option>
-              `,
-            )}
-          </select>
-        </div>
-        <button
-          type="button"
-          class="btn btn-outline-primary btn-sm"
-          disabled=${!operacaoParaAdicionar}
-          onClick=${adicionarOperacaoParticipante}
-        >
-          Adicionar operação
-        </button>
-      </div>
-      <div class="d-flex flex-wrap gap-2 mt-2">
-        ${formulario.operacoes_participantes.map(
-          (operacao) => html`
-            <span key=${`o-${operacao.chave}`} class="rh-chip d-flex align-items-center gap-1">
-              <span class="material-symbols-outlined" style=${{ fontSize: '16px' }}>${IconeSvg('groups')}</span>
-              Operação ${operacao.nome} (${Number(operacao.total_usuarios || 0)})
-              <button type="button" class="btn-close btn-close-sm" aria-label="Remover" onClick=${() => removerOperacaoParticipante(operacao.chave)}></button>
-            </span>
-          `,
-        )}
-        ${formulario.participantes_usuarios.map(
-          (usuario) => html`
-            <span key=${`u-${usuario.id_usuario}`} class="rh-chip d-flex align-items-center gap-1">
-              ${usuario.nome} <span class="text-muted small">(${usuario.perfil_nome || 'Usuário'})</span>
-              <button type="button" class="btn-close btn-close-sm" aria-label="Remover" onClick=${() => removerUsuarioParticipante(usuario.id_usuario)}></button>
-            </span>
-          `,
-        )}
-        ${formulario.participantes.map(
-          (candidato) => html`
-            <span key=${`c-${candidato.id_registro}`} class="rh-chip d-flex align-items-center gap-1">
-              ${candidato.nome_candidato} <span class="text-muted small">(Candidato)</span>
-              <button type="button" class="btn-close btn-close-sm" aria-label="Remover" onClick=${() => removerParticipante(candidato.id_registro)}></button>
-            </span>
-          `,
-        )}
-        ${!totalParticipantesSelecionados ? html`<span class="text-muted small">Nenhum participante selecionado ainda.</span>` : null}
-      </div>
-      ${!totalParticipantesSelecionados
-        ? html`
-            <p class="text-muted small mt-2 mb-0">
-              <span class="material-symbols-outlined align-middle" style=${{ fontSize: '16px' }}>${IconeSvg('info')}</span>
-              Sem participantes, o treinamento fica só cadastrado (sem agenda vinculada) — as datas informadas acima poderão
-              ser reaproveitadas depois, pela aba Atribuições ou ao liberar vagas de um processo seletivo.
-            </p>
-          `
-        : null}
-    </section>
+        </section>
       `}
+    </div>
+  `;
+
+  const adicionarEAbrirModulo = () => {
+    adicionarModulo();
+    setModuloSelecionado(formulario.itens.length);
+    setAbaModulo('conteudo');
+  };
+
+  const moverEAcompanhar = (index, direcao) => {
+    const destino = index + direcao;
+    if (destino < 0 || destino >= formulario.itens.length) return;
+    moverModulo(index, direcao);
+    setModuloSelecionado((atual) => (atual === index ? destino : atual === destino ? index : atual));
+  };
+
+  const excluirModulo = (index) => {
+    removerModulo(index);
+    setModuloSelecionado((atual) => Math.max(0, atual > index || atual === formulario.itens.length - 1 ? atual - 1 : atual));
+  };
+
+  const renderDocumentos = (modulo, index) => html`
+    <label class="c-botao c-botao--secundario tw-upload">
+      <span class="c-ic">${IconeSvg('upload_file')}</span> Enviar documento
+      <input type="file" class="c-oculto" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onChange=${(event) => { adicionarAnexoModulo(index, event.target.files?.[0]); event.target.value = ''; }} />
+    </label>
+    ${(modulo.anexos || []).length || (modulo.anexos_salvos || []).length ? html`
+      <div class="c-tabela-caixa">
+        <table class="c-tabela c-tabela--compacta">
+          <thead><tr><th class="c-estica">Documento</th><th>Download</th><th></th></tr></thead>
+          <tbody>
+            ${(modulo.anexos_salvos || []).map((anexo) => html`
+              <tr key=${`salvo-${anexo.id_anexo}`}>
+                <td>${anexo.nome_arquivo_original}</td>
+                <td class="c-secundario">${anexo.permite_download ? 'Liberado' : 'Não liberado'}</td>
+                <td></td>
+              </tr>`)}
+            ${(modulo.anexos || []).map((anexo) => html`
+              <tr key=${anexo.id}>
+                <td>${anexo.file.name}</td>
+                <td><label class="c-marcar"><input type="checkbox" checked=${anexo.permite_download} onChange=${() => alternarPermiteDownloadAnexoModulo(index, anexo)} /> Permitir ao aluno</label></td>
+                <td class="c-acoes"><button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Remover documento" onClick=${() => removerAnexoModulo(index, anexo.id)}><span class="c-ic">${IconeSvg('delete')}</span></button></td>
+              </tr>`)}
+          </tbody>
+        </table>
+      </div>` : html`<span class="c-ajuda">Nenhum documento.</span>`}
   `;
 
   const renderModuloForm = (modulo, index) => {
-    const colapsado = modulosColapsados.has(index);
+    const soDocumento = !!modulo.apenas_documento;
+    const abas = [
+      ['conteudo', 'Conteúdo'],
+      ['midia', 'Mídia'],
+      ['secoes', 'Seções', (modulo.secoes || []).length],
+      ['saiba', 'Saiba +', (modulo.saiba_mais || []).length],
+      ['documentos', 'Documentos', (modulo.anexos || []).length + (modulo.anexos_salvos || []).length],
+    ];
     return html`
-    <div key=${index} class="rh-section-card rh-section-card--flat mb-2" style=${{ padding: '16px' }}>
-      <div class="d-flex align-items-start gap-2 mb-2">
-        <button
-          type="button"
-          class="btn btn-outline-secondary btn-sm"
-          title=${colapsado ? 'Expandir módulo' : 'Recolher módulo'}
-          onClick=${() => alternarColapsoModulo(index)}
-        >
-          <span class="material-symbols-outlined">${IconeSvg(colapsado ? 'expand_more' : 'expand_less')}</span>
-        </button>
-        <div class="row g-2 flex-grow-1">
-          <div class="col-md-6">
-            <label class="process-create-field mb-2">
-              <span>Título do módulo</span>
-              <input value=${modulo.titulo} onInput=${(event) => atualizarModulo(index, 'titulo', event.target.value)} />
+    <section key=${index} class="c-cartao tw-painel">
+      <div class="tw-cabecalho-modulo">
+        <label class="c-campo tw-cresce">
+          <span class="c-rotulo">Nome do módulo*</span>
+          <input class="c-entrada" value=${modulo.titulo} onInput=${(event) => atualizarModulo(index, 'titulo', event.target.value)} />
+        </label>
+        <label class="c-marcar tw-alto">
+          <input type="checkbox" checked=${soDocumento} onChange=${(event) => atualizarModulo(index, 'apenas_documento', !!event.target.checked)} />
+          <span>Apenas documento complementar</span>
+        </label>
+        <label class="c-marcar tw-alto">
+          <input type="checkbox" disabled=${soDocumento} checked=${modulo.obrigatorio} onChange=${(event) => atualizarModulo(index, 'obrigatorio', !!event.target.checked)} />
+          <span>Módulo obrigatório</span>
+        </label>
+      </div>
+      <div class="c-abas" role="tablist" aria-label="Partes do módulo">
+        ${abas.map(([chave, rotulo, conta]) => html`
+          <button key=${chave} type="button" role="tab" class="c-aba" disabled=${soDocumento} aria-selected=${String(!soDocumento && abaModulo === chave)} onClick=${() => setAbaModulo(chave)}>
+            ${rotulo}${conta ? html`<span class="c-conta">${conta}</span>` : null}
+          </button>`)}
+      </div>
+      <div class="tw-rola tw-corpo-modulo">
+        ${soDocumento ? html`
+          <label class="c-campo">
+            <span class="c-rotulo">Subtítulo</span>
+            <input class="c-entrada" disabled value=${modulo.subtitulo} />
+          </label>
+          <span class="c-ajuda">Conteúdo definido pelo documento.</span>
+          ${renderDocumentos(modulo, index)}
+        ` : abaModulo === 'conteudo' ? html`
+          <label class="c-campo">
+            <span class="c-rotulo">Subtítulo</span>
+            <input class="c-entrada" value=${modulo.subtitulo} onInput=${(event) => atualizarModulo(index, 'subtitulo', event.target.value)} />
+          </label>
+          <div class="c-campo tw-editor">
+            <span class="c-rotulo">Texto principal</span>
+            <${EditorRicoModulo} valor=${modulo.texto_principal} onChange=${(valor) => atualizarModulo(index, 'texto_principal', valor)} placeholder="Conteúdo principal deste módulo..." />
+          </div>
+          <label class="c-campo">
+            <span class="c-rotulo">Dica</span>
+            <input class="c-entrada" value=${modulo.dica_texto} onInput=${(event) => atualizarModulo(index, 'dica_texto', event.target.value)} />
+          </label>
+        ` : abaModulo === 'midia' ? html`
+          <div class="c-form" style=${{ '--colunas': 3 }}>
+            <label class="c-campo">
+              <span class="c-rotulo">Tipo de conteúdo</span>
+              <select class="c-entrada" value=${modulo.tipo_conteudo} onChange=${(event) => atualizarModulo(index, 'tipo_conteudo', event.target.value)}>
+                ${TIPOS_CONTEUDO.map((opcao) => html`<option key=${opcao.value} value=${opcao.value}>${opcao.label}</option>`)}
+              </select>
+            </label>
+            <label class="c-campo tw-2">
+              <span class="c-rotulo">Link/embed</span>
+              <input class="c-entrada" value=${modulo.conteudo_url} disabled=${!modulo.tipo_conteudo} onInput=${(event) => atualizarModulo(index, 'conteudo_url', event.target.value)} />
+            </label>
+            <label class="c-campo c-cheio">
+              <span class="c-rotulo">Ou anexar vídeo</span>
+              <input type="file" accept=".mp4,.webm" onChange=${(event) => atualizarModulo(index, '_videoFile', event.target.files?.[0] || null)} />
+              ${modulo._videoFile ? html`<span class="c-ajuda">${modulo._videoFile.name}</span>` : modulo.video_nome_original ? html`<span class="c-ajuda">Atual: ${modulo.video_nome_original}</span>` : null}
             </label>
           </div>
-          <div class="col-md-6">
-            <label class="process-create-field mb-2">
-              <span>Subtítulo (opcional)</span>
-              <input value=${modulo.subtitulo} onInput=${(event) => atualizarModulo(index, 'subtitulo', event.target.value)} />
-            </label>
-          </div>
-        </div>
-      </div>
-      ${colapsado
-        ? null
-        : html`
-      <label class="process-create-field mb-3">
-        <span>Texto principal</span>
-        <${EditorRicoModulo}
-          valor=${modulo.texto_principal}
-          onChange=${(valor) => atualizarModulo(index, 'texto_principal', valor)}
-          placeholder="Conteúdo principal deste módulo..."
-        />
-      </label>
-      <div class="row g-2 mb-3">
-        <div class="col-md-4">
-          <label class="process-create-field mb-0">
-            <span>Tipo de conteúdo</span>
-            <select value=${modulo.tipo_conteudo} onChange=${(event) => atualizarModulo(index, 'tipo_conteudo', event.target.value)}>
-              ${TIPOS_CONTEUDO.map((opcao) => html`<option key=${opcao.value} value=${opcao.value}>${opcao.label}</option>`)}
-            </select>
-          </label>
-        </div>
-        <div class="col-md-4">
-          <label class="process-create-field mb-0">
-            <span>Link/embed (vídeo, slide, intranet...)</span>
-            <input value=${modulo.conteudo_url} onInput=${(event) => atualizarModulo(index, 'conteudo_url', event.target.value)} disabled=${!modulo.tipo_conteudo} />
-          </label>
-        </div>
-        <div class="col-md-4">
-          <label class="process-create-field mb-0">
-            <span>Ou anexar vídeo (upload)</span>
-            <input type="file" accept=".mp4,.webm" onChange=${(event) => atualizarModulo(index, '_videoFile', event.target.files?.[0] || null)} />
-            ${modulo._videoFile
-              ? html`<small class="text-muted">${modulo._videoFile.name}</small>`
-              : modulo.video_nome_original
-                ? html`<small class="text-muted">Atual: ${modulo.video_nome_original}</small>`
-                : null}
-          </label>
-        </div>
-      </div>
-      <label class="process-create-field mb-3">
-        <span>Bloco "Dica" (opcional)</span>
-        <textarea rows="2" value=${modulo.dica_texto} onInput=${(event) => atualizarModulo(index, 'dica_texto', event.target.value)}></textarea>
-      </label>
-
+        ` : abaModulo === 'secoes' ? html`
       <div class="mb-3">
-        <span class="d-block mb-2 small text-muted">
-          Adicionar texto (subtítulos ao longo do módulo, cada um com texto, dica, link e zero a ${MAX_IMAGENS_SECAO} imagens — opcional)
-        </span>
         ${(modulo.secoes || []).map(
           (secao, secaoIndex) => html`
             <div key=${secaoIndex} class="rh-section-card rh-section-card--flat mb-2" style=${{ padding: '16px' }}>
@@ -1608,10 +1522,9 @@ export function TelaCriarTreinamento({ controlador }) {
           Adicionar texto
         </button>
       </div>
-
+        ` : abaModulo === 'saiba' ? html`
       <div class="mb-3">
-        <span class="d-block mb-2 small text-muted">Saiba + (dicas e links externos do módulo)</span>
-        ${(modulo.saiba_mais || []).map(
+                ${(modulo.saiba_mais || []).map(
           (entrada, entradaIndex) => html`
             <div key=${entradaIndex} class="row g-2 mb-1 align-items-center">
               <div class="col-md-2">
@@ -1657,52 +1570,9 @@ export function TelaCriarTreinamento({ controlador }) {
           Adicionar item Saiba +
         </button>
       </div>
-
-      <div class="mb-2">
-        <span class="d-block mb-1 small text-muted">Documentos anexos do módulo (opcional)</span>
-        <input
-          type="file"
-          accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
-          onChange=${(event) => { adicionarAnexoModulo(index, event.target.files?.[0]); event.target.value = ''; }}
-        />
-        ${(modulo.anexos || []).map(
-          (anexo) => html`
-            <div key=${anexo.id} class="d-flex align-items-center justify-content-between mt-2 p-2 rh-section-card rh-section-card--flat">
-              <span class="small">${anexo.file.name}</span>
-              <div class="d-flex align-items-center gap-2">
-                <label class="d-flex align-items-center gap-1 mb-0 small">
-                  <input type="checkbox" checked=${anexo.permite_download} onChange=${() => alternarPermiteDownloadAnexoModulo(index, anexo)} />
-                  Permitir download pelo aluno
-                </label>
-                <button type="button" class="btn btn-outline-danger btn-sm" onClick=${() => removerAnexoModulo(index, anexo.id)}>
-                  <span class="material-symbols-outlined">${IconeSvg('delete')}</span>
-                </button>
-              </div>
-            </div>
-          `,
-        )}
+        ` : renderDocumentos(modulo, index)}
       </div>
-      `}
-
-      <div class="d-flex align-items-center justify-content-between">
-        <label class="d-flex align-items-center gap-2 mb-0">
-          <input type="checkbox" checked=${modulo.obrigatorio} onChange=${(event) => atualizarModulo(index, 'obrigatorio', !!event.target.checked)} />
-          <span>Módulo obrigatório</span>
-        </label>
-        <div class="d-flex gap-1">
-          <button type="button" class="btn btn-outline-secondary btn-sm" onClick=${() => moverModulo(index, -1)}>
-            <span class="material-symbols-outlined">${IconeSvg('arrow_upward')}</span>
-          </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" onClick=${() => moverModulo(index, 1)}>
-            <span class="material-symbols-outlined">${IconeSvg('arrow_downward')}</span>
-          </button>
-          <button type="button" class="btn btn-outline-danger btn-sm" onClick=${() => removerModulo(index)}>
-            <span class="material-symbols-outlined">${IconeSvg('delete')}</span>
-            Remover
-          </button>
-        </div>
-      </div>
-    </div>
+    </section>
   `;
   };
 
@@ -1754,51 +1624,35 @@ export function TelaCriarTreinamento({ controlador }) {
     </section>
   `;
 
-  const renderEtapa3 = () => html`
-    <section class="process-create-card">
-      <div class="process-create-section-title">
-        <span class="material-symbols-outlined">${IconeSvg('grid_view')}</span>
-        <h2>Módulos do treinamento</h2>
-      </div>
-      <div class="d-flex flex-wrap gap-2 mb-3">
-        <button type="button" class="btn btn-outline-primary btn-sm" onClick=${adicionarModulo}>
-          <span class="material-symbols-outlined">${IconeSvg('add')}</span>
-          Adicionar módulo manualmente
-        </button>
-        <label class="btn btn-outline-secondary btn-sm mb-0">
-          <span class="material-symbols-outlined">${IconeSvg('upload_file')}</span>
-          Importar módulo via JSON
-          <input type="file" accept="application/json" style=${{ display: 'none' }} onChange=${handleUploadJsonModulo} />
-        </label>
-        <button type="button" class="btn btn-outline-secondary btn-sm" onClick=${handleBaixarModeloJson}>
-          <span class="material-symbols-outlined">${IconeSvg('download')}</span>
-          Baixar modelo JSON
-        </button>
-      </div>
-      ${formulario.itens.map((modulo, index) => renderModuloForm(modulo, index))}
-    </section>
+  const renderEtapa3 = () => {
+    const ativo = Math.min(moduloSelecionado, formulario.itens.length - 1);
+    return html`
+    <div class="tw-modulos">
+      <aside class="c-cartao tw-painel">
+        <div class="tw-lista-acoes">
+          <button type="button" class="c-botao c-botao--secundario c-botao--compacto" onClick=${adicionarEAbrirModulo}><span class="c-ic">${IconeSvg('add')}</span> Adicionar</button>
+          <label class="c-botao c-botao--secundario c-botao--compacto">
+            <span class="c-ic">${IconeSvg('upload_file')}</span> Importar
+            <input type="file" accept="application/json" class="c-oculto" onChange=${handleUploadJsonModulo} />
+          </label>
+          <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" title="Baixar modelo JSON" aria-label="Baixar modelo JSON" onClick=${handleBaixarModeloJson}><span class="c-ic">${IconeSvg('download')}</span></button>
+        </div>
+        <ol class="tw-lista">
+          ${formulario.itens.map((modulo, index) => html`
+            <li key=${index} class=${index === ativo ? 'is-ativo' : ''}>
+              <button type="button" class="tw-item" title=${modulo.titulo} aria-current=${index === ativo ? 'true' : null} onClick=${() => setModuloSelecionado(index)}>
+                ${index + 1}. ${modulo.titulo || 'Sem nome'}
+              </button>
+              <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Mover para cima" disabled=${index === 0} onClick=${() => moverEAcompanhar(index, -1)}><span class="c-ic">${IconeSvg('arrow_upward')}</span></button>
+              <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Mover para baixo" disabled=${index === formulario.itens.length - 1} onClick=${() => moverEAcompanhar(index, 1)}><span class="c-ic">${IconeSvg('arrow_downward')}</span></button>
+              <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Excluir módulo" onClick=${() => excluirModulo(index)}><span class="c-ic">${IconeSvg('delete')}</span></button>
+            </li>`)}
+        </ol>
+      </aside>
+      ${formulario.itens.length ? renderModuloForm(formulario.itens[ativo], ativo) : html`<section class="c-cartao c-cartao-corpo"><span class="c-ajuda">Nenhum módulo. Use Adicionar ou Importar.</span></section>`}
+    </div>
   `;
-
-  const renderEtapa4 = () => html`
-    <section class="process-create-card">
-      <div class="process-create-section-title">
-        <span class="material-symbols-outlined">${IconeSvg('slideshow')}</span>
-        <h2>Slide de apresentação (.pptx)</h2>
-      </div>
-      <p class="text-muted small">
-        Este é o material que o responsável vai apresentar ao vivo durante o treinamento (modo "Iniciar Treinamento").
-      </p>
-      ${modoEdicao && trilhaOriginal?.pptx_nome_original && !formulario.pptxFile
-        ? html`<p class="text-muted small mb-2">Slide atual: <strong>${trilhaOriginal.pptx_nome_original}</strong> — escolha um novo arquivo abaixo para substituir.</p>`
-        : null}
-      <input
-        type="file"
-        accept=".pptx"
-        onChange=${(event) => atualizarCampo('pptxFile', event.target.files?.[0] || null)}
-      />
-      ${formulario.pptxFile ? html`<p class="mt-2"><strong>${formulario.pptxFile.name}</strong></p>` : null}
-    </section>
-  `;
+  };
 
   const renderEtapa5 = () => html`
     <section class="process-create-card">
@@ -1832,18 +1686,10 @@ export function TelaCriarTreinamento({ controlador }) {
           ...(modoEdicao
             ? []
             : [
-                ['Ocorrências', String(formulario.ocorrencias.length)],
+                ['Datas', String(formulario.ocorrencias.length)],
                 ['Participantes', resumoParticipantes()],
               ]),
           ['Módulos', String(formulario.itens.length)],
-          [
-            'Slide (.pptx)',
-            formulario.pptxFile
-              ? formulario.pptxFile.name
-              : modoEdicao && trilhaOriginal?.pptx_nome_original
-                ? `${trilhaOriginal.pptx_nome_original} (atual, mantido)`
-                : 'Não enviado',
-          ],
           [
             'Documentos anexos (por módulo)',
             String(formulario.itens.reduce((total, item) => total + (item.anexos?.length || 0), 0)),
@@ -1873,9 +1719,8 @@ export function TelaCriarTreinamento({ controlador }) {
     1: renderEtapa1,
     2: renderEtapa2,
     3: renderEtapa3,
-    4: renderEtapa4,
-    5: renderEtapa5,
-    6: renderEtapa6,
+    4: renderEtapa5,
+    5: renderEtapa6,
   };
 
   if (carregandoEdicao) {
@@ -1898,54 +1743,26 @@ export function TelaCriarTreinamento({ controlador }) {
       subtituloMarca=${modoEdicao ? 'Editar treinamento' : 'Criar treinamento'}
       placeholderBusca=${modoEdicao ? 'Editar treinamento' : 'Novo treinamento'}
       controlador=${controlador}
-      acaoPrimaria=${etapaAtual < 6
-        ? { label: 'Próximo', icon: 'arrow_forward', onClick: avancar, disabled: salvando }
-        : modoEdicao
-          ? { label: salvando ? 'Salvando...' : 'Salvar alterações', icon: 'check', onClick: salvarEdicao, disabled: salvando }
-          : { label: salvando ? 'Publicando...' : 'Publicar treinamento', icon: 'check', onClick: publicar, disabled: salvando }}
+      buscaGlobal=${false}
     >
-      <${PageIntro}
-        kicker=${`Central de Treinamentos • ${modoEdicao ? 'Editar treinamento' : 'Novo treinamento'}`}
-        title=${`Etapa ${etapaAtual}: ${ETAPAS[etapaAtual - 1][1]}`}
-        description=${modoEdicao
-          ? 'Atualize os módulos, textos, imagens e demais conteúdos deste treinamento.'
-          : 'Cadastre o treinamento em etapas, do jeito mais simples e direto possível.'}
-      />
+      <div class="tw-moldura">
+        <header class="tw-topo">
+          <h1>${modoEdicao ? 'Editar treinamento' : 'Novo treinamento'}</h1>
+          <ol class="c-etapas" aria-label="Etapas">
+            ${ETAPAS.map(([numero, rotulo], indice) => html`
+              <li key=${numero} class=${`c-etapa ${indice + 1 < etapaAtual ? 'c-feita' : ''}`} aria-current=${indice + 1 === etapaAtual ? 'step' : null}>${rotulo}</li>`)}
+          </ol>
+        </header>
 
-      <div class="process-create-shell">
-        <${WizardStepper} etapas=${ETAPAS} etapaAtual=${etapaAtual} />
+        <div class="tw-area">${conteudoPorEtapa[etapaAtual]()}</div>
 
-        <${WizardSummaryStrip}
-          items=${[
-            ['Nome', formulario.nome || '-'],
-            ...(modoEdicao
-              ? []
-              : [
-                  ['Ocorrências', formulario.ocorrencias.length],
-                  ['Participantes', totalParticipantesSelecionados],
-                ]),
-            ['Módulos', formulario.itens.length],
-          ]}
-          note=${progressoPublicacao}
-        />
-
-        <div class="process-create-main">
-          ${conteudoPorEtapa[etapaAtual]()}
-        </div>
-
-        ${avisoImportacao ? html`<div class="alert alert-info mt-3">${avisoImportacao}</div>` : null}
-        ${erro ? html`<div class="alert alert-danger mt-3">${erro}</div>` : null}
-
-        <footer class="process-create-actions">
-          <button type="button" class="btn btn-outline-secondary" disabled=${salvando} onClick=${() => (etapaAtual > 1 ? voltar() : cancelarEVoltar())}>
-            <span class="material-symbols-outlined">${IconeSvg('arrow_back')}</span>
-            Voltar
-          </button>
-          <div>
-            <button type="button" class="btn btn-outline-secondary" disabled=${salvando} onClick=${cancelarEVoltar}>
-              Cancelar
-            </button>
-          </div>
+        <footer class="tw-rodape">
+          <button type="button" class="c-botao c-botao--texto" disabled=${salvando} onClick=${cancelarEVoltar}>Cancelar</button>
+          <span class=${erro ? 'c-erro' : 'c-ajuda'} role=${erro ? 'alert' : 'status'}>${erro || avisoImportacao || progressoPublicacao}</span>
+          ${etapaAtual > 1 ? html`<button type="button" class="c-botao c-botao--secundario" disabled=${salvando} onClick=${voltar}><span class="c-ic">${IconeSvg('arrow_back')}</span> Voltar</button>` : null}
+          ${etapaAtual < 5
+            ? html`<button type="button" class="c-botao c-botao--principal" disabled=${salvando} onClick=${avancar}>Próximo <span class="c-ic">${IconeSvg('arrow_forward')}</span></button>`
+            : html`<button type="button" class="c-botao c-botao--principal" disabled=${salvando} onClick=${modoEdicao ? salvarEdicao : publicar}><span class="c-ic">${IconeSvg('check')}</span> ${modoEdicao ? (salvando ? 'Salvando...' : 'Salvar alterações') : (salvando ? 'Publicando...' : 'Publicar treinamento')}</button>`}
         </footer>
       </div>
 

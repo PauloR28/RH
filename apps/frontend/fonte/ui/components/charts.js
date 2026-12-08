@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 
 const SEQUENCIAL = [
   'var(--color-chart-sequential-1)',

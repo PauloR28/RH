@@ -1,14 +1,14 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261207-treinamentos';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-treinamentos';
-import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261207-treinamentos';
-import { montarHashDaTela } from '../../rotas.js?v=20261207-treinamentos';
-import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261207-treinamentos';
-import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261207-treinamentos';
-import { requisitar } from '../../services/api/core.js?v=20261207-treinamentos';
-import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261207-treinamentos';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261208-treinamento-tela';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-treinamento-tela';
+import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261208-treinamento-tela';
+import { montarHashDaTela } from '../../rotas.js?v=20261208-treinamento-tela';
+import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261208-treinamento-tela';
+import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261208-treinamento-tela';
+import { requisitar } from '../../services/api/core.js?v=20261208-treinamento-tela';
+import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261208-treinamento-tela';
 
 // Módulo Tecnologia: centro de administração do Conecta. Início = 2 números + atalhos agrupados por assunto; Módulos = funções por
 // módulo e atribuição. 100% administração: usuários, perfis, operações, módulos, parâmetros, auditoria e a tela "Escalas e Plantões" do WFM.

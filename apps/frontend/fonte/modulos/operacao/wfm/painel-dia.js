@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   lancarPresencaWfm,
   lerEscalaWfm,
@@ -7,11 +7,11 @@ import {
   listarPresencasWfm,
   listarStatusPresencaWfm,
   listarTrocasWfm,
-} from '../../../services/api/wfm.js?v=20261207-treinamentos';
-import { catalogoPresenca } from './comum.js?v=20261207-treinamentos';
-import { Esqueleto, Estado, Ic, Selo } from '../../../ui/components/ds.js?v=20261207-treinamentos';
-import { pedirFocoPessoa, tomarFocoPessoa } from './foco-pessoa.js?v=20261207-treinamentos';
-import { FaixaDiarioPainel } from '../diario/ligacoes.js?v=20261207-treinamentos';
+} from '../../../services/api/wfm.js?v=20261208-treinamento-tela';
+import { catalogoPresenca } from './comum.js?v=20261208-treinamento-tela';
+import { Esqueleto, Estado, Ic, Selo } from '../../../ui/components/ds.js?v=20261208-treinamento-tela';
+import { pedirFocoPessoa, tomarFocoPessoa } from './foco-pessoa.js?v=20261208-treinamento-tela';
+import { FaixaDiarioPainel } from '../diario/ligacoes.js?v=20261208-treinamento-tela';
 
 // Turnos e Plantões › Painel (amostra "Painel do dia", aprovada em 08/11/2026): o dia inteiro do Supervisor numa tela.
 // Escala, turno, pausas PREVISTAS, trocas e presença vêm das rotas que já existem. "Logado" e a hora de entrada vêm do

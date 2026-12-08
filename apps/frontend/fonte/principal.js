@@ -1,5 +1,5 @@
-import { React, createRoot, html } from './infraestrutura-react.js?v=20261207-treinamentos';
-import { inicializarTema } from './shared/tema.js?v=20261207-treinamentos';
+import { React, createRoot, html } from './infraestrutura-react.js?v=20261208-treinamento-tela';
+import { inicializarTema } from './shared/tema.js?v=20261208-treinamento-tela';
 
 inicializarTema();
 
@@ -60,7 +60,7 @@ const root = createRoot(container);
 
 async function iniciarAplicacao() {
   try {
-    const { Aplicacao } = await import('./aplicacao.js?v=20261207-treinamentos');
+    const { Aplicacao } = await import('./aplicacao.js?v=20261208-treinamento-tela');
 
     root.render(html`
       <${ErrorBoundary}>

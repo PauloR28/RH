@@ -1,4 +1,4 @@
-import { criarLogger } from '../../logger.js?v=20261207-treinamentos';
+import { criarLogger } from '../../logger.js?v=20261208-treinamento-tela';
 
 const CONFIG_RUNTIME = window.RUNTIME_CONFIG || {};
 

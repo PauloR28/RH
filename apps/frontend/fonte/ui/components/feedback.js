@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
-import { construirModeloPaginacao } from '../../utilitarios.js?v=20261207-treinamentos';
-import { IconeSvg } from '../icone.js?v=20261207-treinamentos';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { construirModeloPaginacao } from '../../utilitarios.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../icone.js?v=20261208-treinamento-tela';
 
 function BotaoPaginacao({ pagina, ativa, onClick }) {
   return html`

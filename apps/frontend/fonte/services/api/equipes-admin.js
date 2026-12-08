@@ -1,4 +1,4 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261207-treinamentos';
+import { requisitar, requisitarArquivo } from './core.js?v=20261208-treinamento-tela';
 
 // Equipes na Tecnologia (24/11/2026). Regras e escopo ficam no servidor (/equipes-admin).
 const JSON_HEADERS = { 'Content-Type': 'application/json' };

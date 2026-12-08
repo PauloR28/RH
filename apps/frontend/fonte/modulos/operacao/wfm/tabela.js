@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   distribuirPausasWfm,
   lancarHoraExtraWfm,
@@ -13,15 +13,15 @@ import {
   replicarPausasWfm,
   salvarItensEscalaWfm,
   salvarPausasWfm,
-} from '../../../services/api/wfm.js?v=20261207-treinamentos';
-import { SIGLA_PRESENCA, ROTULO_STATUS_PRESENCA, dataHora, falhaAo, minutosParaHoras, rotuloPresenca, siglaPresenca } from './comum.js?v=20261207-treinamentos';
-import { ModalTurno, TURNO_VAZIO } from './cadastros.js?v=20261207-treinamentos';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261207-treinamentos';
-import { ModalConfigEscala } from './configuracao.js?v=20261207-treinamentos';
-import { GavetaAjusteDia } from './ajuste.js?v=20261207-treinamentos';
-import { faixaTurno, semAcento, useVisaoEquipes } from './escala-ui.js?v=20261207-treinamentos';
-import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261207-treinamentos';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261207-treinamentos';
+} from '../../../services/api/wfm.js?v=20261208-treinamento-tela';
+import { SIGLA_PRESENCA, ROTULO_STATUS_PRESENCA, dataHora, falhaAo, minutosParaHoras, rotuloPresenca, siglaPresenca } from './comum.js?v=20261208-treinamento-tela';
+import { ModalTurno, TURNO_VAZIO } from './cadastros.js?v=20261208-treinamento-tela';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261208-treinamento-tela';
+import { ModalConfigEscala } from './configuracao.js?v=20261208-treinamento-tela';
+import { GavetaAjusteDia } from './ajuste.js?v=20261208-treinamento-tela';
+import { faixaTurno, semAcento, useVisaoEquipes } from './escala-ui.js?v=20261208-treinamento-tela';
+import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261208-treinamento-tela';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261208-treinamento-tela';
 
 // Escala do dia — a tela única do Control Desk. Um dia por vez, uma linha por colaborador, com tudo no lugar:
 // turno, entrada/saída, 3 pausas, presença e hora extra. Dias sem turno são DSR (padrão). Turno e horário podem ser

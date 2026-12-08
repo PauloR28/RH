@@ -1,10 +1,10 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261207-treinamentos';
-import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261207-treinamentos';
-import { ConfigurarCanal } from './configurar.js?v=20261207-treinamentos';
-import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261207-treinamentos';
-import { PrazoGuarda } from './retencao.js?v=20261207-treinamentos';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261208-treinamento-tela';
+import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261208-treinamento-tela';
+import { ConfigurarCanal } from './configurar.js?v=20261208-treinamento-tela';
+import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261208-treinamento-tela';
+import { PrazoGuarda } from './retencao.js?v=20261208-treinamento-tela';
 
 // Tecnologia > Chat (visual aprovado pelo Paulo em 30/11/2026): tudo o que configura o chat saiu das telas de conversa
 // e veio para cá. Abas: Canais (tabela + Editar/Novo canal, Janela de configurar.js), Conversa direta (regra por Unidade,

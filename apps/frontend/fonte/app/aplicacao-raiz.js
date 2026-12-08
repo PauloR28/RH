@@ -1,24 +1,24 @@
-import { html, lazy, React, Suspense, useEffect, useState } from '../infraestrutura-react.js?v=20261207-treinamentos';
-import { usaInicioPorSessoes } from '../shared/tela-inicial.js?v=20261207-treinamentos';
-import { CHAVE_SELECAO_RELATORIO, TELA_ANTIGA_PARA_RELATORIO } from '../shared/relatorios-hub.js?v=20261207-treinamentos';
+import { html, lazy, React, Suspense, useEffect, useState } from '../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { usaInicioPorSessoes } from '../shared/tela-inicial.js?v=20261208-treinamento-tela';
+import { CHAVE_SELECAO_RELATORIO, TELA_ANTIGA_PARA_RELATORIO } from '../shared/relatorios-hub.js?v=20261208-treinamento-tela';
 import {
   navegarParaTela,
   usarTelaAtual,
   useControladorAplicacao,
-} from './controlador-aplicacao.js?v=20261207-treinamentos';
-import { LoadingState, ModalPadrao } from '../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { BarraLateral, CartaoUsuarioTopo } from '../ui/components/layout.js?v=20261207-treinamentos';
-import { obterEstadoModulos, selecionarModulo, useModulos } from '../modulos/estado.js?v=20261207-treinamentos';
-import { moduloParaAbrir } from '../modulos/registro.js?v=20261207-treinamentos';
-import { TELA_INICIO_TECNOLOGIA } from '../modulos/registro.js?v=20261207-treinamentos';
-import { TELA_CONFIGURACOES_CONECTA, primeiraTelaConfiguracoes } from '../features/configuracoes/configuracoes-conecta.js?v=20261207-treinamentos';
-import { SessaoOciosa } from '../features/configuracoes/sessao-ociosa.js?v=20261207-treinamentos';
-import { TemaOperacao, TrocaSenhaObrigatoria } from '../features/monitoria/global.js?v=20261207-treinamentos';
-import { useChatEstado } from '../shared/chat-tempo-real.js?v=20261207-treinamentos';
+} from './controlador-aplicacao.js?v=20261208-treinamento-tela';
+import { LoadingState, ModalPadrao } from '../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { BarraLateral, CartaoUsuarioTopo } from '../ui/components/layout.js?v=20261208-treinamento-tela';
+import { obterEstadoModulos, selecionarModulo, useModulos } from '../modulos/estado.js?v=20261208-treinamento-tela';
+import { moduloParaAbrir } from '../modulos/registro.js?v=20261208-treinamento-tela';
+import { TELA_INICIO_TECNOLOGIA } from '../modulos/registro.js?v=20261208-treinamento-tela';
+import { TELA_CONFIGURACOES_CONECTA, primeiraTelaConfiguracoes } from '../features/configuracoes/configuracoes-conecta.js?v=20261208-treinamento-tela';
+import { SessaoOciosa } from '../features/configuracoes/sessao-ociosa.js?v=20261208-treinamento-tela';
+import { TemaOperacao, TrocaSenhaObrigatoria } from '../features/monitoria/global.js?v=20261208-treinamento-tela';
+import { useChatEstado } from '../shared/chat-tempo-real.js?v=20261208-treinamento-tela';
 import {
   buscarPoliticaPendente,
   confirmarLeituraPolitica,
-} from '../servico-api.js?v=20261207-treinamentos';
+} from '../servico-api.js?v=20261208-treinamento-tela';
 
 function carregarTela(importador, nomeExportado) {
   return lazy(() => importador().then((modulo) => ({ default: modulo[nomeExportado] })));
@@ -85,9 +85,9 @@ const TELAS_SEM_SHELL_FIXO = new Set([
   'screen-result',
 ]);
 
-const importarGestao = () => import('../features/telas-gestao.js?v=20261207-treinamentos');
-const importarProcessos = () => import('../features/telas-processos.js?v=20261207-treinamentos');
-const importarProva = () => import('../features/telas-prova.js?v=20261207-treinamentos');
+const importarGestao = () => import('../features/telas-gestao.js?v=20261208-treinamento-tela');
+const importarProcessos = () => import('../features/telas-processos.js?v=20261208-treinamento-tela');
+const importarProva = () => import('../features/telas-prova.js?v=20261208-treinamento-tela');
 
 const TelaAnaliseCandidatos = carregarTela(importarGestao, 'TelaAnaliseCandidatos');
 const TelaBancoTalentos = carregarTela(importarGestao, 'TelaBancoTalentos');
@@ -100,71 +100,71 @@ const TelaDetalhesProcesso = carregarTela(importarProcessos, 'TelaDetalhesProces
 const TelaProcessosDecisoesPendentes = carregarTela(importarProcessos, 'TelaProcessosDecisoesPendentes');
 const TelaProcessosEncerrados = carregarTela(importarProcessos, 'TelaProcessosEncerrados');
 const TelaProcessos = carregarTela(importarProcessos, 'TelaProcessos');
-const TelaCandidatos = carregarTela(() => import('../features/candidatos/index.js?v=20261207-treinamentos'), 'TelaCandidatos');
-const TelaDetalhesCandidato = carregarTela(() => import('../features/candidatos/index.js?v=20261207-treinamentos'), 'TelaDetalhesCandidato');
-const TelaPipelineCandidatos = carregarTela(() => import('../features/tela-pipeline.js?v=20261207-treinamentos'), 'TelaPipelineCandidatos');
-const TelaEntrevistas = carregarTela(() => import('../features/tela-entrevistas.js?v=20261207-treinamentos'), 'TelaEntrevistas');
-const TelaOneDriveArquivos = carregarTela(() => import('../features/onedrive/index.js?v=20261207-treinamentos'), 'TelaOneDriveArquivos');
-const TelaCandidaturaPublica = carregarTela(() => import('../features/public-candidacy/index.js?v=20261207-treinamentos'), 'TelaCandidaturaPublica');
-const TelaConectaProvas = carregarTela(() => import('../features/conecta-provas/index.js?v=20261207-treinamentos'), 'TelaConectaProvas');
-const TelaProvasResultados = carregarTela(() => import('../features/provas-geradas/index.js?v=20261207-treinamentos'), 'TelaProvasResultados');
+const TelaCandidatos = carregarTela(() => import('../features/candidatos/index.js?v=20261208-treinamento-tela'), 'TelaCandidatos');
+const TelaDetalhesCandidato = carregarTela(() => import('../features/candidatos/index.js?v=20261208-treinamento-tela'), 'TelaDetalhesCandidato');
+const TelaPipelineCandidatos = carregarTela(() => import('../features/tela-pipeline.js?v=20261208-treinamento-tela'), 'TelaPipelineCandidatos');
+const TelaEntrevistas = carregarTela(() => import('../features/tela-entrevistas.js?v=20261208-treinamento-tela'), 'TelaEntrevistas');
+const TelaOneDriveArquivos = carregarTela(() => import('../features/onedrive/index.js?v=20261208-treinamento-tela'), 'TelaOneDriveArquivos');
+const TelaCandidaturaPublica = carregarTela(() => import('../features/public-candidacy/index.js?v=20261208-treinamento-tela'), 'TelaCandidaturaPublica');
+const TelaConectaProvas = carregarTela(() => import('../features/conecta-provas/index.js?v=20261208-treinamento-tela'), 'TelaConectaProvas');
+const TelaProvasResultados = carregarTela(() => import('../features/provas-geradas/index.js?v=20261208-treinamento-tela'), 'TelaProvasResultados');
 const TelaResultadosAnaliticosProcesso = carregarTela(
-  () => import('../features/resultados-analiticos/index.js?v=20261207-treinamentos'),
+  () => import('../features/resultados-analiticos/index.js?v=20261208-treinamento-tela'),
   'TelaResultadosAnaliticosProcesso',
 );
 const TelaConfiguracoesSistema = carregarTela(
-  () => import('../features/configuracoes/index.js?v=20261207-treinamentos'),
+  () => import('../features/configuracoes/index.js?v=20261208-treinamento-tela'),
   'TelaConfiguracoesSistema',
 );
-const importarMonitoria = () => import('../features/monitoria/index.js?v=20261207-treinamentos');
+const importarMonitoria = () => import('../features/monitoria/index.js?v=20261208-treinamento-tela');
 const TelaMonitoria = carregarTela(importarMonitoria, 'TelaMonitoria');
 const TelaCentralMonitoriaConfig = carregarTela(importarMonitoria, 'TelaCentralMonitoriaConfig');
 const TelaInicioPorSessoes = carregarTela(importarMonitoria, 'TelaInicioPorSessoes');
-const TelaRelatoriosHub = carregarTela(() => import('../features/relatorios-hub/index.js?v=20261207-treinamentos'), 'TelaRelatoriosHub');
-const TelaEquipesControle = carregarTela(() => import('../modulos/operacao/equipes/index.js?v=20261207-treinamentos'), 'TelaEquipesControle');
-const TelaDiario = carregarTela(() => import('../modulos/operacao/diario/index.js?v=20261207-treinamentos'), 'TelaDiario');
-const TelaPainel = carregarTela(() => import('../modulos/painel/index.js?v=20261207-treinamentos'), 'TelaPainel');
-const TelaWfm = carregarTela(() => import('../modulos/operacao/wfm/index.js?v=20261207-treinamentos'), 'TelaWfm');
-const TelaChamados = carregarTela(() => import('../modulos/tecnologia/chamados/index.js?v=20261207-treinamentos'), 'TelaChamados');
-const TelaTecnologia = carregarTela(() => import('../modulos/tecnologia/index.js?v=20261207-treinamentos'), 'TelaTecnologia');
-const TelaCalendario = carregarTela(() => import('../features/calendario/index.js?v=20261207-treinamentos'), 'TelaCalendario');
-const TelaMural = carregarTela(() => import('../features/mural/index.js?v=20261207-treinamentos'), 'TelaMural');
-const TelaOnboarding = carregarTela(() => import('../features/onboarding/index.js?v=20261207-treinamentos'), 'TelaOnboarding');
+const TelaRelatoriosHub = carregarTela(() => import('../features/relatorios-hub/index.js?v=20261208-treinamento-tela'), 'TelaRelatoriosHub');
+const TelaEquipesControle = carregarTela(() => import('../modulos/operacao/equipes/index.js?v=20261208-treinamento-tela'), 'TelaEquipesControle');
+const TelaDiario = carregarTela(() => import('../modulos/operacao/diario/index.js?v=20261208-treinamento-tela'), 'TelaDiario');
+const TelaPainel = carregarTela(() => import('../modulos/painel/index.js?v=20261208-treinamento-tela'), 'TelaPainel');
+const TelaWfm = carregarTela(() => import('../modulos/operacao/wfm/index.js?v=20261208-treinamento-tela'), 'TelaWfm');
+const TelaChamados = carregarTela(() => import('../modulos/tecnologia/chamados/index.js?v=20261208-treinamento-tela'), 'TelaChamados');
+const TelaTecnologia = carregarTela(() => import('../modulos/tecnologia/index.js?v=20261208-treinamento-tela'), 'TelaTecnologia');
+const TelaCalendario = carregarTela(() => import('../features/calendario/index.js?v=20261208-treinamento-tela'), 'TelaCalendario');
+const TelaMural = carregarTela(() => import('../features/mural/index.js?v=20261208-treinamento-tela'), 'TelaMural');
+const TelaOnboarding = carregarTela(() => import('../features/onboarding/index.js?v=20261208-treinamento-tela'), 'TelaOnboarding');
 const TelaDashboardFunil = carregarTela(
-  () => import('../features/dashboard-funil/index.js?v=20261207-treinamentos'),
+  () => import('../features/dashboard-funil/index.js?v=20261208-treinamento-tela'),
   'TelaDashboardFunil',
 );
 const TelaTemplatesDocumentos = carregarTela(
-  () => import('../features/documentos-template/index.js?v=20261207-treinamentos'),
+  () => import('../features/documentos-template/index.js?v=20261208-treinamento-tela'),
   'TelaTemplatesDocumentos',
 );
-const TelaCentralAjuda = carregarTela(() => import('../features/ajuda/guia.js?v=20261207-treinamentos'), 'TelaCentralAjuda');
+const TelaCentralAjuda = carregarTela(() => import('../features/ajuda/guia.js?v=20261208-treinamento-tela'), 'TelaCentralAjuda');
 const TelaTreinamentos = carregarTela(
-  () => import('../features/treinamentos/index.js?v=20261207-treinamentos'),
+  () => import('../features/treinamentos/index.js?v=20261208-treinamento-tela'),
   'TelaTreinamentos',
 );
 const TelaCriarTreinamento = carregarTela(
-  () => import('../features/treinamentos/wizard.js?v=20261207-treinamentos'),
+  () => import('../features/treinamentos/wizard.js?v=20261208-treinamento-tela'),
   'TelaCriarTreinamento',
 );
 const TelaProvasConfiguracao = carregarTela(
-  () => import('../features/conecta-provas-configuracao/index.js?v=20261207-treinamentos'),
+  () => import('../features/conecta-provas-configuracao/index.js?v=20261208-treinamento-tela'),
   'TelaProvasConfiguracao',
 );
 const TelaAdministracao = carregarTela(
-  () => import('../features/administracao/index.js?v=20261207-treinamentos'),
+  () => import('../features/administracao/index.js?v=20261208-treinamento-tela'),
   'TelaAdministracao',
 );
-const importarCatalogoDedicado = () => import('../features/catalogo-dedicado/index.js?v=20261207-treinamentos');
+const importarCatalogoDedicado = () => import('../features/catalogo-dedicado/index.js?v=20261208-treinamento-tela');
 // LGPD (Etapa 7c): todos os dados sensíveis do Conecta numa tela só.
-const TelaLgpd = carregarTela(() => import('../features/configuracoes/lgpd-central.js?v=20261207-treinamentos'), 'TelaLgpdCentral');
-const importarSegurancaBackup = () => import('../features/configuracoes/seguranca-backup.js?v=20261207-treinamentos');
+const TelaLgpd = carregarTela(() => import('../features/configuracoes/lgpd-central.js?v=20261208-treinamento-tela'), 'TelaLgpdCentral');
+const importarSegurancaBackup = () => import('../features/configuracoes/seguranca-backup.js?v=20261208-treinamento-tela');
 const TelaSegurancaConecta = carregarTela(importarSegurancaBackup, 'TelaSegurancaConecta');
 const TelaBackupConecta = carregarTela(importarSegurancaBackup, 'TelaBackupConecta');
-const TelaInicioModulos = carregarTela(() => import('../features/configuracoes/inicio-modulos.js?v=20261207-treinamentos'), 'TelaInicioModulos');
-const TelaChat = carregarTela(() => import('../features/chat/index.js?v=20261207-treinamentos'), 'TelaChatPagina');
-const ChatFlutuante = carregarTela(() => import('../features/chat/flutuante.js?v=20261207-treinamentos'), 'ChatFlutuante');
-const TelaChatAdmin = carregarTela(() => import('../features/chat/admin.js?v=20261207-treinamentos'), 'TelaChatAdmin');
+const TelaInicioModulos = carregarTela(() => import('../features/configuracoes/inicio-modulos.js?v=20261208-treinamento-tela'), 'TelaInicioModulos');
+const TelaChat = carregarTela(() => import('../features/chat/index.js?v=20261208-treinamento-tela'), 'TelaChatPagina');
+const ChatFlutuante = carregarTela(() => import('../features/chat/flutuante.js?v=20261208-treinamento-tela'), 'ChatFlutuante');
+const TelaChatAdmin = carregarTela(() => import('../features/chat/admin.js?v=20261208-treinamento-tela'), 'TelaChatAdmin');
 
 // Lista lateral fixa + janela flutuante do Chat (27/11/2026): mesma regra do ícone do topo (chat.usar e algum canal
 // ligado); some na tela cheia do chat e nas telas sem a moldura (prova, login). O código só é baixado quando aparece.
@@ -178,12 +178,12 @@ const TelaMotivosEliminacao = carregarTela(importarCatalogoDedicado, 'TelaMotivo
 const TelaModelosEmail = carregarTela(importarCatalogoDedicado, 'TelaModelosEmail');
 const TelaEtapasProcesso = carregarTela(importarCatalogoDedicado, 'TelaEtapasProcesso');
 const TelaNovoAmbienteSharePoint = carregarTela(
-  () => import('../features/administracao/novo-ambiente.js?v=20261207-treinamentos'),
+  () => import('../features/administracao/novo-ambiente.js?v=20261208-treinamento-tela'),
   'TelaNovoAmbienteSharePoint',
 );
-const importarDisc = () => import('../features/disc/index.js?v=20261207-treinamentos');
-const importarFitCultural = () => import('../features/fit-cultural/index.js?v=20261207-treinamentos');
-const importarRaciocinio = () => import('../features/raciocinio-logico/index.js?v=20261207-treinamentos');
+const importarDisc = () => import('../features/disc/index.js?v=20261208-treinamento-tela');
+const importarFitCultural = () => import('../features/fit-cultural/index.js?v=20261208-treinamento-tela');
+const importarRaciocinio = () => import('../features/raciocinio-logico/index.js?v=20261208-treinamento-tela');
 const TelaDiscAdmin = carregarTela(importarDisc, 'TelaDiscAdmin');
 const TelaDiscTestePublico = carregarTela(importarDisc, 'TelaDiscTestePublico');
 const TelaFitCulturalAdmin = carregarTela(importarFitCultural, 'TelaFitCulturalAdmin');

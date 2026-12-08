@@ -1,6 +1,6 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261207-treinamentos';
-import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261207-treinamentos';
-import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261207-treinamentos';
+import { requisitar, requisitarArquivo } from './core.js?v=20261208-treinamento-tela';
+import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261208-treinamento-tela';
+import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261208-treinamento-tela';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

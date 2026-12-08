@@ -2103,6 +2103,8 @@ def ensure_onboarding_tables(cursor) -> None:
         # Correções.txt (rodada de 08/set/2026): imagens do módulo — zero, uma
         # ou várias, distribuídas em vários subtítulos ao longo do conteúdo.
         ("secoes_json", "NVARCHAR(MAX)"),
+        # V091: módulo "Apenas documento complementar".
+        ("apenas_documento", "BIT"),
     ):
         cursor.execute(
             f"""

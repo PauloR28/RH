@@ -1,6 +1,6 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
 
-﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   acessarProvaPorCodigo,
   acessarProvaPorEmail,
@@ -14,15 +14,15 @@ import {
   lerSessaoConectaProvas,
   marcarRevisaoConectaProvas,
   salvarRespostasConectaProvas,
-} from '../../servico-api.js?v=20261207-treinamentos';
-import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261207-treinamentos';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-treinamentos';
+} from '../../servico-api.js?v=20261208-treinamento-tela';
+import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261208-treinamento-tela';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-treinamento-tela';
 import {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
 
 const CHAVE_TOKEN_PUBLICO = 'conecta_provas_token';
 const CHAVE_TIMER_PUBLICO = 'conecta_provas_timer';

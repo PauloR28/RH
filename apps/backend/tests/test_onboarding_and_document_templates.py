@@ -221,6 +221,7 @@ def test_create_onboarding_trilha_route_persists_and_audits():
     repository = FakeOnboardingRepository()
     payload = OnboardingTrilhaCreateRequest(
         nome="Trilha padrão",
+        id_operacao=1,
         itens=[{"titulo": "Documentação", "ordem": 1, "obrigatorio": True}],
     )
 

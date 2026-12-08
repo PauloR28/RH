@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261207-treinamentos';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261208-treinamento-tela';
 
 export async function listarArquivosOneDrive(caminho = '') {
   const params = new URLSearchParams();

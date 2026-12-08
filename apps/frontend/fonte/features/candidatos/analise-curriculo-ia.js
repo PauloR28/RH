@@ -1,13 +1,13 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   analisarCurriculoIa,
   lerConfiguracaoAnaliseCurriculoIa,
   lerUltimaAnaliseCurriculoIa,
   marcarAnaliseCurriculoIaRevisada,
-} from '../../servico-api.js?v=20261207-treinamentos';
-import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
+} from '../../servico-api.js?v=20261208-treinamento-tela';
+import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
 
 
 const AVISO_REVISAO_HUMANA =

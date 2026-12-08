@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
@@ -6,17 +6,17 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
-import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261207-treinamentos';
+} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
+import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261208-treinamento-tela';
 import {
   atualizarItemConfiguracao,
   criarItemConfiguracao,
   desativarItemConfiguracao,
   excluirItemConfiguracao,
   listarCatalogoConfiguracoes,
-} from '../../services/api/settings.js?v=20261207-treinamentos';
+} from '../../services/api/settings.js?v=20261208-treinamento-tela';
 
 // Correções.txt item 5: LGPD e Retenção, Motivos de Eliminação, Modelos de
 // E-mail e Etapas do Processo saem do switcher interno de Operações e viram

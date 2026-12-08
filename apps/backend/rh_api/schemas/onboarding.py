@@ -97,6 +97,8 @@ class OnboardingTrilhaItemInput(BaseSchema):
     # várias, distribuídas em vários subtítulos ao longo do conteúdo (não um
     # único anexo no final, como o vídeo).
     secoes: list[SecaoModuloInput] = []
+    # V091: módulo "Apenas documento complementar". None = quem grava não informou (a edição mantém o valor salvo).
+    apenas_documento: bool | None = None
 
     @field_validator("titulo")
     @classmethod
@@ -137,12 +139,6 @@ class OcorrenciaTreinamentoInput(BaseSchema):
     # marcado, mesmo com e-mail preenchido (a notificação in-app, essa sim,
     # é sempre enviada quando há e-mail).
     enviar_lembrete_calendario: bool = False
-
-    @model_validator(mode="after")
-    def validate_data_ou_sem_horario(self) -> "OcorrenciaTreinamentoInput":
-        if not self.data_prevista and not self.sem_horario_definido:
-            raise ValueError("Informe a data/horário da ocorrência ou marque \"sem horário definido\".")
-        return self
 
     @field_validator("ministrante_email")
     @classmethod
@@ -230,27 +226,22 @@ class TreinamentoWizardCreateRequest(OnboardingTrilhaCreateRequest):
     participantes_usuarios: list[int] = []
     operacoes: list[str] = []
 
-    @field_validator("ocorrencias")
-    @classmethod
-    def validate_ocorrencias(cls, value: list[OcorrenciaTreinamentoInput]) -> list[OcorrenciaTreinamentoInput]:
-        if not value:
-            raise ValueError("Informe ao menos uma data/ocorrência programada para o treinamento.")
-        return value
-
     @field_validator("participantes")
     @classmethod
     def validate_participantes(cls, value: list[int]) -> list[int]:
         safe_ids = [int(item) for item in (value or []) if item]
-        # Participantes esperados é opcional (Correcoes.txt, item Central de
-        # Treinamentos): o treinamento fica cadastrado sem nenhuma atribuição
-        # (onboarding_candidatos) e reaparece como opção ao criar um novo
-        # processo seletivo — não há "sessão" própria sem tabela dedicada
-        # (plano técnico §1.4), então sem participantes a(s) ocorrência(s)
-        # informada(s) não geram atribuição alguma agora; podem ser criadas
-        # depois pela aba Atribuições ou ao liberar vagas de um processo.
         if len(safe_ids) > 500:
             raise ValueError("Limite de 500 participantes por treinamento.")
         return safe_ids
+
+    @model_validator(mode="after")
+    def validate_obrigatorios_da_criacao(self):
+        # Datas são opcionais; operação e participantes esperados não (08/dez/2026).
+        if not self.id_operacao:
+            raise ValueError("Selecione a operação do treinamento.")
+        if not (self.participantes or self.participantes_usuarios or [op for op in self.operacoes if str(op or "").strip()]):
+            raise ValueError("Inclua ao menos um participante esperado.")
+        return self
 
 
 class AtribuirTreinamentoUsuariosRequest(BaseSchema):

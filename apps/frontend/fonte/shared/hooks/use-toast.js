@@ -1,5 +1,5 @@
-import { html, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
-import { ToastAlert } from '../../ui/components/primitives.js?v=20261207-treinamentos';
+import { html, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { ToastAlert } from '../../ui/components/primitives.js?v=20261208-treinamento-tela';
 
 /**
  * Hook compartilhado para substituir `window.alert()` por uma notificação

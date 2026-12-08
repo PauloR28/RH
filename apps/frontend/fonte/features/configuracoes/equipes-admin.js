@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
-import { Campo, Estado, Esqueleto, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261207-treinamentos';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261207-treinamentos';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { Campo, Estado, Esqueleto, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261208-treinamento-tela';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-tela';
 import {
   excluirEquipeAdmin,
   exportarEquipesAdmin,
@@ -9,8 +9,8 @@ import {
   moverEquipe,
   previaMoverEquipe,
   salvarEquipeAdmin,
-} from '../../services/api/equipes-admin.js?v=20261207-treinamentos';
-import { baixarBlob } from '../../utilitarios.js?v=20261207-treinamentos';
+} from '../../services/api/equipes-admin.js?v=20261208-treinamento-tela';
+import { baixarBlob } from '../../utilitarios.js?v=20261208-treinamento-tela';
 
 // Tecnologia › Acessos › Equipes (24/11/2026, amostra 22_EQUIPES_TECNOLOGIA aprovada).
 // Cada operador fica em 1 equipe; o supervisor responsável recebe as pendências. Mover mostra antes o que migra.

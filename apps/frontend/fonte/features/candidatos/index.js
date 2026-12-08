@@ -5,7 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-treinamentos';
+} from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   atualizarPerfilCandidato,
   atualizarStatusCandidato,
@@ -23,8 +23,8 @@ import {
   removerBancoTalentos,
   uploadCvCandidato,
   usarCandidatoDoBancoTalentos,
-} from '../../servico-api.js?v=20261207-treinamentos';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261207-treinamentos';
+} from '../../servico-api.js?v=20261208-treinamento-tela';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261208-treinamento-tela';
 import {
   LoadingState,
   MetricGrid,
@@ -34,17 +34,17 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-treinamentos';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261207-treinamentos';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261207-treinamentos';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-treinamentos';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-treinamentos';
-import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261207-treinamentos';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261207-treinamentos';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261207-treinamentos';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261207-treinamentos';
-import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261207-treinamentos';
+} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-treinamento-tela';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-treinamento-tela';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261208-treinamento-tela';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-tela';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-tela';
+import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261208-treinamento-tela';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261208-treinamento-tela';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261208-treinamento-tela';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261208-treinamento-tela';
+import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261208-treinamento-tela';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_APPROVED,
@@ -54,20 +54,20 @@ import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261207-treinamentos';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-treinamentos';
+} from '../../shared/process-flow.js?v=20261208-treinamento-tela';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261208-treinamento-tela';
 import {
   formatarDataHora,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
   obterClasseStatusProcesso,
-} from '../../shared/helpers-visuais.js?v=20261207-treinamentos';
-import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261207-treinamentos';
-import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261207-treinamentos';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261207-treinamentos').then((modulo) => ({
+} from '../../shared/helpers-visuais.js?v=20261208-treinamento-tela';
+import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261208-treinamento-tela';
+import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261208-treinamento-tela';
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261208-treinamento-tela').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
 
 function normalizarTexto(valor) {
   return String(valor || '')

@@ -54,6 +54,7 @@ _TRILHA_ITEM_COLUMNS = """
     dica_texto,
     saiba_mais_itens_json,
     secoes_json,
+    apenas_documento,
     criado_em
 """
 
@@ -98,6 +99,7 @@ def _decorate_trilha_item(item: dict) -> dict:
     item["tabela"] = _parse_json(item.pop("tabela_json", None))
     item["saiba_mais"] = _parse_json(item.pop("saiba_mais_itens_json", None)) or []
     item["secoes"] = _parse_json(item.pop("secoes_json", None)) or []
+    item["apenas_documento"] = bool(item.get("apenas_documento"))
     return item
 
 
@@ -353,6 +355,7 @@ class OnboardingRepositoryMixin:
                     "tabela_json": _dump_json(item.get("tabela")),
                     "saiba_mais_itens_json": _dump_json(item.get("saiba_mais")),
                     "secoes_json": _dump_json(item.get("secoes")),
+                    "apenas_documento": None if item.get("apenas_documento") is None else int(bool(item["apenas_documento"])),
                 }
             )
         return (
@@ -429,8 +432,8 @@ class OnboardingRepositoryMixin:
                     """
                     INSERT INTO trilhas_onboarding_itens
                     (trilha_id, titulo, descricao, ordem, obrigatorio, tipo_conteudo, conteudo_url,
-                     subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, criado_em)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
+                     subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, apenas_documento, criado_em)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
                     """,
                     (
                         id_trilha,
@@ -446,6 +449,7 @@ class OnboardingRepositoryMixin:
                         item["tabela_json"],
                         item["saiba_mais_itens_json"],
                         item["secoes_json"],
+                        item["apenas_documento"] or 0,
                     ),
                 )
             conn.commit()
@@ -526,7 +530,8 @@ class OnboardingRepositoryMixin:
                         UPDATE trilhas_onboarding_itens
                         SET titulo = ?, descricao = ?, ordem = ?, obrigatorio = ?, tipo_conteudo = ?,
                             conteudo_url = ?, subtitulo = ?, texto_principal = ?, dica_texto = ?,
-                            tabela_json = ?, saiba_mais_itens_json = ?, secoes_json = ?
+                            tabela_json = ?, saiba_mais_itens_json = ?, secoes_json = ?,
+                            apenas_documento = COALESCE(?, apenas_documento)
                         WHERE id_item = ? AND trilha_id = ?
                         """,
                         (
@@ -542,6 +547,7 @@ class OnboardingRepositoryMixin:
                             item["tabela_json"],
                             item["saiba_mais_itens_json"],
                             item["secoes_json"],
+                            item["apenas_documento"],
                             id_item,
                             int(id_trilha or 0),
                         ),
@@ -552,8 +558,8 @@ class OnboardingRepositoryMixin:
                         """
                         INSERT INTO trilhas_onboarding_itens
                         (trilha_id, titulo, descricao, ordem, obrigatorio, tipo_conteudo, conteudo_url,
-                         subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, criado_em)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
+                         subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, apenas_documento, criado_em)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
                         """,
                         (
                             int(id_trilha or 0),
@@ -569,6 +575,7 @@ class OnboardingRepositoryMixin:
                             item["tabela_json"],
                             item["saiba_mais_itens_json"],
                             item["secoes_json"],
+                            item["apenas_documento"] or 0,
                         ),
                     )
 
@@ -1056,6 +1063,8 @@ class OnboardingRepositoryMixin:
         "tabela": None,
         "saiba_mais": [],
         "secoes": [],
+        "apenas_documento": False,
+        "anexos": [],
     }
 
     def _load_my_training_content(self, cursor, id_trilha_item: int | None) -> dict:
@@ -1064,7 +1073,7 @@ class OnboardingRepositoryMixin:
         cursor.execute(
             """
             SELECT tipo_conteudo, conteudo_url, subtitulo, texto_principal, video_path, video_nome_original,
-                   dica_texto, tabela_json, saiba_mais_itens_json, secoes_json
+                   dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, apenas_documento
             FROM trilhas_onboarding_itens
             WHERE id_item = ?
             """,
@@ -1077,7 +1086,22 @@ class OnboardingRepositoryMixin:
         content["tabela"] = _parse_json(content.pop("tabela_json", None))
         content["saiba_mais"] = _parse_json(content.pop("saiba_mais_itens_json", None)) or []
         content["secoes"] = _parse_json(content.pop("secoes_json", None)) or []
-        return content
+        content["apenas_documento"] = bool(content.get("apenas_documento"))
+        content["anexos"] = []
+        if not content["apenas_documento"]:
+            return content
+        # Só o documento aparece; o que foi digitado continua salvo na trilha, mas não é exibido.
+        cursor.execute(
+            """
+            SELECT id_anexo, nome_arquivo_original, tipo_arquivo, permite_download
+            FROM trilhas_onboarding_anexos
+            WHERE trilha_item_id = ?
+            ORDER BY criado_em, id_anexo
+            """,
+            (int(id_trilha_item),),
+        )
+        anexos = rows_to_dicts(cursor, cursor.fetchall())
+        return {**self._MY_TRAINING_CONTENT_EMPTY, "descricao": None, "apenas_documento": True, "anexos": anexos}
 
     # Consultas usadas pela regra de acesso (services/treinamento_acesso.py).
     def ids_registro_do_email(self, email: str) -> list[int]:
@@ -1097,6 +1121,18 @@ class OnboardingRepositoryMixin:
             cursor.execute(
                 f"SELECT id_onboarding, trilha_id, id_usuario, id_registro, ministrante, ministrante_email, iniciado_por FROM onboarding_candidatos WHERE id_onboarding IN ({marcadores})",  # nosec B608
                 tuple(int(i) for i in ids_onboarding),
+            )
+            return rows_to_dicts(cursor, cursor.fetchall())
+        finally:
+            conn.close()
+
+    def ministrantes_da_trilha(self, id_trilha: int) -> list[dict]:
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT DISTINCT ministrante, ministrante_email FROM onboarding_candidatos WHERE trilha_id = ?",
+                (int(id_trilha or 0),),
             )
             return rows_to_dicts(cursor, cursor.fetchall())
         finally:
@@ -1858,10 +1894,10 @@ class OnboardingRepositoryMixin:
         Sem tabela de "sessão" nova — a ocorrência é identificada pela tupla
         (trilha_id, data_prevista, ministrante) já existente em
         onboarding_candidatos (plano técnico §1.4)."""
-        trilha = self.create_onboarding_trilha(data, actor=actor)
-        id_trilha = int(trilha["id_trilha"])
-
-        ocorrencias = data.get("ocorrencias") or []
+        # Sem data: uma atribuição por participante, com data nula (o ministrante padrão continua valendo).
+        ocorrencias = data.get("ocorrencias") or [
+            {"ministrante": data.get("ministrante_padrao"), "ministrante_email": data.get("ministrante_padrao_email")}
+        ]
         participantes = [int(item) for item in (data.get("participantes") or []) if item]
         # QA T2-TRE-01: usuários do sistema e operações inteiras também podem
         # receber o treinamento já na criação.
@@ -1871,6 +1907,12 @@ class OnboardingRepositoryMixin:
         ):
             if id_usuario not in usuarios_alvo:
                 usuarios_alvo.append(id_usuario)
+        # Operação escolhida sem nenhum usuário ativo não pode virar treinamento sem ninguém.
+        if not participantes and not usuarios_alvo:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Inclua ao menos um participante esperado.")
+
+        trilha = self.create_onboarding_trilha(data, actor=actor)
+        id_trilha = int(trilha["id_trilha"])
 
         criadas: list[int] = []
         falhas: list[dict] = []

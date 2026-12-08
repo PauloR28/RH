@@ -1,5 +1,5 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-treinamentos';
-import { lerContextoWfm, listarStatusPresencaWfm } from '../../../services/api/wfm.js?v=20261207-treinamentos';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { lerContextoWfm, listarStatusPresencaWfm } from '../../../services/api/wfm.js?v=20261208-treinamento-tela';
 
 // WFM — peças compartilhadas: contexto do usuário, seletor de operação/mês e formatação.
 

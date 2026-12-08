@@ -4,4 +4,4 @@ export {
   TelaProcessosDecisoesPendentes,
   TelaProcessosEncerrados,
   TelaProcessos,
-} from './processos/index.js?v=20261207-treinamentos';
+} from './processos/index.js?v=20261208-treinamento-tela';

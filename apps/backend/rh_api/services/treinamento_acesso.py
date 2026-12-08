@@ -181,3 +181,23 @@ def exigir_conteudo(repository, user, id_trilha) -> None:
     exigir_trilha_visivel(repository, user, trilha)
     if so_cria and normalize_text(trilha.get("criado_por")).lower() != normalize_text(user.username).lower():
         _negar("Você só pode alterar os treinamentos que criou.")
+
+
+def exigir_anexo(repository, user, anexo: dict) -> None:
+    """Abrir um anexo. Liberado: como antes. Sem liberação: quem cria/edita; e, só no módulo "Apenas documento
+    complementar" (o documento É o conteúdo), quem vê/aplica o treinamento ou é ministrante dele (nunca o Operador).
+    Sem liberação, sempre dentro do escopo de operação."""
+    if anexo.get("permite_download"):
+        return
+    id_trilha = anexo["trilha_id"]
+    if not _tem(user, CONTEUDO) and not (
+        not _eh_operador(user)
+        and anexo.get("trilha_item_id")
+        and any(
+            item.get("id_item") == anexo["trilha_item_id"] and item.get("apenas_documento")
+            for item in repository.get_onboarding_trilha(id_trilha).get("itens") or []
+        )
+        and (_tem(user, GESTAO_TREINAMENTOS) or any(_eh_ministrante(user, a) for a in repository.ministrantes_da_trilha(id_trilha)))
+    ):
+        _negar("Download deste documento não está liberado.")
+    exigir_trilha_no_escopo(repository, user, id_trilha)

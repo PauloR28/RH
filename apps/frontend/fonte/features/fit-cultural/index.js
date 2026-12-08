@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   atualizarValorEmpresa,
   criarValorEmpresa,
@@ -6,12 +6,12 @@ import {
   lerResultadoFitCultural,
   listarFrasesFitCulturalPublicas,
   listarValoresEmpresa,
-} from '../../servico-api.js?v=20261207-treinamentos';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261207-treinamentos';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261207-treinamentos';
-import { obterCandidatoProcessoIdFitCulturalPorHash } from '../../rotas.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
+} from '../../servico-api.js?v=20261208-treinamento-tela';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-tela';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-tela';
+import { obterCandidatoProcessoIdFitCulturalPorHash } from '../../rotas.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
 
 const FRASE_VAZIA = () => ({ frase: '' });
 const FORM_INICIAL = () => ({ id_valor: '', nome: '', descricao: '', ativo: true, frases: [FRASE_VAZIA()] });

@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261207-treinamentos';
-import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261207-treinamentos';
-import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261207-treinamentos';
-import { EmptyState } from './feedback.js?v=20261207-treinamentos';
-import { SectionCard } from './layout.js?v=20261207-treinamentos';
-import { IconeSvg } from '../icone.js?v=20261207-treinamentos';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261208-treinamento-tela';
+import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261208-treinamento-tela';
+import { EmptyState } from './feedback.js?v=20261208-treinamento-tela';
+import { SectionCard } from './layout.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../icone.js?v=20261208-treinamento-tela';
 
 export function ModalPadrao({
   aberto,

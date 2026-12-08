@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-treinamentos';
+} from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 import {
   baixarCvCandidato,
   criarCardPipeline,
@@ -11,11 +11,11 @@ import {
   lerPipelineCandidatos,
   lerProcessos,
   moverCardPipeline,
-} from '../../app/controlador-aplicacao.js?v=20261207-treinamentos';
+} from '../../app/controlador-aplicacao.js?v=20261208-treinamento-tela';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261207-treinamentos';
+} from '../../shared/helpers-visuais.js?v=20261208-treinamento-tela';
 import {
   CANDIDATE_STATUS_SCHEDULED,
   canonicalizeCandidateStatus,
@@ -23,14 +23,14 @@ import {
   getCandidateVisibleStatus,
   getPipelineStageLabel,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261207-treinamentos';
-import { validarCardPipeline } from '../../shared/validacoes.js?v=20261207-treinamentos';
-import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261207-treinamentos';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261207-treinamentos';
+} from '../../shared/process-flow.js?v=20261208-treinamento-tela';
+import { validarCardPipeline } from '../../shared/validacoes.js?v=20261208-treinamento-tela';
+import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261208-treinamento-tela';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261208-treinamento-tela';
 import {
   CHAVE_PIPELINE_CANDIDATO,
   CHAVE_PIPELINE_PROCESSO,
-} from '../processos/state.js?v=20261207-treinamentos';
+} from '../processos/state.js?v=20261208-treinamento-tela';
 import {
   EmptyState,
   LoadingState,
@@ -39,13 +39,13 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261207-treinamentos';
+} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
 import {
   montarPayloadProcessoSelecionado,
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261207-treinamentos';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-treinamentos';
+} from '../../shared/process-reference.js?v=20261208-treinamento-tela';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
 
 const ETAPAS_PIPELINE = [
   'Triagem',

@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261207-treinamentos';
+import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
 
 const LARGURAS_PADRAO = [80, 55, 70, 45, 90, 60, 40, 75, 50, 65];
 
