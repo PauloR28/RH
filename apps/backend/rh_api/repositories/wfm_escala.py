@@ -1189,10 +1189,15 @@ class WfmEscalaRepositoryMixin:
             conn.close()
 
     def wfm_lancar_presenca(
-        self, user, operacao: str, id_operador: int, data: Any, status_presenca: str, observacao: str = "", *, ip: str = ""
+        self, user, operacao: str, id_operador: int, data: Any, status_presenca: str, observacao: str = "", *, ip: str = "",
+        por_treinamento: bool = False,
     ) -> dict:
-        """Sem prazo para lançar ou corrigir (regra do RH): a alteração é sempre permitida, sempre auditada."""
-        self._wfm_exigir_chave(user, "wfm.presenca.lancar")
+        """Sem prazo para lançar ou corrigir (regra do RH): a alteração é sempre permitida, sempre auditada.
+
+        `por_treinamento`: consequência da chamada, com permissão e escopo já conferidos lá. Não exige a chave de
+        lançamento nem a edição da equipe, e NUNCA sobrescreve (`success` False quando já há lançamento)."""
+        if not por_treinamento:
+            self._wfm_exigir_chave(user, "wfm.presenca.lancar")
         data = _parse_data(data)
         status_presenca = normalize_text(status_presenca).upper()
         if not status_presenca or len(status_presenca) > wfm_presenca_status.MAX_CODIGO:
@@ -1203,7 +1208,8 @@ class WfmEscalaRepositoryMixin:
             operacao = self._wfm_exigir_operacao(cursor, user, operacao, escrita=True)
             self._wfm_exigir_status_presenca(cursor, operacao, status_presenca)
             self._wfm_operador_da_operacao(cursor, operacao, id_operador)
-            self._wfm_exigir_edicao_do_operador(cursor, user, operacao, id_operador)
+            if not por_treinamento:
+                self._wfm_exigir_edicao_do_operador(cursor, user, operacao, id_operador)
             x_deslig = desligamentos_da_operacao(cursor, wfm_scope.operacao_base(operacao), data, [int(id_operador)]).get(int(id_operador))
             if x_deslig is not None and status_presenca != wfm_presenca_status.TURNOVER:
                 # Turnover registrado (V081) é irreversível: de X em diante só vale TO (readmissão = novo cadastro).
@@ -1213,6 +1219,8 @@ class WfmEscalaRepositoryMixin:
                 (operacao, int(id_operador), data),
             )
             atual = cursor.fetchone()
+            if atual and por_treinamento:
+                return {"success": False}
             autor = normalize_text(user.nome) or user.username
             obs = normalize_text(observacao)[:300] or None
             if atual:
@@ -1232,6 +1240,40 @@ class WfmEscalaRepositoryMixin:
             )
             conn.commit()
             return {"success": True}
+        finally:
+            conn.close()
+
+    def wfm_dia_para_treinamento(self, id_operador: int, data: date, id_operacao: int | None) -> dict:
+        """Só leitura. `operacoes`: escalas (inclusive `X::ESCALA`) com turno de TRABALHO no dia, na operação do
+        treinamento (sem operação: todas). `lancamentos`: (status, observação) já existentes no dia, em qualquer escala."""
+        conn = self._connect()
+        try:
+            cursor = conn.cursor()
+            base = None
+            if id_operacao:
+                cursor.execute("SELECT chave FROM dbo.operacoes WHERE id_item = ?", (int(id_operacao),))
+                linha = cursor.fetchone()
+                base = normalize_text(linha[0]) if linha else ""
+            cursor.execute(
+                "SELECT DISTINCT i.operacao FROM dbo.wfm_escala_itens i "
+                "JOIN dbo.wfm_turnos t ON t.id_turno = i.id_turno AND t.tipo = 'TRABALHO' "
+                "WHERE i.id_operador = ? AND i.data = ? "
+                "AND NOT EXISTS (SELECT 1 FROM dbo.wfm_operacao_config x WHERE x.operacao = i.operacao AND x.excluida = 1)",
+                (int(id_operador), data),
+            )
+            operacoes = [
+                normalize_text(r[0]) for r in cursor.fetchall()
+                if base is None or wfm_scope.operacao_base(normalize_text(r[0])).lower() == base.lower()
+            ]
+            cursor.execute("SELECT status, observacao FROM dbo.wfm_presencas WHERE id_operador = ? AND data = ?", (int(id_operador), data))
+            lancamentos = [(normalize_text(r[0]), normalize_text(r[1])) for r in cursor.fetchall()]
+            for operacao in operacoes:  # TO de dia anterior ou desligamento registrado: não há linha no dia
+                if self._wfm_turnover_herdado(cursor, operacao, data, data, [int(id_operador)]) or desligamentos_da_operacao(
+                    cursor, wfm_scope.operacao_base(operacao), data, [int(id_operador)]
+                ):
+                    lancamentos.insert(0, (wfm_presenca_status.TURNOVER, ""))
+                    break
+            return {"operacoes": operacoes, "lancamentos": lancamentos}
         finally:
             conn.close()
 

@@ -4,4 +4,4 @@ export {
   TelaConclusao,
   TelaProva,
   TelaResultado,
-} from './prova/index.js?v=20261207-canais';
+} from './prova/index.js?v=20261208-treinamento-provas';

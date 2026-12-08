@@ -50,6 +50,7 @@ _DONO_POR_GRUPO = {
     "WFM": MODULO_OPERACAO,
     "Equipes": MODULO_OPERACAO,
     "Diário de bordo": MODULO_OPERACAO,  # 08/nov/2026: registro do dia da operação (TI não vê o conteúdo)
+    "Treinamentos": MODULO_CORE,  # V090: como o autoatendimento (D-1), não depende do módulo RH
     "Chat": MODULO_CORE,  # 13/nov/2026: Chat interno é de todos os módulos; cada Unidade liga quando precisar
     "Painel": MODULO_CORE,  # 14/nov/2026: o painel mostra o módulo escolhido na própria tela (Operação ou RH)  # 08/nov/2026: registro do dia da operação (TI não vê o conteúdo)
     "Configurações": MODULO_TECNOLOGIA,

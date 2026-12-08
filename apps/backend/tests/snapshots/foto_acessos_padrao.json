@@ -287,6 +287,10 @@
     "sessao.processos.acessar",
     "sessao.provas.acessar",
     "sessao.treinamentos.acessar",
+    "treinamentos.criar",
+    "treinamentos.editar",
+    "treinamentos.presenca",
+    "treinamentos.visualizar",
     "trilhas.configurar",
     "vagas.cancelar",
     "vagas.criar",
@@ -425,7 +429,11 @@
     "chamados.atender",
     "chamados.atribuir",
     "chamados.dashboard",
-    "sessao.treinamentos.acessar"
+    "sessao.treinamentos.acessar",
+    "treinamentos.criar",
+    "treinamentos.editar",
+    "treinamentos.presenca",
+    "treinamentos.visualizar"
    ],
    "perfil": "analista_ti",
    "total_permissoes": 76
@@ -828,6 +836,8 @@
     "sessao.processos.acessar",
     "sessao.provas.acessar",
     "sessao.treinamentos.acessar",
+    "treinamentos.criar",
+    "treinamentos.visualizar",
     "vagas.cancelar",
     "vagas.criar",
     "vagas.editar_limitado",
@@ -877,6 +887,10 @@
   },
   "qualidade": {
    "funcoes": {
+    "admissao": [
+     "onboarding.concluir_proprio",
+     "onboarding.visualizar"
+    ],
     "chat": [
      "chat.usar"
     ],
@@ -922,9 +936,15 @@
    ],
    "nome": "Qualidade",
    "origem": "codigo",
-   "perdidas_por_regra": [],
+   "perdidas_por_regra": [
+    "sessao.treinamentos.acessar",
+    "treinamentos.criar",
+    "treinamentos.editar",
+    "treinamentos.presenca",
+    "treinamentos.visualizar"
+   ],
    "perfil": "qualidade",
-   "total_permissoes": 22
+   "total_permissoes": 24
   },
   "rh": {
    "funcoes": {
@@ -1037,6 +1057,10 @@
     "sessao.processos.acessar",
     "sessao.provas.acessar",
     "sessao.treinamentos.acessar",
+    "treinamentos.criar",
+    "treinamentos.editar",
+    "treinamentos.presenca",
+    "treinamentos.visualizar",
     "vagas.visualizar"
    ],
    "perfil": "rh",
@@ -1146,7 +1170,11 @@
     "entrevistas.marcar_presenca",
     "entrevistas.visualizar",
     "processos.visualizar",
-    "sessao.treinamentos.acessar"
+    "sessao.treinamentos.acessar",
+    "treinamentos.criar",
+    "treinamentos.editar",
+    "treinamentos.presenca",
+    "treinamentos.visualizar"
    ],
    "perfil": "supervisor",
    "total_permissoes": 66
@@ -1244,7 +1272,11 @@
     "chamados.atender",
     "chamados.atribuir",
     "chamados.dashboard",
-    "sessao.treinamentos.acessar"
+    "sessao.treinamentos.acessar",
+    "treinamentos.criar",
+    "treinamentos.editar",
+    "treinamentos.presenca",
+    "treinamentos.visualizar"
    ],
    "perfil": "tecnico_junior",
    "total_permissoes": 48
@@ -1342,7 +1374,11 @@
     "chamados.atender",
     "chamados.atribuir",
     "chamados.dashboard",
-    "sessao.treinamentos.acessar"
+    "sessao.treinamentos.acessar",
+    "treinamentos.criar",
+    "treinamentos.editar",
+    "treinamentos.presenca",
+    "treinamentos.visualizar"
    ],
    "perfil": "tecnico_pleno",
    "total_permissoes": 48
@@ -1440,7 +1476,11 @@
     "chamados.atender",
     "chamados.atribuir",
     "chamados.dashboard",
-    "sessao.treinamentos.acessar"
+    "sessao.treinamentos.acessar",
+    "treinamentos.criar",
+    "treinamentos.editar",
+    "treinamentos.presenca",
+    "treinamentos.visualizar"
    ],
    "perfil": "tecnico_senior",
    "total_permissoes": 48

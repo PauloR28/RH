@@ -1,4 +1,4 @@
-import { criarLogger } from '../../logger.js?v=20261207-canais';
+import { criarLogger } from '../../logger.js?v=20261208-treinamento-provas';
 
 const CONFIG_RUNTIME = window.RUNTIME_CONFIG || {};
 

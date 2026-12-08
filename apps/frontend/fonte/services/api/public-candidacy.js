@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261207-canais';
+import { requisitar } from './core.js?v=20261208-treinamento-provas';
 
 export async function lerPaginaPublicaCandidatura(slug) {
   return requisitar(

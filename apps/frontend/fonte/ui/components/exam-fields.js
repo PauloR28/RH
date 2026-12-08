@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js?v=20261207-canais';
+import { IconeSvg } from '../icone.js?v=20261208-treinamento-provas';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261207-canais';
+} from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js?v=20261207-canais';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261207-canais';
+} from '../../regras-prova.js?v=20261208-treinamento-provas';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-treinamento-provas';
 
 function escaparHtml(valor) {
   return String(valor || '')

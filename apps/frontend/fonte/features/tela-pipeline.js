@@ -1,1 +1,1 @@
-export { TelaPipelineCandidatos } from './pipeline/index.js?v=20261207-canais';
+export { TelaPipelineCandidatos } from './pipeline/index.js?v=20261208-treinamento-provas';

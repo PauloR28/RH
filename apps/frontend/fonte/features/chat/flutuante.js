@@ -1,6 +1,6 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { Ic } from '../../ui/components/ds.js?v=20261207-canais';
-import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261207-canais';
+import { Ic } from '../../ui/components/ds.js?v=20261208-treinamento-provas';
+import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261208-treinamento-provas';
 import {
   abrirNaJanela,
   fecharJanela,
@@ -9,10 +9,10 @@ import {
   minimizarJanela,
   restaurarJanela,
   useJanelaChat,
-} from '../../shared/chat-janela.js?v=20261207-canais';
-import { Conversa } from './index.js?v=20261207-canais';
-import { NovaConversa } from './diretas.js?v=20261207-canais';
-import { ConfigurarCanal } from './configurar.js?v=20261207-canais';
+} from '../../shared/chat-janela.js?v=20261208-treinamento-provas';
+import { Conversa } from './index.js?v=20261208-treinamento-provas';
+import { NovaConversa } from './diretas.js?v=20261208-treinamento-provas';
+import { ConfigurarCanal } from './configurar.js?v=20261208-treinamento-provas';
 
 // Chat fora da tela cheia (amostra aprovada pelo Paulo em 27/11/2026):
 // - lista lateral fixa de conversas à esquerda das telas (264 px aberta / 56 px recolhida, preferência de cada pessoa);

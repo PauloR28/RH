@@ -1,5 +1,5 @@
-import { html } from '../../infraestrutura-react.js?v=20261207-canais';
-import { IconeSvg } from '../../ui/icone.js?v=20261207-canais';
+import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
 
 export function AcaoSair({ controlador }) {
   return html`

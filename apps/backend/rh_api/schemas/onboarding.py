@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from ..services.cv import is_valid_email
 from .common import BaseSchema
@@ -78,6 +78,79 @@ class SecaoModuloInput(BaseSchema):
         return safe_urls
 
 
+class QuestaoProvaInput(BaseSchema):
+    enunciado: str = ""
+    pontos: float = Field(default=1, ge=0, le=10)
+    alternativas: list[str] = []
+    correta: int = 0
+
+    @model_validator(mode="after")
+    def validate_questao(self):
+        self.enunciado = self.enunciado.strip()
+        self.alternativas = [str(texto or "").strip() for texto in self.alternativas]
+        if not self.enunciado or len(self.enunciado) > 2000:
+            raise ValueError("Escreva o enunciado de todas as questões (até 2000 caracteres).")
+        if not 2 <= len(self.alternativas) <= 10 or not all(self.alternativas) or any(len(t) > 500 for t in self.alternativas):
+            raise ValueError("Cada questão precisa de 2 a 10 alternativas preenchidas (até 500 caracteres).")
+        if not 0 <= self.correta < len(self.alternativas):
+            raise ValueError("Marque a alternativa correta de cada questão.")
+        return self
+
+
+class ProvaModuloInput(BaseSchema):
+    """Prova do módulo (V092). `tem=False` desativa a prova; os demais campos são ignorados."""
+
+    tem: bool = False
+    nota_minima: float | None = Field(default=None, ge=0, le=10)
+    tempo_minutos: int | None = Field(default=None, ge=1, le=600)
+    questoes: list[QuestaoProvaInput] = []
+
+    @model_validator(mode="before")
+    @classmethod
+    def ignorar_sem_prova(cls, value):
+        return {"tem": False} if isinstance(value, dict) and not value.get("tem") else value
+
+    @model_validator(mode="after")
+    def validate_prova(self):
+        if not self.tem:
+            return self
+        if self.nota_minima is None or self.tempo_minutos is None:
+            raise ValueError("Informe a nota mínima e o tempo limite da prova.")
+        if not 1 <= len(self.questoes) <= 100:
+            raise ValueError("A prova precisa ter de 1 a 100 questões.")
+        if sum(q.pontos for q in self.questoes) <= 0:
+            raise ValueError("A soma dos pontos da prova precisa ser maior que zero.")
+        return self
+
+
+class ChamadaParticipanteInput(BaseSchema):
+    id_onboarding: int
+    presente: bool = False
+    liberar_prova: bool = False
+
+
+class ChamadaModuloRequest(BaseSchema):
+    id_onboarding_ref: int
+    data_modulo: date
+    participantes: list[ChamadaParticipanteInput] = Field(min_length=1, max_length=1000)
+
+
+class RespostasProvaRequest(BaseSchema):
+    # Posição = questão; valor = alternativa marcada (None = em branco). A correção é sempre do servidor.
+    respostas: list[int | None] = Field(default=[], max_length=100)
+    saida: bool = False
+
+
+class ProvaReferenciaInput(BaseSchema):
+    id_item: int
+    id_onboarding: int
+
+
+class SegundaProvaRequest(BaseSchema):
+    itens: list[ProvaReferenciaInput] = Field(min_length=1, max_length=500)
+    disponivel_em: datetime | None = None
+
+
 class OnboardingTrilhaItemInput(BaseSchema):
     id_item: int | None = None
     titulo: str = ""
@@ -97,6 +170,10 @@ class OnboardingTrilhaItemInput(BaseSchema):
     # várias, distribuídas em vários subtítulos ao longo do conteúdo (não um
     # único anexo no final, como o vídeo).
     secoes: list[SecaoModuloInput] = []
+    # V091: módulo "Apenas documento complementar". None = quem grava não informou (a edição mantém o valor salvo).
+    apenas_documento: bool | None = None
+    # V092: None = quem grava não informou (a edição mantém a prova salva).
+    prova: ProvaModuloInput | None = None
 
     @field_validator("titulo")
     @classmethod
@@ -137,12 +214,6 @@ class OcorrenciaTreinamentoInput(BaseSchema):
     # marcado, mesmo com e-mail preenchido (a notificação in-app, essa sim,
     # é sempre enviada quando há e-mail).
     enviar_lembrete_calendario: bool = False
-
-    @model_validator(mode="after")
-    def validate_data_ou_sem_horario(self) -> "OcorrenciaTreinamentoInput":
-        if not self.data_prevista and not self.sem_horario_definido:
-            raise ValueError("Informe a data/horário da ocorrência ou marque \"sem horário definido\".")
-        return self
 
     @field_validator("ministrante_email")
     @classmethod
@@ -230,27 +301,22 @@ class TreinamentoWizardCreateRequest(OnboardingTrilhaCreateRequest):
     participantes_usuarios: list[int] = []
     operacoes: list[str] = []
 
-    @field_validator("ocorrencias")
-    @classmethod
-    def validate_ocorrencias(cls, value: list[OcorrenciaTreinamentoInput]) -> list[OcorrenciaTreinamentoInput]:
-        if not value:
-            raise ValueError("Informe ao menos uma data/ocorrência programada para o treinamento.")
-        return value
-
     @field_validator("participantes")
     @classmethod
     def validate_participantes(cls, value: list[int]) -> list[int]:
         safe_ids = [int(item) for item in (value or []) if item]
-        # Participantes esperados é opcional (Correcoes.txt, item Central de
-        # Treinamentos): o treinamento fica cadastrado sem nenhuma atribuição
-        # (onboarding_candidatos) e reaparece como opção ao criar um novo
-        # processo seletivo — não há "sessão" própria sem tabela dedicada
-        # (plano técnico §1.4), então sem participantes a(s) ocorrência(s)
-        # informada(s) não geram atribuição alguma agora; podem ser criadas
-        # depois pela aba Atribuições ou ao liberar vagas de um processo.
         if len(safe_ids) > 500:
             raise ValueError("Limite de 500 participantes por treinamento.")
         return safe_ids
+
+    @model_validator(mode="after")
+    def validate_obrigatorios_da_criacao(self):
+        # Datas são opcionais; operação e participantes esperados não (08/dez/2026).
+        if not self.id_operacao:
+            raise ValueError("Selecione a operação do treinamento.")
+        if not (self.participantes or self.participantes_usuarios or [op for op in self.operacoes if str(op or "").strip()]):
+            raise ValueError("Inclua ao menos um participante esperado.")
+        return self
 
 
 class AtribuirTreinamentoUsuariosRequest(BaseSchema):
@@ -332,6 +398,7 @@ class OnboardingAssignmentUpdateRequest(BaseSchema):
     data_prevista: datetime | None = None
     local: str = ""
     ministrante: str = ""
+    ministrante_email: str = ""
     status: str = "em_andamento"
     acesso_plataforma: bool = False
     metodo_login: str = ""

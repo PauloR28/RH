@@ -2,11 +2,11 @@
 // Um lugar só para os 3 módulos: o que cada perfil vê quando entra em cada módulo. Só esconde ou muda a ordem; um bloco
 // ou atalho que o perfil não pode abrir continua escondido, mesmo ligado aqui. Substitui a aba "Tela inicial" que
 // ficava em Perfis e Permissões.
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261207-canais';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261207-canais';
-import { Ic, Segmento } from '../../ui/components/ds.js?v=20261207-canais';
-import { AREA_TREINAMENTOS, areaAtiva } from '../../shared/areas.js?v=20261207-canais';
-import { listarPerfis } from '../../services/api/settings.js?v=20261207-canais';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { Ic, Segmento } from '../../ui/components/ds.js?v=20261208-treinamento-provas';
+import { AREA_TREINAMENTOS, areaAtiva } from '../../shared/areas.js?v=20261208-treinamento-provas';
+import { listarPerfis } from '../../services/api/settings.js?v=20261208-treinamento-provas';
 import {
   ATALHOS_POR_MODULO,
   BLOCOS_POR_MODULO,
@@ -16,7 +16,7 @@ import {
   configTelaInicialPadrao,
   listarTelaInicialPerfis,
   salvarTelaInicialPerfil,
-} from '../../shared/tela-inicial.js?v=20261207-canais';
+} from '../../shared/tela-inicial.js?v=20261208-treinamento-provas';
 
 const NOTA_PERMISSAO = 'Só esconde ou muda a ordem. Um bloco que o perfil não pode abrir (sem acesso à função) continua escondido, mesmo ligado aqui.';
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -40,7 +40,8 @@ function atalhosDisponiveis(modulo, perfil) {
   if (modulo === 'rh') return atalhosDoInicioPorPerfil(perfil.id, perfil.permissoes || []).map((a) => ({ id: a.id, label: a.label }));
   if (modulo === 'operacao' && perfil.id === 'operador') return atalhosDoInicioPorPerfil('operador', perfil.permissoes || []).map((a) => ({ id: a.id, label: a.label }));
   // Treinamentos só é oferecido ao perfil que abre a área (e com a área ativa no ambiente).
-  const abreTreinamentos = areaAtiva(AREA_TREINAMENTOS) && ['sessao.treinamentos.acessar', 'onboarding.visualizar'].every((p) => (perfil.permissoes || []).includes(p));
+  const abreTreinamentos = areaAtiva(AREA_TREINAMENTOS) && (perfil.permissoes || []).includes('sessao.treinamentos.acessar')
+    && ['onboarding.visualizar', 'treinamentos.visualizar'].some((p) => (perfil.permissoes || []).includes(p));
   return (ATALHOS_POR_MODULO[modulo] || []).filter((a) => a.id !== 'treinamentos' || abreTreinamentos);
 }
 

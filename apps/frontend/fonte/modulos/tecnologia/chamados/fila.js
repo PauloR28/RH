@@ -1,11 +1,11 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261207-canais';
-import { assumirChamado, listarFilaChamados } from '../../../services/api/chamados.js?v=20261207-canais';
-import { listarOperacoes } from '../../../services/api/operations.js?v=20261207-canais';
-import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261207-canais';
-import { DetalheChamado } from './detalhe.js?v=20261207-canais';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { assumirChamado, listarFilaChamados } from '../../../services/api/chamados.js?v=20261208-treinamento-provas';
+import { listarOperacoes } from '../../../services/api/operations.js?v=20261208-treinamento-provas';
+import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261208-treinamento-provas';
+import { DetalheChamado } from './detalhe.js?v=20261208-treinamento-provas';
 import {
   ORDEM_URGENCIA, PillSla, PillStatus, PillUrgencia, RodapePaginacao, ROTULO_STATUS, ROTULO_URGENCIA, useDebounce, useMetaChamados,
-} from './comum.js?v=20261207-canais';
+} from './comum.js?v=20261208-treinamento-provas';
 
 // Fila do Suporte (`chamados.atender`): todos os chamados, SLA vencido primeiro, depois urgência e prazo mais próximo.
 

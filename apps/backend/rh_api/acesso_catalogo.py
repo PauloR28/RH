@@ -44,7 +44,7 @@ FUNCOES_CATALOGO: tuple[Funcao, ...] = (
     _f(5, "mfa", "Acesso MFA", T),
     _f(6, "certificados", "Controle de Certificados", H, futura=True),
     _f(7, "diario", "Diário de Bordo", O, ("diario.",), ("sessao.diario.acessar",), motor="diario"),
-    _f(8, "treinamentos", "Treinamentos", O, (), ("sessao.treinamentos.acessar", "trilhas.configurar"), motor="treinamentos"),
+    _f(8, "treinamentos", "Treinamentos", O, ("treinamentos.",), ("sessao.treinamentos.acessar", "trilhas.configurar"), motor="treinamentos"),
     _f(9, "curriculos", "Caixa de Currículos", H, (), ("sessao.curriculos.acessar",), motor="cx-curriculos"),
     _f(10, "processos", "Processos Seletivos", H, ("processos.", "vagas."), ("sessao.processos.acessar", "etapas.configurar"), motor="processos"),
     _f(11, "talentos", "Banco de Talentos", H, ("candidatos.",)),
