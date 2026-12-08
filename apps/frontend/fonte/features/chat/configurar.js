@@ -1,6 +1,6 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261208-treinamento-tela';
-import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261208-treinamento-tela';
+import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261208-treinamento-provas';
+import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261208-treinamento-provas';
 
 // Configurar canal (Etapa 2, tela aprovada pelo Paulo em 13/11/2026). Abre para quem administra o Chat, para
 // quem tem "Criar canal" e para quem edita o canal que criou. O servidor confere tudo de novo (escopo da Unidade, função

@@ -1,6 +1,6 @@
-import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
+import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
 
 const DIRETRIZES = [
   {

@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
-import { IconeSvg } from '../../../ui/icone.js?v=20261208-treinamento-tela';
-import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261208-treinamento-tela';
-import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261208-treinamento-tela';
-import { Icone } from './escala-ui.js?v=20261208-treinamento-tela';
-import { horasDec } from './comum.js?v=20261208-treinamento-tela';
-import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261208-treinamento-tela';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261208-treinamento-tela';
-import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261208-treinamento-tela';
-import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261208-treinamento-tela';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../../../ui/icone.js?v=20261208-treinamento-provas';
+import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261208-treinamento-provas';
+import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261208-treinamento-provas';
+import { Icone } from './escala-ui.js?v=20261208-treinamento-provas';
+import { horasDec } from './comum.js?v=20261208-treinamento-provas';
+import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261208-treinamento-provas';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261208-treinamento-provas';
+import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261208-treinamento-provas';
+import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261208-treinamento-provas';
 
 // Relatórios do WFM (Supervisor, Control Desk, Gestor, Analista de TI). Seis visões sobre um período de UMA escala:
 // Painel (indicadores com comparação ao período anterior + gráficos), Resumo por operador, Escalas, Presenças, Trocas e Aprovações.

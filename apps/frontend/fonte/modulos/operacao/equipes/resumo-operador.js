@@ -1,5 +1,5 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261208-treinamento-tela';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261208-treinamento-provas';
 import {
   atribuirFeriasOperadorEquipe,
   exportarPresencaOperadorEquipe,
@@ -7,12 +7,12 @@ import {
   listarSupervisoresDestinoEquipe,
   listarSupervisoresOperacaoEquipe,
   removerOperadorEquipe,
-} from '../../../services/api/equipes.js?v=20261208-treinamento-tela';
-import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261208-treinamento-tela';
-import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261208-treinamento-tela';
-import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261208-treinamento-tela';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261208-treinamento-tela';
-import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261208-treinamento-tela';
+} from '../../../services/api/equipes.js?v=20261208-treinamento-provas';
+import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261208-treinamento-provas';
+import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261208-treinamento-provas';
+import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261208-treinamento-provas';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261208-treinamento-provas';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261208-treinamento-provas';
 
 // Janela de resumo do operador (Equipes, etapa 7; amostra aprovada por Paulo). Todos os números vêm prontos do servidor
 // (GET /equipes/operadores/{id}/resumo): aqui só o desenho e as ações que o servidor liberou em `acoes`.
@@ -40,7 +40,28 @@ function emQuantoTempo(geradoEm, hhmm) {
   return falta < 60 ? `em ${falta} min` : `em ${Math.floor(falta / 60)} h ${String(falta % 60).padStart(2, '0')} min`;
 }
 
+function HistoricoTreinamentos({ treinos }) {
+  const [pagina, setPagina] = useState(1);
+  const paginas = Math.max(1, Math.ceil(treinos.length / HIST_POR_PAGINA));
+  const de = (pagina - 1) * HIST_POR_PAGINA;
+  const itens = treinos.slice(de, de + HIST_POR_PAGINA);
+  if (!treinos.length) return html`<${Estado} titulo="Nenhuma prova realizada" />`;
+  return html`<div class="c-tabela-caixa"><table class="c-tabela c-tabela--compacta">
+    <thead><tr><th scope="col" class="c-estica">Treinamento</th><th scope="col">Módulo</th><th scope="col">Data</th><th scope="col">Nota</th><th scope="col">Situação</th></tr></thead>
+    <tbody>${itens.map((t) => html`<tr key=${`${t.id_item}-${t.id_onboarding}`}>
+      <td class="c-estica" data-papel="titulo">${t.treinamento}</td><td>${t.modulo}</td><td>${dataBr(t.data)}</td>
+      <td><b class=${t.nota < t.minima ? 'tw-falha' : ''}>${nota(t.nota)}</b></td>
+      <td>${t.nota < t.minima ? html`<span class="tw-falha">Abaixo da mínima</span>` : 'Aprovado'}</td></tr>`)}</tbody></table>
+    <div class="c-tabela-rodape"><span>${de + 1}–${de + itens.length} de ${treinos.length}</span>
+      <${Navegar} grupo="Páginas" rotulo=${`${pagina} / ${paginas}`} rotuloAnterior="Página anterior" rotuloProximo="Próxima página"
+        aoAnterior=${() => pagina > 1 && setPagina(pagina - 1)} aoProximo=${() => pagina < paginas && setPagina(pagina + 1)} /></div></div>`;
+}
+
 function Indicadores({ r, aoAbrirHistorico }) {
+  // Média simples dos módulos (maior nota de cada); vermelho quando fica abaixo da média das mínimas.
+  const treinos = r.treinamentos;
+  const mediaDe = (campo) => (treinos?.length ? treinos.reduce((s, t) => s + t[campo], 0) / treinos.length : null);
+  const mediaTreinos = mediaDe('nota');
   const p = r.presenca || {};
   const mon = r.monitoria;
   const link = r.pode_ver_historico_monitoria && mon;
@@ -55,6 +76,7 @@ function Indicadores({ r, aoAbrirHistorico }) {
     <div class="c-indicador"><span class="c-ind-rotulo">Trocas no mês</span><span class="c-ind-valor">${r.trocas_mes?.total ?? 0}</span><span class="c-ind-nota">${r.trocas_mes?.ano_mes ? new Date(`${r.trocas_mes.ano_mes}-01T00:00:00`).toLocaleDateString('pt-BR', { month: 'long' }) : ''}</span></div>
     <div class="c-indicador"><span class="c-ind-rotulo">Horas no mês</span><span class="c-ind-valor">${horasTxt(r.horas_mes)}<small>h</small></span><span class="c-ind-nota">pela presença</span></div>
     <div class="c-indicador"><span class="c-ind-rotulo">Nota da monitoria</span><span class="c-ind-valor">${valorNota}</span><span class="c-ind-nota">${notaTxt}</span></div>
+    ${!treinos ? null : html`<div class="c-indicador"><span class="c-ind-rotulo">Nota em treinamentos</span><span class=${`c-ind-valor ${treinos.length && mediaTreinos < mediaDe('minima') ? 'tw-falha' : ''}`}>${nota(mediaTreinos)}</span><span class="c-ind-nota">${treinos.length} ${treinos.length === 1 ? 'módulo' : 'módulos'}</span></div>`}
   </div>`;
 }
 
@@ -261,6 +283,7 @@ export function JanelaResumoOperador({ operador, controlador, aoFechar, aoAltera
   const [sub, setSub] = useState(null); // 'ferias' | 'equipe' | 'operacao' | 'turnover'
   const [versao, setVersao] = useState(0);
   const [exportando, setExportando] = useState(false);
+  const [abaHist, setAbaHist] = useState('presenca');
 
   useEffect(() => {
     let ativo = true;
@@ -312,7 +335,12 @@ export function JanelaResumoOperador({ operador, controlador, aoFechar, aoAltera
     <${Indicadores} r=${r} aoAbrirHistorico=${abrirHistorico} />
     <div class="c-eqo-bloco"><${BlocoHoje} r=${r} />
       <p class="c-eqo-sec">Próximos 7 dias</p><${ProximosDias} dias=${r.proximos_dias || []} /></div>
-    <div><p class="c-eqo-sec">Histórico de presença</p><${HistoricoPresenca} hist=${r.historico_presenca} carregando=${carregando} aoPagina=${setPagina} /></div>`;
+    <div>
+      ${!r.treinamentos ? html`<p class="c-eqo-sec">Histórico de presença</p>` : html`<div class="c-abas c-eqo-abas" role="tablist" aria-label="Históricos">
+        ${[['presenca', 'Histórico de presença'], ['treinamentos', 'Treinamentos']].map(([chave, rotulo]) => html`<button key=${chave} type="button" role="tab" class="c-aba" aria-selected=${String(abaHist === chave)} onClick=${() => setAbaHist(chave)}>${rotulo}</button>`)}
+      </div>`}
+      ${abaHist === 'presenca' ? html`<${HistoricoPresenca} hist=${r.historico_presenca} carregando=${carregando} aoPagina=${setPagina} />` : html`<${HistoricoTreinamentos} treinos=${r.treinamentos || []} />`}
+    </div>`;
 
   return html`<${Janela} titulo=${operador.nome} tamanho="grande" onClose=${aoFechar}
       rodape=${html`${podeTurnover ? html`<button type="button" class="c-botao c-botao--secundario c-eqo-turnover" onClick=${() => setSub('turnover')}><${Ic} nome="user-minus" />Registrar Turnover</button>` : null}

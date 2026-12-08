@@ -3,12 +3,12 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+} from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
 import {
   enviarCandidaturaPublica,
   lerPaginaPublicaCandidatura,
-} from '../../servico-api.js?v=20261208-treinamento-tela';
-import { obterSlugCandidaturaPorHash } from '../../rotas.js?v=20261208-treinamento-tela';
+} from '../../servico-api.js?v=20261208-treinamento-provas';
+import { obterSlugCandidaturaPorHash } from '../../rotas.js?v=20261208-treinamento-provas';
 
 function quebrarTextoEmLinhas(valor) {
   return String(valor || '')

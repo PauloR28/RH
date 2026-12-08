@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261208-treinamento-tela';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-treinamento-tela';
-import { telaEmAreaInativa } from '../../shared/areas.js?v=20261208-treinamento-tela';
-import { baixarArquivo } from '../monitoria/comum.js?v=20261208-treinamento-tela';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261208-treinamento-tela';
-import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261208-treinamento-tela';
-import { useModulos } from '../../modulos/estado.js?v=20261208-treinamento-tela';
-import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261208-treinamento-tela';
-import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261208-treinamento-tela';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261208-treinamento-provas';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-treinamento-provas';
+import { telaEmAreaInativa } from '../../shared/areas.js?v=20261208-treinamento-provas';
+import { baixarArquivo } from '../monitoria/comum.js?v=20261208-treinamento-provas';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261208-treinamento-provas';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261208-treinamento-provas';
+import { useModulos } from '../../modulos/estado.js?v=20261208-treinamento-provas';
+import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261208-treinamento-provas';
+import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261208-treinamento-provas';
 
 // Relatórios e Históricos (23/out/2026): todos os relatórios e históricos do Conecta num ambiente só. Cada relatório só
 // aparece se o perfil tem a chave `relhub.*` (Perfis e Permissões); o servidor continua aplicando escopo e permissão de
@@ -232,9 +232,9 @@ function TelaEmbutida({ relatorio, controlador, filtros, showToast }) {
   const [Comp, setComp] = useState(null);
   useEffect(() => {
     let ativo = true;
-    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261208-treinamento-tela').then((m) => ativo && setComp(() => m.PainelWfmHub));
+    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261208-treinamento-provas').then((m) => ativo && setComp(() => m.PainelWfmHub));
     if (relatorio.tela === 'dashboard-monitoria') {
-      Promise.all([import('../monitoria/painel.js?v=20261208-treinamento-tela'), import('../monitoria/comum.js?v=20261208-treinamento-tela')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
+      Promise.all([import('../monitoria/painel.js?v=20261208-treinamento-provas'), import('../monitoria/comum.js?v=20261208-treinamento-provas')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
         const { contexto, erro } = c.useContextoMonitoria();
         if (erro) return html`<${Estado} titulo=${erro} />`;
         if (!contexto) return html`<${Esqueleto} linhas=${6} />`;

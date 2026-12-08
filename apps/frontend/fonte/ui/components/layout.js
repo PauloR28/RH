@@ -1,18 +1,18 @@
-import { createContext, html, useContext, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { BuscaGlobalTopbar } from '../busca-global.js?v=20261208-treinamento-tela';
-import { obterTourDaTela } from '../../shared/tour-config.js?v=20261208-treinamento-tela';
-import { TourGuiado, orientacoesAtivas, useOrientacoesGlobais } from '../tour-guiado.js?v=20261208-treinamento-tela';
-import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261208-treinamento-tela';
-import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261208-treinamento-tela';
-import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261208-treinamento-tela';
-import { IconeSvg } from '../icone.js?v=20261208-treinamento-tela';
-import { useModulos } from '../../modulos/estado.js?v=20261208-treinamento-tela';
-import { telaEmAreaInativa } from '../../shared/areas.js?v=20261208-treinamento-tela';
-import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261208-treinamento-tela';
-import { NavTecnologia, SeletorModulo, SeletorOperacao, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261208-treinamento-tela';
-import { MolduraConecta } from './moldura.js?v=20261208-treinamento-tela';
-import { MolduraConfiguracoes, TELAS_CONFIGURACOES_CONECTA, TELA_CONFIGURACOES_CONECTA } from '../../features/configuracoes/configuracoes-conecta.js?v=20261208-treinamento-tela';
-import { BotaoChatTopo } from './chat-topo.js?v=20261208-treinamento-tela';
+import { createContext, html, useContext, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { BuscaGlobalTopbar } from '../busca-global.js?v=20261208-treinamento-provas';
+import { obterTourDaTela } from '../../shared/tour-config.js?v=20261208-treinamento-provas';
+import { TourGuiado, orientacoesAtivas, useOrientacoesGlobais } from '../tour-guiado.js?v=20261208-treinamento-provas';
+import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261208-treinamento-provas';
+import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261208-treinamento-provas';
+import { lerCoresNotificacao, useResumoNotificacoes } from '../../shared/notificacoes.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../icone.js?v=20261208-treinamento-provas';
+import { useModulos } from '../../modulos/estado.js?v=20261208-treinamento-provas';
+import { telaEmAreaInativa } from '../../shared/areas.js?v=20261208-treinamento-provas';
+import { MODULO_TECNOLOGIA, grupoNoModulo, itemConfiguracaoNoModulo, montarMenuTecnologia, telaInicialDoModulo } from '../../modulos/registro.js?v=20261208-treinamento-provas';
+import { NavTecnologia, SeletorModulo, SeletorOperacao, ehModuloTecnologia } from '../../modulos/componentes.js?v=20261208-treinamento-provas';
+import { MolduraConecta } from './moldura.js?v=20261208-treinamento-provas';
+import { MolduraConfiguracoes, TELAS_CONFIGURACOES_CONECTA, TELA_CONFIGURACOES_CONECTA } from '../../features/configuracoes/configuracoes-conecta.js?v=20261208-treinamento-provas';
+import { BotaoChatTopo } from './chat-topo.js?v=20261208-treinamento-provas';
 
 const TEMA_ROTULO = { claro: 'Claro', escuro: 'Escuro' };
 const TEMA_ICONE = { claro: 'light_mode', escuro: 'dark_mode' };
@@ -158,6 +158,12 @@ export function BarraLateral({
       icone: 'assignment_ind',
       label: 'Atribuições',
       permissao: ['onboarding.visualizar', 'treinamentos.visualizar'],
+    },
+    {
+      tela: 'screen-training-results',
+      icone: 'assignment_ind',
+      label: 'Resultados',
+      permissao: 'treinamentos.visualizar',
     },
   ];
   const sublinksMonitoria = [
@@ -338,6 +344,7 @@ export function BarraLateral({
     'screen-training-trilhas',
     'screen-training-assignments',
     'screen-training-mine',
+    'screen-training-results',
   ];
   const telasRelacionadasGestao = [
     'screen-analysis-candidates',
@@ -407,7 +414,8 @@ export function BarraLateral({
     navAtiva === subitem.tela ||
     (navAtiva === 'screen-settings' && subitem.tela === 'screen-settings-users');
   const sublinksTreinamentosVisiveis = sublinksTreinamentos.filter((subitem) =>
-    possuiSub(subitem),
+    possuiSub(subitem) &&
+      (controlador?.estado?.perfilUsuario !== 'operador' || subitem.tela === 'screen-training-mine'),
   );
   const grupoTreinamentosAtivo = telasRelacionadasTreinamentos.includes(navAtiva);
   const itemNovaMonitoria = { tela: 'screen-monitoria-nova', icone: 'add', label: 'Nova monitoria', permissao: 'monitoria.criar' };

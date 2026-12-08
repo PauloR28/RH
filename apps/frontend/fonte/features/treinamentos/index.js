@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
 import {
   atualizarTrilhaOnboarding,
   baixarAnexoTreinamento,
@@ -18,27 +18,29 @@ import {
   relatorioPresencaColaborador,
   relatorioTreinamentosStatus,
   salvarPresencaTreinamento,
-} from '../../servico-api.js?v=20261208-treinamento-tela';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-tela';
+} from '../../servico-api.js?v=20261208-treinamento-provas';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-provas';
 import {
   atribuirTreinamentoUsuarios,
   buscarParticipantesTreinamento,
   listarOperacoesParaTreinamento,
   vincularTrilhaProcesso,
-} from '../../services/api/onboarding.js?v=20261208-treinamento-tela';
-import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261208-treinamento-tela';
-import { lerProcessos } from '../../services/api/processes.js?v=20261208-treinamento-tela';
+} from '../../services/api/onboarding.js?v=20261208-treinamento-provas';
+import { ApresentacaoModulo, ChamadaAvulsa } from './apresentacao.js?v=20261208-chamada-escala';
+import { MinhasProvas, ResultadosProvas } from './provas.js?v=20261208-chamada-escala';
+import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261208-chamada-escala';
+import { lerProcessos } from '../../services/api/processes.js?v=20261208-treinamento-provas';
 import {
   MinistrantePicker,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-treinamento-tela';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-tela';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-tela';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
+} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-treinamento-provas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-provas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
 
 // QA T2-TRE-01: quem recebe o treinamento pode ser um candidato, um usuário do
 // sistema (operador, funcionário...) ou uma operação inteira. Tudo vira uma
@@ -228,6 +230,8 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
     ? 'gestao'
     : telaAtual === 'screen-training-assignments'
       ? 'atribuicoes'
+      : telaAtual === 'screen-training-results'
+        ? 'resultados'
       : telaAtual === 'screen-training-mine'
         ? 'meus-treinamentos'
         : 'trilhas';
@@ -237,6 +241,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   const podeGerirProcesso = podeEditar && podeCandidatos;
   const podeLancarPresenca = controlador?.possuiPermissao?.('treinamentos.presenca');
   const podeCriar = controlador?.possuiPermissao?.('treinamentos.criar');
+  const visaoOperador = controlador?.estado?.perfilUsuario === 'operador';
 
   const [trilhas, setTrilhas] = useState([]);
   const [operacoes, setOperacoes] = useState([]);
@@ -307,8 +312,9 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   const [pdfSlideUrl, setPdfSlideUrl] = useState('');
   const [carregandoPdfSlide, setCarregandoPdfSlide] = useState(false);
   const [erroPdfSlide, setErroPdfSlide] = useState('');
-  const [documentosApresentacao, setDocumentosApresentacao] = useState([]);
   const [erroDocumento, setErroDocumento] = useState('');
+  const [trilhaApresentacao, setTrilhaApresentacao] = useState(null);
+  const [chamadaAberta, setChamadaAberta] = useState(null);
 
   // "Meus treinamentos" (visão do Supervisor/ministrante) e a marcação de
   // presença de uma ocorrência, com opção de adicionar alguém que não
@@ -822,18 +828,12 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
     }
   };
 
-  // Módulos "Apenas documento complementar": o documento faz parte da apresentação.
-  const carregarDocumentosApresentacao = (idTrilha) => {
-    setDocumentosApresentacao([]);
+  const carregarModulosApresentacao = (idTrilha) => {
+    setTrilhaApresentacao(null);
     setErroDocumento('');
     lerTrilhaOnboarding(idTrilha)
-      .then((dados) => {
-        const modulos = (dados?.itens || []).filter((item) => item.apenas_documento);
-        setDocumentosApresentacao(modulos.flatMap((modulo) => (dados.anexos || [])
-          .filter((anexo) => anexo.trilha_item_id === modulo.id_item)
-          .map((anexo) => ({ ...anexo, modulo: modulo.titulo }))));
-      })
-      .catch(() => setErroDocumento('Não foi possível carregar os documentos do treinamento.'));
+      .then(setTrilhaApresentacao)
+      .catch(() => setErroDocumento('Não foi possível carregar os módulos do treinamento.'));
   };
 
   const abrirDocumento = async (anexo) => {
@@ -852,7 +852,9 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   };
 
   const comecarTreinamento = async (atribuicao) => {
-    carregarDocumentosApresentacao(atribuicao.trilha_id);
+    // Precisa ocorrer ainda no clique; se o navegador negar, a sobreposição cobre a página.
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    carregarModulosApresentacao(atribuicao.trilha_id);
     const trilha = trilhas.find((item) => String(item.id_trilha) === String(atribuicao.trilha_id));
     setSlideAtual(0);
     setPdfSlideUrl('');
@@ -876,6 +878,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   };
 
   const fecharTreinamentoEmAndamento = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (pdfSlideUrl) URL.revokeObjectURL(pdfSlideUrl);
     setTreinamentoEmAndamento(null);
     setPdfSlideUrl('');
@@ -950,22 +953,6 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [atribuicoes, modalPresencaAberto]);
-
-  const irParaPresencaDoTreinamentoEmAndamento = () => {
-    const atribuicao = treinamentoEmAndamento?.atribuicao;
-    if (!atribuicao) return;
-    const grupo = {
-      chave: chaveOcorrencia(atribuicao),
-      trilha_id: atribuicao.trilha_id,
-      trilha_nome: atribuicao.trilha_nome,
-      data_prevista: atribuicao.data_prevista,
-      local: atribuicao.local,
-      ministrante: atribuicao.ministrante,
-      participantes: atribuicoes.filter((item) => chaveOcorrencia(item) === chaveOcorrencia(atribuicao)),
-    };
-    fecharTreinamentoEmAndamento();
-    abrirPresencaOcorrencia(grupo);
-  };
 
   // -- "Próximos treinos" (Ações da trilha, qualquer ministrante) ---------
 
@@ -1212,6 +1199,9 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
                         <div class="d-flex flex-wrap gap-2">
                           <button type="button" class="btn btn-outline-danger btn-sm" disabled=${!podeEditar || (item.id_registro && !podeCandidatos)} onClick=${() => encerrarTreinamentoColaborador(item)} title="Encerrar">
                             <span class="material-symbols-outlined">${IconeSvg('stop_circle')}</span>
+                          </button>
+                          <button type="button" class="btn btn-outline-primary btn-sm" disabled=${!podeLancarPresenca || (item.id_registro && !podeCandidatos)} onClick=${() => setChamadaAberta(item)} title="Chamada e prova" aria-label="Chamada e prova">
+                            <span class="material-symbols-outlined">${IconeSvg('assignment_ind')}</span>
                           </button>
                           ${podeComecarTreinamento(item)
               ? html`
@@ -1518,7 +1508,7 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
   return html`
     <${PainelRh}
       screenId="screen-training"
-      navAtiva=${['screen-training-assignments', 'screen-training-manage', 'screen-training-mine'].includes(telaAtual) ? telaAtual : 'screen-training-trilhas'}
+      navAtiva=${['screen-training-assignments', 'screen-training-manage', 'screen-training-mine', 'screen-training-results'].includes(telaAtual) ? telaAtual : 'screen-training-trilhas'}
       subtituloMarca="Treinamentos"
       placeholderBusca="Treinamentos"
       controlador=${controlador}
@@ -1547,7 +1537,9 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
 
       
 
-      ${abaAtiva === 'trilhas'
+      ${!visaoOperador && abaAtiva === 'meus-treinamentos' ? html`<${MinhasProvas} ocultarVazio />` : null}
+
+      ${visaoOperador ? html`<${MinhasProvas} />` : abaAtiva === 'resultados' ? html`<${ResultadosProvas} podeLiberar=${!!podeLancarPresenca} />` : abaAtiva === 'trilhas'
       ? renderTrilhas()
       : abaAtiva === 'gestao'
         ? renderGestao()
@@ -2135,86 +2127,32 @@ export function TelaTreinamentos({ controlador, telaAtual = 'screen-training-tri
         </footer>
       </${ModalPadrao}>
 
-      <${ModalPadrao}
-        aberto=${!!treinamentoEmAndamento}
-        titulo="Começar treinamento"
-        subtitulo=${treinamentoEmAndamento?.atribuicao?.trilha_nome || ''}
-        onClose=${fecharTreinamentoEmAndamento}
-        className="rh-modal-dialog--lg"
-      >
-        ${treinamentoEmAndamento
-      ? html`
-              <div class="rh-details-body">
-                ${carregandoPdfSlide
-          ? html`<p class="text-muted">Carregando o slide enviado...</p>`
-          : pdfSlideUrl
-            ? html`
-                      <iframe
-                        src=${pdfSlideUrl}
-                        title="Slide do treinamento"
-                        style=${{ width: '100%', height: '65vh', border: '1px solid var(--color-border)', borderRadius: '8px' }}
-                      ></iframe>
-                    `
-            : treinamentoEmAndamento.slides.length
-              ? html`
-                      <div class="rh-section-card rh-section-card--flat" style=${{ padding: '20px' }}>
-                        ${erroPdfSlide ? html`<div class="alert alert-warning">${erroPdfSlide}</div>` : null}
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                          <strong>${treinamentoEmAndamento.slides[slideAtual]?.titulo || `Slide ${slideAtual + 1}`}</strong>
-                          <span class="text-muted small">${slideAtual + 1} / ${treinamentoEmAndamento.slides.length}</span>
-                        </div>
-                        <p style=${{ whiteSpace: 'pre-wrap' }}>${treinamentoEmAndamento.slides[slideAtual]?.texto || ''}</p>
-                        <div class="progress" style=${{ height: '8px' }}>
-                          <div
-                            class="progress-bar"
-                            style=${{ width: `${Math.round(((slideAtual + 1) / treinamentoEmAndamento.slides.length) * 100)}%` }}
-                          ></div>
-                        </div>
-                        <div class="d-flex justify-content-between mt-3">
-                          <button type="button" class="btn btn-outline-secondary btn-sm" disabled=${slideAtual === 0} onClick=${() => setSlideAtual((atual) => Math.max(0, atual - 1))}>
-                            Anterior
-                          </button>
-                          <button
-                            type="button"
-                            class="btn btn-primary btn-sm"
-                            disabled=${slideAtual >= treinamentoEmAndamento.slides.length - 1}
-                            onClick=${() => setSlideAtual((atual) => Math.min(treinamentoEmAndamento.slides.length - 1, atual + 1))}
-                          >
-                            Próximo
-                          </button>
-                        </div>
-                      </div>
-                    `
-              : documentosApresentacao.length
-                ? null
-                : html`<p class="text-muted">Este treinamento não tem slide para apresentar.</p>`}
-                ${erroDocumento ? html`<div class="alert alert-warning mt-2">${erroDocumento}</div>` : null}
-                ${documentosApresentacao.map((anexo) => html`
-                  <div key=${anexo.id_anexo} class="d-flex align-items-center justify-content-between gap-2 mt-2">
-                    <span>${anexo.modulo} · ${anexo.nome_arquivo_original}</span>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" onClick=${() => abrirDocumento(anexo)}>
-                      <span class="material-symbols-outlined">${IconeSvg('download')}</span>
-                      Abrir documento
-                    </button>
-                  </div>`)}
-                <p class="text-muted small mt-3">
-                  Ao final da apresentação, use "Ir para presença" para marcar quem assistiu.
-                </p>
-              </div>
-            `
+      ${chamadaAberta
+      ? html`<${ChamadaAvulsa}
+            idTrilha=${chamadaAberta.trilha_id}
+            idOnboarding=${chamadaAberta.id_onboarding}
+            onSalvar=${carregarAtribuicoes}
+            onFechar=${() => setChamadaAberta(null)}
+          />`
       : null}
-        <footer class="rh-modal-footer">
-          <div class="rh-modal-footer-actions">
-            <button type="button" class="btn btn-outline-secondary" onClick=${fecharTreinamentoEmAndamento}>
-              Fechar
-            </button>
-            <button type="button" class="btn btn-primary" onClick=${irParaPresencaDoTreinamentoEmAndamento}>
-              <span class="material-symbols-outlined">${IconeSvg('how_to_reg')}</span>
-              Ir para presença
-            </button>
-          </div>
-        </footer>
-      </${ModalPadrao}>
+
+      ${treinamentoEmAndamento
+      ? html`<${ApresentacaoModulo}
+            idTrilha=${treinamentoEmAndamento.atribuicao.trilha_id}
+            idOnboarding=${treinamentoEmAndamento.atribuicao.id_onboarding}
+            podeChamada=${!!podeLancarPresenca}
+            onChamadaSalva=${carregarAtribuicoes}
+            onBaixar=${baixarAnexoTreinamento}
+            nomeTreinamento=${treinamentoEmAndamento.atribuicao.trilha_nome}
+            trilha=${trilhaApresentacao}
+            slides=${treinamentoEmAndamento.slides}
+            pdfSlideUrl=${pdfSlideUrl}
+            carregandoSlide=${carregandoPdfSlide}
+            erro=${erroDocumento || erroPdfSlide}
+            onAbrirDocumento=${abrirDocumento}
+            onFechar=${fecharTreinamentoEmAndamento}
+          />`
+      : null}
 
       <${ModalPadrao}
         aberto=${modalPresencaAberto}

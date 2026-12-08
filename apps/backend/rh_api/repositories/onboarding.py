@@ -13,6 +13,8 @@ from .bootstrap import (
     ensure_onboarding_tables,
     ensure_process_trainings_table,
 )
+from .treinamento_chamada import TreinamentoChamadaMixin
+from .treinamento_provas import TreinamentoProvasMixin
 
 _TRILHA_COLUMNS = """
     id_trilha,
@@ -145,7 +147,8 @@ def compute_training_call_escalation(atribuicoes: list[dict], *, agora) -> dict:
         if vira_pendente:
             promover_pendente.append(int(linha["id_onboarding"]))
 
-        if data_prevista <= limite_5_dias:
+        # Com chamada parcial: só alerta; nunca encerra como "sem chamada".
+        if data_prevista <= limite_5_dias and not linha.get("tem_chamada"):
             encerrar_5_dias.append(linha)
         elif data_prevista <= limite_3_dias and not linha.get("notificado_pendente_em"):
             notificar_3_dias.append(linha)
@@ -223,7 +226,7 @@ METODOS_LOGIN_TREINAMENTO = ("microsoft", "telefone", "email", "nome")
 _PAPEIS_GESTAO_TREINAMENTO = ("rh", "gestor", "administrador")
 
 
-class OnboardingRepositoryMixin:
+class OnboardingRepositoryMixin(TreinamentoChamadaMixin, TreinamentoProvasMixin):
     """Trilhas de onboarding (checklist configurável) e progresso por candidato."""
 
     # ------------------------------------------------------------------
@@ -356,6 +359,7 @@ class OnboardingRepositoryMixin:
                     "saiba_mais_itens_json": _dump_json(item.get("saiba_mais")),
                     "secoes_json": _dump_json(item.get("secoes")),
                     "apenas_documento": None if item.get("apenas_documento") is None else int(bool(item["apenas_documento"])),
+                    "prova": item.get("prova"),
                 }
             )
         return (
@@ -433,6 +437,7 @@ class OnboardingRepositoryMixin:
                     INSERT INTO trilhas_onboarding_itens
                     (trilha_id, titulo, descricao, ordem, obrigatorio, tipo_conteudo, conteudo_url,
                      subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, apenas_documento, criado_em)
+                    OUTPUT INSERTED.id_item
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
                     """,
                     (
@@ -452,6 +457,8 @@ class OnboardingRepositoryMixin:
                         item["apenas_documento"] or 0,
                     ),
                 )
+                id_item = int(cursor.fetchone()[0])
+                self._gravar_prova(cursor, id_trilha, id_item, item["titulo"], item["prova"], actor=actor)
             conn.commit()
         finally:
             conn.close()
@@ -553,12 +560,14 @@ class OnboardingRepositoryMixin:
                         ),
                     )
                     ids_mantidos.add(id_item)
+                    self._gravar_prova(cursor, id_trilha, id_item, item["titulo"], item["prova"], actor=actor)
                 else:
                     cursor.execute(
                         """
                         INSERT INTO trilhas_onboarding_itens
                         (trilha_id, titulo, descricao, ordem, obrigatorio, tipo_conteudo, conteudo_url,
                          subtitulo, texto_principal, dica_texto, tabela_json, saiba_mais_itens_json, secoes_json, apenas_documento, criado_em)
+                        OUTPUT INSERTED.id_item
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE())
                         """,
                         (
@@ -578,6 +587,8 @@ class OnboardingRepositoryMixin:
                             item["apenas_documento"] or 0,
                         ),
                     )
+                    id_item = int(cursor.fetchone()[0])
+                    self._gravar_prova(cursor, id_trilha, id_item, item["titulo"], item["prova"], actor=actor)
 
             ids_removidos = ids_existentes - ids_mantidos
             for id_item_removido in ids_removidos:
@@ -2234,13 +2245,20 @@ class OnboardingRepositoryMixin:
             cursor.execute(
                 """
                 SELECT oc.id_onboarding, oc.status, oc.presenca, oc.data_prevista, oc.notificado_pendente_em,
-                       t.nome AS trilha_nome, COALESCE(cp.nome_candidato, u.nome) AS nome_candidato
+                       t.nome AS trilha_nome, COALESCE(cp.nome_candidato, u.nome) AS nome_candidato,
+                       CASE WHEN EXISTS (SELECT 1 FROM treinamentos_chamadas c WHERE c.onboarding_id = oc.id_onboarding)
+                            THEN 1 ELSE 0 END AS tem_chamada
                 FROM onboarding_candidatos oc
                 JOIN trilhas_onboarding t ON t.id_trilha = oc.trilha_id
                 LEFT JOIN candidatos_processos cp ON cp.id_registro = oc.id_registro
                 LEFT JOIN usuarios u ON u.id_usuario = oc.id_usuario
                 WHERE oc.status IN ('em_andamento', 'pendente_chamada')
                   AND oc.data_prevista IS NOT NULL AND oc.presenca IS NULL
+                  AND (NOT EXISTS (SELECT 1 FROM treinamentos_chamadas c WHERE c.onboarding_id = oc.id_onboarding)
+                       OR EXISTS (SELECT 1 FROM trilhas_onboarding_itens i
+                                  WHERE i.trilha_id = oc.trilha_id AND NOT EXISTS (
+                                      SELECT 1 FROM treinamentos_chamadas c
+                                      WHERE c.trilha_item_id = i.id_item AND c.onboarding_id = oc.id_onboarding)))
                 """
             )
             atribuicoes = rows_to_dicts(cursor, cursor.fetchall())

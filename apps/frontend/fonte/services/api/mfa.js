@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, salvarSessaoAutenticacao } from './core.js?v=20261208-treinamento-tela';
+import { invalidarCacheApi, requisitar, salvarSessaoAutenticacao } from './core.js?v=20261208-treinamento-provas';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

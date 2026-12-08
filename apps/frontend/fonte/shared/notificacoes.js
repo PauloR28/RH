@@ -1,22 +1,22 @@
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261208-treinamento-provas';
 import {
   lerProcessos,
   lerEntrevistas,
   lerCandidatosProcessos,
   listarSolicitacoesAlteracaoEmailApi,
-} from '../app/controlador-aplicacao.js?v=20261208-treinamento-tela';
+} from '../app/controlador-aplicacao.js?v=20261208-treinamento-provas';
 import {
   excluirTodasNotificacoes,
   listarNotificacoes,
   marcarNotificacaoLida,
   obterEstadoNotificacoesUsuario,
   registrarEstadoNotificacoesUsuario,
-} from '../services/api/notifications.js?v=20261208-treinamento-tela';
-import { listarOperacoes } from '../services/api/operations.js?v=20261208-treinamento-tela';
-import { listarUsuarios } from '../services/api/settings.js?v=20261208-treinamento-tela';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261208-treinamento-tela';
+} from '../services/api/notifications.js?v=20261208-treinamento-provas';
+import { listarOperacoes } from '../services/api/operations.js?v=20261208-treinamento-provas';
+import { listarUsuarios } from '../services/api/settings.js?v=20261208-treinamento-provas';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261208-treinamento-provas';
 
-import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261208-treinamento-tela';
+import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261208-treinamento-provas';
 
 export const CATEGORIAS_NOTIFICACAO = [
   {

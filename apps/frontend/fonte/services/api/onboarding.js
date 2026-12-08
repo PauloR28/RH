@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261208-treinamento-tela';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261208-treinamento-provas';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();
@@ -116,6 +116,28 @@ export async function salvarPresencaTreinamento(presencas) {
   });
   invalidarCacheApi('onboarding-progresso');
   return resultado;
+}
+
+export async function lerChamadaModulo(idItem, idOnboarding) {
+  return requisitar(`/onboarding/chamada/${encodeURIComponent(idItem)}?id_onboarding=${encodeURIComponent(idOnboarding)}`, { method: 'GET' });
+}
+
+export async function salvarChamadaModulo(idItem, dados) {
+  const resultado = await requisitar(`/onboarding/chamada/${encodeURIComponent(idItem)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dados),
+  });
+  invalidarCacheApi('onboarding-progresso');
+  return resultado;
+}
+
+export async function baixarVideoModulo(idItem) {
+  return requisitarArquivo(`/onboarding/itens/${encodeURIComponent(idItem)}/video`, { method: 'GET' });
+}
+
+export async function baixarImagemSecaoModulo(nomeArquivo) {
+  return requisitarArquivo(`/onboarding/secoes-imagens/${encodeURIComponent(nomeArquivo)}`, { method: 'GET' });
 }
 
 export async function listarTreinamentosProcesso(filtros = {}) {
@@ -278,3 +300,17 @@ export async function relatorioPresencaColaborador() {
 export async function relatorioConclusaoOperacao() {
   return requisitar('/onboarding/relatorios/conclusao-operacao', { method: 'GET' });
 }
+
+// Provas dos treinamentos (V093). Sem cache: situação, prazo e nota vêm sempre do servidor.
+const enviarJson = (method, corpo, extra = {}) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), ...extra });
+const rotaMinhaProva = (idItem, idOnboarding) => `/onboarding/provas/minhas/${Number(idItem)}/${Number(idOnboarding)}`;
+
+export const listarMinhasProvas = () => requisitar('/onboarding/provas/minhas', { method: 'GET' });
+export const iniciarProva = (idItem, idOnboarding) => requisitar(`${rotaMinhaProva(idItem, idOnboarding)}/iniciar`, { method: 'POST' });
+export const lerMinhaProva = (idItem, idOnboarding) => requisitar(rotaMinhaProva(idItem, idOnboarding), { method: 'GET' });
+export const salvarRascunhoProva = (idTentativa, respostas) => requisitar(`/onboarding/provas/tentativas/${Number(idTentativa)}`, enviarJson('PUT', { respostas }));
+// keepalive: o envio precisa sobreviver ao fechamento ou recarregamento da página.
+export const enviarProva = (idTentativa, respostas, saida = false) => requisitar(`/onboarding/provas/tentativas/${Number(idTentativa)}/enviar`, enviarJson('POST', { respostas, saida }, { keepalive: true }));
+export const listarResultadosProvas = () => requisitar('/onboarding/provas/resultados', { method: 'GET' });
+export const lerResultadoProva = (idItem, idOnboarding) => requisitar(`/onboarding/provas/resultados/${Number(idItem)}/${Number(idOnboarding)}`, { method: 'GET' });
+export const liberarSegundaProva = (itens, disponivelEm = null) => requisitar('/onboarding/provas/segunda', enviarJson('POST', { itens, disponivel_em: disponivelEm }));

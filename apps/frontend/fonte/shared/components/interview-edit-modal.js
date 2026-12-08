@@ -1,7 +1,7 @@
-import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { formatarDataHora } from '../helpers-visuais.js?v=20261208-treinamento-tela';
-import { isProcessClosed } from '../process-flow.js?v=20261208-treinamento-tela';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
+import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { formatarDataHora } from '../helpers-visuais.js?v=20261208-treinamento-provas';
+import { isProcessClosed } from '../process-flow.js?v=20261208-treinamento-provas';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
 
 export const STATUS_ENTREVISTA = [
   'Pendente',

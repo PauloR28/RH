@@ -1,8 +1,8 @@
-import { html, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { copiarTexto, montarUrlPublicaCandidatura, obterBasePublicaCandidatura } from '../browser-utils.js?v=20261208-treinamento-tela';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
-import { quebrarListaTexto } from '../../shared/validacoes.js?v=20261208-treinamento-tela';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
+import { html, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { copiarTexto, montarUrlPublicaCandidatura, obterBasePublicaCandidatura } from '../browser-utils.js?v=20261208-treinamento-provas';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { quebrarListaTexto } from '../../shared/validacoes.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
 
 const URL_CARREIRAS_PADRAO = 'https://central24horas.com.br/trabalhe-conosco';
 

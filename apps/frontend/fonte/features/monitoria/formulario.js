@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { EmptyState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { EmptyState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
 import {
   calcularPrevia,
   descartarRascunho,
@@ -10,10 +10,10 @@ import {
   listarRascunhos,
   realizarMonitoria,
   salvarRascunho,
-} from '../../services/api/monitoria.js?v=20261208-treinamento-tela';
-import { RESPOSTAS, formatarNota, hoje, SelectOperacao } from './comum.js?v=20261208-treinamento-tela';
-import { AnswerSegmented, ProgressBar, RatingScale, StepRail } from './nova-componentes.js?v=20261208-treinamento-tela';
-import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261208-treinamento-tela';
+} from '../../services/api/monitoria.js?v=20261208-treinamento-provas';
+import { RESPOSTAS, formatarNota, hoje, SelectOperacao } from './comum.js?v=20261208-treinamento-provas';
+import { AnswerSegmented, ProgressBar, RatingScale, StepRail } from './nova-componentes.js?v=20261208-treinamento-provas';
+import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261208-treinamento-provas';
 
 // Formulário de monitoria (avaliador), em etapas: trilho + resumo fixos à esquerda e a etapa
 // aberta à direita. A nota exibida é sempre calculada pelo servidor (mesmo motor da gravação) —

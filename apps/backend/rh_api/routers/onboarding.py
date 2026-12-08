@@ -16,6 +16,7 @@ from ..schemas.onboarding import (
     TERMO_LGPD_ANEXO_TREINAMENTO_VERSAO,
     AnexoDownloadToggleRequest,
     AtribuirTreinamentoUsuariosRequest,
+    ChamadaModuloRequest,
     ModuloImportSchema,
     OnboardingAssignmentUpdateRequest,
     OnboardingAttendanceRequest,
@@ -24,10 +25,14 @@ from ..schemas.onboarding import (
     OnboardingTrilhaCreateRequest,
     OnboardingTrilhaUpdateRequest,
     ProcessTrainingReleaseRequest,
+    RespostasProvaRequest,
+    SegundaProvaRequest,
     TreinamentoWizardCreateRequest,
     VincularTrilhaProcessoRequest,
 )
 from ..services import treinamento_acesso as acesso_treinamento
+from ..services import treinamento_chamada as chamada_modulo
+from ..services import treinamento_provas as provas
 from ..services.office_conversion import convert_office_document_to_pdf
 from ..services.operacao_escopo import exigir_trilha_visivel, trilhas_visiveis, usuario_restrito
 from ..services.training_uploads import (
@@ -46,6 +51,14 @@ router = APIRouter(prefix="/onboarding", tags=["onboarding"], dependencies=[Depe
 # disco, para nunca aceitar ".." ou separadores de diretório.
 _NOME_ARQUIVO_SECAO_IMAGEM_PATTERN = re.compile(r"^[a-z0-9]{4,20}\.(png|jpg|jpeg)$")
 _MIME_POR_EXTENSAO = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+
+
+def _sem_gabarito(payload) -> dict:
+    """O gabarito não vai para o log de auditoria."""
+    dados = payload.model_dump()
+    for item in dados.get("itens") or []:
+        item.pop("prova", None)
+    return dados
 
 
 @router.get("/trilhas", dependencies=[Depends(require_permissions(*acesso_treinamento.VER))])
@@ -226,6 +239,10 @@ def get_onboarding_trilha(
 ):
     trilha = repository.get_onboarding_trilha(id_trilha)
     exigir_trilha_visivel(repository, user, trilha)
+    if acesso_treinamento.ve_gabarito(repository, user, trilha):
+        provas = repository.provas_ativas(id_trilha)
+        for item in trilha.get("itens") or []:
+            item["prova"] = provas.get(item.get("id_item")) or {"tem": False}
     return acesso_treinamento.sem_dados_de_pessoas(user, trilha)
 
 
@@ -246,7 +263,7 @@ def create_onboarding_trilha(
         acao="criar_trilha_onboarding",
         entidade="trilha_onboarding",
         entidade_id=str(result.get("id_trilha") or ""),
-        valor_novo=payload.model_dump(),
+        valor_novo=_sem_gabarito(payload),
     )
     return result
 
@@ -274,7 +291,7 @@ def update_onboarding_trilha(
         acao="editar_trilha_onboarding",
         entidade="trilha_onboarding",
         entidade_id=str(id_trilha),
-        valor_novo=payload.model_dump(),
+        valor_novo=_sem_gabarito(payload),
     )
     return result
 
@@ -610,6 +627,135 @@ async def upload_item_video(
         entidade="trilha_onboarding_item",
         entidade_id=str(id_item),
         valor_novo={"nome_arquivo": upload.original_filename},
+    )
+    return result
+
+
+@router.get("/chamada/{id_item}", dependencies=[Depends(require_permissions(*acesso_treinamento.PRESENCA))])
+def ler_chamada_modulo(
+    id_item: int,
+    id_onboarding: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return chamada_modulo.ler_chamada(repository, user, id_item, id_onboarding)
+
+
+@router.post("/chamada/{id_item}", dependencies=[Depends(require_permissions(*acesso_treinamento.PRESENCA))])
+def salvar_chamada_modulo(
+    id_item: int,
+    payload: ChamadaModuloRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    result = chamada_modulo.salvar_chamada(
+        repository,
+        user,
+        id_item,
+        payload.id_onboarding_ref,
+        payload.data_modulo,
+        [item.model_dump() for item in payload.participantes],
+    )
+    audit_action(
+        repository,
+        user,
+        modulo="Onboarding",
+        acao="salvar_chamada_modulo",
+        entidade="trilha_onboarding_item",
+        entidade_id=str(id_item),
+        valor_novo=payload.model_dump(mode="json"),
+    )
+    return result
+
+
+# ---------------------------------------------------------------- Prova do participante (V093): só o próprio.
+_PARTICIPANTE = require_permissions(*acesso_treinamento.VER, "onboarding.concluir_proprio")
+_RESULTADOS = require_permissions("treinamentos.visualizar")
+
+
+@router.get("/provas/minhas", dependencies=[Depends(_PARTICIPANTE)])
+def minhas_provas(
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.meus(repository, user)
+
+
+@router.post("/provas/minhas/{id_item}/{id_onboarding}/iniciar", dependencies=[Depends(_PARTICIPANTE)])
+def iniciar_prova(
+    id_item: int,
+    id_onboarding: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.iniciar(repository, user, id_item, id_onboarding)
+
+
+@router.get("/provas/minhas/{id_item}/{id_onboarding}", dependencies=[Depends(_PARTICIPANTE)])
+def meu_resultado_prova(
+    id_item: int,
+    id_onboarding: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.meu_resultado(repository, user, id_item, id_onboarding)
+
+
+@router.put("/provas/tentativas/{id_tentativa}", dependencies=[Depends(_PARTICIPANTE)])
+def salvar_rascunho_prova(
+    id_tentativa: int,
+    payload: RespostasProvaRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.salvar_rascunho(repository, user, id_tentativa, payload.respostas)
+
+
+@router.post("/provas/tentativas/{id_tentativa}/enviar", dependencies=[Depends(_PARTICIPANTE)])
+def enviar_prova(
+    id_tentativa: int,
+    payload: RespostasProvaRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.enviar(repository, user, id_tentativa, payload.respostas, "saida" if payload.saida else "envio")
+
+
+@router.get("/provas/resultados", dependencies=[Depends(_RESULTADOS)])
+def resultados_provas(
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.resultados(repository, user)
+
+
+@router.get("/provas/resultados/{id_item}/{id_onboarding}", dependencies=[Depends(_RESULTADOS)])
+def resultado_prova_individual(
+    id_item: int,
+    id_onboarding: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    return provas.resultado_individual(repository, user, id_item, id_onboarding)
+
+
+@router.post("/provas/segunda", dependencies=[Depends(require_permissions(*acesso_treinamento.PRESENCA))])
+def liberar_segunda_prova(
+    payload: SegundaProvaRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+):
+    result = provas.liberar_segunda(
+        repository, user, [(item.id_item, item.id_onboarding) for item in payload.itens], payload.disponivel_em
+    )
+    audit_action(
+        repository,
+        user,
+        modulo="Onboarding",
+        acao="liberar_segunda_prova",
+        entidade="treinamento_prova",
+        entidade_id=str(payload.itens[0].id_item),
+        valor_novo=payload.model_dump(mode="json"),
     )
     return result
 

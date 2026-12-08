@@ -4,7 +4,7 @@ import {
   lerCache,
   requisitar,
   requisitarArquivo,
-} from './core.js?v=20261208-treinamento-tela';
+} from './core.js?v=20261208-treinamento-provas';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

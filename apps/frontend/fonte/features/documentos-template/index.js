@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
 import {
   atualizarTemplateDocumento,
   criarTemplateDocumento,
@@ -6,24 +6,24 @@ import {
   gerarDocumentoPorTemplate,
   listarTemplatesDocumentos,
   listarVariaveisTemplatesDocumentos,
-} from '../../servico-api.js?v=20261208-treinamento-tela';
+} from '../../servico-api.js?v=20261208-treinamento-provas';
 import {
   atualizarDocumentoBiblioteca,
   criarDocumentoBiblioteca,
   excluirDocumentoBiblioteca,
   listarDocumentosBiblioteca,
-} from '../../services/api/documentos-biblioteca.js?v=20261208-treinamento-tela';
+} from '../../services/api/documentos-biblioteca.js?v=20261208-treinamento-provas';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-tela';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-tela';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
-import { GuiaProcessos } from '../ajuda/guia.js?v=20261208-treinamento-tela';
+} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-provas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+import { GuiaProcessos } from '../ajuda/guia.js?v=20261208-treinamento-provas';
 
 const FORM_INICIAL = { id_template: '', titulo: '', corpo_texto: '', ativo: true };
 const FORM_DOC_INICIAL = { id_documento: '', titulo: '', topico: '', area: '', descricao: '', url_arquivo: '', ativo: true };

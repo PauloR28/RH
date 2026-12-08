@@ -53,6 +53,8 @@ from .modulos_funcoes_schema import ensure_modulos_funcoes
 from .modulos_schema import ensure_modulos_schema
 from .monitoria_schema import ensure_monitoria_schema
 from .treinamentos_permissoes_schema import equivalencia_statements
+from .treinamentos_prova_schema import schema_statements as treinamentos_prova_statements
+from .treinamentos_tentativas_schema import schema_statements as treinamentos_tentativas_statements
 from .unidades_schema import ensure_unidades
 from .usuarios_desligamento import ensure_usuarios_desligamento_schema
 from .wfm_schema import ensure_wfm_schema
@@ -2300,6 +2302,14 @@ def ensure_onboarding_tables(cursor) -> None:
         END
         """
     )
+
+    # V092: prova por módulo e chamada por módulo.
+    for instrucao in treinamentos_prova_statements():
+        cursor.execute(instrucao)
+
+    # V093: tentativas de prova e 2ª prova.
+    for instrucao in treinamentos_tentativas_statements():
+        cursor.execute(instrucao)
 
     cursor.execute("SELECT COUNT(1) FROM dbo.trilhas_onboarding")
     row = cursor.fetchone()

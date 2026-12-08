@@ -1,6 +1,6 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261208-treinamento-tela';
-import { IconeSvg } from '../icone.js?v=20261208-treinamento-tela';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../icone.js?v=20261208-treinamento-provas';
 
 function limparHtmlVazio(valor) {
   const conteudo = String(valor || '').trim();

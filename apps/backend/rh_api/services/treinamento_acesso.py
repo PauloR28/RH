@@ -72,6 +72,14 @@ def _eh_ministrante(user, atribuicao: dict) -> bool:
     return bool(_chaves((atribuicao.get("ministrante"),)) & _chaves((user.nome, user.email, user.username)))
 
 
+def eh_a_propria(repository, user, atribuicao: dict) -> bool:
+    """A linha é do próprio usuário: pelo id ou pelo registro de candidato ligado ao e-mail."""
+    if user.id_usuario and int(atribuicao.get("id_usuario") or 0) == int(user.id_usuario):
+        return True
+    registro = atribuicao.get("id_registro")
+    return registro is not None and int(registro) in _registros_proprios(repository, user)
+
+
 def atribuicoes_visiveis(repository, user, atribuicoes: list[dict]) -> list[dict]:
     """Linha própria sempre; ministrante (menos Operador) vê a turma; linha de candidato exige `onboarding.*` de gestão e
     linha de colaborador exige `treinamentos.*`."""
@@ -107,6 +115,23 @@ def sem_dados_de_pessoas(user, trilha: dict) -> dict:
     if "anexos" in limpa:
         limpa["anexos"] = [{k: v for k, v in a.items() if k not in _CAMPOS_DE_PESSOA} for a in limpa["anexos"] or []]
     return limpa
+
+
+def exigir_nao_operador(user) -> None:
+    if _eh_operador(user):
+        _negar("Seu perfil não pode fazer a chamada de treinamentos.")
+
+
+def ve_gabarito(repository, user, trilha: dict) -> bool:
+    """Prova com gabarito: quem edita, ou o autor que pode criar, dentro da própria operação. Nunca para o Operador nem
+    para participante deste treinamento; ser ministrante não basta."""
+    autor = normalize_text(trilha.get("criado_por")).lower() == normalize_text(user.username).lower()
+    if _eh_operador(user) or not (_tem(user, EDITAR) or (autor and _tem(user, CRIAR))):
+        return False
+    id_operacao = trilha.get("id_operacao")
+    if usuario_restrito(user) and id_operacao and int(id_operacao) not in ids_operacoes_do_usuario(repository, user):
+        return False
+    return not any(eh_a_propria(repository, user, a) for a in repository.atribuicoes_para_chamada(int(trilha["id_trilha"])))
 
 
 # ---------------------------------------------------------------- escopo de operação nas gravações

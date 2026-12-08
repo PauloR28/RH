@@ -1,11 +1,11 @@
-﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261208-treinamento-tela';
-import { useModulos } from '../modulos/estado.js?v=20261208-treinamento-tela';
+﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261208-treinamento-provas';
+import { useModulos } from '../modulos/estado.js?v=20261208-treinamento-provas';
 import {
   baixarBlob,
   gerarIdResultado,
   sanitizarNomeArquivo,
-} from '../utilitarios.js?v=20261208-treinamento-tela';
+} from '../utilitarios.js?v=20261208-treinamento-provas';
 import {
   EVENTO_AUTENTICACAO_EXPIRADA,
   agendarEntrevista,
@@ -127,13 +127,13 @@ import {
   retomarProcesso,
   cancelarProcesso,
   salvarSessaoAutenticacao,
-} from '../servico-api.js?v=20261208-treinamento-tela';
-import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261208-treinamento-tela';
-import { criarLogger } from '../logger.js?v=20261208-treinamento-tela';
+} from '../servico-api.js?v=20261208-treinamento-provas';
+import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261208-treinamento-provas';
+import { criarLogger } from '../logger.js?v=20261208-treinamento-provas';
 import {
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../perguntas.js?v=20261208-treinamento-tela';
+} from '../perguntas.js?v=20261208-treinamento-provas';
 import {
   baixarPacoteDaProva,
   converterBase64ParaUint8Array,
@@ -142,7 +142,7 @@ import {
   montarPayloadGabarito,
   montarResumoRegrasDoCandidato,
   validarEntregaObrigatoriaDaProva,
-} from '../regras-prova.js?v=20261208-treinamento-tela';
+} from '../regras-prova.js?v=20261208-treinamento-provas';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_ELIMINATED,
@@ -150,11 +150,11 @@ import {
   CANDIDATE_STATUS_WITHDREW,
   canonicalizeCandidateStatus,
   getCandidateVisibleStatus,
-} from '../shared/process-flow.js?v=20261208-treinamento-tela';
-import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261208-treinamento-tela';
-import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261208-treinamento-tela';
-import { pararChat } from '../shared/chat-tempo-real.js?v=20261208-treinamento-tela';
-import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261208-treinamento-tela';
+} from '../shared/process-flow.js?v=20261208-treinamento-provas';
+import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261208-treinamento-provas';
+import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261208-treinamento-provas';
+import { pararChat } from '../shared/chat-tempo-real.js?v=20261208-treinamento-provas';
+import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261208-treinamento-provas';
 
 const CHAVE_ESTADO = 'rh_react_state_v1';
 const CHAVE_BARRA_LATERAL = 'rh_sidebar_collapsed_v1';
@@ -165,7 +165,7 @@ export const TAMANHO_ANALISE = 5;
 export const TAMANHO_DETALHE_PROCESSO = 5;
 export const MENSAGEM_ACESSO_NEGADO =
   'Você não possui permissão para acessar esta área ou executar esta ação.';
-const TELAS_VER_TREINAMENTOS = ['screen-training', 'screen-training-trilhas', 'screen-training-assignments'];
+const TELAS_VER_TREINAMENTOS = ['screen-training', 'screen-training-trilhas', 'screen-training-assignments', 'screen-training-results'];
 
 export const PERMISSOES_TELAS = {
   'screen-menu': 'inicio.visualizar',
@@ -187,6 +187,7 @@ export const PERMISSOES_TELAS = {
   'screen-training-trilhas': 'onboarding.visualizar',
   'screen-training-mine': 'onboarding.visualizar',
   'screen-training-assignments': 'onboarding.visualizar',
+  'screen-training-results': 'treinamentos.visualizar',
   'screen-onedrive-files': 'onedrive.visualizar',
   'screen-mural': 'mural.visualizar',
   'screen-settings': 'configuracoes.visualizar',
@@ -296,6 +297,7 @@ export const SESSAO_DA_TELA = {
   'screen-training-trilhas': 'treinamentos',
   'screen-training-mine': 'treinamentos',
   'screen-training-assignments': 'treinamentos',
+  'screen-training-results': 'treinamentos',
   'screen-training-create': 'treinamentos',
   'screen-training-manage': 'treinamentos',
   'screen-monitoria': 'monitoria',

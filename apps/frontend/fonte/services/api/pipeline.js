@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261208-treinamento-tela';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261208-treinamento-provas';
 
 export async function lerPipelineCandidatos(idProcesso = '', search = '') {
   const params = new URLSearchParams();

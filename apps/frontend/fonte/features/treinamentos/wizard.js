@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261208-treinamento-tela';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261208-treinamento-provas';
 import {
   baixarModeloModulo,
   criarTreinamentoWizard,
@@ -8,17 +8,18 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261208-treinamento-tela';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-tela';
+} from '../../servico-api.js?v=20261208-treinamento-provas';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-provas';
 import {
   atualizarTrilhaOnboarding,
   buscarParticipantesTreinamento,
   lerTrilhaOnboarding,
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
-} from '../../services/api/onboarding.js?v=20261208-treinamento-tela';
-import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-tela';
+} from '../../services/api/onboarding.js?v=20261208-treinamento-provas';
+import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+import { corTreinamento } from './apresentacao.js?v=20261208-chamada-escala';
 
 function limparHtmlVazioModulo(valor) {
   const conteudo = String(valor || '').trim();
@@ -193,9 +194,27 @@ const MODULO_INICIAL = {
   _videoFile: null,
 };
 
+// Prova do módulo (V092): o servidor valida de novo e guarda cada alteração como uma versão nova.
+const QUESTAO_INICIAL = { enunciado: '', pontos: 1, alternativas: ['', ''], correta: 0 };
+const PROVA_INICIAL = { tem: true, nota_minima: 7, tempo_minutos: 30, questoes: [QUESTAO_INICIAL] };
+
 const SAIBA_MAIS_ITEM_INICIAL = { tipo: 'dica', texto: '', url: '' };
 const SECAO_MODULO_INICIAL = { subtitulo: '', texto: '', dica: '', link: '', imagens: [] };
 const MAX_IMAGENS_SECAO = 4;
+
+// Marcada, mas sem nenhum enunciado nem alternativa preenchidos: o módulo é salvo como sem prova.
+const provaVazia = (prova) => prova.questoes.every((q) => !q.enunciado.trim() && q.alternativas.every((texto) => !texto.trim()));
+
+function erroDasProvas(itens) {
+  const modulo = itens.find(({ prova }) => prova?.tem && !provaVazia(prova) && (
+    prova.nota_minima === '' || !(Number(prova.tempo_minutos) >= 1) || !prova.questoes.length
+    || !prova.questoes.some((q) => Number(q.pontos) > 0)
+    || prova.questoes.some((q) => !q.enunciado.trim() || q.pontos === '' || q.alternativas.some((texto) => !texto.trim()))
+  ));
+  return modulo
+    ? `Complete a prova do módulo "${modulo.titulo}": nota mínima, tempo, enunciados, alternativas e pontos.`
+    : '';
+}
 
 // Chave usada para passar o id da trilha a editar para esta tela (mesmo
 // padrão de CHAVE_PROCESSO_DETALHE em features/processos/state.js) — setada
@@ -225,6 +244,7 @@ function mapearTrilhaParaFormulario(trilha) {
     anexos_salvos: (trilha.anexos || []).filter((anexo) => anexo.trilha_item_id === item.id_item),
     _videoFile: null,
     video_nome_original: item.video_nome_original || '',
+    prova: item.prova && !item.prova.tem ? { ...PROVA_INICIAL, tem: false } : item.prova,
   }));
   return {
     nome: trilha.nome || '',
@@ -346,6 +366,7 @@ export function TelaCriarTreinamento({ controlador }) {
   const [avisoImportacao, setAvisoImportacao] = useState('');
   const [moduloSelecionado, setModuloSelecionado] = useState(0);
   const [abaModulo, setAbaModulo] = useState('conteudo');
+  const [abaFinal, setAbaFinal] = useState('provas');
 
   useEffect(() => {
     listarOperacoes()
@@ -865,6 +886,7 @@ export function TelaCriarTreinamento({ controlador }) {
       if (semArquivo) return `Envie o documento do módulo "${semArquivo.titulo}".`;
       return '';
     }
+    if (etapa === 4) return erroDasProvas(formulario.itens);
     return '';
   };
 
@@ -893,6 +915,7 @@ export function TelaCriarTreinamento({ controlador }) {
   // fundo (por seção, não só por módulo).
   const montarPayloadItem = (item, index, idItem) => ({
     ...(idItem ? { id_item: idItem } : {}),
+    ...(item.prova ? { prova: item.prova.tem && !provaVazia(item.prova) ? item.prova : { tem: false } } : {}),
     titulo: item.titulo.trim(),
     descricao: (item.descricao || '').trim(),
     ordem: index,
@@ -997,6 +1020,11 @@ export function TelaCriarTreinamento({ controlador }) {
   };
 
   const publicar = async () => {
+    const erroProva = erroDasProvas(formulario.itens);
+    if (erroProva) {
+      setErro(erroProva);
+      return;
+    }
     setSalvando(true);
     setErro('');
     let idTrilha = idCriado;
@@ -1092,6 +1120,11 @@ export function TelaCriarTreinamento({ controlador }) {
   });
 
   const salvarEdicao = async () => {
+    const erroProva = erroDasProvas(formulario.itens);
+    if (erroProva) {
+      setErro(erroProva);
+      return;
+    }
     setSalvando(true);
     setErro('');
     let salvouDados = false;
@@ -1654,21 +1687,94 @@ export function TelaCriarTreinamento({ controlador }) {
   `;
   };
 
-  const renderEtapa5 = () => html`
-    <section class="process-create-card">
-      <div class="process-create-section-title">
-        <span class="material-symbols-outlined">${IconeSvg('flag')}</span>
-        <h2>Texto de encerramento</h2>
+  const renderProva = (modulo, index) => {
+    const prova = modulo.prova || PROVA_INICIAL;
+    const { questoes } = prova;
+    const salvar = (dados) => atualizarModulo(index, 'prova', { ...prova, ...dados });
+    const salvarQuestao = (q, dados) => salvar({ questoes: questoes.map((item, i) => (i === q ? { ...item, ...dados } : item)) });
+    const limitar = (valor, max) => (valor === '' ? '' : Math.min(max, Math.max(0, Number(valor))));
+    const total = questoes.reduce((soma, q) => soma + Number(q.pontos || 0), 0);
+    const numero = (rotulo, campo, max) => html`
+      <label class="tw-inline">${rotulo}
+        <input class=${`c-entrada tw-grande tw-grande--${campo}`} type="number" min="0" max=${max} disabled=${!prova.tem} value=${prova[campo]} onInput=${(event) => salvar({ [campo]: limitar(event.target.value, max) })} />
+      </label>`;
+
+    const cartao = (questao, q) => html`
+      <div key=${q} class="tw-questao">
+        <div class="tw-questao-topo">
+          <label class="c-campo tw-cresce">
+            <span class="c-rotulo">Questão ${q + 1}</span>
+            <textarea class="c-entrada tw-enunciado" rows="2" value=${questao.enunciado} onInput=${(event) => salvarQuestao(q, { enunciado: event.target.value })}></textarea>
+          </label>
+          <label class="c-campo tw-numero">
+            <span class="c-rotulo">Pontos</span>
+            <input class="c-entrada" type="number" min="0" max="10" value=${questao.pontos} onInput=${(event) => salvarQuestao(q, { pontos: limitar(event.target.value, 10) })} />
+          </label>
+          <button type="button" class="c-botao c-botao--texto c-botao--icone" title="Excluir questão" aria-label="Excluir questão" onClick=${() => salvar({ questoes: questoes.filter((_, i) => i !== q) })}><span class="c-ic">${IconeSvg('delete')}</span></button>
+        </div>
+        
+        ${questao.alternativas.map((alternativa, a) => html`
+          <div key=${a} class="tw-alternativa">
+            <input type="radio" name=${`correta-${index}-${q}`} aria-label=${`Alternativa ${a + 1} é a correta`} checked=${questao.correta === a} onChange=${() => salvarQuestao(q, { correta: a })} />
+            <input class="c-entrada c-entrada--compacta" aria-label=${`Alternativa ${a + 1}`} placeholder=${`Alternativa ${a + 1}`} value=${alternativa} onInput=${(event) => salvarQuestao(q, { alternativas: questao.alternativas.map((t, i) => (i === a ? event.target.value : t)) })} />
+            <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label=${`Excluir alternativa ${a + 1}`} disabled=${questao.alternativas.length <= 2} onClick=${() => salvarQuestao(q, { alternativas: questao.alternativas.filter((_, i) => i !== a), correta: questao.correta === a ? 0 : questao.correta - (a < questao.correta ? 1 : 0) })}><span class="c-ic">${IconeSvg('delete')}</span></button>
+          </div>`)}
+        <div class="tw-linha tw-alt-rodape"><button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => salvarQuestao(q, { alternativas: [...questao.alternativas, ''] })}><span class="c-ic">${IconeSvg('add')}</span> Adicionar alternativa</button><span class="c-ajuda">Marque a correta</span></div>
+      </div>`;
+
+    return html`
+    <section class=${`c-cartao tw-painel tw-prova ${corTreinamento(idTrilhaEdicao)}`}>
+      <div class="tw-barra"></div>
+      <div class="tw-janela-topo">
+        <span class="tw-selo">Módulo ${index + 1}</span>
+        <h2>${modulo.titulo || 'Sem nome'}</h2>
+        <label class="c-marcar">
+          <input type="checkbox" checked=${prova.tem} onChange=${(event) => salvar({ tem: !!event.target.checked })} />
+          <span>Este módulo tem prova</span>
+        </label>
       </div>
-      <p class="text-muted small">Texto padrão pré-preenchido — edite como preferir.</p>
-      <textarea
-        class="form-control"
-        rows="6"
-        value=${formulario.texto_encerramento}
-        onInput=${(event) => atualizarCampo('texto_encerramento', event.target.value)}
-      ></textarea>
-    </section>
+      <div class="tw-prova-numeros">
+        ${numero('Nota mínima', 'nota_minima', 10)}
+        ${numero('Tempo (min)', 'tempo_minutos', 600)}
+        <strong>Total ${total} ${total === 1 ? 'ponto' : 'pontos'}</strong>
+        <span class="c-ajuda">Nota = pontos obtidos ÷ total × 10</span>
+      </div>
+      <div class="tw-rola tw-corpo-prova">
+        ${!prova.tem ? html`<span class="c-ajuda">Módulo sem prova.</span>` : html`
+          <div class="tw-questoes">${questoes.map(cartao)}</div>
+          <button type="button" class="c-botao c-botao--secundario c-botao--compacto tw-upload" onClick=${() => salvar({ questoes: [...questoes, QUESTAO_INICIAL] })}><span class="c-ic">${IconeSvg('add')}</span> Adicionar questão</button>`}
+      </div>
+    </section>`;
+  };
+
+  const renderEtapa5 = () => {
+    const ativo = Math.min(moduloSelecionado, formulario.itens.length - 1);
+    return html`
+    <div class="tw-final">
+      <div class="c-abas" role="tablist" aria-label="Encerramento">
+        ${[['provas', 'Provas'], ['mensagem', 'Mensagem final']].map(([chave, rotulo]) => html`
+          <button key=${chave} type="button" role="tab" class="c-aba" aria-selected=${String(abaFinal === chave)} onClick=${() => setAbaFinal(chave)}>${rotulo}</button>`)}
+      </div>
+      ${abaFinal === 'mensagem' ? html`
+        <label class="c-campo tw-mensagem">
+          <span class="c-rotulo">Texto de encerramento</span>
+          <textarea class="c-entrada" value=${formulario.texto_encerramento} onInput=${(event) => atualizarCampo('texto_encerramento', event.target.value)}></textarea>
+        </label>` : html`
+        <div class=${`tw-faixa ${corTreinamento(idTrilhaEdicao)}`} role="group" aria-label="Módulos">
+          ${formulario.itens.map((modulo, index) => {
+            const prova = modulo.prova || PROVA_INICIAL;
+            return html`
+            <button key=${index} type="button" class="tw-modulo" title=${modulo.titulo} aria-pressed=${String(index === ativo)} onClick=${() => setModuloSelecionado(index)}>
+              <span class="tw-numero-modulo">${index + 1}</span>
+              <span>${modulo.titulo || 'Sem nome'}</span>
+              <span class="c-conta" title="Questões">${prova.tem ? prova.questoes.length : 0}</span>
+            </button>`;
+          })}
+        </div>
+        ${formulario.itens.length ? renderProva(formulario.itens[ativo], ativo) : html`<section class="c-cartao c-cartao-corpo"><span class="c-ajuda">Nenhum módulo criado.</span></section>`}`}
+    </div>
   `;
+  };
 
   const renderEtapa6 = () => html`
     <section class="process-create-card">
@@ -1745,7 +1851,7 @@ export function TelaCriarTreinamento({ controlador }) {
       controlador=${controlador}
       buscaGlobal=${false}
     >
-      <div class="tw-moldura">
+      <div class=${`tw-moldura ${etapaAtual === 4 && abaFinal === 'provas' ? 'tw-moldura--justa' : ''}`}>
         <header class="tw-topo">
           <h1>${modoEdicao ? 'Editar treinamento' : 'Novo treinamento'}</h1>
           <ol class="c-etapas" aria-label="Etapas">

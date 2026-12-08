@@ -1,16 +1,16 @@
-import { html } from '../../../infraestrutura-react.js?v=20261208-treinamento-tela';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261208-treinamento-tela';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261208-treinamento-tela';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261208-treinamento-tela';
+import { html } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261208-treinamento-provas';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261208-treinamento-provas';
 import {
   ABAS_CHAMADOS, Icone, TELA_CONFIG, TELA_DASHBOARD, TELA_DETALHE, TELA_FILA, TELA_LISTA, TELA_NOVO,
-} from './comum.js?v=20261208-treinamento-tela';
-import { ListaChamados } from './lista.js?v=20261208-treinamento-tela';
-import { NovoChamado } from './novo.js?v=20261208-treinamento-tela';
-import { PaginaDetalheChamado } from './detalhe.js?v=20261208-treinamento-tela';
-import { FilaChamados } from './fila.js?v=20261208-treinamento-tela';
-import { DashboardChamados } from './dashboard.js?v=20261208-treinamento-tela';
-import { ConfiguracoesChamados } from './configuracoes.js?v=20261208-treinamento-tela';
+} from './comum.js?v=20261208-treinamento-provas';
+import { ListaChamados } from './lista.js?v=20261208-treinamento-provas';
+import { NovoChamado } from './novo.js?v=20261208-treinamento-provas';
+import { PaginaDetalheChamado } from './detalhe.js?v=20261208-treinamento-provas';
+import { FilaChamados } from './fila.js?v=20261208-treinamento-provas';
+import { DashboardChamados } from './dashboard.js?v=20261208-treinamento-provas';
+import { ConfiguracoesChamados } from './configuracoes.js?v=20261208-treinamento-provas';
 
 // Suporte TI (Conecta Tecnologia): abertura e gestão de chamados. As abas visíveis dependem das permissões do usuário,
 // nunca do nome do perfil. Quem só abre/acompanha (ex.: Supervisor) vê apenas a página "Chamados", sem barra de abas.

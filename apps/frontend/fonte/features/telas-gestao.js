@@ -6,4 +6,4 @@ export {
   TelaHistorico,
   TelaInicio,
   TelaLogin,
-} from './gestao/index.js?v=20261208-treinamento-tela';
+} from './gestao/index.js?v=20261208-treinamento-provas';

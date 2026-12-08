@@ -227,3 +227,11 @@ def test_ocorrencia_aceita_sem_data():
 
 def test_wizard_aceita_lista_de_datas_vazia():
     assert TreinamentoWizardCreateRequest(nome="X", id_operacao=1, participantes_usuarios=[1]).ocorrencias == []
+
+
+def test_chamada_parcial_segue_alertando_sem_encerrar():
+    agora = datetime(2026, 12, 8, 10, 0)
+    linha = {"id_onboarding": 1, "status": "em_andamento", "presenca": None, "tem_chamada": 1,
+             "data_prevista": agora - timedelta(days=10), "notificado_pendente_em": None}
+    resultado = compute_training_call_escalation([linha], agora=agora)
+    assert resultado["notificar_3_dias"] == [linha] and not resultado["encerrar_5_dias"]
