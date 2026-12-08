@@ -25,6 +25,7 @@ from ..services import wfm_presenca_status as presenca_status
 from ..services.helpers import normalize_text, rows_to_dicts
 from ..services.wfm_historico import FUSO_BRASIL
 from .diario_schema import SQL_LISTA_PADRAO, ensure_diario_schema, listas_padrao_params
+from .wfm_presenca_status import chaves_da_operacao
 
 VERSAO_TERMOS = "2026-11-08"
 MINUTOS_EDITANDO = 2  # "Fulano está editando": vale enquanto a pessoa salvou/abriu o turno nos últimos 2 minutos
@@ -274,22 +275,17 @@ class DiarioRepositoryMixin:
 
     def _db_presenca_do_dia(self, cursor, operacao: str, data: date) -> dict:
         # As escalas de uma operação podem ter chave própria ("CRF::ESCALA-CRF"): o ABS soma a operação e todas as escalas
-        # dela. Cada operador conta uma vez no dia (se aparecer em mais de uma escala, vale o status mais "presente").
+        # dela. Cada operador conta uma vez no dia, pela mesma precedência dos relatórios (`escolher_presencas`).
         try:
             cursor.execute(
-                "SELECT id_operador, status FROM dbo.wfm_presencas WHERE data = ? AND (operacao = ? OR operacao LIKE ?)",
-                (data, operacao, f"{operacao}::%"),
+                "SELECT id_operador, data, status, observacao, lancado_por, operacao, atualizado_em FROM dbo.wfm_presencas "
+                "WHERE data = ? AND (operacao = ? OR operacao LIKE ?)",
+                (data, *chaves_da_operacao(operacao)),
             )
-            linhas = cursor.fetchall()
+            linhas = presenca_status.escolher_presencas(cursor.fetchall(), operacao)
             # Status personalizados da operação (V078) entram pela categoria; TO e "fora do cálculo" não contam (nem em lançamentos).
             mapa = self._wfm_mapa_categorias(cursor, operacao) if hasattr(self, "_wfm_mapa_categorias") else {}
-            ordem = {s: i for i, s in enumerate((*r.PRESENCA_PRESENTE, *r.PRESENCA_JUSTIFICADA, *r.PRESENCA_FALTA))}
-            por_operador: dict[int, str] = {}
-            for id_operador, status_bruto in linhas:
-                status_op = presenca_status.canonico(str(status_bruto or ""), mapa)
-                atual = por_operador.get(int(id_operador))
-                if atual is None or ordem.get(status_op, 99) < ordem.get(atual, 99):
-                    por_operador[int(id_operador)] = status_op
+            por_operador = {int(x[0]): presenca_status.canonico(str(x[2] or ""), mapa) for x in linhas}
             # TO lançado em dia anterior vale para hoje (derivado; nada é gravado): o operador sai da conta do dia.
             if hasattr(self, "_wfm_turnover_herdado"):
                 for id_operador, _d in self._wfm_turnover_herdado(cursor, operacao, data, data):

@@ -1,6 +1,6 @@
-import { html, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../../ui/icone.js?v=20261208-treinamento-provas';
+import { html, useState } from '../../../infraestrutura-react.js?v=20261208-relatorios';
+import { ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { IconeSvg } from '../../../ui/icone.js?v=20261208-relatorios';
 
 // WFM — peças de formulário compactas, compartilhadas por Jornadas, Cadastros e Presença.
 // Campos em grade de 12 colunas (`span` = quantas colunas ocupa) para caber o máximo por linha.

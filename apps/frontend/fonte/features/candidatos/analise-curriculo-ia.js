@@ -1,13 +1,13 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
 import {
   analisarCurriculoIa,
   lerConfiguracaoAnaliseCurriculoIa,
   lerUltimaAnaliseCurriculoIa,
   marcarAnaliseCurriculoIaRevisada,
-} from '../../servico-api.js?v=20261208-treinamento-provas';
-import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+} from '../../servico-api.js?v=20261208-relatorios';
+import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
 
 
 const AVISO_REVISAO_HUMANA =

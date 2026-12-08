@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261208-treinamento-provas';
-import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261208-treinamento-provas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261208-relatorios';
+import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261208-relatorios';
 import {
   alterarStatusUsuario,
   aprovarSolicitacaoAlteracaoEmailApi,
@@ -21,19 +21,19 @@ import {
   listarUsuarios,
   redefinirSenhaUsuario,
   rejeitarSolicitacaoAlteracaoEmailApi,
-} from '../../app/controlador-aplicacao.js?v=20261208-treinamento-provas';
-import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261208-treinamento-provas';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261208-treinamento-provas';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261208-treinamento-provas';
-import { excluirItemConfiguracao, lerModulosUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261208-treinamento-provas';
-import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261208-treinamento-provas';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-provas';
-import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261208-treinamento-provas';
-import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261208-treinamento-provas';
-import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261208-treinamento-provas';
-import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261208-treinamento-provas';
-import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261208-treinamento-provas';
+} from '../../app/controlador-aplicacao.js?v=20261208-relatorios';
+import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261208-relatorios';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261208-relatorios';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261208-relatorios';
+import { excluirItemConfiguracao, lerModulosUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261208-relatorios';
+import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261208-relatorios';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-relatorios';
+import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261208-relatorios';
+import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261208-relatorios';
+import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261208-relatorios';
+import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261208-relatorios';
+import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261208-relatorios';
 import {
   CATEGORIAS_NOTIFICACAO,
   categoriasNotificacaoVisiveis,
@@ -41,9 +41,9 @@ import {
   lerPreferenciasNotificacao,
   salvarCorNotificacao,
   salvarPreferenciasNotificacao,
-} from '../../shared/notificacoes.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-treinamento-provas';
+} from '../../shared/notificacoes.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-relatorios';
 import {
   AbaEquipesCatalogos,
   AbaLogsMonitoria,
@@ -53,23 +53,23 @@ import {
   PERFIS_MONITORIA,
   VINCULOS_INICIAIS,
   validarVinculosMonitoria,
-} from './monitoria-config.js?v=20261208-treinamento-provas';
-import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261208-treinamento-provas';
-import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261208-treinamento-provas';
-import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261208-treinamento-provas';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261208-treinamento-provas';
-import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261208-treinamento-provas';
-import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261208-treinamento-provas';
-import { obterEstadoModulos } from '../../modulos/estado.js?v=20261208-treinamento-provas';
-import { CentralAcessos } from './central-acessos.js?v=20261208-treinamento-provas';
-import { AbaEquipesAdmin } from './equipes-admin.js?v=20261208-treinamento-provas';
-import { ConfigPaineis } from './paineis.js?v=20261208-treinamento-provas';
-import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261208-treinamento-provas';
-import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261208-treinamento-provas';
-import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261208-treinamento-provas';
-import { senhaCumpreRegras } from '../acesso/senha.js?v=20261208-treinamento-provas';
-import { MeuMfa, MfaDoUsuario, SELOS_MFA } from '../acesso/mfa.js?v=20261208-treinamento-provas';
-import { BlocoAvisosChat } from '../chat/avisos.js?v=20261208-treinamento-provas';
+} from './monitoria-config.js?v=20261208-relatorios';
+import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261208-relatorios';
+import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261208-relatorios';
+import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261208-relatorios';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261208-relatorios';
+import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261208-relatorios';
+import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261208-relatorios';
+import { obterEstadoModulos } from '../../modulos/estado.js?v=20261208-relatorios';
+import { CentralAcessos } from './central-acessos.js?v=20261208-relatorios';
+import { AbaEquipesAdmin } from './equipes-admin.js?v=20261208-relatorios';
+import { ConfigPaineis } from './paineis.js?v=20261208-relatorios';
+import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261208-relatorios';
+import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261208-relatorios';
+import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261208-relatorios';
+import { senhaCumpreRegras } from '../acesso/senha.js?v=20261208-relatorios';
+import { MeuMfa, MfaDoUsuario, SELOS_MFA } from '../acesso/mfa.js?v=20261208-relatorios';
+import { BlocoAvisosChat } from '../chat/avisos.js?v=20261208-relatorios';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];

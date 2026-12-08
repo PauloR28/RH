@@ -1,8 +1,8 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
-import { listarGuia } from '../../services/api/monitoria.js?v=20261208-treinamento-provas';
-import { GUIA_SESSOES } from './conteudo-guia.js?v=20261208-treinamento-provas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
+import { listarGuia } from '../../services/api/monitoria.js?v=20261208-relatorios';
+import { GUIA_SESSOES } from './conteudo-guia.js?v=20261208-relatorios';
 
 // Central de Ajuda — guia de processos do Conecta organizado por sessão.
 

@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
 import {
   enviarLogoOperacao,
   lerAmbienteOperacao,
@@ -13,9 +13,9 @@ import {
   salvarCorOperacao,
   salvarEquipeMonitoria,
   salvarModulosOperacao,
-} from '../../services/api/monitoria.js?v=20261208-treinamento-provas';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261208-treinamento-provas';
-import { CartaoLista } from './monitoria-config.js?v=20261208-treinamento-provas';
+} from '../../services/api/monitoria.js?v=20261208-relatorios';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261208-relatorios';
+import { CartaoLista } from './monitoria-config.js?v=20261208-relatorios';
 
 // Aba "Configurar ambiente" da operação (Configurações > Operações): quem trabalha nela
 // (supervisores, Qualidade), se ela tem Qualidade, turnos/equipes e as intranets (ambientes

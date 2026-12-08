@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
 from ..auth import AuthenticatedUser
-from ..dependencies import audit_action, get_current_user, get_repository, require_permissions
+from ..dependencies import audit_action, exigir_logs_monitoria, get_current_user, get_repository, require_permissions
 from ..rbac import ACCESS_DENIED_MESSAGE, RELHUB_PERMISSAO_BASE
 from ..repositories import DatabaseRepository
 from ..services import relatorio_exportacao as exportacao
@@ -72,6 +72,8 @@ def exportar(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Formato inválido. Use xlsx, csv ou pdf.")
     if not (user.has_permission(chave) and user.has_permission(RELHUB_PERMISSAO_BASE[chave]) and user.has_permission(_EXPORTAR[chave])):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ACCESS_DENIED_MESSAGE)
+    if chave == "relhub.monitoria.logs":
+        exigir_logs_monitoria(user)
     limite = exportacao.LIMITE_LINHAS_PDF if formato == "pdf" else exportacao.LIMITE_LINHAS
     if len(payload.linhas) > limite:
         raise HTTPException(

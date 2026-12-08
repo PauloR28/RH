@@ -32,7 +32,7 @@ LIMITE_LINHAS = 50_000     # máximo de linhas por arquivo XLSX/CSV
 LIMITE_LINHAS_PDF = 5_000  # PDF é para imprimir/anexar: teto menor
 TAMANHO_PRIMEIRA_PAGINA = 8
 TAMANHO_PROXIMAS_PAGINAS = 20
-TAMANHO_MAXIMO_PAGINA = 100
+TAMANHO_MAXIMO_PAGINA = 200
 
 
 ROTULO_ACAO = {
@@ -275,7 +275,7 @@ def montar_where(
     fuso_servidor: tzinfo | None = None,
 ) -> tuple[str, list[Any]]:
     """Condições combinadas (AND). `permitidas=None` = sem restrição de operação (Administrador);
-    lista vazia = nenhum acesso. Com `ids` (escopo "selecionados") valem só o escopo de operação e os ids."""
+    lista vazia = nenhum acesso. Com `ids` (escopo "selecionados") valem só o escopo de operação, a operação informada e os ids."""
     partes: list[str] = []
     params: list[Any] = []
     if permitidas is not None:
@@ -289,6 +289,9 @@ def montar_where(
         marcas = ",".join("?" for _ in ids)
         partes.append(f"a.id_auditoria IN ({marcas})" if ids else "1 = 0")
         params += [int(i) for i in ids]
+        if filtro.operacao:
+            partes.append("a.operacao = ?")
+            params.append(filtro.operacao)
         return " AND ".join(partes) or "1 = 1", params
     if filtro.operacao:
         partes.append("a.operacao = ?")

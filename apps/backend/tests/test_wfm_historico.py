@@ -6,12 +6,14 @@ import csv
 import io
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
 from openpyxl import load_workbook
 from pypdf import PdfReader
 
+from rh_api.repositories.wfm_historico import WfmHistoricoRepositoryMixin
 from rh_api.services import wfm_historico as h
 
 UTC = timezone.utc
@@ -108,8 +110,8 @@ def test_texto_livre_escapa_curingas():
 def test_escopo_selecionados_usa_so_ids_e_escopo_de_operacao():
     f = h.FiltroHistorico(operacao="TI", texto="x", operador="y")
     where, params = h.montar_where(f, permitidas=["TI"], ids=[7, 9])
-    assert "a.id_auditoria IN (?,?)" in where and "usuario_nome" not in where and "a.operacao = ?" not in where
-    assert params[-2:] == [7, 9]
+    assert "a.id_auditoria IN (?,?)" in where and "usuario_nome" not in where and "a.operacao IN (?)" in where
+    assert where.endswith("a.operacao = ?") and params == ["TI", "TI::%", 7, 9, "TI"]
 
 
 # ---------------------------------------------------------------------------
@@ -261,3 +263,59 @@ def test_escopo_selecionados_respeita_os_identificadores_e_o_limite():
 
 def test_nome_do_arquivo_usa_data_e_hora_de_brasilia():
     assert h.nome_arquivo("xlsx", datetime(2026, 10, 10, 13, 25, tzinfo=UTC)) == "historico_2026-10-10_1025.xlsx"
+
+
+# ---------------------------------------------------------------------------
+# "Selecionados" no repositório: o escopo do usuário vale mesmo com ids vindos do navegador
+# ---------------------------------------------------------------------------
+class _CursorSqlite:
+    """Executa no sqlite o WHERE real montado pelo repositório (sem os joins, que o WHERE de "selecionados" não usa)."""
+
+    def __init__(self, con):
+        self.con, self.res = con, None
+
+    def execute(self, sql, params=()):
+        if sql.startswith("SELECT COUNT(*)"):
+            where = sql.rsplit("WHERE", 1)[1]
+            self.con.ultimo = [r[0] for r in self.con.db.execute(f"SELECT a.id_auditoria FROM wfm_auditoria a WHERE {where}", list(params))]
+            self.res = (len(self.con.ultimo),)
+        else:
+            self.res = (999,)
+
+    def fetchone(self):
+        return self.res
+
+
+class _ConexaoSqlite:
+    def __init__(self):
+        self.db, self.ultimo = sqlite3.connect(":memory:"), []
+        self.db.execute("CREATE TABLE wfm_auditoria (id_auditoria INTEGER PRIMARY KEY, operacao TEXT)")
+        self.db.executemany("INSERT INTO wfm_auditoria VALUES (?, ?)", [(1, "TI"), (2, "TI::SOBREAVISO"), (3, "OUTRA"), (4, "OUTRA::X")])
+
+    def cursor(self):
+        return _CursorSqlite(self)
+
+    def commit(self):
+        pass
+
+    def close(self):
+        pass
+
+
+@pytest.mark.parametrize("operacao, esperado", [("", [1, 2]), ("TI", [1])])
+def test_exportar_selecionados_deixa_de_fora_id_de_outra_operacao(operacao, esperado):
+    con = _ConexaoSqlite()
+
+    class Repo(WfmHistoricoRepositoryMixin):
+        def _connect(self):
+            return con
+
+        def _wfm_exigir_operacao(self, cursor, user, chave, **_):
+            return chave
+
+        def wfm_audit(self, *args, **kwargs):
+            pass
+
+    user = SimpleNamespace(perfil="supervisor", operacoes=["TI"], modulo_aberto="")
+    saida = Repo().wfm_hist_preparar_exportacao(user, h.FiltroHistorico(operacao=operacao), "csv", "selecionados", [1, 2, 3, 4])
+    assert sorted(con.ultimo) == esperado and saida["total"] == len(esperado)

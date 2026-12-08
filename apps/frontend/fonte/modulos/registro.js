@@ -6,7 +6,7 @@
 //  * Telas existentes de RH e Monitoria NÃO mudam de lugar: este registro só diz a que módulo cada grupo do menu pertence.
 //  * Se o acesso por módulo ainda não carregou (ou falhou), o menu se comporta exatamente como antes (sem filtro).
 
-import { AREA_CURRICULOS, AREA_PROCESSOS, AREA_PROVAS, areaAtiva } from '../shared/areas.js?v=20261208-treinamento-provas';
+import { AREA_CURRICULOS, AREA_PROCESSOS, AREA_PROVAS, areaAtiva } from '../shared/areas.js?v=20261208-relatorios';
 
 export const MODULO_CORE = 'core';
 export const MODULO_RH = 'rh';
@@ -39,6 +39,7 @@ export const MODULO_DO_GRUPO = {
 export const MODULO_DA_TELA_CONFIGURACAO = {
   'screen-settings-monitoria': MODULO_OPERACAO,
   'screen-settings-monitoria-equipes': MODULO_OPERACAO,
+  'screen-settings-monitoria-logs': MODULO_TECNOLOGIA, // Logs da Monitoria: só Administrador, na Tecnologia (08/12/2026)
   'screen-wfm-auditoria': MODULO_OPERACAO,
   'screen-settings-etapas': MODULO_RH,
   'screen-settings-motivos-eliminacao': MODULO_RH,
