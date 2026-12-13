@@ -61,8 +61,8 @@ from .wfm_schema import ensure_wfm_schema
 from .wfm_schema_v061 import ensure_wfm_v061
 from .wfm_schema_v064 import ensure_wfm_v064
 from .wfm_schema_v066 import ensure_wfm_v066
-from .wfm_schema_v098 import ensure_wfm_v098
 from .wfm_schema_v078 import ensure_wfm_v078
+from .wfm_schema_v098 import ensure_wfm_v098
 
 logger = logging.getLogger(__name__)
 _SCHEMA_BOOTSTRAP_LOCK = threading.Lock()
