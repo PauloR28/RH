@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+} from '../../infraestrutura-react.js?v=20261213-chat-balao';
 import {
   atualizarEntrevista,
   atualizarSlotEntrevista,
@@ -12,36 +12,36 @@ import {
   lerEntrevistas,
   lerProcessos,
   lerSlotsEntrevista,
-} from '../../app/controlador-aplicacao.js?v=20261213-chat-avatar';
+} from '../../app/controlador-aplicacao.js?v=20261213-chat-balao';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261213-chat-avatar';
-import { copiarTexto } from '../../shared/browser-utils.js?v=20261213-chat-avatar';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-avatar';
+} from '../../shared/helpers-visuais.js?v=20261213-chat-balao';
+import { copiarTexto } from '../../shared/browser-utils.js?v=20261213-chat-balao';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-balao';
 import {
   ModalEdicaoEntrevista,
   STATUS_ENTREVISTA,
-} from '../../shared/components/interview-edit-modal.js?v=20261213-chat-avatar';
+} from '../../shared/components/interview-edit-modal.js?v=20261213-chat-balao';
 import {
   CANDIDATE_STATUS_PENDING_CONFIRMATION,
   canonicalizeCandidateStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261213-chat-avatar';
-import { validarFormularioEntrevista } from '../../shared/validacoes.js?v=20261213-chat-avatar';
+} from '../../shared/process-flow.js?v=20261213-chat-balao';
+import { validarFormularioEntrevista } from '../../shared/validacoes.js?v=20261213-chat-balao';
 import {
   LoadingState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
 import {
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261213-chat-avatar';
-import { obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-avatar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
+} from '../../shared/process-reference.js?v=20261213-chat-balao';
+import { obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-balao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
 
 const STATUS_SLOT_DISPONIVEL = 'Disponivel';
 const STATUS_SLOT_BLOQUEADO = 'Bloqueado';

@@ -1,11 +1,11 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
 import {
   enviarEmail,
   listarArquivosOneDrive,
   listarModelosEmail,
-} from '../../servico-api.js?v=20261213-chat-avatar';
-import { ModalPadrao, ToastAlert } from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
+} from '../../servico-api.js?v=20261213-chat-balao';
+import { ModalPadrao, ToastAlert } from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
 
 const PADRAO_VARIAVEL = /{\s*([a-zA-Z0-9_]+)\s*}/g;
 

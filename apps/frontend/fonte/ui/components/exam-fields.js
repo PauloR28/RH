@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js?v=20261213-chat-avatar';
+import { IconeSvg } from '../icone.js?v=20261213-chat-balao';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+} from '../../infraestrutura-react.js?v=20261213-chat-balao';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js?v=20261213-chat-avatar';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-avatar';
+} from '../../regras-prova.js?v=20261213-chat-balao';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-balao';
 
 function escaparHtml(valor) {
   return String(valor || '')

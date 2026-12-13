@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
-import { lerFunilDashboard } from '../../servico-api.js?v=20261213-chat-avatar';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
+import { lerFunilDashboard } from '../../servico-api.js?v=20261213-chat-balao';
 import {
   EmptyState,
   LoadingState,
@@ -7,8 +7,8 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
 
 const FILTROS_INICIAIS = { dataInicial: '', dataFinal: '', processo: '' };
 

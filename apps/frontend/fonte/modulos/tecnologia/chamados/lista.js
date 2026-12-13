@@ -1,8 +1,8 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-avatar';
-import { listarChamados } from '../../../services/api/chamados.js?v=20261213-chat-avatar';
-import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-avatar';
-import { DetalheChamado } from './detalhe.js?v=20261213-chat-avatar';
-import { Pill, PillStatus, RodapePaginacao, formatarDataHora, useDebounce, useMetaChamados } from './comum.js?v=20261213-chat-avatar';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-balao';
+import { listarChamados } from '../../../services/api/chamados.js?v=20261213-chat-balao';
+import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-balao';
+import { DetalheChamado } from './detalhe.js?v=20261213-chat-balao';
+import { Pill, PillStatus, RodapePaginacao, formatarDataHora, useDebounce, useMetaChamados } from './comum.js?v=20261213-chat-balao';
 
 // Aba "Chamados": lista + detalhe lado a lado (abaixo de 1280px o detalhe abre em painel sobre a lista).
 // Duas dimensões, nunca misturadas: escopo (Meus / Da operação) e fase (Em aberto / Resolvidos / Histórico).

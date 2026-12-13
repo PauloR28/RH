@@ -1,1 +1,1 @@
-export * from '../infraestrutura-react.js?v=20261213-chat-avatar';
+export * from '../infraestrutura-react.js?v=20261213-chat-balao';

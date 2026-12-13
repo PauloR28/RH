@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { createPortal } from '../../../vendor/react-dom@18.3.1.mjs';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-avatar';
+import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-balao';
 import {
   curtirMensagemChat,
   descurtirMensagemChat,
@@ -12,17 +12,17 @@ import {
   buscarMensagensChat,
   listarMensagensEmVoltaChat,
   marcarLidoChat,
-} from '../../services/api/chat.js?v=20261213-chat-avatar';
-import { ResultadosBusca } from './busca.js?v=20261213-chat-avatar';
-import { NovaConversa } from './diretas.js?v=20261213-chat-avatar';
-import { ConfigurarCanal } from './configurar.js?v=20261213-chat-avatar';
-import { QuemLeu } from './leitura.js?v=20261213-chat-avatar';
-import { AvatarChat } from './avatar.js?v=20261213-chat-avatar';
-import { MenuMencao, arrobaNoCursor, comMarcacoes, filtrarMarcaveis, idsMarcados, useMarcaveis } from './mencoes.js?v=20261213-chat-avatar';
-import { SeletorEmoji } from './emojis.js?v=20261213-chat-avatar';
-import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-avatar';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-avatar';
-import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-avatar';
+} from '../../services/api/chat.js?v=20261213-chat-balao';
+import { ResultadosBusca } from './busca.js?v=20261213-chat-balao';
+import { NovaConversa } from './diretas.js?v=20261213-chat-balao';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-balao';
+import { QuemLeu } from './leitura.js?v=20261213-chat-balao';
+import { AvatarChat } from './avatar.js?v=20261213-chat-balao';
+import { MenuMencao, arrobaNoCursor, comMarcacoes, filtrarMarcaveis, idsMarcados, useMarcaveis } from './mencoes.js?v=20261213-chat-balao';
+import { SeletorEmoji } from './emojis.js?v=20261213-chat-balao';
+import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-balao';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-balao';
+import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-balao';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com

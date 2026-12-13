@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
-import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261213-chat-avatar';
-import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261213-chat-avatar';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
+import { AbasConsole, AvisoConsole, CabecalhoConsole, CampoConsole, CardDados, CardResumo, EstadoConsole, IconeCx, InterruptorCx, PaginaConsole, PilulaStatus, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261213-chat-balao';
+import { BuscaGlobalTopbar } from '../../ui/busca-global.js?v=20261213-chat-balao';
 import {
   alterarStatusUsuario,
   aprovarSolicitacaoAlteracaoEmailApi,
@@ -21,19 +21,19 @@ import {
   listarUsuarios,
   redefinirSenhaUsuario,
   rejeitarSolicitacaoAlteracaoEmailApi,
-} from '../../app/controlador-aplicacao.js?v=20261213-chat-avatar';
-import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261213-chat-avatar';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261213-chat-avatar';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-avatar';
-import { excluirItemConfiguracao, lerModulosUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261213-chat-avatar';
-import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261213-chat-avatar';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-avatar';
-import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261213-chat-avatar';
-import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261213-chat-avatar';
-import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261213-chat-avatar';
-import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261213-chat-avatar';
-import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261213-chat-avatar';
+} from '../../app/controlador-aplicacao.js?v=20261213-chat-balao';
+import { canonicalizeCandidateStatus } from '../../shared/process-flow.js?v=20261213-chat-balao';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261213-chat-balao';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-balao';
+import { excluirItemConfiguracao, lerModulosUsuario, salvarModulosUsuario } from '../../services/api/settings.js?v=20261213-chat-balao';
+import { BlocoModulos, mudancasModulos, valoresDosModulos } from './modulos-acesso.js?v=20261213-chat-balao';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-balao';
+import { ModalConfirmacaoAcao, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261213-chat-balao';
+import { definirTema, obterTemaSalvo, proximoTema } from '../../shared/tema.js?v=20261213-chat-balao';
+import { AREA_PROCESSOS, areaAtiva } from '../../shared/areas.js?v=20261213-chat-balao';
+import { definirOrientacoesAtivas, useOrientacoesGlobais } from '../../ui/tour-guiado.js?v=20261213-chat-balao';
+import { AVATARES_ILUSTRADOS, resolverAvatarUrl } from '../../shared/avatares.js?v=20261213-chat-balao';
 import {
   CATEGORIAS_NOTIFICACAO,
   categoriasNotificacaoVisiveis,
@@ -41,9 +41,9 @@ import {
   lerPreferenciasNotificacao,
   salvarCorNotificacao,
   salvarPreferenciasNotificacao,
-} from '../../shared/notificacoes.js?v=20261213-chat-avatar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-avatar';
+} from '../../shared/notificacoes.js?v=20261213-chat-balao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-balao';
 import {
   AbaEquipesCatalogos,
   AbaLogsMonitoria,
@@ -53,23 +53,23 @@ import {
   PERFIS_MONITORIA,
   VINCULOS_INICIAIS,
   validarVinculosMonitoria,
-} from './monitoria-config.js?v=20261213-chat-avatar';
-import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261213-chat-avatar';
-import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261213-chat-avatar';
-import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261213-chat-avatar';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261213-chat-avatar';
-import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261213-chat-avatar';
-import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261213-chat-avatar';
-import { obterEstadoModulos } from '../../modulos/estado.js?v=20261213-chat-avatar';
-import { CentralAcessos } from './central-acessos.js?v=20261213-chat-avatar';
-import { AbaEquipesAdmin } from './equipes-admin.js?v=20261213-chat-avatar';
-import { ConfigPaineis } from './paineis.js?v=20261213-chat-avatar';
-import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261213-chat-avatar';
-import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261213-chat-avatar';
-import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261213-chat-avatar';
-import { senhaCumpreRegras } from '../acesso/senha.js?v=20261213-chat-avatar';
-import { MeuMfa, MfaDoUsuario, SELOS_MFA } from '../acesso/mfa.js?v=20261213-chat-avatar';
-import { BlocoAvisosChat } from '../chat/avisos.js?v=20261213-chat-avatar';
+} from './monitoria-config.js?v=20261213-chat-balao';
+import { salvarItensEscalaWfm, vincularContratoOperadorWfm } from '../../services/api/wfm.js?v=20261213-chat-balao';
+import { salvarVinculosUsuarioMonitoria } from '../../services/api/monitoria.js?v=20261213-chat-balao';
+import { ModalCadastroEmMassa } from './usuarios-massa.js?v=20261213-chat-balao';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261213-chat-balao';
+import { Campo, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../ui/components/ds.js?v=20261213-chat-balao';
+import { AbaAmbienteOperacao } from './ambiente-operacao.js?v=20261213-chat-balao';
+import { obterEstadoModulos } from '../../modulos/estado.js?v=20261213-chat-balao';
+import { CentralAcessos } from './central-acessos.js?v=20261213-chat-balao';
+import { AbaEquipesAdmin } from './equipes-admin.js?v=20261213-chat-balao';
+import { ConfigPaineis } from './paineis.js?v=20261213-chat-balao';
+import { BlocoSenhaUsuario } from './senha-usuario.js?v=20261213-chat-balao';
+import { NotificacaoAvancada } from './notificacao-avancada.js?v=20261213-chat-balao';
+import { AbaSenhasAcessos } from './senhas-acessos.js?v=20261213-chat-balao';
+import { senhaCumpreRegras } from '../acesso/senha.js?v=20261213-chat-balao';
+import { MeuMfa, MfaDoUsuario, SELOS_MFA } from '../acesso/mfa.js?v=20261213-chat-balao';
+import { BlocoAvisosChat } from '../chat/avisos.js?v=20261213-chat-balao';
 
 // Unidade (Central de Acessos, Etapa 3): operação ou setor, e o ÚNICO módulo a que pertence (nunca o núcleo).
 const TIPOS_UNIDADE = [{ value: 'operacao', label: 'Operação' }, { value: 'setor', label: 'Setor' }];

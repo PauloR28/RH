@@ -1,4 +1,4 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-avatar';
+import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-balao';
 
 // Equipes na Tecnologia (24/11/2026). Regras e escopo ficam no servidor (/equipes-admin).
 const JSON_HEADERS = { 'Content-Type': 'application/json' };

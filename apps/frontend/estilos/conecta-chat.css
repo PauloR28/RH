@@ -433,3 +433,10 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 /* Avatar ilustrado (Etapa 5d, opção B aprovada em 13/12/2026): a foto ocupa o círculo; sem avatar, as iniciais de sempre. */
 .c-avatar--foto { padding: 0; overflow: hidden; background: none; }
 .c-avatar--foto img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+
+/* Balão de fala (Etapa 5e, amostra aprovada em 13/12/2026): bico no canto de cima apontando para o avatar de quem fala.
+   Herda cor e borda do balão (pendente, destaque e tema escuro valem sozinhos). Só desenho. */
+.c-chat-balao { position: relative; }
+.c-chat-balao::before { content: ""; position: absolute; top: 12px; width: 14px; height: 14px; border-radius: 2px; background: inherit; border: inherit; transform: rotate(45deg); pointer-events: none; }
+.c-chat-msg--minha .c-chat-balao::before { left: -8px; border-width: var(--borda-fina) 0 0 var(--borda-fina); }
+.c-chat-msg:not(.c-chat-msg--minha) .c-chat-balao::before { right: -8px; border-width: var(--borda-fina) var(--borda-fina) 0 0; }

@@ -1,5 +1,5 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
-import { Ic } from '../../ui/components/ds.js?v=20261213-chat-avatar';
+import { Ic } from '../../ui/components/ds.js?v=20261213-chat-balao';
 
 // Biblioteca de emojis do Chat (Etapa 5b). Lista curta e curada para o trabalho em call center, por categoria, com
 // palavras de busca em português. O emoji é só texto (Unicode): vai na mensagem como qualquer letra, sem arquivo nem servidor.

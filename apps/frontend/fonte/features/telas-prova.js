@@ -4,4 +4,4 @@ export {
   TelaConclusao,
   TelaProva,
   TelaResultado,
-} from './prova/index.js?v=20261213-chat-avatar';
+} from './prova/index.js?v=20261213-chat-balao';

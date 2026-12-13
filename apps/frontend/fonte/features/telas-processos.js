@@ -4,4 +4,4 @@ export {
   TelaProcessosDecisoesPendentes,
   TelaProcessosEncerrados,
   TelaProcessos,
-} from './processos/index.js?v=20261213-chat-avatar';
+} from './processos/index.js?v=20261213-chat-balao';

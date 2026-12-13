@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
 import {
   atualizarPerguntaRaciocinio,
   avancarRaciocinioAdaptativoPublico,
@@ -8,12 +8,12 @@ import {
   lerAplicacaoRaciocinioPublica,
   lerResultadoRaciocinioCandidato,
   listarPerguntasRaciocinio,
-} from '../../servico-api.js?v=20261213-chat-avatar';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-avatar';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-avatar';
-import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261213-chat-avatar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
+} from '../../servico-api.js?v=20261213-chat-balao';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-balao';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-balao';
+import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261213-chat-balao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
 
 const TIPOS = [
   { valor: 'sequencia_logica', label: 'Sequência lógica' },

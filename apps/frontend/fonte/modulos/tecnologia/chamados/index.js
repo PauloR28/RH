@@ -1,16 +1,16 @@
-import { html } from '../../../infraestrutura-react.js?v=20261213-chat-avatar';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-avatar';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261213-chat-avatar';
+import { html } from '../../../infraestrutura-react.js?v=20261213-chat-balao';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-balao';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261213-chat-balao';
 import {
   ABAS_CHAMADOS, Icone, TELA_CONFIG, TELA_DASHBOARD, TELA_DETALHE, TELA_FILA, TELA_LISTA, TELA_NOVO,
-} from './comum.js?v=20261213-chat-avatar';
-import { ListaChamados } from './lista.js?v=20261213-chat-avatar';
-import { NovoChamado } from './novo.js?v=20261213-chat-avatar';
-import { PaginaDetalheChamado } from './detalhe.js?v=20261213-chat-avatar';
-import { FilaChamados } from './fila.js?v=20261213-chat-avatar';
-import { DashboardChamados } from './dashboard.js?v=20261213-chat-avatar';
-import { ConfiguracoesChamados } from './configuracoes.js?v=20261213-chat-avatar';
+} from './comum.js?v=20261213-chat-balao';
+import { ListaChamados } from './lista.js?v=20261213-chat-balao';
+import { NovoChamado } from './novo.js?v=20261213-chat-balao';
+import { PaginaDetalheChamado } from './detalhe.js?v=20261213-chat-balao';
+import { FilaChamados } from './fila.js?v=20261213-chat-balao';
+import { DashboardChamados } from './dashboard.js?v=20261213-chat-balao';
+import { ConfiguracoesChamados } from './configuracoes.js?v=20261213-chat-balao';
 
 // Suporte TI (Conecta Tecnologia): abertura e gestão de chamados. As abas visíveis dependem das permissões do usuário,
 // nunca do nome do perfil. Quem só abre/acompanha (ex.: Supervisor) vê apenas a página "Chamados", sem barra de abas.

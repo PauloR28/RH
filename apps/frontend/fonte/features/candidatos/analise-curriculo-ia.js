@@ -1,13 +1,13 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
 import {
   analisarCurriculoIa,
   lerConfiguracaoAnaliseCurriculoIa,
   lerUltimaAnaliseCurriculoIa,
   marcarAnaliseCurriculoIaRevisada,
-} from '../../servico-api.js?v=20261213-chat-avatar';
-import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261213-chat-avatar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
+} from '../../servico-api.js?v=20261213-chat-balao';
+import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261213-chat-balao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
 
 
 const AVISO_REVISAO_HUMANA =

@@ -1,8 +1,8 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
-import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
-import { listarGuia } from '../../services/api/monitoria.js?v=20261213-chat-avatar';
-import { GUIA_SESSOES } from './conteudo-guia.js?v=20261213-chat-avatar';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
+import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
+import { listarGuia } from '../../services/api/monitoria.js?v=20261213-chat-balao';
+import { GUIA_SESSOES } from './conteudo-guia.js?v=20261213-chat-balao';
 
 // Central de Ajuda — guia de processos do Conecta organizado por sessão.
 

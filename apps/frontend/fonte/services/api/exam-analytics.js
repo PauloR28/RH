@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-avatar';
+import { requisitar } from './core.js?v=20261213-chat-balao';
 
 function queryString(params = {}) {
   const query = new URLSearchParams();

@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
 import {
   atualizarTemplateDocumento,
   criarTemplateDocumento,
@@ -6,24 +6,24 @@ import {
   gerarDocumentoPorTemplate,
   listarTemplatesDocumentos,
   listarVariaveisTemplatesDocumentos,
-} from '../../servico-api.js?v=20261213-chat-avatar';
+} from '../../servico-api.js?v=20261213-chat-balao';
 import {
   atualizarDocumentoBiblioteca,
   criarDocumentoBiblioteca,
   excluirDocumentoBiblioteca,
   listarDocumentosBiblioteca,
-} from '../../services/api/documentos-biblioteca.js?v=20261213-chat-avatar';
+} from '../../services/api/documentos-biblioteca.js?v=20261213-chat-balao';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-avatar';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-avatar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
-import { GuiaProcessos } from '../ajuda/guia.js?v=20261213-chat-avatar';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-balao';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-balao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
+import { GuiaProcessos } from '../ajuda/guia.js?v=20261213-chat-balao';
 
 const FORM_INICIAL = { id_template: '', titulo: '', corpo_texto: '', ativo: true };
 const FORM_DOC_INICIAL = { id_documento: '', titulo: '', topico: '', area: '', descricao: '', url_arquivo: '', ativo: true };

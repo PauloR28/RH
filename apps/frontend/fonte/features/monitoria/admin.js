@@ -1,4 +1,4 @@
-import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261213-chat-balao';
 import {
   ativarFormularioMatriz,
   lerVersaoMatriz,
@@ -6,9 +6,9 @@ import {
   listarVersoesMatriz,
   restaurarVersaoMatriz,
   salvarMatriz,
-} from '../../services/api/monitoria.js?v=20261213-chat-avatar';
-import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261213-chat-avatar';
-import { formatarNota } from './comum.js?v=20261213-chat-avatar';
+} from '../../services/api/monitoria.js?v=20261213-chat-balao';
+import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261213-chat-balao';
+import { formatarNota } from './comum.js?v=20261213-chat-balao';
 import {
   ChipSituacao,
   DialogoConfirmar,
@@ -16,8 +16,8 @@ import {
   VersionRow,
   alternarMarcadas,
   compararConfigs,
-} from './formularios-comum.js?v=20261213-chat-avatar';
-import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261213-chat-avatar';
+} from './formularios-comum.js?v=20261213-chat-balao';
+import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261213-chat-balao';
 
 const Fragment = React.Fragment;
 

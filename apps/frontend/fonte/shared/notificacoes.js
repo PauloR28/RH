@@ -1,22 +1,22 @@
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261213-chat-avatar';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261213-chat-balao';
 import {
   lerProcessos,
   lerEntrevistas,
   lerCandidatosProcessos,
   listarSolicitacoesAlteracaoEmailApi,
-} from '../app/controlador-aplicacao.js?v=20261213-chat-avatar';
+} from '../app/controlador-aplicacao.js?v=20261213-chat-balao';
 import {
   excluirTodasNotificacoes,
   listarNotificacoes,
   marcarNotificacaoLida,
   obterEstadoNotificacoesUsuario,
   registrarEstadoNotificacoesUsuario,
-} from '../services/api/notifications.js?v=20261213-chat-avatar';
-import { listarOperacoes } from '../services/api/operations.js?v=20261213-chat-avatar';
-import { listarUsuarios } from '../services/api/settings.js?v=20261213-chat-avatar';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261213-chat-avatar';
+} from '../services/api/notifications.js?v=20261213-chat-balao';
+import { listarOperacoes } from '../services/api/operations.js?v=20261213-chat-balao';
+import { listarUsuarios } from '../services/api/settings.js?v=20261213-chat-balao';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261213-chat-balao';
 
-import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261213-chat-avatar';
+import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261213-chat-balao';
 
 export const CATEGORIAS_NOTIFICACAO = [
   {

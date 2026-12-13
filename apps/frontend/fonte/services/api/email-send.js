@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-avatar';
+import { requisitar } from './core.js?v=20261213-chat-balao';
 
 export async function listarModelosEmail() {
   return requisitar('/emails/modelos', { method: 'GET' });

@@ -1,5 +1,5 @@
-import { html } from '../../../infraestrutura-react.js?v=20261213-chat-avatar';
-import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-avatar';
+import { html } from '../../../infraestrutura-react.js?v=20261213-chat-balao';
+import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-balao';
 
 export function CabecalhoSecaoColapsavel({ aberto, titulo, onClick }) {
   return html`

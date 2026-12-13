@@ -5,7 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+} from '../../infraestrutura-react.js?v=20261213-chat-balao';
 import {
   atualizarPerfilCandidato,
   atualizarStatusCandidato,
@@ -23,8 +23,8 @@ import {
   removerBancoTalentos,
   uploadCvCandidato,
   usarCandidatoDoBancoTalentos,
-} from '../../servico-api.js?v=20261213-chat-avatar';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-avatar';
+} from '../../servico-api.js?v=20261213-chat-balao';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-balao';
 import {
   LoadingState,
   MetricGrid,
@@ -34,17 +34,17 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-avatar';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-avatar';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261213-chat-avatar';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-avatar';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-avatar';
-import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261213-chat-avatar';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261213-chat-avatar';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261213-chat-avatar';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261213-chat-avatar';
-import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261213-chat-avatar';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-balao';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-balao';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261213-chat-balao';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-balao';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-balao';
+import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261213-chat-balao';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261213-chat-balao';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261213-chat-balao';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261213-chat-balao';
+import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261213-chat-balao';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_APPROVED,
@@ -54,20 +54,20 @@ import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261213-chat-avatar';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-avatar';
+} from '../../shared/process-flow.js?v=20261213-chat-balao';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-balao';
 import {
   formatarDataHora,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
   obterClasseStatusProcesso,
-} from '../../shared/helpers-visuais.js?v=20261213-chat-avatar';
-import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261213-chat-avatar';
-import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261213-chat-avatar';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261213-chat-avatar').then((modulo) => ({
+} from '../../shared/helpers-visuais.js?v=20261213-chat-balao';
+import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261213-chat-balao';
+import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261213-chat-balao';
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261213-chat-balao').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
 
 function normalizarTexto(valor) {
   return String(valor || '')
