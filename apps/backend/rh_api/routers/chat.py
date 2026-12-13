@@ -99,6 +99,17 @@ def buscar(q: str = "", canal: int | None = None, antes_de: int | None = None, d
                                   dias=dias, por_pagina=por_pagina)
 
 
+@router.get("/canais/{id_canal}/marcaveis", dependencies=[Depends(require_permissions(_USAR))])
+async def pessoas_marcaveis(
+    id_canal: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+    operacao: str = Depends(operacao_ativa),
+):
+    """Quem pode ser marcado com @ neste canal: as pessoas que o veem (V096)."""
+    return await run_in_threadpool(repository.chat_pessoas_marcaveis, user, id_canal, operacao)
+
+
 @router.post("/canais/{id_canal}/mensagens", dependencies=[Depends(require_permissions(_USAR))])
 async def enviar_mensagem(
     id_canal: int,
@@ -108,7 +119,7 @@ async def enviar_mensagem(
     operacao: str = Depends(operacao_ativa),
 ):
     limites.conferir_envio(user.username)
-    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, payload.texto, payload.responde_a, None, operacao)
+    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, payload.texto, payload.responde_a, None, operacao, payload.mencoes)
     await hub.publicar(mensagem["id_canal"], {"tipo": "mensagem", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     return mensagem
 
@@ -132,6 +143,7 @@ async def enviar_com_anexo(
     arquivo: UploadFile = File(...),
     texto: str = Form(""),
     responde_a: int | None = Form(None),
+    mencoes: str = Form(""),  # ids separados por vírgula (V096)
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
     operacao: str = Depends(operacao_ativa),
@@ -141,7 +153,8 @@ async def enviar_com_anexo(
     conteudo = await arquivo.read(anexos.LIMITE_DOCUMENTO + 1)
     if len(conteudo) > anexos.LIMITE_DOCUMENTO:
         raise HTTPException(status_code=422, detail=f"Arquivo maior que {anexos.LIMITE_DOCUMENTO // anexos.MB} MB.")
-    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, texto, responde_a, (arquivo.filename or "", conteudo), operacao)
+    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, texto, responde_a, (arquivo.filename or "", conteudo), operacao,
+                                        [int(x) for x in mencoes.split(",") if x.strip().isdigit()])
     await hub.publicar(mensagem["id_canal"], {"tipo": "mensagem", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     if mensagem.get("anexo"):
         background.add_task(_analisar_e_avisar, mensagem["anexo"]["id"])

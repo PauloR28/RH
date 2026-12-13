@@ -4,7 +4,7 @@ export {
   IlustracaoEstadoVazio,
   LoadingState,
   MetricGrid,
-} from './components/feedback.js?v=20261213-chat-emoji';
+} from './components/feedback.js?v=20261213-chat-mencao';
 export {
   AvatarUsuario,
   PainelRh,
@@ -12,19 +12,19 @@ export {
   SectionCard,
   Tabs,
   TabPanel,
-} from './components/layout.js?v=20261213-chat-emoji';
+} from './components/layout.js?v=20261213-chat-mencao';
 export {
   ModalConfirmacaoAcao,
   ModalDetalhesProva,
   ModalPadrao,
-} from './components/modals.js?v=20261213-chat-emoji';
-export { MinistrantePicker } from './components/ministrante-picker.js?v=20261213-chat-emoji';
+} from './components/modals.js?v=20261213-chat-mencao';
+export { MinistrantePicker } from './components/ministrante-picker.js?v=20261213-chat-mencao';
 export {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from './components/exam-fields.js?v=20261213-chat-emoji';
+} from './components/exam-fields.js?v=20261213-chat-mencao';
 export {
   Badge,
   Button,
@@ -33,8 +33,8 @@ export {
   Pagination,
   Table,
   ToastAlert,
-} from './components/primitives.js?v=20261213-chat-emoji';
-export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261213-chat-emoji';
+} from './components/primitives.js?v=20261213-chat-mencao';
+export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261213-chat-mencao';
 export {
   AcceptanceDonutChart,
   BarComparisonChart,
@@ -42,4 +42,4 @@ export {
   ScoreDistributionChart,
   ScoreRadarChart,
   StageFunnelChart,
-} from './components/charts.js?v=20261213-chat-emoji';
+} from './components/charts.js?v=20261213-chat-mencao';

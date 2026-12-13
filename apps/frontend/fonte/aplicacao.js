@@ -1,1 +1,1 @@
-export { Aplicacao } from './app/aplicacao-raiz.js?v=20261213-chat-emoji';
+export { Aplicacao } from './app/aplicacao-raiz.js?v=20261213-chat-mencao';

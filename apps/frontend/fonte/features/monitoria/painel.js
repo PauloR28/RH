@@ -1,8 +1,8 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { EmptyState, LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { BarComparisonChart, LineTrendChart, ScoreRadarChart } from '../../ui/components/charts.js?v=20261213-chat-emoji';
-import { lerDashboard } from '../../services/api/monitoria.js?v=20261213-chat-emoji';
-import { SelectOperacao, TagOperacao, formatarNota } from './comum.js?v=20261213-chat-emoji';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { EmptyState, LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { BarComparisonChart, LineTrendChart, ScoreRadarChart } from '../../ui/components/charts.js?v=20261213-chat-mencao';
+import { lerDashboard } from '../../services/api/monitoria.js?v=20261213-chat-mencao';
+import { SelectOperacao, TagOperacao, formatarNota } from './comum.js?v=20261213-chat-mencao';
 
 // Dashboard (4 modos: Geral, Equipe, Período, Operador). Tudo vem do servidor —
 // o motor único de indicadores (o mesmo dos relatórios e exportações).

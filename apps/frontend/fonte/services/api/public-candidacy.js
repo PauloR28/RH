@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-emoji';
+import { requisitar } from './core.js?v=20261213-chat-mencao';
 
 export async function lerPaginaPublicaCandidatura(slug) {
   return requisitar(

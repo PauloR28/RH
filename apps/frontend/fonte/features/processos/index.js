@@ -1,5 +1,5 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-mencao';
 
 import {
   html,
@@ -7,7 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+} from '../../infraestrutura-react.js?v=20261213-chat-mencao';
 import {
   TAMANHO_DETALHE_PROCESSO,
   agendarEntrevista,
@@ -57,42 +57,42 @@ import {
   usarCandidatoDoBancoTalentos,
   retomarProcesso,
   cancelarProcesso,
-} from '../../app/controlador-aplicacao.js?v=20261213-chat-emoji';
+} from '../../app/controlador-aplicacao.js?v=20261213-chat-mencao';
 import {
   baixarBlob,
   formatarDataCurta,
   formatarDataParaInput,
   obterItensPaginados,
-} from '../../utilitarios.js?v=20261213-chat-emoji';
+} from '../../utilitarios.js?v=20261213-chat-mencao';
 import {
   formatarDataHora,
   formatarDataNascimento,
   montarResumoAnaliticoCv,
   obterClasseStatusEntrevista,
   obterClasseStatusProcesso,
-} from '../../shared/helpers-visuais.js?v=20261213-chat-emoji';
+} from '../../shared/helpers-visuais.js?v=20261213-chat-mencao';
 import {
   abrirBlobEmNovaGuia,
   copiarTexto,
   montarUrlPublicaCandidatura,
   obterBasePublicaCandidatura,
   toDatetimeLocal,
-} from '../../shared/browser-utils.js?v=20261213-chat-emoji';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-emoji';
+} from '../../shared/browser-utils.js?v=20261213-chat-mencao';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-mencao';
 import {
   ModalCompartilharVaga,
   montarTextoCompartilhamentoVaga,
-} from '../../shared/components/share-job-modal.js?v=20261213-chat-emoji';
+} from '../../shared/components/share-job-modal.js?v=20261213-chat-mencao';
 import {
   DOCUMENTOS_APROVACAO_PADRAO,
   ModalAprovacaoCandidato,
   atualizarDocumentosNaMensagem,
-} from '../../shared/components/approval-modal.js?v=20261213-chat-emoji';
+} from '../../shared/components/approval-modal.js?v=20261213-chat-mencao';
 import {
   ModalEdicaoEntrevista,
-} from '../../shared/components/interview-edit-modal.js?v=20261213-chat-emoji';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-emoji';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-emoji';
+} from '../../shared/components/interview-edit-modal.js?v=20261213-chat-mencao';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-mencao';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-mencao';
 import {
   CANDIDATE_STATUS_APPROVED,
   CANDIDATE_STATUS_ANALYSIS,
@@ -110,34 +110,34 @@ import {
   getCandidateActionState,
   isActiveCandidateStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261213-chat-emoji';
+} from '../../shared/process-flow.js?v=20261213-chat-mencao';
 import {
   quebrarListaTexto,
   validarFormularioEntrevista,
   validarFormularioProcesso,
-} from '../../shared/validacoes.js?v=20261213-chat-emoji';
+} from '../../shared/validacoes.js?v=20261213-chat-mencao';
 import {
   encontrarProcessoPorReferencia,
   obterChaveProcesso,
   obterReferenciaProcesso,
   obterReferenciaProcessoDoCandidato,
-} from '../../shared/process-reference.js?v=20261213-chat-emoji';
-import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from './state.js?v=20261213-chat-emoji';
-import { gerarAnaliseInteligenteProcesso } from '../../services/process-dossier-ai.js?v=20261213-chat-emoji';
+} from '../../shared/process-reference.js?v=20261213-chat-mencao';
+import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from './state.js?v=20261213-chat-mencao';
+import { gerarAnaliseInteligenteProcesso } from '../../services/process-dossier-ai.js?v=20261213-chat-mencao';
 import {
   criarProvaGerada,
   cancelarProvaGerada,
   deletarProvaGerada,
   lerProvaGerada,
   reabrirProvaGerada,
-} from '../../services/api/generated-exams.js?v=20261213-chat-emoji';
-import { criarAplicacaoDisc } from '../../services/api/disc.js?v=20261213-chat-emoji';
-import { criarAplicacaoRaciocinio } from '../../services/api/raciocinio-logico.js?v=20261213-chat-emoji';
+} from '../../services/api/generated-exams.js?v=20261213-chat-mencao';
+import { criarAplicacaoDisc } from '../../services/api/disc.js?v=20261213-chat-mencao';
+import { criarAplicacaoRaciocinio } from '../../services/api/raciocinio-logico.js?v=20261213-chat-mencao';
 import {
   OPCOES_OPERACOES,
   OPCOES_TRILHAS_PROCESSO,
-} from '../../perguntas.js?v=20261213-chat-emoji';
-import { CabecalhoSecaoColapsavel } from './components/section-toggle.js?v=20261213-chat-emoji';
+} from '../../perguntas.js?v=20261213-chat-mencao';
+import { CabecalhoSecaoColapsavel } from './components/section-toggle.js?v=20261213-chat-mencao';
 import {
   LoadingState,
   MetricGrid,
@@ -149,11 +149,11 @@ import {
   ScoreRadarChart,
   SectionCard,
   ToastAlert,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
 
 const MENSAGEM_CANDIDATO_APROVADO_BLOQUEADO =
   'Este candidato já foi aprovado. Para alterar sua situação, será necessário um novo cadastro ou atualização manual.';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261213-chat-emoji').then((modulo) => ({
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261213-chat-mencao').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
 const AVISO_URL_PUBLICA_NAO_CONFIGURADA =

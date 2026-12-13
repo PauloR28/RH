@@ -1,5 +1,5 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
 
 export function AcaoSair({ controlador }) {
   return html`

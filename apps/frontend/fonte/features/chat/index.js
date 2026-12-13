@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { createPortal } from '../../../vendor/react-dom@18.3.1.mjs';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-emoji';
+import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-mencao';
 import {
   curtirMensagemChat,
   descurtirMensagemChat,
@@ -12,15 +12,16 @@ import {
   buscarMensagensChat,
   listarMensagensEmVoltaChat,
   marcarLidoChat,
-} from '../../services/api/chat.js?v=20261213-chat-emoji';
-import { ResultadosBusca } from './busca.js?v=20261213-chat-emoji';
-import { NovaConversa } from './diretas.js?v=20261213-chat-emoji';
-import { ConfigurarCanal } from './configurar.js?v=20261213-chat-emoji';
-import { QuemLeu } from './leitura.js?v=20261213-chat-emoji';
-import { SeletorEmoji } from './emojis.js?v=20261213-chat-emoji';
-import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-emoji';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-emoji';
-import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-emoji';
+} from '../../services/api/chat.js?v=20261213-chat-mencao';
+import { ResultadosBusca } from './busca.js?v=20261213-chat-mencao';
+import { NovaConversa } from './diretas.js?v=20261213-chat-mencao';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-mencao';
+import { QuemLeu } from './leitura.js?v=20261213-chat-mencao';
+import { MenuMencao, arrobaNoCursor, comMarcacoes, filtrarMarcaveis, idsMarcados, useMarcaveis } from './mencoes.js?v=20261213-chat-mencao';
+import { SeletorEmoji } from './emojis.js?v=20261213-chat-mencao';
+import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-mencao';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-mencao';
+import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-mencao';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -82,7 +83,7 @@ export function marcarTermo(texto, termo) {
 // Clique no balão abre a conversa inteira num modal (30/11/2026); botões, links, citação e miniatura dentro dele não abrem.
 const ALVO_INTERNO = 'button, a, input, textarea, select, label, [role="button"], .c-chat-miniatura';
 
-function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara, aoAbrirAnexo, pendente = false, aoCurtir, aoQuemLeu = null, destaque = false, termo = '',
+function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara, aoAbrirAnexo, pendente = false, aoCurtir, aoQuemLeu = null, destaque = false, termo = '', euId = null,
   aoAbrirConversa = null }) {
   const total = Number(mensagem.curtidas) || 0;
   // Visual aprovado em 30/11/2026: minhas mensagens à esquerda (com avatar), as dos outros à direita (sem avatar) com o
@@ -101,7 +102,8 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
         aoAbrirConversa(mensagem);
       }
     : null;
-  return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}${pendente ? ' c-chat-msg--pendente' : ''}${destaque ? ' c-chat-msg--destaque' : ''}`} data-id=${mensagem.id} tabIndex="-1">
+  const teMarcou = Boolean(euId) && !minha && !mensagem.apagada && (mensagem.mencoes || []).some((m) => m.id === euId);
+  return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}${pendente ? ' c-chat-msg--pendente' : ''}${destaque || teMarcou ? ' c-chat-msg--destaque' : ''}`} data-id=${mensagem.id} tabIndex="-1">
     ${minha ? html`<span class="c-avatar" aria-hidden="true">${mensagem.autor_iniciais}</span>` : null}
     <div class=${`c-chat-coluna${imagem ? ' c-chat-coluna--imagem' : ''}`}>
       <div class=${`c-chat-balao${abrirConversa ? ' c-chat-balao--abre' : ''}`} onClick=${abrirConversa}
@@ -129,8 +131,9 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
               onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aoIrPara(mensagem.responde_a.id); } }}>
               <b>${mensagem.responde_a.autor}:</b> ${mensagem.responde_a.apagada ? 'mensagem apagada' : mensagem.responde_a.trecho}</div>`
           : null}
+        ${teMarcou ? html`<span class="c-selo c-selo--informacao c-chat-te-marcou"><${Ic} nome="at" />Te marcou</span>` : null}
         ${mensagem.apagada || mensagem.texto || !mensagem.anexo
-          ? html`<p class="c-chat-texto">${mensagem.apagada ? html`<span class="c-chat-editado">Mensagem apagada</span>` : marcarTermo(mensagem.texto, termo)}${mensagem.editada && !mensagem.apagada
+          ? html`<p class="c-chat-texto">${mensagem.apagada ? html`<span class="c-chat-editado">Mensagem apagada</span>` : termo ? marcarTermo(mensagem.texto, termo) : comMarcacoes(mensagem.texto, mensagem.mencoes, euId)}${mensagem.editada && !mensagem.apagada
               ? html` <span class="c-chat-editado">(Editado)</span>`
               : null}</p>`
           : null}
@@ -179,7 +182,9 @@ function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, a
                 onClick=${() => aoEscolher(c.id)} title=${varias ? `${c.nome} · ${g.nome}` : c.nome}>
                 <${Ic} nome=${c.tipo === 'comunicados' ? 'megaphone' : 'chat-text'} />
                 <span class="c-chat-item-nome">${c.nome}${varias ? html`<span class="c-chat-item-unidade"> · ${g.nome}</span>` : null}</span>
-                ${c.nao_lidas ? html`<span class="c-chat-nao-lidas" aria-label=${`${c.nao_lidas} não lidas`}>${c.nao_lidas > 99 ? '99+' : c.nao_lidas}</span>` : null}
+                ${c.mencoes_nao_lidas
+    ? html`<span class="c-chat-nao-lidas c-chat-nao-lidas--mencao" aria-label=${`${c.mencoes_nao_lidas} marcações para você`} title="Alguém te marcou neste canal"><${Ic} nome="at" />${c.mencoes_nao_lidas > 99 ? '99+' : c.mencoes_nao_lidas}</span>`
+    : c.nao_lidas ? html`<span class="c-chat-nao-lidas" aria-label=${`${c.nao_lidas} não lidas`}>${c.nao_lidas > 99 ? '99+' : c.nao_lidas}</span>` : null}
               </button>`)}
             </div>`,
           ])
@@ -212,6 +217,9 @@ export function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, edi
   const previa = useMemo(() => (arquivo && print && String(arquivo.type).startsWith('image/') ? URL.createObjectURL(arquivo) : ''), [arquivo, print]);
   useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
   const seletor = useRef(null);
+  const [marcados, setMarcados] = useState(() => new Map()); // id -> nome das pessoas marcadas neste texto
+  const [arroba, setArroba] = useState(null); // { ini, termo } enquanto digita depois de um "@"
+  const [opcaoArroba, setOpcaoArroba] = useState(0);
   const podeAnexar = canal.permite_anexos !== false && !editando;
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
@@ -222,8 +230,25 @@ export function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, edi
     setErro('');
     setArquivo(null);
     setPrint(false);
+    setMarcados(new Map());
+    setArroba(null);
   }, [canal.id]);
 
+  // @menção (Etapa 5c): a lista traz quem vê o canal; escolher troca "@an" por "@ANA LIMA " e guarda o id para o servidor.
+  const marcaveis = useMarcaveis(canal.id, canal.tipo !== 'direta' && !editando);
+  const opcoesArroba = arroba ? filtrarMarcaveis(marcaveis, arroba.termo) : [];
+  const olharCursor = (alvo) => { setArroba(arrobaNoCursor(alvo.value, alvo.selectionStart)); setOpcaoArroba(0); };
+  const marcar = (pessoa) => {
+    const alvo = campo.current;
+    const fim = alvo?.selectionStart ?? texto.length;
+    const novo = `${texto.slice(0, arroba.ini)}@${pessoa.nome} ${texto.slice(fim)}`;
+    if (novo.length > LIMITE) return;
+    const cursor = arroba.ini + pessoa.nome.length + 2;
+    setTexto(novo);
+    setMarcados((m) => new Map(m).set(pessoa.id, pessoa.nome));
+    setArroba(null);
+    requestAnimationFrame(() => { alvo?.focus(); alvo?.setSelectionRange(cursor, cursor); });
+  };
   // Anexo: confere tipo e tamanho aqui (mensagem clara antes de enviar); o servidor confere de novo pelo conteúdo.
   const escolher = (lista, colado = false) => {
     const escolhido = lista?.[0];
@@ -287,7 +312,8 @@ export function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, edi
     setEnviando(true);
     setErro('');
     try {
-      await aoEnviar(limpo, arquivo);
+      await aoEnviar(limpo, arquivo, idsMarcados(limpo, marcados));
+      setMarcados(new Map());
       setTexto('');
       setArquivo(null);
       campo.current?.focus();
@@ -298,6 +324,12 @@ export function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, edi
     }
   };
   const aoTeclar = (evento) => {
+    if (arroba && opcoesArroba.length && !evento.isComposing) {
+      if (evento.key === 'ArrowDown') { evento.preventDefault(); setOpcaoArroba((i) => (i + 1) % opcoesArroba.length); return; }
+      if (evento.key === 'ArrowUp') { evento.preventDefault(); setOpcaoArroba((i) => (i - 1 + opcoesArroba.length) % opcoesArroba.length); return; }
+      if (evento.key === 'Enter' || evento.key === 'Tab') { evento.preventDefault(); marcar(opcoesArroba[opcaoArroba] || opcoesArroba[0]); return; }
+      if (evento.key === 'Escape') { evento.preventDefault(); setArroba(null); return; }
+    }
     if (evento.key === 'Escape' && editando) { evento.preventDefault(); aoCancelarEdicao?.(); return; }
     if (evento.key === 'Enter' && !evento.shiftKey && !evento.isComposing) enviar(evento);
   };
@@ -327,8 +359,9 @@ export function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, edi
         </div>`
       : null}
     ${erro ? html`<${Faixa} tom="perigo" icone="warning">${erro}</${Faixa}>` : null}
+    ${arroba && opcoesArroba.length ? html`<${MenuMencao} itens=${opcoesArroba} ativo=${opcaoArroba} aoEscolher=${marcar} />` : null}
     <textarea ref=${campo} rows="2" placeholder=${`Escreva para ${canal.nome}`} aria-label=${`Mensagem para ${canal.nome}`}
-      value=${texto} maxLength=${LIMITE} onInput=${(e) => setTexto(e.target.value)} onKeyDown=${aoTeclar} onPaste=${aoColar}></textarea>
+      value=${texto} maxLength=${LIMITE} onInput=${(e) => { setTexto(e.target.value); olharCursor(e.target); }} onKeyDown=${aoTeclar} onKeyUp=${(e) => { if (e.key.startsWith('Arrow') && !opcoesArroba.length) olharCursor(e.target); }} onClick=${(e) => olharCursor(e.target)} onBlur=${() => setArroba(null)} onPaste=${aoColar}></textarea>
     <div class="c-chat-escrever-barra">
       ${podeAnexar
         ? html`<button type="button" class="c-botao c-botao--secundario c-botao--compacto" onClick=${() => seletor.current?.click()}>
@@ -337,7 +370,7 @@ export function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, edi
               onChange=${(e) => { escolher(e.target.files); e.target.value = ''; }} />`
         : null}
       <${SeletorEmoji} aoEscolher=${inserirEmoji} />
-      <span class="c-ajuda">${tamanho >= AVISO_LIMITE ? `${tamanho} de ${LIMITE} caracteres` : editando ? 'Enter salva · Esc desiste' : `Enter envia · Shift+Enter quebra a linha${podeAnexar ? ' · Ctrl+V cola um print' : ''}`}</span>
+      <span class="c-ajuda">${tamanho >= AVISO_LIMITE ? `${tamanho} de ${LIMITE} caracteres` : editando ? 'Enter salva · Esc desiste' : `Enter envia · Shift+Enter quebra a linha · @ marca alguém${podeAnexar ? ' · Ctrl+V cola um print' : ''}`}</span>
       <button type="submit" class="c-botao c-botao--principal c-botao--compacto" disabled=${(!tamanho && !arquivo) || enviando || null}>
         ${editando
           ? html`<${Ic} nome="check" />${enviando ? 'Salvando…' : 'Salvar'}`
@@ -689,9 +722,9 @@ export function Conversa({ canal, eu, admin = false, foco = null, variante = 'te
 
   const abrir = (anexo) => abrirAnexo(anexo).catch((e) => setErro(e?.message || 'Não foi possível abrir o arquivo.'));
 
-  const enviar = async (texto, arquivo = null) => {
+  const enviar = async (texto, arquivo = null, mencoes = []) => {
     if (arquivo) {
-      const nova = await enviarAnexoChat(canal.id, arquivo, texto, respondendo?.id || null);
+      const nova = await enviarAnexoChat(canal.id, arquivo, texto, respondendo?.id || null, mencoes);
       colarNoFim.current = true;
       setMensagens((atuais) => juntar(atuais, [nova]));
       ultimaMarcada.current = Math.max(ultimaMarcada.current, nova.id);
@@ -704,7 +737,7 @@ export function Conversa({ canal, eu, admin = false, foco = null, variante = 'te
       setEditando(null);
       return;
     }
-    const nova = await enviarMensagemChat(canal.id, texto, respondendo?.id || null);
+    const nova = await enviarMensagemChat(canal.id, texto, respondendo?.id || null, mencoes);
     colarNoFim.current = true;
     setMensagens((atuais) => juntar(atuais, [nova]));
     ultimaMarcada.current = Math.max(ultimaMarcada.current, nova.id);
@@ -776,7 +809,7 @@ export function Conversa({ canal, eu, admin = false, foco = null, variante = 'te
                 podeEditar=${minha && canal.pode_enviar && dentroDoPrazo(m, agora)} aoEditar=${(alvo) => { setRespondendo(null); setEditando(alvo); }}
                 pendente=${comunicados && !minha && !m.curti && !m.apagada} aoCurtir=${alternarCurtida}
                 aoQuemLeu=${comunicados && (minha || admin) ? setQuemLeu : null} destaque=${destacada === m.id}
-                termo=${achados.length ? termoBusca : ''} aoAbrirConversa=${modal ? null : (alvo) => setConversaModal(alvo.id)} />`);
+                termo=${achados.length ? termoBusca : ''} euId=${eu?.id || null} aoAbrirConversa=${modal ? null : (alvo) => setConversaModal(alvo.id)} />`);
               return itens;
             })}
           `}

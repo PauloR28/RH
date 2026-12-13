@@ -417,3 +417,15 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-emoji-grade { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; overflow: auto; flex: 1; align-content: start; grid-auto-rows: max-content; }
 .c-chat-emoji-item { font-size: 22px; line-height: 1; padding: 6px 0; border: 0; background: none; border-radius: var(--raio-1, 6px); cursor: pointer; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
 .c-chat-emoji-item:hover, .c-chat-emoji-item:focus-visible { background: var(--cor-fundo-hover, rgba(0, 0, 0, .08)); }
+
+/* @menção (Etapa 5c, amostra aprovada em 13/12/2026): lista sobre o campo, chip na mensagem, selo "Te marcou" e contador "@". */
+.c-chat-escrever { position: relative; }
+.c-chat-mencao-menu { position: absolute; left: var(--espaco-2, 8px); bottom: calc(100% + var(--espaco-1, 4px)); width: min(320px, 90vw); z-index: 30; }
+.c-chat-mencao-menu .c-menu-item { display: flex; gap: var(--espaco-2, 8px); align-items: center; }
+.c-chat-mencao-menu .c-avatar { width: 24px; height: 24px; font-size: 11px; margin: 0; flex: none; }
+.c-chat-mencao-menu--ativo { background: var(--cor-fundo-selecionado); }
+.c-chat-mencao-dica { padding: var(--espaco-1, 4px) var(--espaco-2, 8px); display: flex; gap: var(--espaco-1, 4px); align-items: center; }
+.c-chat-mencao { font-weight: 700; color: var(--cor-primaria, var(--cor-foco-anel)); background: var(--cor-fundo-selecionado); border-radius: var(--raio-1, 4px); padding: 0 var(--espaco-1, 4px); }
+.c-chat-mencao--eu { background: var(--cor-primaria, var(--cor-foco-anel)); color: var(--cor-texto-sobre-primaria, #fff); }
+.c-chat-te-marcou { margin-bottom: var(--espaco-1, 4px); }
+.c-chat-nao-lidas--mencao { display: inline-flex; gap: 2px; align-items: center; }

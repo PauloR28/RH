@@ -1,6 +1,6 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-emoji';
-import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261213-chat-emoji';
-import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261213-chat-emoji';
+import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-mencao';
+import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261213-chat-mencao';
+import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261213-chat-mencao';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

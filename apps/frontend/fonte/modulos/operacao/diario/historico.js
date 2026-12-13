@@ -1,8 +1,8 @@
-import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { exportarAlteracoesDiario, exportarHistoricoDiario, lerAlteracoesDiario, lerHistoricoDiario } from '../../../services/api/diario.js?v=20261213-chat-emoji';
-import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261213-chat-emoji';
-import { SinalTurno } from './hoje.js?v=20261213-chat-emoji';
-import { ROTULO_ENCERRAMENTO, ROTULO_TURNO, diaHist, nf, pct, rotuloMes, somarMes } from './regras.js?v=20261213-chat-emoji';
+import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { exportarAlteracoesDiario, exportarHistoricoDiario, lerAlteracoesDiario, lerHistoricoDiario } from '../../../services/api/diario.js?v=20261213-chat-mencao';
+import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261213-chat-mencao';
+import { SinalTurno } from './hoje.js?v=20261213-chat-mencao';
+import { ROTULO_ENCERRAMENTO, ROTULO_TURNO, diaHist, nf, pct, rotuloMes, somarMes } from './regras.js?v=20261213-chat-mencao';
 
 // Diário de bordo › Histórico (amostra quadro 5): 1 linha por dia e a gaveta com tudo o que mudou no dia (antes → depois).
 

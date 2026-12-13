@@ -7,8 +7,10 @@ const q = encodeURIComponent;
 export const listarCanaisChat = () => requisitar('/chat/canais', { method: 'GET' });
 export const listarMensagensChat = (idCanal, antesDe = null) =>
   requisitar(`/chat/canais/${q(idCanal)}/mensagens${antesDe ? `?antes_de=${q(antesDe)}` : ''}`, { method: 'GET' });
-export const enviarMensagemChat = (idCanal, texto, respondeA = null) =>
-  requisitar(`/chat/canais/${q(idCanal)}/mensagens`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ texto, responde_a: respondeA }) });
+export const enviarMensagemChat = (idCanal, texto, respondeA = null, mencoes = []) =>
+  requisitar(`/chat/canais/${q(idCanal)}/mensagens`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ texto, responde_a: respondeA, mencoes }) });
+// Quem pode ser marcado com @ neste canal (as pessoas que o veem).
+export const listarMarcaveisChat = (idCanal) => requisitar(`/chat/canais/${q(idCanal)}/marcaveis`, { method: 'GET' });
 export const marcarLidoChat = (idCanal, ateId = null) =>
   requisitar(`/chat/canais/${q(idCanal)}/lido`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ ate_id: ateId }) });
 export const editarMensagemChat = (idMensagem, texto) =>
@@ -25,11 +27,12 @@ export const tirarPessoaDoCanalChat = (idCanal, idUsuario) => requisitar(`/chat/
 export const arquivarCanalChat = (idCanal) => requisitar(`/chat/admin/canais/${q(idCanal)}/arquivar`, { method: 'POST' });
 
 // Anexos (Etapa 3): 1 arquivo por mensagem, texto opcional. O servidor confere tipo pelo conteúdo, tamanho e o canal.
-export const enviarAnexoChat = (idCanal, arquivo, texto = '', respondeA = null) => {
+export const enviarAnexoChat = (idCanal, arquivo, texto = '', respondeA = null, mencoes = []) => {
   const corpo = new FormData();
   corpo.append('arquivo', arquivo, arquivo.name);
   corpo.append('texto', texto || '');
   if (respondeA) corpo.append('responde_a', String(respondeA));
+  if (mencoes.length) corpo.append('mencoes', mencoes.join(','));
   return requisitar(`/chat/canais/${q(idCanal)}/mensagens/anexo`, { method: 'POST', body: corpo });
 };
 export const baixarAnexoChat = (idAnexo) => requisitarArquivo(`/chat/anexos/${q(idAnexo)}`, { method: 'GET' });

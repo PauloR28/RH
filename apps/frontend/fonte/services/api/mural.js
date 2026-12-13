@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-emoji';
+import { requisitar } from './core.js?v=20261213-chat-mencao';
 
 export async function listarMural(statusFiltro = '') {
   const query = statusFiltro ? `?status_filtro=${encodeURIComponent(statusFiltro)}` : '';

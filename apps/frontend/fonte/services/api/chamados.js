@@ -1,4 +1,4 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-emoji';
+import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-mencao';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

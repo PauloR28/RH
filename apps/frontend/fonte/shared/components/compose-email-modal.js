@@ -1,11 +1,11 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
 import {
   enviarEmail,
   listarArquivosOneDrive,
   listarModelosEmail,
-} from '../../servico-api.js?v=20261213-chat-emoji';
-import { ModalPadrao, ToastAlert } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
+} from '../../servico-api.js?v=20261213-chat-mencao';
+import { ModalPadrao, ToastAlert } from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
 
 const PADRAO_VARIAVEL = /{\s*([a-zA-Z0-9_]+)\s*}/g;
 

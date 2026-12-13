@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
 import {
   atualizarBlocoDisc,
   criarBlocoDisc,
@@ -6,11 +6,11 @@ import {
   lerAplicacaoDiscPublica,
   lerResultadoDiscCandidato,
   listarBlocosDisc,
-} from '../../servico-api.js?v=20261213-chat-emoji';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-emoji';
-import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
+} from '../../servico-api.js?v=20261213-chat-mencao';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-mencao';
+import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
 
 const DIMENSOES = ['D', 'I', 'S', 'C'];
 const DIMENSAO_LABEL = { D: 'Dominância (D)', I: 'Influência (I)', S: 'Estabilidade (S)', C: 'Conformidade (C)' };

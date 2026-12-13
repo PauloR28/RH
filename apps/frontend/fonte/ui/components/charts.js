@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
 
 const SEQUENCIAL = [
   'var(--color-chart-sequential-1)',

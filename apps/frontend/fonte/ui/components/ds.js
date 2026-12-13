@@ -1,5 +1,5 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../icone.js?v=20261213-chat-emoji';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../icone.js?v=20261213-chat-mencao';
 
 // Peças do design system do rebranding (Fase 15) em React. Só desenham com as classes
 // `c-` de conecta-ds.css / conecta-telas.css; nenhuma regra de negócio mora aqui.

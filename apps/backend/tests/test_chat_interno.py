@@ -155,7 +155,7 @@ class _Cursor:
         self._linhas = []
         db = self.db
         if texto.startswith("SELECT OBJECT_ID('dbo.chat_canais'"):
-            self._linhas = [(1, 2, 3, 4, 1, 5, 6, 7, 8, 4, 9)]
+            self._linhas = [(1, 2, 3, 4, 1, 5, 6, 7, 8, 4, 9, 10, 11)]
         elif texto.startswith("SELECT chave, nome FROM dbo.operacoes"):
             self._linhas = [(k, n) for k, n in db["unidades"]]
         elif texto.startswith("SELECT operacao FROM dbo.usuarios_operacoes"):
@@ -336,6 +336,12 @@ class _Cursor:
             self._linhas = list(conta.items())
         elif texto.startswith("SELECT uo.operacao, u.perfil_id, COUNT"):
             self._linhas = [(u, p, n) for (u, p), n in db["pessoas"].items() if u in params]
+        elif texto.startswith("SELECT mm.id_mensagem, u.id_usuario"):
+            self._linhas = [x for x in db.get("mencoes", []) if x[0] in params]
+        elif texto.startswith("SELECT m.id_canal, COUNT(*) FROM dbo.chat_mensagem_mencoes"):
+            self._linhas = []
+        elif texto.startswith("INSERT INTO dbo.chat_mensagem_mencoes"):
+            db.setdefault("gravadas", []).append((params[0], params[1]))
         elif texto.startswith("SELECT id_equipe FROM dbo.usuarios WHERE id_usuario"):
             eq = db.get("equipe_de", {}).get(params[0])
             self._linhas = [(eq,)]
@@ -440,7 +446,7 @@ def test_supervisor_ve_so_canais_da_sua_unidade_e_gestor_ve_todos(db):
     repo = _Repo(db)
     meus = repo.chat_listar_canais(_user("supervisor", uid=10))
     assert [(c["unidade"], c["nome"]) for c in meus["canais"]] == [("CRF", "Geral"), ("CRF", "Avisos")]
-    assert meus["eu"] == {"login": "ana", "nome": "Ana Lima", "cargo": "Supervisora", "iniciais": "AL"}
+    assert meus["eu"] == {"id": 10, "login": "ana", "nome": "Ana Lima", "cargo": "Supervisora", "iniciais": "AL"}
     # Gestor tem escopo global, mas o chat mostra SÓ a operação ativa (07/12/2026): sem operação = nada; com ela, só os dela.
     assert repo.chat_listar_canais(_user("gestor", uid=99))["canais"] == []
     for operacao, esperados in (("CRF", {1, 3}), ("BRAVA", {2}), ("TI", {4})):
@@ -1128,7 +1134,7 @@ def test_rota_de_envio_com_anexo_dispara_a_analise_e_avisa(monkeypatch):
     monkeypatch.setattr(rota, "analisar_anexo", lambda id_anexo: {"id": 9, "id_canal": 1, "anexo": {"id": id_anexo, "situacao": "liberado"}})
 
     class Repo:
-        def chat_enviar(self, _u, id_canal, texto, responde_a, anexo, operacao=""):
+        def chat_enviar(self, _u, id_canal, texto, responde_a, anexo, operacao="", mencoes=None):
             assert anexo[0] == "escala.pdf" and anexo[1] == _PDF and texto == "segue"
             return {"id": 9, "id_canal": id_canal, "texto": texto, "anexo": {"id": 4, "situacao": "analise"}}
 

@@ -4,4 +4,4 @@ export {
   TelaConclusao,
   TelaProva,
   TelaResultado,
-} from './prova/index.js?v=20261213-chat-emoji';
+} from './prova/index.js?v=20261213-chat-mencao';

@@ -1,8 +1,8 @@
 import { useEffect, useState } from '../infraestrutura-react.js';
 import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
-import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261213-chat-emoji';
-import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261213-chat-emoji';
-import { limparImagensChat } from './chat-imagens.js?v=20261213-chat-emoji';
+import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261213-chat-mencao';
+import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261213-chat-mencao';
+import { limparImagensChat } from './chat-imagens.js?v=20261213-chat-mencao';
 
 // Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
 // O servidor decide tudo (quem vê cada canal, quem envia); aqui só guardamos a lista de canais e as não lidas.
@@ -137,6 +137,7 @@ async function lerCanais() {
     const ajustar = (canal) => ({
       ...canal,
       nao_lidas: canal.id === canalAberto && document.visibilityState === 'visible' ? 0 : canal.nao_lidas,
+      mencoes_nao_lidas: canal.id === canalAberto && document.visibilityState === 'visible' ? 0 : canal.mencoes_nao_lidas,
     });
     estado.canais = (resposta?.canais || []).map(ajustar);
     estado.diretas = (resposta?.diretas || []).map(ajustar);
@@ -215,7 +216,12 @@ function aoReceber(evento) {
   if (jaContadas.size > 200) jaContadas.delete(jaContadas.values().next().value);
   if (!minha && !vendo && !repetida) {
     if (conversa) {
-      mudarConversa(dado.id_canal, (canal) => ({ ...canal, nao_lidas: (Number(canal.nao_lidas) || 0) + 1 }));
+      const marcaram = Boolean(estado.eu?.id) && (dado.mensagem.mencoes || []).some((m) => m.id === estado.eu.id);
+      mudarConversa(dado.id_canal, (canal) => ({
+        ...canal,
+        nao_lidas: (Number(canal.nao_lidas) || 0) + 1,
+        mencoes_nao_lidas: (Number(canal.mencoes_nao_lidas) || 0) + (marcaram ? 1 : 0),
+      }));
       avisar();
     } else {
       // Conversa que esta aba ainda não conhece (ex.: DM recém-aberta por outra pessoa): antes o +1 se perdia e a bolinha
@@ -347,8 +353,8 @@ export function definirCanalAberto(idCanal) {
 }
 
 export function zerarNaoLidas(idCanal) {
-  if (![...estado.canais, ...estado.diretas].some((canal) => canal.id === idCanal && canal.nao_lidas)) return;
-  mudarConversa(idCanal, (canal) => ({ ...canal, nao_lidas: 0 }));
+  if (![...estado.canais, ...estado.diretas].some((canal) => canal.id === idCanal && (canal.nao_lidas || canal.mencoes_nao_lidas))) return;
+  mudarConversa(idCanal, (canal) => ({ ...canal, nao_lidas: 0, mencoes_nao_lidas: 0 }));
   avisar();
 }
 

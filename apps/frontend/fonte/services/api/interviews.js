@@ -1,4 +1,4 @@
-import { gravarCache, invalidarCacheApi, lerCache, requisitar } from './core.js?v=20261213-chat-emoji';
+import { gravarCache, invalidarCacheApi, lerCache, requisitar } from './core.js?v=20261213-chat-mencao';
 
 export async function lerEntrevistas({
   idProcesso = '',

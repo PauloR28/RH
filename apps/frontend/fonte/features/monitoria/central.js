@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { LoadingState, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
 import {
   enviarLogoOperacao,
   executarZonaDeRisco,
@@ -10,8 +10,8 @@ import {
   salvarConfigMonitoria,
   salvarCorOperacao,
   salvarGuia,
-} from '../../services/api/monitoria.js?v=20261213-chat-emoji';
-import { SelectOperacao } from './comum.js?v=20261213-chat-emoji';
+} from '../../services/api/monitoria.js?v=20261213-chat-mencao';
+import { SelectOperacao } from './comum.js?v=20261213-chat-mencao';
 
 // Central de Monitoria (Configurações, só Administrador): prazos e alertas, identidade
 // visual por operação e Zona de risco na aba "Geral"; guia de processos em aba própria.

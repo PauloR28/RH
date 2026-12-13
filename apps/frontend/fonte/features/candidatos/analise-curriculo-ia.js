@@ -1,13 +1,13 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
 import {
   analisarCurriculoIa,
   lerConfiguracaoAnaliseCurriculoIa,
   lerUltimaAnaliseCurriculoIa,
   marcarAnaliseCurriculoIaRevisada,
-} from '../../servico-api.js?v=20261213-chat-emoji';
-import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
+} from '../../servico-api.js?v=20261213-chat-mencao';
+import { SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { formatarDataHora } from '../../shared/helpers-visuais.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
 
 
 const AVISO_REVISAO_HUMANA =

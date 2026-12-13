@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261213-chat-emoji';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261213-chat-mencao';
 import {
   baixarModeloModulo,
   criarTreinamentoWizard,
@@ -8,18 +8,18 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261213-chat-emoji';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-emoji';
+} from '../../servico-api.js?v=20261213-chat-mencao';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-mencao';
 import {
   atualizarTrilhaOnboarding,
   buscarParticipantesTreinamento,
   lerTrilhaOnboarding,
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
-} from '../../services/api/onboarding.js?v=20261213-chat-emoji';
-import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
-import { corTreinamento } from './apresentacao.js?v=20261213-chat-emoji';
+} from '../../services/api/onboarding.js?v=20261213-chat-mencao';
+import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+import { corTreinamento } from './apresentacao.js?v=20261213-chat-mencao';
 
 function limparHtmlVazioModulo(valor) {
   const conteudo = String(valor || '').trim();

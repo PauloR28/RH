@@ -1,5 +1,5 @@
-import { IconeSvg } from '../icone.js?v=20261213-chat-emoji';
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../icone.js?v=20261213-chat-mencao';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
 
 // Extraído de features/processos/index.js (Correções.txt item 3) para ser
 // reaproveitado também em telas fora de Processos, como Provas e Resultados.

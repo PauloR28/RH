@@ -1,6 +1,6 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-emoji';
-import { listarPessoasDoCanalChat, tirarPessoaDoCanalChat } from '../../services/api/chat.js?v=20261213-chat-emoji';
+import { Esqueleto, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-mencao';
+import { listarPessoasDoCanalChat, tirarPessoaDoCanalChat } from '../../services/api/chat.js?v=20261213-chat-mencao';
 
 // "Só quem eu escolher" (amostra aprovada pelo Paulo em 13/12/2026): 3 abas (Pessoas da operação, Cargos, Equipes) com
 // etiquetas embaixo. Vê/envia quem tem QUALQUER um dos três. O servidor confere tudo de novo (operação, escopo, quem envia ⊆ quem vê).

@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
 import {
   atualizarDataComemorativa,
   buscarEnderecoEmpresaCalendario,
@@ -8,20 +8,20 @@ import {
   listarEventosCalendario,
   removerDataComemorativa,
   uploadImagemCalendario,
-} from '../../servico-api.js?v=20261213-chat-emoji';
+} from '../../servico-api.js?v=20261213-chat-mencao';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-emoji';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-emoji';
-import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261213-chat-emoji';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-emoji';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-mencao';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-mencao';
+import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261213-chat-mencao';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-mencao';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
 
 const MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',

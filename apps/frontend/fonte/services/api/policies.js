@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-emoji';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-mencao';
 
 export async function listarPoliticas() {
   return requisitar('/policies', { method: 'GET' });

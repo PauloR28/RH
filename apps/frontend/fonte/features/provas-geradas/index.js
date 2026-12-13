@@ -1,11 +1,11 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
 import {
   OPCOES_OPERACOES,
   OPCOES_VAGAS_PROVA,
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261213-chat-emoji';
+} from '../../perguntas.js?v=20261213-chat-mencao';
 import {
   NIVEIS_PERSONALIZACAO,
   TIPOS_ATENDIMENTO_PERSONALIZACAO,
@@ -13,11 +13,11 @@ import {
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
   registrarHistoricoPersonalizacao,
-} from '../prova/services/personalizacao-inteligente.js?v=20261213-chat-emoji';
+} from '../prova/services/personalizacao-inteligente.js?v=20261213-chat-mencao';
 import {
   avaliarRespostaTexto,
   obterFormatacoesAplicadas,
-} from '../../regras-prova.js?v=20261213-chat-emoji';
+} from '../../regras-prova.js?v=20261213-chat-mencao';
 import {
   atualizarProvaGerada,
   cancelarProvaGerada,
@@ -31,18 +31,18 @@ import {
   recalcularScoreProva,
   registrarDecisaoRhProva,
   salvarAvaliacaoManualProva,
-} from '../../servico-api.js?v=20261213-chat-emoji';
-import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-emoji';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-emoji';
-import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261213-chat-emoji';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261213-chat-emoji';
-import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261213-chat-emoji';
-import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261213-chat-emoji';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261213-chat-emoji';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261213-chat-emoji';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261213-chat-emoji';
-import { copiarTexto } from '../../shared/browser-utils.js?v=20261213-chat-emoji';
-import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261213-chat-emoji';
+} from '../../servico-api.js?v=20261213-chat-mencao';
+import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-mencao';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-mencao';
+import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261213-chat-mencao';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261213-chat-mencao';
+import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261213-chat-mencao';
+import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261213-chat-mencao';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261213-chat-mencao';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261213-chat-mencao';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261213-chat-mencao';
+import { copiarTexto } from '../../shared/browser-utils.js?v=20261213-chat-mencao';
+import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261213-chat-mencao';
 import {
   EmptyState,
   IlustracaoEstadoVazio,
@@ -55,9 +55,9 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-emoji';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-mencao';
 
 const LINK_CONECTA_PROVAS = '/conecta-provas';
 const CHAVE_ABRIR_MODAL_GERAR_PROVA = 'rh_open_generated_exam_modal_v1';

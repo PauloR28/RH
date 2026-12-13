@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
@@ -8,10 +8,10 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-emoji';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-emoji';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-mencao';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-mencao';
 import {
   atualizarAmbienteSharePoint,
   excluirAmbienteSharePoint,
@@ -22,9 +22,9 @@ import {
   resetarDadosConecta,
   salvarParametroSistema,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261213-chat-emoji';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-emoji';
-import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261213-chat-emoji';
+} from '../../services/api/sistema.js?v=20261213-chat-mencao';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-mencao';
+import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261213-chat-mencao';
 
 // Redesign 10/set/2026 (achado transversal nº3): mesmo padrão contorno+
 // ponto (rh-status-pill) usado em administracao/novo-ambiente.js.

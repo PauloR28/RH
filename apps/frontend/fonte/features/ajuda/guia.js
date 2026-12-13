@@ -1,8 +1,8 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
-import { listarGuia } from '../../services/api/monitoria.js?v=20261213-chat-emoji';
-import { GUIA_SESSOES } from './conteudo-guia.js?v=20261213-chat-emoji';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+import { listarGuia } from '../../services/api/monitoria.js?v=20261213-chat-mencao';
+import { GUIA_SESSOES } from './conteudo-guia.js?v=20261213-chat-mencao';
 
 // Central de Ajuda — guia de processos do Conecta organizado por sessão.
 

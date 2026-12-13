@@ -1,7 +1,7 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { formatarDataHora } from '../helpers-visuais.js?v=20261213-chat-emoji';
-import { isProcessClosed } from '../process-flow.js?v=20261213-chat-emoji';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { formatarDataHora } from '../helpers-visuais.js?v=20261213-chat-mencao';
+import { isProcessClosed } from '../process-flow.js?v=20261213-chat-mencao';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
 
 export const STATUS_ENTREVISTA = [
   'Pendente',

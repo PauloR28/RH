@@ -1,6 +1,6 @@
-import { html, useContext, useEffect, useRef } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { AcoesPaginaContext } from './layout.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../icone.js?v=20261213-chat-emoji';
+import { html, useContext, useEffect, useRef } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { AcoesPaginaContext } from './layout.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../icone.js?v=20261213-chat-mencao';
 
 // Primitivas de layout (Etapa 2 do redesign Tecnologia/WFM). Prefixo `lp-`, estilos em estilos/layout-primitivas.css.
 // Escala de espaçamento 4/8/12/16/24/32, controles de 36px, bordas de 1px, sem sombra. As telas montam tudo com estas peças.

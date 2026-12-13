@@ -1,6 +1,6 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { Ic } from '../../ui/components/ds.js?v=20261213-chat-emoji';
-import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261213-chat-emoji';
+import { Ic } from '../../ui/components/ds.js?v=20261213-chat-mencao';
+import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261213-chat-mencao';
 import {
   abrirNaJanela,
   fecharJanela,
@@ -9,10 +9,10 @@ import {
   minimizarJanela,
   restaurarJanela,
   useJanelaChat,
-} from '../../shared/chat-janela.js?v=20261213-chat-emoji';
-import { Conversa } from './index.js?v=20261213-chat-emoji';
-import { NovaConversa } from './diretas.js?v=20261213-chat-emoji';
-import { ConfigurarCanal } from './configurar.js?v=20261213-chat-emoji';
+} from '../../shared/chat-janela.js?v=20261213-chat-mencao';
+import { Conversa } from './index.js?v=20261213-chat-mencao';
+import { NovaConversa } from './diretas.js?v=20261213-chat-mencao';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-mencao';
 
 // Chat fora da tela cheia (amostra aprovada pelo Paulo em 27/11/2026):
 // - lista lateral fixa de conversas à esquerda das telas (264 px aberta / 56 px recolhida, preferência de cada pessoa);

@@ -1,5 +1,5 @@
-import { html, React, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { IconeSvg } from '../icone.js?v=20261213-chat-emoji';
+import { html, React, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../icone.js?v=20261213-chat-mencao';
 
 const useId = React.useId;
 // Componentes compartilhados do redesenho do Console (Operações, Histórico, Escala, Ambiente).

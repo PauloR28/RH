@@ -67,7 +67,7 @@ def test_rotas_de_envio_devolvem_429(monkeypatch):
     from rh_api.main import app
 
     class Repo:
-        def chat_enviar(self, _u, id_canal, texto, responde_a=None, anexo=None, operacao=""):
+        def chat_enviar(self, _u, id_canal, texto, responde_a=None, anexo=None, operacao="", mencoes=None):
             return {"id": 1, "id_canal": id_canal, "texto": texto, "anexo": None}
 
     app.dependency_overrides[get_current_user] = lambda: _user("supervisor", uid=10)

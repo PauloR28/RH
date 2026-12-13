@@ -1,7 +1,7 @@
-import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-emoji';
-import { useVisaoEquipes } from './escala-ui.js?v=20261213-chat-emoji';
-import { lerEscalaWfm } from '../../../services/api/wfm.js?v=20261213-chat-emoji';
-import { Esqueleto, Estado, Ic, Navegar, Selo } from '../../../ui/components/ds.js?v=20261213-chat-emoji';
+import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { useVisaoEquipes } from './escala-ui.js?v=20261213-chat-mencao';
+import { lerEscalaWfm } from '../../../services/api/wfm.js?v=20261213-chat-mencao';
+import { Esqueleto, Estado, Ic, Navegar, Selo } from '../../../ui/components/ds.js?v=20261213-chat-mencao';
 
 // Equipes › Escala (redesign Fase 15, fatia 4, amostra Q4 do lote 2): calendário do mês (c-cal) em que cada dia mostra quantos
 // estão escalados; o dia escolhido ganha contorno e a coluna da direita (320 px) lista quem trabalha, código do turno, horário e
