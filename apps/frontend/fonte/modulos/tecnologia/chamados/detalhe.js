@@ -1,18 +1,18 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
-import { obterRotaAtual } from '../../../rotas.js?v=20261213-chat-pessoas';
-import { marcarNotificacoesEntidadeLidas } from '../../../services/api/notifications.js?v=20261213-chat-pessoas';
-import { atualizarChamadosNaoLidos } from '../../../shared/chamados-nao-lidos.js?v=20261213-chat-pessoas';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-pessoas';
+import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
+import { obterRotaAtual } from '../../../rotas.js?v=20261213-chat-encerrar';
+import { marcarNotificacoesEntidadeLidas } from '../../../services/api/notifications.js?v=20261213-chat-encerrar';
+import { atualizarChamadosNaoLidos } from '../../../shared/chamados-nao-lidos.js?v=20261213-chat-encerrar';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-encerrar';
 import {
   assumirChamado, atribuirChamado, baixarAnexoChamado, buscarAtendentesChamado, cancelarChamado, confirmarEncerramentoChamado,
   enviarMensagemChamado, excluirAnexoChamado, lerChamado, lerHistoricoChamado, listarEventosChamado, mudarStatusChamado,
   mudarUrgenciaChamado, reabrirChamado,
-} from '../../../services/api/chamados.js?v=20261213-chat-pessoas';
+} from '../../../services/api/chamados.js?v=20261213-chat-encerrar';
 import {
   AcessoRestrito, Avatar, EstadoErro, Icone, MenuCompartilhar, ORDEM_URGENCIA, Pill, PillSla, PillStatus, PillUrgencia, ROTULO_STATUS,
   ROTULO_URGENCIA, TELA_LISTA, formatarDataCompleta, formatarDataHora, tamanhoLegivel, useDebounce,
-} from './comum.js?v=20261213-chat-pessoas';
+} from './comum.js?v=20261213-chat-encerrar';
 
 // Detalhe do chamado. Vive em dois lugares com o mesmo componente: painel ao lado da lista (`embutido`) e a rota própria
 // /suporte-ti/chamado/:id (links de notificação). Descrição sempre à vista; Conversa, Histórico e Anexos em abas; ações numa barra só.

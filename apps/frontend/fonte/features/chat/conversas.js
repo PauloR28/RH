@@ -1,8 +1,8 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-pessoas';
+import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-encerrar';
 import {
   editarMensagemModeracaoChat, excluirMensagemModeracaoChat, exportarConversasChat, fecharCanalChat, listarConversasChat, reabrirCanalChat,
-} from '../../services/api/chat.js?v=20261213-chat-pessoas';
+} from '../../services/api/chat.js?v=20261213-chat-encerrar';
 
 // Tecnologia > Chat > Conversas (amostra aprovada pelo Paulo em 13/12/2026). Filtrar, exportar (CSV/TXT), editar e excluir
 // mensagens e fechar/reabrir canal. O servidor confere tudo: chat.exportar (exportar), chat.moderar (editar, excluir, fechar),
@@ -134,16 +134,16 @@ export function AbaConversas({ c }) {
       </select>
       <select class="c-entrada c-entrada--compacta" aria-label="Canal" value=${filtro.id_canal} onChange=${(e) => mudar({ id_canal: e.target.value })}>
         <option value="">Todos os canais</option>
-        ${canais.map((x) => html`<option key=${x.id} value=${x.id}>${x.nome}${filtro.operacao ? '' : ` · ${x.unidade}`}${x.fechado ? ' (fechado)' : ''}</option>`)}
+        ${canais.map((x) => html`<option key=${x.id} value=${x.id}>${x.nome}${filtro.operacao ? '' : ` · ${x.unidade}`}${x.fechado ? ' (encerrado)' : ''}</option>`)}
       </select>
       <input class="c-entrada c-entrada--compacta" type="date" aria-label="De" value=${filtro.de} onInput=${(e) => mudar({ de: e.target.value })} />
       <input class="c-entrada c-entrada--compacta" type="date" aria-label="Até" value=${filtro.ate} onInput=${(e) => mudar({ ate: e.target.value })} />
       ${c.podeModerar && canal && !canal.fechado
-        ? html`<button type="button" class="c-botao c-botao--secundario c-botao--compacto" onClick=${() => c.setJanela({ tipo: 'fechar', canal })}><${Ic} nome="lock" />Fechar canal</button>`
+        ? html`<button type="button" class="c-botao c-botao--secundario c-botao--compacto" onClick=${() => c.setJanela({ tipo: 'fechar', canal })}><${Ic} nome="lock" />Encerrar canal</button>`
         : null}
     </div>
     ${canal?.fechado
-      ? html`<div class="c-faixa c-faixa--atencao" role="status"><${Ic} nome="lock" /><div class="c-faixa-txt"><p>Canal "${canal.nome}" fechado. Ninguém envia mensagens; todos ainda leem.</p></div>
+      ? html`<div class="c-faixa c-faixa--atencao" role="status"><${Ic} nome="lock" /><div class="c-faixa-txt"><p>Canal "${canal.nome}" encerrado. Ninguém envia mensagens; todos ainda leem.</p></div>
           ${c.podeModerar ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => c.setJanela({ tipo: 'reabrir', canal })}><${Ic} nome="lock-open" />Reabrir</button>` : null}</div>`
       : null}
     ${erro ? html`<${Erro} texto=${erro} />` : null}
@@ -185,9 +185,41 @@ export function JanelasConversas({ c }) {
       texto=${`A mensagem de ${j.item.autor} (${quando(j.item.criado_em)}) some do chat para todos, com curtidas e anexos. O texto fica guardado no banco.`} />`;
   }
   const fechar = j.tipo === 'fechar';
-  return html`<${Confirmar} c=${c} titulo=${fechar ? 'Fechar canal?' : 'Reabrir canal?'} icone=${fechar ? 'lock' : 'lock-open'} rotulo=${fechar ? 'Fechar canal' : 'Reabrir canal'}
+  return html`<${Confirmar} c=${c} titulo=${fechar ? 'Encerrar canal?' : 'Reabrir canal?'} icone=${fechar ? 'lock' : 'lock-open'} rotulo=${fechar ? 'Encerrar canal' : 'Reabrir canal'}
     aoConfirmar=${() => (fechar ? fecharCanalChat(j.canal.id) : reabrirCanalChat(j.canal.id))}
     texto=${fechar
-      ? `No canal ${j.canal.nome} ninguém poderá enviar mensagens. Todos continuam lendo. Você pode reabrir quando quiser.`
+      ? `O canal ${j.canal.nome} vai parar de receber mensagens. Todos continuam lendo o histórico, e você pode reabrir quando quiser. Fica registrado na Auditoria.`
       : `No canal ${j.canal.nome} todos que podiam enviar voltam a poder enviar.`} />`;
+}
+
+// Encerrar / reabrir direto na lista de Canais (mesmas rotas da aba Conversas).
+export function JanelaEncerrarCanal({ canal, aoFechar, aoConcluir }) {
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState('');
+  const abrir = Boolean(canal.fechado);
+  const ir = async () => {
+    setOcupado(true);
+    setErro('');
+    try { await (abrir ? reabrirCanalChat(canal.id) : fecharCanalChat(canal.id)); aoConcluir(); } catch (x) { setErro(x?.message || 'Não foi possível concluir.'); setOcupado(false); }
+  };
+  const rodape = html`<button type="button" class="c-botao c-botao--secundario" onClick=${aoFechar}>Voltar</button>
+    <button type="button" class="c-botao c-botao--principal" disabled=${ocupado || null} onClick=${ir}><${Ic} nome=${abrir ? 'lock-open' : 'lock'} />${abrir ? 'Reabrir canal' : 'Encerrar canal'}</button>`;
+  return html`<${Janela} titulo=${abrir ? 'Reabrir canal?' : 'Encerrar canal?'} tamanho="pequena" onClose=${aoFechar} rodape=${rodape}>
+    <div class="c-janela-corpo">
+      <p>${abrir
+    ? html`No canal <b>${canal.nome}</b> todos que podiam enviar voltam a poder enviar.`
+    : html`O canal <b>${canal.nome}</b> (${canal.unidade_nome}) vai <b>parar de receber mensagens</b>. Todos continuam lendo o histórico, e você pode reabrir quando quiser.`}</p>
+      ${abrir ? null : html`<p class="c-ajuda">Fica registrado na Auditoria quem encerrou e quando.</p>`}
+      ${erro ? html`<${Erro} texto=${erro} />` : null}
+    </div>
+  </${Janela}>`;
+}
+
+// Tela de "Relatórios e Históricos > Chat > Conversas do Chat": só ver e exportar (editar/excluir ficam em Tecnologia).
+export function ConversasNoRelatorio() {
+  const c = useConversas({ podeExportar: true, podeModerar: false, ativo: true });
+  return html`<div class="c-chat-admin">
+    <div class="c-cab-dir" style=${{ display: "flex", justifyContent: "flex-end", marginBottom: "8px" }}>
+      <button type="button" class="c-botao c-botao--principal c-botao--compacto" onClick=${() => c.setJanela({ tipo: 'exportar' })}><${Ic} nome="download" />Exportar</button></div>
+    <${AbaConversas} c=${c} /><${JanelasConversas} c=${c} /></div>`;
 }

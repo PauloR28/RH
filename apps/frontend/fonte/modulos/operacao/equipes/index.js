@@ -1,6 +1,6 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261213-chat-pessoas';
+import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261213-chat-encerrar';
 import {
   adicionarOperadorEquipe,
   API_MURAL_EQUIPE,
@@ -9,16 +9,16 @@ import {
   listarCandidatosEquipe,
   listarSupervisoresDestinoEquipe,
   removerOperadorEquipe,
-} from '../../../services/api/equipes.js?v=20261213-chat-pessoas';
-import { TelaMural } from '../../../features/mural/index.js?v=20261213-chat-pessoas';
-import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261213-chat-pessoas';
-import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261213-chat-pessoas';
-import { TelaPresenca } from '../wfm/presenca.js?v=20261213-chat-pessoas';
-import { TelaCadastros } from '../wfm/cadastros.js?v=20261213-chat-pessoas';
-import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261213-chat-pessoas';
-import { Campo, Esqueleto, Estado, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-pessoas';
-import { JanelaResumoOperador } from './resumo-operador.js?v=20261213-chat-pessoas';
-import { tomarFocoPessoa } from '../wfm/foco-pessoa.js?v=20261213-chat-pessoas';
+} from '../../../services/api/equipes.js?v=20261213-chat-encerrar';
+import { TelaMural } from '../../../features/mural/index.js?v=20261213-chat-encerrar';
+import { mesAtual, useContextoWfm } from '../wfm/comum.js?v=20261213-chat-encerrar';
+import { CalendarioEquipe } from '../wfm/calendario-equipe.js?v=20261213-chat-encerrar';
+import { TelaPresenca } from '../wfm/presenca.js?v=20261213-chat-encerrar';
+import { TelaCadastros } from '../wfm/cadastros.js?v=20261213-chat-encerrar';
+import { rotuloMesAno, somarMes } from '../wfm/escala-ui.js?v=20261213-chat-encerrar';
+import { Campo, Esqueleto, Estado, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-encerrar';
+import { JanelaResumoOperador } from './resumo-operador.js?v=20261213-chat-encerrar';
+import { tomarFocoPessoa } from '../wfm/foco-pessoa.js?v=20261213-chat-encerrar';
 
 // Equipes (redesign Fase 15, amostra "Equipe" da Fase 12): visão macro da própria equipe do Supervisor. Presença, escala e
 // horários reaproveitam as telas do WFM (com o escopo de operação/equipe aplicado no servidor); equipe, monitorias e Mural

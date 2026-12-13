@@ -166,6 +166,7 @@
     "relatorios": [
      "relatorios.exportar",
      "relatorios.visualizar",
+     "relhub.chat.conversas",
      "relhub.diario.alteracoes",
      "relhub.diario.demandas",
      "relhub.diario.dias",
@@ -305,7 +306,7 @@
     "vagas.visualizar"
    ],
    "perfil": "administrador",
-   "total_permissoes": 140
+   "total_permissoes": 141
   },
   "analista_ti": {
    "funcoes": {

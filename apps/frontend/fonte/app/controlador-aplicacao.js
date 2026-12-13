@@ -1,11 +1,11 @@
-﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261213-chat-pessoas';
-import { useModulos } from '../modulos/estado.js?v=20261213-chat-pessoas';
+﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261213-chat-encerrar';
+import { useModulos } from '../modulos/estado.js?v=20261213-chat-encerrar';
 import {
   baixarBlob,
   gerarIdResultado,
   sanitizarNomeArquivo,
-} from '../utilitarios.js?v=20261213-chat-pessoas';
+} from '../utilitarios.js?v=20261213-chat-encerrar';
 import {
   EVENTO_AUTENTICACAO_EXPIRADA,
   agendarEntrevista,
@@ -127,13 +127,13 @@ import {
   retomarProcesso,
   cancelarProcesso,
   salvarSessaoAutenticacao,
-} from '../servico-api.js?v=20261213-chat-pessoas';
-import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261213-chat-pessoas';
-import { criarLogger } from '../logger.js?v=20261213-chat-pessoas';
+} from '../servico-api.js?v=20261213-chat-encerrar';
+import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261213-chat-encerrar';
+import { criarLogger } from '../logger.js?v=20261213-chat-encerrar';
 import {
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../perguntas.js?v=20261213-chat-pessoas';
+} from '../perguntas.js?v=20261213-chat-encerrar';
 import {
   baixarPacoteDaProva,
   converterBase64ParaUint8Array,
@@ -142,7 +142,7 @@ import {
   montarPayloadGabarito,
   montarResumoRegrasDoCandidato,
   validarEntregaObrigatoriaDaProva,
-} from '../regras-prova.js?v=20261213-chat-pessoas';
+} from '../regras-prova.js?v=20261213-chat-encerrar';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_ELIMINATED,
@@ -150,11 +150,11 @@ import {
   CANDIDATE_STATUS_WITHDREW,
   canonicalizeCandidateStatus,
   getCandidateVisibleStatus,
-} from '../shared/process-flow.js?v=20261213-chat-pessoas';
-import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261213-chat-pessoas';
-import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261213-chat-pessoas';
-import { pararChat } from '../shared/chat-tempo-real.js?v=20261213-chat-pessoas';
-import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261213-chat-pessoas';
+} from '../shared/process-flow.js?v=20261213-chat-encerrar';
+import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261213-chat-encerrar';
+import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261213-chat-encerrar';
+import { pararChat } from '../shared/chat-tempo-real.js?v=20261213-chat-encerrar';
+import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261213-chat-encerrar';
 
 const CHAVE_ESTADO = 'rh_react_state_v1';
 const CHAVE_BARRA_LATERAL = 'rh_sidebar_collapsed_v1';

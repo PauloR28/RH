@@ -1,6 +1,6 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
-import { lerContextoMonitoria } from '../../services/api/monitoria.js?v=20261213-chat-pessoas';
+import { html, useCallback, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-encerrar';
+import { lerContextoMonitoria } from '../../services/api/monitoria.js?v=20261213-chat-encerrar';
 
 // Vertente Monitoria — peças compartilhadas pelas telas (tags, badges, formatação,
 // carregamento do contexto do usuário: operações visíveis, tema, vínculos).

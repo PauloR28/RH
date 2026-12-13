@@ -4,7 +4,7 @@ export {
   IlustracaoEstadoVazio,
   LoadingState,
   MetricGrid,
-} from './components/feedback.js?v=20261213-chat-pessoas';
+} from './components/feedback.js?v=20261213-chat-encerrar';
 export {
   AvatarUsuario,
   PainelRh,
@@ -12,19 +12,19 @@ export {
   SectionCard,
   Tabs,
   TabPanel,
-} from './components/layout.js?v=20261213-chat-pessoas';
+} from './components/layout.js?v=20261213-chat-encerrar';
 export {
   ModalConfirmacaoAcao,
   ModalDetalhesProva,
   ModalPadrao,
-} from './components/modals.js?v=20261213-chat-pessoas';
-export { MinistrantePicker } from './components/ministrante-picker.js?v=20261213-chat-pessoas';
+} from './components/modals.js?v=20261213-chat-encerrar';
+export { MinistrantePicker } from './components/ministrante-picker.js?v=20261213-chat-encerrar';
 export {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from './components/exam-fields.js?v=20261213-chat-pessoas';
+} from './components/exam-fields.js?v=20261213-chat-encerrar';
 export {
   Badge,
   Button,
@@ -33,8 +33,8 @@ export {
   Pagination,
   Table,
   ToastAlert,
-} from './components/primitives.js?v=20261213-chat-pessoas';
-export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261213-chat-pessoas';
+} from './components/primitives.js?v=20261213-chat-encerrar';
+export { WizardStepper, WizardSummaryStrip } from './components/wizard.js?v=20261213-chat-encerrar';
 export {
   AcceptanceDonutChart,
   BarComparisonChart,
@@ -42,4 +42,4 @@ export {
   ScoreDistributionChart,
   ScoreRadarChart,
   StageFunnelChart,
-} from './components/charts.js?v=20261213-chat-pessoas';
+} from './components/charts.js?v=20261213-chat-encerrar';

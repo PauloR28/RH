@@ -1,5 +1,5 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { lerContextoWfm, listarStatusPresencaWfm } from '../../../services/api/wfm.js?v=20261213-chat-pessoas';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { lerContextoWfm, listarStatusPresencaWfm } from '../../../services/api/wfm.js?v=20261213-chat-encerrar';
 
 // WFM — peças compartilhadas: contexto do usuário, seletor de operação/mês e formatação.
 

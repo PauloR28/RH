@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../icone.js?v=20261213-chat-encerrar';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+} from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js?v=20261213-chat-pessoas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-pessoas';
+} from '../../regras-prova.js?v=20261213-chat-encerrar';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-encerrar';
 
 function escaparHtml(valor) {
   return String(valor || '')

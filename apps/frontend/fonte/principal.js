@@ -1,5 +1,5 @@
-import { React, createRoot, html } from './infraestrutura-react.js?v=20261213-chat-pessoas';
-import { inicializarTema } from './shared/tema.js?v=20261213-chat-pessoas';
+import { React, createRoot, html } from './infraestrutura-react.js?v=20261213-chat-encerrar';
+import { inicializarTema } from './shared/tema.js?v=20261213-chat-encerrar';
 
 inicializarTema();
 
@@ -60,7 +60,7 @@ const root = createRoot(container);
 
 async function iniciarAplicacao() {
   try {
-    const { Aplicacao } = await import('./aplicacao.js?v=20261213-chat-pessoas');
+    const { Aplicacao } = await import('./aplicacao.js?v=20261213-chat-encerrar');
 
     root.render(html`
       <${ErrorBoundary}>

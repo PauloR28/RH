@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
 import {
   atualizarValorEmpresa,
   criarValorEmpresa,
@@ -6,12 +6,12 @@ import {
   lerResultadoFitCultural,
   listarFrasesFitCulturalPublicas,
   listarValoresEmpresa,
-} from '../../servico-api.js?v=20261213-chat-pessoas';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-pessoas';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-pessoas';
-import { obterCandidatoProcessoIdFitCulturalPorHash } from '../../rotas.js?v=20261213-chat-pessoas';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
+} from '../../servico-api.js?v=20261213-chat-encerrar';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-encerrar';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-encerrar';
+import { obterCandidatoProcessoIdFitCulturalPorHash } from '../../rotas.js?v=20261213-chat-encerrar';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-encerrar';
 
 const FRASE_VAZIA = () => ({ frase: '' });
 const FORM_INICIAL = () => ({ id_valor: '', nome: '', descricao: '', ativo: true, frases: [FRASE_VAZIA()] });

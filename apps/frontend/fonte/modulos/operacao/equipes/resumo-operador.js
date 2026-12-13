@@ -1,5 +1,5 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261213-chat-pessoas';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261213-chat-encerrar';
 import {
   atribuirFeriasOperadorEquipe,
   exportarPresencaOperadorEquipe,
@@ -7,12 +7,12 @@ import {
   listarSupervisoresDestinoEquipe,
   listarSupervisoresOperacaoEquipe,
   removerOperadorEquipe,
-} from '../../../services/api/equipes.js?v=20261213-chat-pessoas';
-import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261213-chat-pessoas';
-import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261213-chat-pessoas';
-import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261213-chat-pessoas';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-pessoas';
-import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261213-chat-pessoas';
+} from '../../../services/api/equipes.js?v=20261213-chat-encerrar';
+import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261213-chat-encerrar';
+import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261213-chat-encerrar';
+import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261213-chat-encerrar';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-encerrar';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261213-chat-encerrar';
 
 // Janela de resumo do operador (Equipes, etapa 7; amostra aprovada por Paulo). Todos os números vêm prontos do servidor
 // (GET /equipes/operadores/{id}/resumo): aqui só o desenho e as ações que o servidor liberou em `acoes`.

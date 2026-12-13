@@ -195,6 +195,7 @@ RELATORIOS_HUB: tuple[tuple[str, str, str, bool], ...] = (
     ("relhub.diario.dias", "Diário de bordo: resumo por dia (turnos, tratadas, pendentes, NS, ABS, intercorrências, encerramento).", "diario.visualizar", False),
     ("relhub.diario.demandas", "Diário de bordo: demandas por tipo e por dia (início, tratadas e pendente).", "diario.visualizar", False),
     ("relhub.diario.intercorrencias", "Diário de bordo: intercorrências do período (ferramenta, canal, duração, ação e chamado).", "diario.visualizar", False),
+    ("relhub.chat.conversas", "Conversas do Chat: ver por filtro e exportar (CSV ou TXT), com registro na Auditoria.", "chat.exportar", True),
     ("relhub.diario.alteracoes", "Diário de bordo: histórico de alterações (quem mudou o quê, antes, depois e motivo).", "diario.visualizar", True),
 )
 RELHUB_PERMISSAO_BASE: dict[str, str] = {chave: base for chave, _d, base, _c in RELATORIOS_HUB}

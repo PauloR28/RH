@@ -1,5 +1,5 @@
-import { html, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { ToastAlert } from '../../ui/components/primitives.js?v=20261213-chat-pessoas';
+import { html, useState } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { ToastAlert } from '../../ui/components/primitives.js?v=20261213-chat-encerrar';
 
 /**
  * Hook compartilhado para substituir `window.alert()` por uma notificação

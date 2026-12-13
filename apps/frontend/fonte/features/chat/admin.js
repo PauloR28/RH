@@ -1,11 +1,11 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-pessoas';
-import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261213-chat-pessoas';
-import { ConfigurarCanal } from './configurar.js?v=20261213-chat-pessoas';
-import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261213-chat-pessoas';
-import { PrazoGuarda } from './retencao.js?v=20261213-chat-pessoas';
-import { AbaConversas, JanelasConversas, useConversas } from './conversas.js?v=20261213-chat-pessoas';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-encerrar';
+import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261213-chat-encerrar';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-encerrar';
+import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261213-chat-encerrar';
+import { PrazoGuarda } from './retencao.js?v=20261213-chat-encerrar';
+import { AbaConversas, JanelaEncerrarCanal, JanelasConversas, useConversas } from './conversas.js?v=20261213-chat-encerrar';
 
 // Tecnologia > Chat (visual aprovado pelo Paulo em 30/11/2026): tudo o que configura o chat saiu das telas de conversa
 // e veio para cá. Abas: Canais (tabela + Editar/Novo canal, Janela de configurar.js), Conversa direta (regra por Unidade,
@@ -25,7 +25,7 @@ function Erro({ texto }) {
   return html`<div class="c-faixa c-faixa--perigo" role="alert"><${Ic} nome="warning" /><div class="c-faixa-txt"><p>${texto}</p></div></div>`;
 }
 
-function AbaCanais({ unidades, linhas, erro, aoEditar }) {
+function AbaCanais({ unidades, linhas, erro, aoEditar, aoEncerrar }) {
   const [busca, setBusca] = useState('');
   const [unidade, setUnidade] = useState('');
   const [tipo, setTipo] = useState('');
@@ -66,12 +66,15 @@ function AbaCanais({ unidades, linhas, erro, aoEditar }) {
             <tbody>${lista.map((c) => html`<tr key=${c.id}>
               <td data-papel="titulo"><b>${c.nome}</b>${c.arquivado ? html` <${Selo} tom="neutro">Arquivado</${Selo}>` : null}</td>
               <td>${c.unidade_nome}</td>
-              <td>${TIPOS[c.tipo] || c.tipo}${c.fechado ? html` <${Selo} tom="atencao">Fechado</${Selo}>` : null}</td>
+              <td>${TIPOS[c.tipo] || c.tipo}${c.fechado ? html` <${Selo} tom="atencao">Encerrado</${Selo}>` : null}</td>
               <td>${c.quem_ve ? nomes(c.quem_ve) : 'Todos da Unidade'}</td>
               <td>${c.quem_envia ? nomes(c.quem_envia) : 'Todos'}</td>
               <td class="c-centro">${fmt.format(c.pessoas)}</td>
               <td class="c-acoes" data-papel="acoes"><button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoEditar(c)}
-                aria-label=${`Editar o canal ${c.nome} (${c.unidade_nome})`}>Editar</button></td>
+                aria-label=${`Editar o canal ${c.nome} (${c.unidade_nome})`}>Editar</button>
+                ${aoEncerrar && !c.arquivado
+    ? html`<button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoEncerrar(c)}
+                  aria-label=${`${c.fechado ? 'Reabrir' : 'Encerrar'} o canal ${c.nome} (${c.unidade_nome})`}><${Ic} nome=${c.fechado ? 'lock-open' : 'lock'} />${c.fechado ? 'Reabrir' : 'Encerrar'}</button>` : null}</td>
             </tr>`)}</tbody>
           </table>`}
     </div>
@@ -131,6 +134,7 @@ export function TelaChatAdmin({ controlador }) {
   const [erro, setErro] = useState('');
   const [prazo, setPrazo] = useState(null);
   const [erroPrazo, setErroPrazo] = useState('');
+  const [encerrando, setEncerrando] = useState(null);
   const [editando, setEditando] = useState(null); // { canal } | { canal: null } (novo)
   const [regraDe, setRegraDe] = useState(null); // chave da Unidade
   const [alterandoPrazo, setAlterandoPrazo] = useState(false);
@@ -187,7 +191,7 @@ export function TelaChatAdmin({ controlador }) {
       </div>
       <div id="c-chat-admin-painel" role="tabpanel" aria-labelledby=${`c-chat-admin-aba-${aba}`}>
         ${aba === 'canais'
-          ? html`<${AbaCanais} unidades=${unidades} linhas=${linhas} erro=${erro} aoEditar=${(canal) => setEditando({ canal })} />`
+          ? html`<${AbaCanais} unidades=${unidades} linhas=${linhas} erro=${erro} aoEditar=${(canal) => setEditando({ canal })} aoEncerrar=${podeModerar ? setEncerrando : null} />`
           : aba === 'conversas'
             ? html`<${AbaConversas} c=${conversas} />`
           : aba === 'diretas'
@@ -196,6 +200,7 @@ export function TelaChatAdmin({ controlador }) {
       </div>
     </div>
     <${JanelasConversas} c=${conversas} />
+    ${encerrando ? html`<${JanelaEncerrarCanal} canal=${encerrando} aoFechar=${() => setEncerrando(null)} aoConcluir=${() => { setEncerrando(null); carregar(); conversas.carregar(); }} />` : null}
     ${editando
       ? html`<${ConfigurarCanal} canal=${editando.canal} unidadeInicial=${unidadeAtual} aoFechar=${() => setEditando(null)}
           aoSalvar=${() => { setEditando(null); carregar(); }} />`

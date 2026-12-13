@@ -1,6 +1,6 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-encerrar';
 
-﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
 import {
   acessarProvaPorCodigo,
   acessarProvaPorEmail,
@@ -14,15 +14,15 @@ import {
   lerSessaoConectaProvas,
   marcarRevisaoConectaProvas,
   salvarRespostasConectaProvas,
-} from '../../servico-api.js?v=20261213-chat-pessoas';
-import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261213-chat-pessoas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-pessoas';
+} from '../../servico-api.js?v=20261213-chat-encerrar';
+import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261213-chat-encerrar';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-encerrar';
 import {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
 
 const CHAVE_TOKEN_PUBLICO = 'conecta_provas_token';
 const CHAVE_TIMER_PUBLICO = 'conecta_provas_timer';

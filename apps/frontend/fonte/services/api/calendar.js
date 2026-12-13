@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-pessoas';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-encerrar';
 
 export async function listarDatasComemorativas() {
   return requisitar('/celebratory-dates', { method: 'GET' });

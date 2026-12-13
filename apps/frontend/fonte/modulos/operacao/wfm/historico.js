@@ -1,7 +1,7 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { exportarHistoricoWfm, listarHistoricoWfm, opcoesHistoricoWfm } from '../../../services/api/wfm.js?v=20261213-chat-pessoas';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-pessoas';
-import { Esqueleto, Estado, Ic, Janela, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261213-chat-pessoas';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { exportarHistoricoWfm, listarHistoricoWfm, opcoesHistoricoWfm } from '../../../services/api/wfm.js?v=20261213-chat-encerrar';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-encerrar';
+import { Esqueleto, Estado, Ic, Janela, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261213-chat-encerrar';
 
 // Histórico de alterações (antiga "Auditoria de Plantões"; no redesign Fase 15 vira item "Registro" de Cadastros, amostra Q3):
 // Quando · Quem · O quê · Ação · Item · Antes → depois, com período, busca, filtros e Exportar. Lista com cursor (20 na

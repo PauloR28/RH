@@ -1,6 +1,6 @@
-import { html, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
-import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-pessoas';
+import { html, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
+import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-encerrar';
 
 // WFM — peças de formulário compactas, compartilhadas por Jornadas, Cadastros e Presença.
 // Campos em grade de 12 colunas (`span` = quantas colunas ocupa) para caber o máximo por linha.

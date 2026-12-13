@@ -1,8 +1,8 @@
-import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-pessoas';
-import { exportarEscalaWfm } from '../../../services/api/wfm.js?v=20261213-chat-pessoas';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-pessoas';
-import { infoDia } from './comum.js?v=20261213-chat-pessoas';
+import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-encerrar';
+import { exportarEscalaWfm } from '../../../services/api/wfm.js?v=20261213-chat-encerrar';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-encerrar';
+import { infoDia } from './comum.js?v=20261213-chat-encerrar';
 
 // Compartilhar / exportar a escala do mês: planilha (xlsx) e CSV vêm do servidor (já filtrados pelo escopo do
 // usuário); PDF e imagem (PNG) são desenhados aqui, a partir da grade que o usuário está vendo, sem bibliotecas.

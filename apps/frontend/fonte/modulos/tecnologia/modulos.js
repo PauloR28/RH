@@ -1,8 +1,8 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
-import { ModalConfirmacaoAcao, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
-import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261213-chat-pessoas';
-import { IconeCx, InterruptorCx, PilulaStatus } from '../../ui/components/console-primitivas.js?v=20261213-chat-pessoas';
-import { listarUsuarios } from '../../services/api/settings.js?v=20261213-chat-pessoas';
+import { html, useCallback, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { ModalConfirmacaoAcao, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
+import { DataTable, Section, Toolbar } from '../../ui/components/layout-primitivas.js?v=20261213-chat-encerrar';
+import { IconeCx, InterruptorCx, PilulaStatus } from '../../ui/components/console-primitivas.js?v=20261213-chat-encerrar';
+import { listarUsuarios } from '../../services/api/settings.js?v=20261213-chat-encerrar';
 import {
   aplicarLoteModulos,
   definirAcessoModulosPerfil,
@@ -10,12 +10,12 @@ import {
   lerAcessosModulos,
   lerWfmParticipantes,
   listarFuncoesModulos,
-} from '../../services/api/modulos.js?v=20261213-chat-pessoas';
-import { limparEstadoModulos, carregarAcessoModulos } from '../estado.js?v=20261213-chat-pessoas';
+} from '../../services/api/modulos.js?v=20261213-chat-encerrar';
+import { limparEstadoModulos, carregarAcessoModulos } from '../estado.js?v=20261213-chat-encerrar';
 import {
   CHAVE_WFM_PARTICIPANTES, alternarRascunho, chaveFuncao, chaveModulo, consequenciasDoLote, contarLigadas, descreverLote,
   listarPendencias, paraPayloadLote, pendenciasDoModulo, valorExibido,
-} from './pendencias.js?v=20261213-chat-pessoas';
+} from './pendencias.js?v=20261213-chat-encerrar';
 
 // Tela Módulos (Tecnologia): lista de módulos à esquerda e, à direita, as funções do módulo escolhido (ligar/desligar), a ativação do
 // módulo e o WFM para participantes (fase de teste). As mudanças ficam em RASCUNHO e são salvas de uma vez (PUT /tecnologia/modulos/lote,

@@ -1,22 +1,22 @@
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261213-chat-encerrar';
 import {
   lerProcessos,
   lerEntrevistas,
   lerCandidatosProcessos,
   listarSolicitacoesAlteracaoEmailApi,
-} from '../app/controlador-aplicacao.js?v=20261213-chat-pessoas';
+} from '../app/controlador-aplicacao.js?v=20261213-chat-encerrar';
 import {
   excluirTodasNotificacoes,
   listarNotificacoes,
   marcarNotificacaoLida,
   obterEstadoNotificacoesUsuario,
   registrarEstadoNotificacoesUsuario,
-} from '../services/api/notifications.js?v=20261213-chat-pessoas';
-import { listarOperacoes } from '../services/api/operations.js?v=20261213-chat-pessoas';
-import { listarUsuarios } from '../services/api/settings.js?v=20261213-chat-pessoas';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261213-chat-pessoas';
+} from '../services/api/notifications.js?v=20261213-chat-encerrar';
+import { listarOperacoes } from '../services/api/operations.js?v=20261213-chat-encerrar';
+import { listarUsuarios } from '../services/api/settings.js?v=20261213-chat-encerrar';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261213-chat-encerrar';
 
-import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261213-chat-pessoas';
+import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261213-chat-encerrar';
 
 export const CATEGORIAS_NOTIFICACAO = [
   {

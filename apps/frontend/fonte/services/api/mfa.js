@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, salvarSessaoAutenticacao } from './core.js?v=20261213-chat-pessoas';
+import { invalidarCacheApi, requisitar, salvarSessaoAutenticacao } from './core.js?v=20261213-chat-encerrar';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

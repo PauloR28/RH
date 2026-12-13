@@ -1,4 +1,4 @@
-import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
 import {
   ativarFormularioMatriz,
   lerVersaoMatriz,
@@ -6,9 +6,9 @@ import {
   listarVersoesMatriz,
   restaurarVersaoMatriz,
   salvarMatriz,
-} from '../../services/api/monitoria.js?v=20261213-chat-pessoas';
-import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261213-chat-pessoas';
-import { formatarNota } from './comum.js?v=20261213-chat-pessoas';
+} from '../../services/api/monitoria.js?v=20261213-chat-encerrar';
+import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261213-chat-encerrar';
+import { formatarNota } from './comum.js?v=20261213-chat-encerrar';
 import {
   ChipSituacao,
   DialogoConfirmar,
@@ -16,8 +16,8 @@ import {
   VersionRow,
   alternarMarcadas,
   compararConfigs,
-} from './formularios-comum.js?v=20261213-chat-pessoas';
-import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261213-chat-pessoas';
+} from './formularios-comum.js?v=20261213-chat-encerrar';
+import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261213-chat-encerrar';
 
 const Fragment = React.Fragment;
 
