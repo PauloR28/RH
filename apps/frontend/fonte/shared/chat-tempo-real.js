@@ -1,8 +1,8 @@
 import { useEffect, useState } from '../infraestrutura-react.js';
 import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
-import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261213-chat-balao';
-import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261213-chat-balao';
-import { limparImagensChat } from './chat-imagens.js?v=20261213-chat-balao';
+import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261213-chat-icone';
+import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261213-chat-icone';
+import { limparImagensChat } from './chat-imagens.js?v=20261213-chat-icone';
 
 // Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
 // O servidor decide tudo (quem vê cada canal, quem envia); aqui só guardamos a lista de canais e as não lidas.
@@ -19,7 +19,7 @@ const RECHECAR_DESLIGADO_MS = 5 * 60000;
 // Releitura pedida pelo tempo real (canal mudou, conversa desconhecida): junta os pedidos de 1 s numa leitura só.
 const RELEITURA_MS = 1000;
 
-const estado = { canais: [], diretas: [], dmDisponivel: false, eu: null, carregado: false, conectado: false, erro: '' };
+const estado = { canais: [], diretas: [], dmDisponivel: false, icone: 'chat-circle', eu: null, carregado: false, conectado: false, erro: '' };
 const ouvintes = new Set();
 const ouvintesMensagem = new Set();
 let iniciado = false;
@@ -143,6 +143,7 @@ async function lerCanais() {
     estado.diretas = (resposta?.diretas || []).map(ajustar);
     estado.dmDisponivel = Boolean(resposta?.dm_disponivel);
     estado.eu = resposta?.eu || null;
+    estado.icone = resposta?.icone || 'chat-circle';
     estado.erro = '';
     if (antes) avisarPelaConsulta(antes);
   } catch (erro) {
@@ -342,7 +343,7 @@ export function pararChat() {
     socket = null;
     antigo.close();
   }
-  Object.assign(estado, { canais: [], diretas: [], dmDisponivel: false, eu: null, carregado: false, conectado: false, erro: '' });
+  Object.assign(estado, { canais: [], diretas: [], dmDisponivel: false, icone: 'chat-circle', eu: null, carregado: false, conectado: false, erro: '' });
   avisar();
 }
 

@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
 import {
   atualizarStatusCandidato,
   compararResultadosAnaliticos,
@@ -9,12 +9,12 @@ import {
   salvarPerfilIdealResultadosAnaliticos,
   salvarMapeamentosResultadosAnaliticos,
   salvarPesosResultadosAnaliticos,
-} from '../../servico-api.js?v=20261213-chat-balao';
-import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261213-chat-balao';
+} from '../../servico-api.js?v=20261213-chat-icone';
+import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261213-chat-icone';
 import {
   obterProcessoResultadosAnaliticosPorRota,
   obterRotaAtual,
-} from '../../rotas.js?v=20261213-chat-balao';
+} from '../../rotas.js?v=20261213-chat-icone';
 import {
   EmptyState,
   GrupoPaginacao,
@@ -24,8 +24,8 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-icone';
 
 
 function numero(value, digits = 1) {

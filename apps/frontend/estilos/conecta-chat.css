@@ -440,3 +440,14 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-balao::before { content: ""; position: absolute; top: 12px; width: 14px; height: 14px; border-radius: 2px; background: inherit; border: inherit; transform: rotate(45deg); pointer-events: none; }
 .c-chat-msg--minha .c-chat-balao::before { left: -8px; border-width: var(--borda-fina) 0 0 var(--borda-fina); }
 .c-chat-msg:not(.c-chat-msg--minha) .c-chat-balao::before { right: -8px; border-width: var(--borda-fina) var(--borda-fina) 0 0; }
+
+/* Aparência do Chat (ícone do topo por operação, 13/12/2026) */
+.c-chat-aparencia { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-4); }
+.c-chat-icones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--espaco-2); max-width: 560px; margin-top: var(--espaco-2); }
+.c-chat-icone-opcao { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1); padding: var(--espaco-3) var(--espaco-2); background: var(--cor-fundo-painel); color: inherit; font: inherit; border: var(--borda-fina) solid var(--cor-linha-divisoria); border-radius: var(--raio-medio); cursor: pointer; }
+.c-chat-icone-opcao .c-ic { width: var(--espaco-5); height: var(--espaco-5); }
+.c-chat-icone-opcao span:last-child { font-size: var(--fonte-tamanho-pequeno, 12px); }
+.c-chat-icone-opcao:focus-visible { outline: var(--borda-foco) solid var(--cor-foco-anel); outline-offset: var(--borda-foco-afastamento); }
+.c-chat-icone-opcao--on { background: var(--cor-fundo-selecionado); border-color: var(--cor-foco-anel); }
+.c-chat-icone-acoes { display: flex; gap: var(--espaco-2); flex-wrap: wrap; }
+@media (max-width: 600px) { .c-chat-icones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

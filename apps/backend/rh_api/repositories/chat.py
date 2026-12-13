@@ -25,6 +25,7 @@ from .chat_acesso_schema import ensure_chat_acesso
 from .chat_avatares import ChatAvataresRepositoryMixin
 from .chat_avatares import _valido as _valido_avatar
 from .chat_canais_proprios_schema import ensure_chat_canais_proprios
+from .chat_icone_schema import ensure_chat_icone
 from .chat_mencoes import ChatMencoesRepositoryMixin
 from .chat_mencoes_schema import ensure_chat_mencoes
 from .chat_moderacao_schema import ensure_chat_moderacao
@@ -74,7 +75,7 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin,
             "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
             "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U'), "
             "OBJECT_ID('dbo.chat_canal_membros', 'U'), OBJECT_ID('dbo.chat_curtidas', 'U'), OBJECT_ID('dbo.chat_config', 'U'), "
-            "COL_LENGTH('dbo.chat_canais', 'criado_por_id'), COL_LENGTH('dbo.chat_canais', 'fechado_em'), OBJECT_ID('dbo.chat_canal_acesso', 'U'), OBJECT_ID('dbo.chat_mensagem_mencoes', 'U')"
+            "COL_LENGTH('dbo.chat_canais', 'criado_por_id'), COL_LENGTH('dbo.chat_canais', 'fechado_em'), OBJECT_ID('dbo.chat_canal_acesso', 'U'), OBJECT_ID('dbo.chat_mensagem_mencoes', 'U'), COL_LENGTH('dbo.chat_unidade_config', 'icone')"
         )
         linha = cursor.fetchone()
         if any(v is None for v in linha[:3]):
@@ -106,6 +107,9 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin,
             cursor.connection.commit()
         if linha[12] is None:  # V096 (marcar pessoas com @)
             ensure_chat_mencoes(cursor)
+            cursor.connection.commit()
+        if linha[13] is None:  # V097 (ícone do topo por operação)
+            ensure_chat_icone(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
@@ -304,7 +308,9 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin,
             escolhidos = self._chat_tem_acesso_escolhido(canais) if canais else False
             quem = self._chat_quem(cursor, user) if escolhidos else None
             roster = self._chat_roster(cursor, sorted({c["unidade"] for c in canais})) if escolhidos else {}
+            icones = self._chat_icones(cursor, sorted({c["unidade"] for c in canais}))
             return {
+                "icone": next((icones[c["unidade"]] for c in canais if icones.get(c["unidade"])), r.ICONE_CHAT_PADRAO),
                 "eu": {"id": int(getattr(user, "id_usuario", 0) or 0) or None, "login": user.username, "nome": _nome(user), "cargo": _cargo(user), "iniciais": r.iniciais(_nome(user)),
                         "avatar": _valido_avatar(getattr(user, "avatar_ilustrado", ""))},
                 "prazo_edicao_minutos": r.PRAZO_EDICAO_MINUTOS,
@@ -736,6 +742,38 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin,
         )
         return {normalize_text(p): int(n) for p, n in cursor.fetchall() if normalize_text(p)}
 
+    @staticmethod
+    def _chat_icones(cursor, unidades: list[str]) -> dict[str, str]:
+        """Ícone do topo escolhido por Unidade (sem linha ou sem valor = padrão; valor fora da lista também volta ao padrão)."""
+        if not unidades:
+            return {}
+        marcadores = ",".join("?" for _ in unidades)
+        cursor.execute(f"SELECT unidade, icone FROM dbo.chat_unidade_config WHERE icone IS NOT NULL AND unidade IN ({marcadores})", tuple(unidades))
+        return {normalize_text(u): i for u, i in cursor.fetchall() if i in r.ICONES_CHAT}
+
+    def chat_admin_definir_icone(self, user, unidade: str, icone: str) -> dict:
+        self._chat_exigir_admin(user)
+        try:
+            icone = r.icone_chat_valido(icone)
+        except r.ConfigInvalida as exc:
+            raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+        conn, cursor = self._chat_abrir()
+        try:
+            chave, nome = self._chat_unidade_admin(cursor, user, unidade)
+            anterior = self._chat_icones(cursor, [chave]).get(chave, r.ICONE_CHAT_PADRAO)
+            cursor.execute(
+                "UPDATE dbo.chat_unidade_config SET icone = ?, atualizado_por = ?, atualizado_em = SYSUTCDATETIME() WHERE unidade = ?; "
+                "IF @@ROWCOUNT = 0 INSERT INTO dbo.chat_unidade_config (unidade, icone, atualizado_por) VALUES (?, ?, ?);",
+                (icone, user.username[:180], chave, chave, icone, user.username[:180]),
+            )
+            conn.commit()
+            return {"unidade": chave, "unidade_nome": nome, "icone": icone, "icone_anterior": anterior}
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
     def chat_admin_unidades(self, user) -> dict:
         """Unidades que esta pessoa pode configurar, com o estado da função Chat em cada uma. Sem administrar: só as
         Unidades onde pode criar (ou, sem criar, cuidar dos próprios), e só chave e nome."""
@@ -750,7 +788,9 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin,
                 return {"unidades": [{"chave": u, "nome": n, "chat_ligado": True} for u, n in unidades.items()
                                      if self._chat_pode_na_unidade(user, chave, u)]}
             regras = self._chat_regras_dm(cursor, list(unidades)) if hasattr(self, "_chat_regras_dm") else {}
-            return {"unidades": [{"chave": u, "nome": n, "chat_ligado": self._chat_funcao_ligada(u), "regra_dm": regras.get(u, r.REGRA_DM_PADRAO)}
+            icones = self._chat_icones(cursor, list(unidades))
+            return {"unidades": [{"chave": u, "nome": n, "chat_ligado": self._chat_funcao_ligada(u), "regra_dm": regras.get(u, r.REGRA_DM_PADRAO),
+                                  "icone": icones.get(u, r.ICONE_CHAT_PADRAO)}
                                  for u, n in unidades.items()]}
         finally:
             conn.close()

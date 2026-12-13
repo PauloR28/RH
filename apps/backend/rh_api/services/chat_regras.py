@@ -233,6 +233,18 @@ REGRAS_DM = ("so_supervisor", "livre", "desligada")
 PERFIS_LIDERANCA = frozenset({"supervisor", "gestor", "control_desk"})
 
 
+# Ícone do Chat no topo (13/dez/2026, escolha do Administrador por Unidade). Só nomes do catálogo Phosphor do Conecta.
+ICONE_CHAT_PADRAO = "chat-circle"
+ICONES_CHAT = ("chat-circle", "chat-text", "headset", "megaphone", "smiley", "paper-plane-tilt", "lightning", "star")
+
+
+def icone_chat_valido(icone: Any) -> str:
+    valor = str(icone or "").strip()
+    if valor not in ICONES_CHAT:
+        raise ConfigInvalida("Ícone do Chat inválido.")
+    return valor
+
+
 def regra_dm_valida(regra: Any) -> str:
     valor = str(regra or "").strip()
     if valor not in REGRAS_DM:

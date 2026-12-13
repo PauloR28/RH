@@ -4,7 +4,7 @@ import {
   lerCache,
   requisitar,
   requisitarArquivo,
-} from './core.js?v=20261213-chat-balao';
+} from './core.js?v=20261213-chat-icone';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

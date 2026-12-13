@@ -1,7 +1,7 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { AvatarChat } from './avatar.js?v=20261213-chat-balao';
-import { Ic } from '../../ui/components/ds.js?v=20261213-chat-balao';
-import { listarMarcaveisChat } from '../../services/api/chat.js?v=20261213-chat-balao';
+import { AvatarChat } from './avatar.js?v=20261213-chat-icone';
+import { Ic } from '../../ui/components/ds.js?v=20261213-chat-icone';
+import { listarMarcaveisChat } from '../../services/api/chat.js?v=20261213-chat-icone';
 
 // Marcar pessoa com @ (Etapa 5c, amostra aprovada em 13/12/2026). O texto continua com "@NOME" escrito; quem foi marcado de
 // verdade vai em `mencoes` (ids) e o servidor confere se a pessoa vê o canal.

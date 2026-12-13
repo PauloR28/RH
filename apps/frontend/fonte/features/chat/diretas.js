@@ -1,7 +1,7 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-balao';
-import { AvatarChat } from './avatar.js?v=20261213-chat-balao';
-import { abrirDmChat, definirRegraDmChat, listarPessoasDmChat, listarUnidadesRegraDmChat } from '../../services/api/chat.js?v=20261213-chat-balao';
+import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-icone';
+import { AvatarChat } from './avatar.js?v=20261213-chat-icone';
+import { abrirDmChat, definirRegraDmChat, listarPessoasDmChat, listarUnidadesRegraDmChat } from '../../services/api/chat.js?v=20261213-chat-icone';
 
 // Nova conversa direta (Etapa 4): lista simples das pessoas com quem a regra da Unidade permite conversar
 // (so_supervisor, livre). Só peças já aprovadas: janela do DS e itens da faixa do chat (avatar, nome, cargo).

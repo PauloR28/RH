@@ -31,6 +31,7 @@ from ..schemas.chat import (
     ChatDmAbrirRequest,
     ChatEditarRequest,
     ChatEnviarRequest,
+    ChatIconeRequest,
     ChatLidoRequest,
     ChatRegraDmRequest,
     ChatRetencaoRequest,
@@ -279,6 +280,16 @@ async def admin_regra_dm(unidade: str, payload: ChatRegraDmRequest, request: Req
     resultado = await run_in_threadpool(repository.chat_admin_definir_regra_dm, user, unidade, payload.regra)
     audit_action(repository, user, modulo="Chat", acao="regra_dm_alterada", entidade="chat_unidade", entidade_id=resultado["unidade"],
                  valor_anterior={"regra_dm": resultado["regra_anterior"]}, valor_novo={"regra_dm": resultado["regra_dm"]}, request=request)
+    await _avisar_canais_mudaram()
+    return resultado
+
+
+@router.put("/admin/unidades/{unidade}/icone", dependencies=[Depends(require_permissions(_ADMIN))])
+async def admin_icone(unidade: str, payload: ChatIconeRequest, request: Request,
+                      user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    resultado = await run_in_threadpool(repository.chat_admin_definir_icone, user, unidade, payload.icone)
+    audit_action(repository, user, modulo="Chat", acao="icone_alterado", entidade="chat_unidade", entidade_id=resultado["unidade"],
+                 valor_anterior={"icone": resultado["icone_anterior"]}, valor_novo={"icone": resultado["icone"]}, request=request)
     await _avisar_canais_mudaram()
     return resultado
 

@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-balao';
+} from '../../infraestrutura-react.js?v=20261213-chat-icone';
 import {
   baixarCvCandidato,
   criarCardPipeline,
@@ -11,11 +11,11 @@ import {
   lerPipelineCandidatos,
   lerProcessos,
   moverCardPipeline,
-} from '../../app/controlador-aplicacao.js?v=20261213-chat-balao';
+} from '../../app/controlador-aplicacao.js?v=20261213-chat-icone';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261213-chat-balao';
+} from '../../shared/helpers-visuais.js?v=20261213-chat-icone';
 import {
   CANDIDATE_STATUS_SCHEDULED,
   canonicalizeCandidateStatus,
@@ -23,14 +23,14 @@ import {
   getCandidateVisibleStatus,
   getPipelineStageLabel,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261213-chat-balao';
-import { validarCardPipeline } from '../../shared/validacoes.js?v=20261213-chat-balao';
-import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261213-chat-balao';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-balao';
+} from '../../shared/process-flow.js?v=20261213-chat-icone';
+import { validarCardPipeline } from '../../shared/validacoes.js?v=20261213-chat-icone';
+import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261213-chat-icone';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-icone';
 import {
   CHAVE_PIPELINE_CANDIDATO,
   CHAVE_PIPELINE_PROCESSO,
-} from '../processos/state.js?v=20261213-chat-balao';
+} from '../processos/state.js?v=20261213-chat-icone';
 import {
   EmptyState,
   LoadingState,
@@ -39,13 +39,13 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-balao';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
 import {
   montarPayloadProcessoSelecionado,
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261213-chat-balao';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-balao';
+} from '../../shared/process-reference.js?v=20261213-chat-icone';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-icone';
 
 const ETAPAS_PIPELINE = [
   'Triagem',

@@ -48,6 +48,10 @@ class ChatRegraDmRequest(BaseSchema):
     regra: str
 
 
+class ChatIconeRequest(BaseSchema):
+    icone: str
+
+
 class ChatRetencaoRequest(BaseSchema):
     retencao_meses: int
     confirmar: bool = False

@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
-import { lerDashboard } from '../../services/api/monitoria.js?v=20261213-chat-balao';
-import { LineTrendChart } from '../../ui/components/charts.js?v=20261213-chat-balao';
-import { Esqueleto, Estado, Faixa, Segmento } from '../../ui/components/ds.js?v=20261213-chat-balao';
-import { GraficoBarrasH } from '../../modulos/operacao/wfm/graficos.js?v=20261213-chat-balao';
-import { formatarNota } from './comum.js?v=20261213-chat-balao';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
+import { lerDashboard } from '../../services/api/monitoria.js?v=20261213-chat-icone';
+import { LineTrendChart } from '../../ui/components/charts.js?v=20261213-chat-icone';
+import { Esqueleto, Estado, Faixa, Segmento } from '../../ui/components/ds.js?v=20261213-chat-icone';
+import { GraficoBarrasH } from '../../modulos/operacao/wfm/graficos.js?v=20261213-chat-icone';
+import { formatarNota } from './comum.js?v=20261213-chat-icone';
 
 // Monitoria › Painel (antigo Dashboard) no desenho novo, no mesmo molde do Painel de Turnos e Plantões
 // (DEC-069): filtros suaves na faixa de cima da caixa, uma faixa de indicadores, gráficos finos e tabelas

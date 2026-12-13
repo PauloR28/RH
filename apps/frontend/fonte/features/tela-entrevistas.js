@@ -1,1 +1,1 @@
-export { TelaEntrevistas } from './entrevistas/index.js?v=20261213-chat-balao';
+export { TelaEntrevistas } from './entrevistas/index.js?v=20261213-chat-icone';

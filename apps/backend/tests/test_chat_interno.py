@@ -155,7 +155,7 @@ class _Cursor:
         self._linhas = []
         db = self.db
         if texto.startswith("SELECT OBJECT_ID('dbo.chat_canais'"):
-            self._linhas = [(1, 2, 3, 4, 1, 5, 6, 7, 8, 4, 9, 10, 11)]
+            self._linhas = [(1, 2, 3, 4, 1, 5, 6, 7, 8, 4, 9, 10, 11, 12)]
         elif texto.startswith("SELECT chave, nome FROM dbo.operacoes"):
             self._linhas = [(k, n) for k, n in db["unidades"]]
         elif texto.startswith("SELECT operacao FROM dbo.usuarios_operacoes"):
@@ -173,6 +173,10 @@ class _Cursor:
         elif texto.startswith("SELECT o.chave, o.nome FROM dbo.usuarios_operacoes uo JOIN dbo.operacoes o"):
             nomes = dict(db["unidades"])
             self._linhas = [(u, nomes[u]) for u in db["vinculos"].get(params[0], []) if u in nomes]
+        elif texto.startswith("SELECT unidade, icone FROM dbo.chat_unidade_config"):
+            self._linhas = [(u, i) for u, i in db.get("icones", {}).items() if u in params]
+        elif texto.startswith("UPDATE dbo.chat_unidade_config SET icone"):
+            db.setdefault("icones", {})[params[2]] = params[0]
         elif texto.startswith("SELECT unidade, regra_dm FROM dbo.chat_unidade_config"):
             self._linhas = [(u, g) for u, g in db["regras"].items() if u in params]
         elif texto.startswith("SELECT u.id_usuario, u.login, u.nome, u.sobrenome, u.cargo, u.perfil_id FROM dbo.usuarios_operacoes"):
@@ -1377,6 +1381,29 @@ def test_admin_define_regra_de_dm(db, equipe):
     assert invalida.value.status_code == 422
     with pytest.raises(HTTPException) as sem:
         repo.chat_admin_definir_regra_dm(equipe[10], "CRF", "livre")
+    assert sem.value.status_code == 403
+
+
+def test_admin_define_icone_do_chat_por_operacao(db, equipe):
+    """13/dez/2026: o Administrador escolhe o ícone do topo por operação; só nomes da lista fixa; todos da operação o recebem."""
+    from rh_api.repositories import chat_icone_schema as esquema_icone
+
+    migracoes = Path(__file__).resolve().parents[3] / "infra" / "sql" / "migrations"
+    assert (migracoes / "V097__chat_icone.sql").read_text(encoding="utf-8") == esquema_icone.render_migration_sql()
+    assert (migracoes / "V097__chat_icone.rollback.sql").read_text(encoding="utf-8") == esquema_icone.render_rollback_sql()
+    admin = _user("administrador", uid=99, login="adm", perms=("chat.usar", "chat.administrar"))
+    repo = _Repo(db)
+    assert repo.chat_listar_canais(equipe[10])["icone"] == "chat-circle"
+    resultado = repo.chat_admin_definir_icone(admin, "CRF", "headset")
+    assert resultado["icone_anterior"] == "chat-circle" and db["icones"]["CRF"] == "headset"
+    assert repo.chat_listar_canais(equipe[10])["icone"] == "headset"
+    assert {u["chave"]: u["icone"] for u in repo.chat_admin_unidades(admin)["unidades"]}["CRF"] == "headset"
+    for ruim in ("<script>", "lucide-x", ""):
+        with pytest.raises(HTTPException) as invalida:
+            repo.chat_admin_definir_icone(admin, "CRF", ruim)
+        assert invalida.value.status_code == 422
+    with pytest.raises(HTTPException) as sem:
+        repo.chat_admin_definir_icone(equipe[10], "CRF", "star")
     assert sem.value.status_code == 403
 
 

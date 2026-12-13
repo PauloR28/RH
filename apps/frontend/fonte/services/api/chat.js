@@ -47,6 +47,9 @@ export const abrirDmChat = (idUsuario, unidade = null) =>
 export const listarUnidadesRegraDmChat = () => requisitar('/chat/admin/unidades', { method: 'GET' });
 export const definirRegraDmChat = (unidade, regra) =>
   requisitar(`/chat/admin/unidades/${q(unidade)}/dm`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ regra }) });
+// Ícone do Chat no topo por Unidade (só chat.administrar).
+export const definirIconeChat = (unidade, icone) =>
+  requisitar(`/chat/admin/unidades/${q(unidade)}/icone`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ icone }) });
 // Prazo de guarda das mensagens (Etapa 7, só o Administrador). Encurtar com mensagens vencidas exige confirmar = true.
 export const obterRetencaoChat = () => requisitar('/chat/admin/retencao', { method: 'GET' });
 export const previaRetencaoChat = (meses) => requisitar(`/chat/admin/retencao/previa?meses=${q(meses)}`, { method: 'GET' });

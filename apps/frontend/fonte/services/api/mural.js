@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-balao';
+import { requisitar } from './core.js?v=20261213-chat-icone';
 
 export async function listarMural(statusFiltro = '') {
   const query = statusFiltro ? `?status_filtro=${encodeURIComponent(statusFiltro)}` : '';

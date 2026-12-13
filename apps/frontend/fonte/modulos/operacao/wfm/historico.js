@@ -1,7 +1,7 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-balao';
-import { exportarHistoricoWfm, listarHistoricoWfm, opcoesHistoricoWfm } from '../../../services/api/wfm.js?v=20261213-chat-balao';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-balao';
-import { Esqueleto, Estado, Ic, Janela, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261213-chat-balao';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-icone';
+import { exportarHistoricoWfm, listarHistoricoWfm, opcoesHistoricoWfm } from '../../../services/api/wfm.js?v=20261213-chat-icone';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-icone';
+import { Esqueleto, Estado, Ic, Janela, MenuAcoes, Selo } from '../../../ui/components/ds.js?v=20261213-chat-icone';
 
 // Histórico de alterações (antiga "Auditoria de Plantões"; no redesign Fase 15 vira item "Registro" de Cadastros, amostra Q3):
 // Quando · Quem · O quê · Ação · Item · Antes → depois, com período, busca, filtros e Exportar. Lista com cursor (20 na

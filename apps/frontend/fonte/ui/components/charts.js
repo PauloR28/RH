@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-balao';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-icone';
 
 const SEQUENCIAL = [
   'var(--color-chart-sequential-1)',

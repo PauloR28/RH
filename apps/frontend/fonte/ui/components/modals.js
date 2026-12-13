@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-balao';
-import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261213-chat-balao';
-import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261213-chat-balao';
-import { EmptyState } from './feedback.js?v=20261213-chat-balao';
-import { SectionCard } from './layout.js?v=20261213-chat-balao';
-import { IconeSvg } from '../icone.js?v=20261213-chat-balao';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
+import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261213-chat-icone';
+import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261213-chat-icone';
+import { EmptyState } from './feedback.js?v=20261213-chat-icone';
+import { SectionCard } from './layout.js?v=20261213-chat-icone';
+import { IconeSvg } from '../icone.js?v=20261213-chat-icone';
 
 export function ModalPadrao({
   aberto,
