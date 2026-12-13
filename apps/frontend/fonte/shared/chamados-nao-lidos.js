@@ -1,6 +1,6 @@
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261208-relatorios';
-import { areaAtiva, AREA_SUPORTE_TI } from './areas.js?v=20261208-relatorios';
-import { listarNotificacoes } from '../services/api/notifications.js?v=20261208-relatorios';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261213-chat-icone';
+import { areaAtiva, AREA_SUPORTE_TI } from './areas.js?v=20261213-chat-icone';
+import { listarNotificacoes } from '../services/api/notifications.js?v=20261213-chat-icone';
 
 // Bolinha vermelha do Suporte TI: quantas notificações NÃO LIDAS da categoria `chamados` o usuário tem.
 // Uma única consulta compartilhada por todos os componentes (tile do início e item da navbar), renovada a cada minuto.

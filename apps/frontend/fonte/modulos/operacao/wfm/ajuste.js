@@ -1,14 +1,14 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-escala-todos';
+import { html, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-icone';
 import {
   lancarHoraExtraWfm,
   lerPausasDiaWfm,
   listarHorasExtrasWfm,
   salvarItensEscalaWfm,
   salvarPausasWfm,
-} from '../../../services/api/wfm.js?v=20261213-escala-todos';
-import { falhaAo, minutosParaHoras } from './comum.js?v=20261213-escala-todos';
-import { Icone, Quadrado, SEMANA_LONGA, aMin, brData, deMin, doIso, duracaoMin } from './escala-ui.js?v=20261213-escala-todos';
-import { LinhaTempo } from './minha.js?v=20261213-escala-todos';
+} from '../../../services/api/wfm.js?v=20261213-chat-icone';
+import { falhaAo, minutosParaHoras } from './comum.js?v=20261213-chat-icone';
+import { Icone, Quadrado, SEMANA_LONGA, aMin, brData, deMin, doIso, duracaoMin } from './escala-ui.js?v=20261213-chat-icone';
+import { LinhaTempo } from './minha.js?v=20261213-chat-icone';
 
 // Gaveta "Ajustar dia": turno, horário, hora extra e pausas de UM colaborador em UM dia, com a opção de repetir o
 // ajuste em outros dias do mês. Salva direto na API existente (itens da escala, pausas e hora extra); regras de negócio,

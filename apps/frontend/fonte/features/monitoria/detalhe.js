@@ -1,5 +1,5 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
-import { marcarNotificacoesEntidadeLidas } from '../../services/api/notifications.js?v=20261208-relatorios';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
+import { marcarNotificacoesEntidadeLidas } from '../../services/api/notifications.js?v=20261213-chat-icone';
 import {
   excluirMonitoria,
   restaurarMonitoria,
@@ -13,12 +13,12 @@ import {
   listarDestinatarios,
   reanalisarContestacao,
   replicarContestacao,
-} from '../../services/api/monitoria.js?v=20261208-relatorios';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Segmento, Selo } from '../../ui/components/ds.js?v=20261208-relatorios';
-import { baixarArquivo, formatarData, formatarDataHoraCurta, formatarNota } from './comum.js?v=20261208-relatorios';
-import { Gabarito, JanelaContestar, SeloSituacao } from './redesign-listas.js?v=20261208-relatorios';
-import { JanelaPlano } from './redesign-feedback-planos.js?v=20261208-relatorios';
-import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261208-relatorios';
+} from '../../services/api/monitoria.js?v=20261213-chat-icone';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Segmento, Selo } from '../../ui/components/ds.js?v=20261213-chat-icone';
+import { baixarArquivo, formatarData, formatarDataHoraCurta, formatarNota } from './comum.js?v=20261213-chat-icone';
+import { Gabarito, JanelaContestar, SeloSituacao } from './redesign-listas.js?v=20261213-chat-icone';
+import { JanelaPlano } from './redesign-feedback-planos.js?v=20261213-chat-icone';
+import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261213-chat-icone';
 
 // Detalhe de UMA monitoria (redesign Fase 15, fatia 4, amostra Q1 do lote 2): painel lateral de 640 px (padrão c-diario da
 // Fase 14) em todas as listas. Cabeçalho com ID + situação, linha curta operador · operação · data · avaliador e ⋯ (Exportar,

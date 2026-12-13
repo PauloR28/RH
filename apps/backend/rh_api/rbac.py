@@ -195,6 +195,7 @@ RELATORIOS_HUB: tuple[tuple[str, str, str, bool], ...] = (
     ("relhub.diario.dias", "Diário de bordo: resumo por dia (turnos, tratadas, pendentes, NS, ABS, intercorrências, encerramento).", "diario.visualizar", False),
     ("relhub.diario.demandas", "Diário de bordo: demandas por tipo e por dia (início, tratadas e pendente).", "diario.visualizar", False),
     ("relhub.diario.intercorrencias", "Diário de bordo: intercorrências do período (ferramenta, canal, duração, ação e chamado).", "diario.visualizar", False),
+    ("relhub.chat.conversas", "Conversas do Chat: ver por filtro e exportar (CSV ou TXT), com registro na Auditoria.", "chat.exportar", True),
     ("relhub.diario.alteracoes", "Diário de bordo: histórico de alterações (quem mudou o quê, antes, depois e motivo).", "diario.visualizar", True),
 )
 RELHUB_PERMISSAO_BASE: dict[str, str] = {chave: base for chave, _d, base, _c in RELATORIOS_HUB}
@@ -483,6 +484,9 @@ PERMISSION_DEFINITIONS: dict[str, PermissionDefinition] = {
         # Canais pela liderança (V089, 07/dez/2026): só nas Unidades da pessoa e com o Chat ligado nelas.
         _permission("chat.canais.criar", GRUPO_CHAT, "Criar canal."),
         _permission("chat.canais.proprios", GRUPO_CHAT, "Editar e arquivar os canais que criou."),
+        # Moderação (V094, 13/dez/2026): aba Conversas em Tecnologia > Chat. Só o Administrador começa com elas.
+        _permission("chat.exportar", GRUPO_CHAT, "Exportar conversas do Chat (CSV ou TXT), com registro na Auditoria.", critical=True),
+        _permission("chat.moderar", GRUPO_CHAT, "Ver conversas do Chat, editar e excluir mensagens e fechar canais.", critical=True),
         # Painel (14/nov/2026): visão analítica por módulo e operação. A Tecnologia monta cada painel (métricas, forma, quem vê);
         # cada bloco ainda exige a permissão de base do módulo de origem (o painel não abre dado que a pessoa não podia ver).
         _permission("sessao.painel.acessar", "Sessões", "Acessar a sessão Painel."),

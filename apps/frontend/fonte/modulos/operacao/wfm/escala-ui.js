@@ -1,7 +1,7 @@
-import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-escala-todos';
-import { IconeSvg } from '../../../ui/icone.js?v=20261213-escala-todos';
-import { textoLegivel } from './compartilhar.js?v=20261213-escala-todos';
-import { ContextField, Stepper } from '../../../ui/components/modulo-primitivas.js?v=20261213-escala-todos';
+import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-icone';
+import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-icone';
+import { textoLegivel } from './compartilhar.js?v=20261213-chat-icone';
+import { ContextField, Stepper } from '../../../ui/components/modulo-primitivas.js?v=20261213-chat-icone';
 
 // Peças compartilhadas da administração de escala (Escala do dia, Escala mensal e gaveta "Ajustar dia").
 // Só apresentação e estado local de interface; regras, API e permissões continuam nas telas. Estilos: bloco `.ea-*` em estilos/wfm.css.

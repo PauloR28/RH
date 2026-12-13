@@ -31,12 +31,14 @@ from ..schemas.chat import (
     ChatDmAbrirRequest,
     ChatEditarRequest,
     ChatEnviarRequest,
+    ChatIconeRequest,
     ChatLidoRequest,
     ChatRegraDmRequest,
     ChatRetencaoRequest,
 )
 from ..services import chat_anexos as anexos
 from ..services import chat_limites as limites
+from ..services import chat_moderacao as moderacao
 from ..services import chat_regras as r
 from ..services import relatorio_exportacao as exportacao
 from ..services.chat_hub import Conexao, hub
@@ -98,6 +100,17 @@ def buscar(q: str = "", canal: int | None = None, antes_de: int | None = None, d
                                   dias=dias, por_pagina=por_pagina)
 
 
+@router.get("/canais/{id_canal}/marcaveis", dependencies=[Depends(require_permissions(_USAR))])
+async def pessoas_marcaveis(
+    id_canal: int,
+    user: AuthenticatedUser = Depends(get_current_user),
+    repository: DatabaseRepository = Depends(get_repository),
+    operacao: str = Depends(operacao_ativa),
+):
+    """Quem pode ser marcado com @ neste canal: as pessoas que o veem (V096)."""
+    return await run_in_threadpool(repository.chat_pessoas_marcaveis, user, id_canal, operacao)
+
+
 @router.post("/canais/{id_canal}/mensagens", dependencies=[Depends(require_permissions(_USAR))])
 async def enviar_mensagem(
     id_canal: int,
@@ -107,7 +120,7 @@ async def enviar_mensagem(
     operacao: str = Depends(operacao_ativa),
 ):
     limites.conferir_envio(user.username)
-    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, payload.texto, payload.responde_a, None, operacao)
+    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, payload.texto, payload.responde_a, None, operacao, payload.mencoes)
     await hub.publicar(mensagem["id_canal"], {"tipo": "mensagem", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     return mensagem
 
@@ -131,6 +144,7 @@ async def enviar_com_anexo(
     arquivo: UploadFile = File(...),
     texto: str = Form(""),
     responde_a: int | None = Form(None),
+    mencoes: str = Form(""),  # ids separados por vírgula (V096)
     user: AuthenticatedUser = Depends(get_current_user),
     repository: DatabaseRepository = Depends(get_repository),
     operacao: str = Depends(operacao_ativa),
@@ -140,7 +154,8 @@ async def enviar_com_anexo(
     conteudo = await arquivo.read(anexos.LIMITE_DOCUMENTO + 1)
     if len(conteudo) > anexos.LIMITE_DOCUMENTO:
         raise HTTPException(status_code=422, detail=f"Arquivo maior que {anexos.LIMITE_DOCUMENTO // anexos.MB} MB.")
-    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, texto, responde_a, (arquivo.filename or "", conteudo), operacao)
+    mensagem = await run_in_threadpool(repository.chat_enviar, user, id_canal, texto, responde_a, (arquivo.filename or "", conteudo), operacao,
+                                        [int(x) for x in mencoes.split(",") if x.strip().isdigit()])
     await hub.publicar(mensagem["id_canal"], {"tipo": "mensagem", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
     if mensagem.get("anexo"):
         background.add_task(_analisar_e_avisar, mensagem["anexo"]["id"])
@@ -269,6 +284,16 @@ async def admin_regra_dm(unidade: str, payload: ChatRegraDmRequest, request: Req
     return resultado
 
 
+@router.put("/admin/unidades/{unidade}/icone", dependencies=[Depends(require_permissions(_ADMIN))])
+async def admin_icone(unidade: str, payload: ChatIconeRequest, request: Request,
+                      user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    resultado = await run_in_threadpool(repository.chat_admin_definir_icone, user, unidade, payload.icone)
+    audit_action(repository, user, modulo="Chat", acao="icone_alterado", entidade="chat_unidade", entidade_id=resultado["unidade"],
+                 valor_anterior={"icone": resultado["icone_anterior"]}, valor_novo={"icone": resultado["icone"]}, request=request)
+    await _avisar_canais_mudaram()
+    return resultado
+
+
 # ------------------------------------------------------------------ prazo de guarda (Etapa 7; só o Administrador)
 @router.get("/admin/retencao", dependencies=[Depends(require_permissions(_ADMIN))])
 def admin_retencao(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
@@ -335,6 +360,23 @@ async def admin_editar_canal(
     return depois
 
 
+@router.get("/admin/canais/{id_canal}/pessoas", dependencies=[Depends(require_permissions(_ADMIN, _PROPRIOS))])
+def admin_pessoas_do_canal(id_canal: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    """Quem vê o canal agora e como entrou (cargo, equipe ou escolhida pelo nome)."""
+    return repository.chat_admin_pessoas_do_canal(user, id_canal)
+
+
+@router.delete("/admin/canais/{id_canal}/pessoas/{id_usuario}", dependencies=[Depends(require_permissions(_ADMIN, _PROPRIOS))])
+async def admin_tirar_pessoa(id_canal: int, id_usuario: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                             repository: DatabaseRepository = Depends(get_repository)):
+    """Tira uma pessoa escolhida pelo nome: o canal some para ela (a tela dela relê os canais pelo tempo real)."""
+    antes, depois = await run_in_threadpool(repository.chat_admin_tirar_pessoa, user, id_canal, id_usuario)
+    audit_action(repository, user, modulo="Chat", acao="pessoa_tirada_do_canal", entidade="chat_canal", entidade_id=str(id_canal),
+                 valor_anterior=antes, valor_novo=depois, request=request)
+    await _avisar_canais_mudaram()
+    return depois
+
+
 async def _arquivar(id_canal: int, arquivar: bool, request: Request, user, repository) -> dict:
     canal = await run_in_threadpool(repository.chat_admin_arquivar, user, id_canal, arquivar)
     audit_action(repository, user, modulo="Chat", acao="canal_arquivado" if arquivar else "canal_desarquivado",
@@ -353,6 +395,78 @@ async def admin_arquivar_canal(id_canal: int, request: Request, user: Authentica
 async def admin_desarquivar_canal(id_canal: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
                                   repository: DatabaseRepository = Depends(get_repository)):
     return await _arquivar(id_canal, False, request, user, repository)
+
+
+# ------------------------------------------------------------------ moderação (V094): aba Conversas em Tecnologia > Chat
+_EXPORTAR = r.PERMISSAO_EXPORTAR
+_MODERAR = r.PERMISSAO_MODERAR
+
+
+def _filtro(operacao: str = "", id_canal: int | None = None, de: str = "", ate: str = "", q: str = "", pagina: int = 1) -> dict:
+    return {"operacao": operacao, "id_canal": id_canal, "de": de, "ate": ate, "q": q, "pagina": pagina}
+
+
+@router.get("/moderacao/conversas", dependencies=[Depends(require_permissions(_EXPORTAR, _MODERAR))])
+def moderacao_conversas(operacao: str = "", id_canal: int | None = None, de: str = "", ate: str = "", q: str = "", pagina: int = 1,
+                        user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.chat_conversas(user, _filtro(operacao, id_canal, de, ate, q, pagina))
+
+
+@router.get("/moderacao/conversas/exportar", dependencies=[Depends(require_permissions(_EXPORTAR))])
+def moderacao_exportar(request: Request, formato: str = "csv", operacao: str = "", id_canal: int | None = None, de: str = "", ate: str = "",
+                       q: str = "", user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    """Baixa as conversas do filtro em CSV ou TXT. Fica na Auditoria (quem, quando, filtro e quantidade; nunca o conteúdo)."""
+    if formato not in ("csv", "txt"):
+        raise HTTPException(status_code=422, detail="Formato inválido. Use csv ou txt.")
+    filtro = _filtro(operacao, id_canal, de, ate, q)
+    registros = repository.chat_conversas_exportar(user, filtro)
+    audit_action(repository, user, modulo="Chat", acao="conversas_exportadas", entidade="chat_conversas", entidade_id="filtro",
+                 valor_novo={"formato": formato, "mensagens": len(registros), "operacao": operacao or "todas", "id_canal": id_canal,
+                             "de": de or None, "ate": ate or None, "busca": bool(q.strip())}, request=request)
+    conteudo = moderacao.gerar_csv(registros) if formato == "csv" else moderacao.gerar_txt(registros)
+    nome = exportacao.nome_arquivo("chat-conversas", formato)
+    return Response(content=conteudo, media_type="text/csv; charset=utf-8" if formato == "csv" else "text/plain; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{nome}"', "Access-Control-Expose-Headers": "Content-Disposition"})
+
+
+@router.put("/moderacao/mensagens/{id_mensagem}", dependencies=[Depends(require_permissions(_MODERAR))])
+async def moderacao_editar(id_mensagem: int, payload: ChatEditarRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                           repository: DatabaseRepository = Depends(get_repository)):
+    anterior, mensagem = await run_in_threadpool(repository.chat_moderar_editar, user, id_mensagem, payload.texto)
+    audit_action(repository, user, modulo="Chat", acao="mensagem_editada_moderacao", entidade="chat_mensagem", entidade_id=str(id_mensagem),
+                 valor_anterior={"texto": anterior}, valor_novo={"texto": mensagem["texto"]}, request=request)
+    await hub.publicar(mensagem["id_canal"], {"tipo": "editada", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
+    return mensagem
+
+
+@router.delete("/moderacao/mensagens/{id_mensagem}", dependencies=[Depends(require_permissions(_MODERAR))])
+async def moderacao_excluir(id_mensagem: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                            repository: DatabaseRepository = Depends(get_repository)):
+    mensagem = await run_in_threadpool(repository.chat_moderar_excluir, user, id_mensagem)
+    audit_action(repository, user, modulo="Chat", acao="mensagem_excluida_moderacao", entidade="chat_mensagem", entidade_id=str(id_mensagem),
+                 valor_novo={"id_canal": mensagem["id_canal"]}, request=request)
+    await hub.publicar(mensagem["id_canal"], {"tipo": "atualizada", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
+    return mensagem
+
+
+async def _fechar(id_canal: int, fechar: bool, request: Request, user, repository) -> dict:
+    canal = await run_in_threadpool(repository.chat_moderar_fechar, user, id_canal, fechar)
+    audit_action(repository, user, modulo="Chat", acao="canal_fechado" if fechar else "canal_reaberto", entidade="chat_canal",
+                 entidade_id=str(id_canal), valor_novo={"nome": canal["nome"], "unidade": canal["unidade"]}, request=request)
+    await _avisar_canais_mudaram()
+    return canal
+
+
+@router.post("/moderacao/canais/{id_canal}/fechar", dependencies=[Depends(require_permissions(_MODERAR))])
+async def moderacao_fechar(id_canal: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                           repository: DatabaseRepository = Depends(get_repository)):
+    return await _fechar(id_canal, True, request, user, repository)
+
+
+@router.post("/moderacao/canais/{id_canal}/reabrir", dependencies=[Depends(require_permissions(_MODERAR))])
+async def moderacao_reabrir(id_canal: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                            repository: DatabaseRepository = Depends(get_repository)):
+    return await _fechar(id_canal, False, request, user, repository)
 
 
 # ------------------------------------------------------------------ tempo real

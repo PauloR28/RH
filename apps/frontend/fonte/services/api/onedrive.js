@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261208-relatorios';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261213-chat-icone';
 
 export async function listarArquivosOneDrive(caminho = '') {
   const params = new URLSearchParams();

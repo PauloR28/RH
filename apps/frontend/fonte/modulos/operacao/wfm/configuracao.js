@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-escala-todos';
-import { duplicarEscalaWfm, excluirEscalaWfm, lerConfigEscalaWfm, salvarConfigEscalaWfm } from '../../../services/api/wfm.js?v=20261213-escala-todos';
-import { Campo, Esqueleto, Ic, Janela } from '../../../ui/components/ds.js?v=20261213-escala-todos';
+import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-icone';
+import { duplicarEscalaWfm, excluirEscalaWfm, lerConfigEscalaWfm, salvarConfigEscalaWfm } from '../../../services/api/wfm.js?v=20261213-chat-icone';
+import { Campo, Esqueleto, Ic, Janela } from '../../../ui/components/ds.js?v=20261213-chat-icone';
 
 // Configurações da escala (redesign Fase 15, amostra Q4 do lote 1): janela de 560 px com Nome · Jornada · Escala ativa ·
 // Escalas por pessoa · Antecedência para pedir troca; "Quem aprova" em fichas com × e a linha Perfil + Usuário + Adicionar;
@@ -21,11 +21,11 @@ export function ModalConfigEscala({ operacao, nomePadrao, onClose, onSalvo, onMu
   const [usuarioSel, setUsuarioSel] = useState('');
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
+  const [todosPerfis, setTodosPerfis] = useState(false);
   const [ativa, setAtiva] = useState(true);
   const [idContrato, setIdContrato] = useState('');
   const [trocaDias, setTrocaDias] = useState('3');
   const [maxEscalas, setMaxEscalas] = useState('4');
-  const [todosPerfis, setTodosPerfis] = useState(false);
   const [destino, setDestino] = useState('');
   const [nomeCopia, setNomeCopia] = useState('');
   const [janela, setJanela] = useState(''); // '' | 'duplicar' | 'excluir'

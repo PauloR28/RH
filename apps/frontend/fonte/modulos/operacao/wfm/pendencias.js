@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-escala-todos';
-import { aprovacoesPendentesWfm, pendenciasPresencaWfm } from '../../../services/api/wfm.js?v=20261213-escala-todos';
+import { useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-icone';
+import { aprovacoesPendentesWfm, pendenciasPresencaWfm } from '../../../services/api/wfm.js?v=20261213-chat-icone';
 
 // Total de presenças pendentes de confirmação (escalados até hoje, sem lançamento) da semana, vindo do servidor.
 // Alimenta o selo da aba Presença. Sem permissão de lançar presença ou sem operação, não consulta.

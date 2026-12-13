@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261208-relatorios';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-relatorios';
-import { telaEmAreaInativa } from '../../shared/areas.js?v=20261208-relatorios';
-import { baixarArquivo } from '../monitoria/comum.js?v=20261208-relatorios';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261208-relatorios';
-import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261208-relatorios';
-import { useModulos } from '../../modulos/estado.js?v=20261208-relatorios';
-import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261208-relatorios';
-import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261208-relatorios';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-icone';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-icone';
+import { telaEmAreaInativa } from '../../shared/areas.js?v=20261213-chat-icone';
+import { baixarArquivo } from '../monitoria/comum.js?v=20261213-chat-icone';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261213-chat-icone';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261213-chat-icone';
+import { useModulos } from '../../modulos/estado.js?v=20261213-chat-icone';
+import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261213-chat-icone';
+import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261213-chat-icone';
 
 // Relatórios e Históricos (23/out/2026): todos os relatórios e históricos do Conecta num ambiente só. Cada relatório só
 // aparece se o perfil tem a chave `relhub.*` (Perfis e Permissões); o servidor continua aplicando escopo e permissão de
@@ -20,7 +20,7 @@ import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from '
 
 const TAMANHOS = [25, 50, 100];
 // Ícone (Fase 09) do título de cada área no menu da esquerda (amostra aprovada 25/11/2026).
-const ICONE_AREA = { wfm: 'calendar-blank', monitoria: 'clipboard-text', diario: 'book-open', rh: 'identification-card', sistema: 'shield' };
+const ICONE_AREA = { wfm: 'calendar-blank', monitoria: 'clipboard-text', diario: 'book-open', rh: 'identification-card', sistema: 'shield', chat: 'chat-circle' };
 const NUMERICOS = ['numero', 'horas', 'percentual', 'variacao', 'media']; // 'media' (ex.: nota média) não soma no total
 // Permissão de EXPORTAR por relatório (o servidor confere de novo em /relatorios-hub/exportar).
 const exportarPermissao = (id) => (id === 'wfm.historico' ? 'wfm.auditoria'
@@ -232,9 +232,10 @@ function TelaEmbutida({ relatorio, controlador, filtros, showToast }) {
   const [Comp, setComp] = useState(null);
   useEffect(() => {
     let ativo = true;
-    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261208-relatorios').then((m) => ativo && setComp(() => m.PainelWfmHub));
+    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261213-chat-icone').then((m) => ativo && setComp(() => m.PainelWfmHub));
+    if (relatorio.tela === 'conversas-chat') import('../chat/conversas.js?v=20261213-chat-icone').then((m) => ativo && setComp(() => m.ConversasNoRelatorio));
     if (relatorio.tela === 'dashboard-monitoria') {
-      Promise.all([import('../monitoria/painel.js?v=20261208-relatorios'), import('../monitoria/comum.js?v=20261208-relatorios')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
+      Promise.all([import('../monitoria/painel.js?v=20261213-chat-icone'), import('../monitoria/comum.js?v=20261213-chat-icone')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
         const { contexto, erro } = c.useContextoMonitoria();
         if (erro) return html`<${Estado} titulo=${erro} />`;
         if (!contexto) return html`<${Esqueleto} linhas=${6} />`;

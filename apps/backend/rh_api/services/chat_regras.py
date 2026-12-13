@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable
-from typing import Any
+from typing import Any, NamedTuple
 
 from ..rbac import ROLE_ADMIN, ROLE_MANAGER
 
@@ -22,6 +22,8 @@ CANAL_PADRAO = "Geral"
 PERMISSAO_ADMINISTRAR = "chat.administrar"
 PERMISSAO_CRIAR_CANAL = "chat.canais.criar"
 PERMISSAO_CANAIS_PROPRIOS = "chat.canais.proprios"
+PERMISSAO_EXPORTAR = "chat.exportar"
+PERMISSAO_MODERAR = "chat.moderar"
 FUNCAO_CHAT = "chat"
 PERFIS_GLOBAIS = frozenset({ROLE_ADMIN, ROLE_MANAGER})
 LIMITE_TEXTO = 4000
@@ -64,16 +66,36 @@ def perfis_que_enviam(quem_envia: Any) -> frozenset[str] | None:
     return frozenset(str(p).strip() for p in valor if str(p or "").strip())
 
 
-def pode_enviar(perfil: str | None, canal: dict) -> bool:
-    """O perfil escreve neste canal? Precisa ver o canal; quem vê e não está em `quem_envia` só lê."""
-    if not canal.get("ativo", True) or canal.get("arquivado_em") is not None:
+class Quem(NamedTuple):
+    """Quem está lendo: id da pessoa e id da equipe dela (V095: o canal também pode escolher pessoas e equipes)."""
+
+    id: int | None = None
+    equipe: int | None = None
+
+
+def _escolhidos(canal: dict, papel: str) -> tuple[frozenset[int], frozenset[int]]:
+    """(pessoas, equipes) escolhidas para "ve" ou "envia", como o repositório anexou em `canal["acesso"]` (vazio se não houver)."""
+    a = (canal.get("acesso") or {}).get(papel) or {}
+    return frozenset(a.get("pessoas") or ()), frozenset(a.get("equipes") or ())
+
+
+def _por_pessoa_ou_equipe(canal: dict, papel: str, quem: Quem | None) -> bool:
+    if quem is None:
         return False
-    if not ve_o_canal(perfil, canal):
+    pessoas, equipes = _escolhidos(canal, papel)
+    return (quem.id is not None and int(quem.id) in pessoas) or (quem.equipe is not None and int(quem.equipe) in equipes)
+
+
+def pode_enviar(perfil: str | None, canal: dict, quem: Quem | None = None) -> bool:
+    """A pessoa escreve neste canal? Precisa ver o canal; quem vê e não está em `quem_envia` (cargo, pessoa ou equipe) só lê."""
+    if not canal.get("ativo", True) or canal.get("arquivado_em") is not None or canal.get("fechado_em") is not None:
+        return False
+    if not ve_o_canal(perfil, canal, quem):
         return False
     perfis = perfis_que_enviam(canal.get("quem_envia"))
     if perfis is None:
         return str(canal.get("tipo") or "conversa") in ("conversa", "direta")
-    return str(perfil or "") in perfis
+    return str(perfil or "") in perfis or _por_pessoa_ou_equipe(canal, "envia", quem)
 
 
 def normalizar_texto(texto: Any) -> str:
@@ -123,9 +145,10 @@ def perfis_que_veem(quem_ve: Any) -> frozenset[str] | None:
     return perfis_que_enviam(quem_ve)
 
 
-def ve_o_canal(perfil: str | None, canal: dict) -> bool:
+def ve_o_canal(perfil: str | None, canal: dict, quem: Quem | None = None) -> bool:
+    """Vê quem é de um dos cargos escolhidos, foi escolhido pelo nome ou está numa das equipes escolhidas (qualquer um dos três)."""
     perfis = perfis_que_veem(canal.get("quem_ve"))
-    return perfis is None or str(perfil or "") in perfis
+    return perfis is None or str(perfil or "") in perfis or _por_pessoa_ou_equipe(canal, "ve", quem)
 
 
 def criou_o_canal(id_usuario: Any, canal: dict) -> bool:
@@ -138,13 +161,24 @@ def json_perfis(perfis: frozenset[str] | None) -> str | None:
     return None if perfis is None else json.dumps(sorted(perfis), ensure_ascii=True)
 
 
-def _lista_de_perfis(valor: Any, campo: str, validos: frozenset[str]) -> frozenset[str] | None:
+def _lista_de_ids(valor: Any, campo: str) -> frozenset[int]:
+    if valor is None:
+        return frozenset()
+    if not isinstance(valor, (list, tuple, set, frozenset)):
+        raise ConfigInvalida(f"{campo}: informe uma lista de números.")
+    try:
+        return frozenset(int(x) for x in valor)
+    except (TypeError, ValueError) as exc:
+        raise ConfigInvalida(f"{campo}: lista inválida.") from exc
+
+
+def _lista_de_perfis(valor: Any, campo: str, validos: frozenset[str], *, vazio_ok: bool = False) -> frozenset[str] | None:
     if valor is None:
         return None
     if not isinstance(valor, (list, tuple, set, frozenset)):
         raise ConfigInvalida(f"{campo}: informe uma lista de perfis ou deixe vazio para todos.")
     perfis = frozenset(str(p).strip() for p in valor if str(p or "").strip())
-    if not perfis:
+    if not perfis and not vazio_ok:
         raise ConfigInvalida(f"{campo}: escolha ao menos um perfil, ou deixe 'todos'.")
     desconhecidos = sorted(perfis - validos)
     if desconhecidos:
@@ -153,33 +187,43 @@ def _lista_de_perfis(valor: Any, campo: str, validos: frozenset[str]) -> frozens
 
 
 def validar_canal(dados: dict, *, perfis_validos: Iterable[str], padrao: bool = False) -> dict:
-    """Confere e normaliza nome, tipo, quem vê, quem envia e se permite anexos. O canal Geral (padrao) só pode mudar
-    `permite_anexos`: continua "Geral", conversa, todos da Unidade veem e todos enviam."""
+    """Confere e normaliza nome, tipo, quem vê, quem envia e se permite anexos. Desde 13/dez/2026 o canal Geral (padrao)
+    também pode ser editado por quem administra o Chat (mesmas regras dos outros canais); só não pode ser arquivado e
+    "Geral" segue como nome reservado para canais comuns (o Geral da Unidade é reconhecido por `padrao`, não pelo nome)."""
     validos = frozenset(str(p) for p in perfis_validos)
     nome = " ".join(str(dados.get("nome") or "").split())
     tipo = str(dados.get("tipo") or "conversa").strip()
-    quem_ve = _lista_de_perfis(dados.get("quem_ve"), "Quem vê o canal", validos)
-    quem_envia = _lista_de_perfis(dados.get("quem_envia"), "Quem envia", validos)
+    ve_pessoas, ve_equipes = _lista_de_ids(dados.get("ve_pessoas"), "Pessoas que veem"), _lista_de_ids(dados.get("ve_equipes"), "Equipes que veem")
+    envia_pessoas, envia_equipes = _lista_de_ids(dados.get("envia_pessoas"), "Pessoas que enviam"), _lista_de_ids(dados.get("envia_equipes"), "Equipes que enviam")
+    quem_ve = _lista_de_perfis(dados.get("quem_ve"), "Quem vê o canal", validos, vazio_ok=bool(ve_pessoas or ve_equipes))
+    quem_envia = _lista_de_perfis(dados.get("quem_envia"), "Quem envia", validos, vazio_ok=bool(envia_pessoas or envia_equipes))
+    if quem_ve is None and (ve_pessoas or ve_equipes):
+        raise ConfigInvalida("Quem vê o canal: para escolher pessoas ou equipes, use \"Só quem eu escolher\".")
+    if quem_envia is None and (envia_pessoas or envia_equipes):
+        raise ConfigInvalida("Quem envia: para escolher pessoas ou equipes, use \"Só quem eu escolher\".")
     permite_anexos = dados.get("permite_anexos", True)
     if not isinstance(permite_anexos, bool):
         raise ConfigInvalida("Permitir anexos: informe sim ou não.")
-    if padrao:
-        if nome != CANAL_PADRAO or tipo != "conversa" or quem_ve is not None or quem_envia is not None:
-            raise ConfigInvalida("O canal Geral é de todos da Unidade: não muda de nome, não vira só-leitura e todos veem.")
-        return {"nome": CANAL_PADRAO, "tipo": "conversa", "quem_ve": None, "quem_envia": None, "permite_anexos": permite_anexos}
     if not nome:
         raise ConfigInvalida("Dê um nome ao canal.")
     if len(nome) > LIMITE_NOME_CANAL:
         raise ConfigInvalida(f"O nome do canal vai até {LIMITE_NOME_CANAL} caracteres.")
-    if nome.casefold() == CANAL_PADRAO.casefold():
+    if nome.casefold() == CANAL_PADRAO.casefold() and not padrao:
         raise ConfigInvalida("'Geral' é o nome do canal de todos da Unidade. Escolha outro nome.")
     if tipo not in ("conversa", "comunicados"):
         raise ConfigInvalida("Tipo de canal inválido.")
     if tipo == "comunicados" and quem_envia is None:
         raise ConfigInvalida("Canal de comunicados precisa dizer quem envia.")
-    if quem_ve is not None and quem_envia is not None and not quem_envia <= quem_ve:
+    if quem_ve is not None and not (quem_ve or ve_pessoas or ve_equipes):
+        raise ConfigInvalida("Quem vê o canal: escolha ao menos uma pessoa, um cargo ou uma equipe, ou deixe 'todos'.")
+    if quem_envia is not None and not (quem_envia or envia_pessoas or envia_equipes):
+        raise ConfigInvalida("Quem envia: escolha ao menos uma pessoa, um cargo ou uma equipe.")
+    # Só cargos dos dois lados: dá para conferir aqui. Com pessoas ou equipes, o repositório confere pessoa a pessoa.
+    so_cargos = not (ve_pessoas or ve_equipes or envia_pessoas or envia_equipes)
+    if so_cargos and quem_ve is not None and quem_envia is not None and not quem_envia <= quem_ve:
         raise ConfigInvalida("Quem envia precisa estar entre quem vê o canal.")
-    return {"nome": nome, "tipo": tipo, "quem_ve": quem_ve, "quem_envia": quem_envia, "permite_anexos": permite_anexos}
+    return {"nome": nome, "tipo": tipo, "quem_ve": quem_ve, "quem_envia": quem_envia, "permite_anexos": permite_anexos,
+            "ve_pessoas": ve_pessoas, "ve_equipes": ve_equipes, "envia_pessoas": envia_pessoas, "envia_equipes": envia_equipes}
 
 
 # ------------------------------------------------------------------ Etapa 4: conversa direta (DM)
@@ -187,6 +231,18 @@ REGRA_DM_PADRAO = "so_supervisor"
 REGRAS_DM = ("so_supervisor", "livre", "desligada")
 # "Supervisor e coordenação" da Unidade na regra so_supervisor: conversam entre si e com a própria equipe.
 PERFIS_LIDERANCA = frozenset({"supervisor", "gestor", "control_desk"})
+
+
+# Ícone do Chat no topo (13/dez/2026, escolha do Administrador por Unidade). Só nomes do catálogo Phosphor do Conecta.
+ICONE_CHAT_PADRAO = "chat-circle"
+ICONES_CHAT = ("chat-circle", "chat-text", "headset", "megaphone", "smiley", "paper-plane-tilt", "lightning", "star")
+
+
+def icone_chat_valido(icone: Any) -> str:
+    valor = str(icone or "").strip()
+    if valor not in ICONES_CHAT:
+        raise ConfigInvalida("Ícone do Chat inválido.")
+    return valor
 
 
 def regra_dm_valida(regra: Any) -> str:

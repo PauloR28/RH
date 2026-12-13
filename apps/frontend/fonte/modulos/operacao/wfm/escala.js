@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-escala-todos';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-icone';
 import {
   aprovarEscalaWfm,
   cancelarEnvioEscalaWfm,
@@ -11,15 +11,15 @@ import {
   publicarEscalaWfm,
   salvarItensEscalaWfm,
   validarEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261213-escala-todos';
-import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261213-escala-todos';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261213-escala-todos';
-import { ModalConfigEscala } from './configuracao.js?v=20261213-escala-todos';
-import { OutrasEscalas } from './outras.js?v=20261213-escala-todos';
-import { GavetaAjusteDia } from './ajuste.js?v=20261213-escala-todos';
-import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261213-escala-todos';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-escala-todos';
-import { tomarFocoPessoa } from './foco-pessoa.js?v=20261213-escala-todos';
+} from '../../../services/api/wfm.js?v=20261213-chat-icone';
+import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261213-chat-icone';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261213-chat-icone';
+import { ModalConfigEscala } from './configuracao.js?v=20261213-escala-ti';
+import { OutrasEscalas } from './outras.js?v=20261213-chat-icone';
+import { GavetaAjusteDia } from './ajuste.js?v=20261213-chat-icone';
+import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261213-chat-icone';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-icone';
+import { tomarFocoPessoa } from './foco-pessoa.js?v=20261213-chat-icone';
 
 // Escala aberta (redesign Fase 15, amostra "Escala padrão" da Fase 12): visões Semana e Mês. Supervisor/Control Desk/
 // Gestor editam; Qualidade lê; o Operador lê a própria escala PUBLICADA. Toda validação (jornada, interjornada, pausas,

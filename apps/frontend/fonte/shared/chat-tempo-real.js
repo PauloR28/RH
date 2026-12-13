@@ -1,8 +1,8 @@
 import { useEffect, useState } from '../infraestrutura-react.js';
 import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
-import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261208-relatorios';
-import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261208-relatorios';
-import { limparImagensChat } from './chat-imagens.js?v=20261208-relatorios';
+import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261213-chat-icone';
+import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261213-chat-icone';
+import { limparImagensChat } from './chat-imagens.js?v=20261213-chat-icone';
 
 // Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
 // O servidor decide tudo (quem vê cada canal, quem envia); aqui só guardamos a lista de canais e as não lidas.
@@ -19,7 +19,7 @@ const RECHECAR_DESLIGADO_MS = 5 * 60000;
 // Releitura pedida pelo tempo real (canal mudou, conversa desconhecida): junta os pedidos de 1 s numa leitura só.
 const RELEITURA_MS = 1000;
 
-const estado = { canais: [], diretas: [], dmDisponivel: false, eu: null, carregado: false, conectado: false, erro: '' };
+const estado = { canais: [], diretas: [], dmDisponivel: false, icone: 'chat-circle', eu: null, carregado: false, conectado: false, erro: '' };
 const ouvintes = new Set();
 const ouvintesMensagem = new Set();
 let iniciado = false;
@@ -137,11 +137,13 @@ async function lerCanais() {
     const ajustar = (canal) => ({
       ...canal,
       nao_lidas: canal.id === canalAberto && document.visibilityState === 'visible' ? 0 : canal.nao_lidas,
+      mencoes_nao_lidas: canal.id === canalAberto && document.visibilityState === 'visible' ? 0 : canal.mencoes_nao_lidas,
     });
     estado.canais = (resposta?.canais || []).map(ajustar);
     estado.diretas = (resposta?.diretas || []).map(ajustar);
     estado.dmDisponivel = Boolean(resposta?.dm_disponivel);
     estado.eu = resposta?.eu || null;
+    estado.icone = resposta?.icone || 'chat-circle';
     estado.erro = '';
     if (antes) avisarPelaConsulta(antes);
   } catch (erro) {
@@ -215,7 +217,12 @@ function aoReceber(evento) {
   if (jaContadas.size > 200) jaContadas.delete(jaContadas.values().next().value);
   if (!minha && !vendo && !repetida) {
     if (conversa) {
-      mudarConversa(dado.id_canal, (canal) => ({ ...canal, nao_lidas: (Number(canal.nao_lidas) || 0) + 1 }));
+      const marcaram = Boolean(estado.eu?.id) && (dado.mensagem.mencoes || []).some((m) => m.id === estado.eu.id);
+      mudarConversa(dado.id_canal, (canal) => ({
+        ...canal,
+        nao_lidas: (Number(canal.nao_lidas) || 0) + 1,
+        mencoes_nao_lidas: (Number(canal.mencoes_nao_lidas) || 0) + (marcaram ? 1 : 0),
+      }));
       avisar();
     } else {
       // Conversa que esta aba ainda não conhece (ex.: DM recém-aberta por outra pessoa): antes o +1 se perdia e a bolinha
@@ -336,7 +343,7 @@ export function pararChat() {
     socket = null;
     antigo.close();
   }
-  Object.assign(estado, { canais: [], diretas: [], dmDisponivel: false, eu: null, carregado: false, conectado: false, erro: '' });
+  Object.assign(estado, { canais: [], diretas: [], dmDisponivel: false, icone: 'chat-circle', eu: null, carregado: false, conectado: false, erro: '' });
   avisar();
 }
 
@@ -347,8 +354,8 @@ export function definirCanalAberto(idCanal) {
 }
 
 export function zerarNaoLidas(idCanal) {
-  if (![...estado.canais, ...estado.diretas].some((canal) => canal.id === idCanal && canal.nao_lidas)) return;
-  mudarConversa(idCanal, (canal) => ({ ...canal, nao_lidas: 0 }));
+  if (![...estado.canais, ...estado.diretas].some((canal) => canal.id === idCanal && (canal.nao_lidas || canal.mencoes_nao_lidas))) return;
+  mudarConversa(idCanal, (canal) => ({ ...canal, nao_lidas: 0, mencoes_nao_lidas: 0 }));
   avisar();
 }
 
