@@ -22,6 +22,8 @@ CANAL_PADRAO = "Geral"
 PERMISSAO_ADMINISTRAR = "chat.administrar"
 PERMISSAO_CRIAR_CANAL = "chat.canais.criar"
 PERMISSAO_CANAIS_PROPRIOS = "chat.canais.proprios"
+PERMISSAO_EXPORTAR = "chat.exportar"
+PERMISSAO_MODERAR = "chat.moderar"
 FUNCAO_CHAT = "chat"
 PERFIS_GLOBAIS = frozenset({ROLE_ADMIN, ROLE_MANAGER})
 LIMITE_TEXTO = 4000
@@ -66,7 +68,7 @@ def perfis_que_enviam(quem_envia: Any) -> frozenset[str] | None:
 
 def pode_enviar(perfil: str | None, canal: dict) -> bool:
     """O perfil escreve neste canal? Precisa ver o canal; quem vê e não está em `quem_envia` só lê."""
-    if not canal.get("ativo", True) or canal.get("arquivado_em") is not None:
+    if not canal.get("ativo", True) or canal.get("arquivado_em") is not None or canal.get("fechado_em") is not None:
         return False
     if not ve_o_canal(perfil, canal):
         return False

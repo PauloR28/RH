@@ -1,5 +1,5 @@
-import { ROTULOS_ETAPAS } from '../rotulos-etapas.js?v=20261208-relatorios';
-import { canonicalizeCandidateStatus } from './process-flow.js?v=20261208-relatorios';
+import { ROTULOS_ETAPAS } from '../rotulos-etapas.js?v=20261213-chat-conversas';
+import { canonicalizeCandidateStatus } from './process-flow.js?v=20261213-chat-conversas';
 
 // Aceita nota em escala 0-10 ou 0-100 (a origem do dado varia por fluxo de
 // prova) — normaliza para 0-10 só para decidir a cor da faixa, o valor

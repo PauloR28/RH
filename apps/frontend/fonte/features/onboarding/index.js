@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
 import {
   atualizarTrilhaOnboarding,
   criarTrilhaOnboarding,
@@ -6,16 +6,16 @@ import {
   lerProgressoOnboardingCandidato,
   listarTrilhasOnboarding,
   marcarItemOnboarding,
-} from '../../servico-api.js?v=20261208-relatorios';
+} from '../../servico-api.js?v=20261213-chat-conversas';
 import {
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-relatorios';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-relatorios';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-conversas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-conversas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
 
 const ITEM_INICIAL = { titulo: '', descricao: '', obrigatorio: true };
 const FORM_INICIAL = { id_trilha: '', nome: '', descricao: '', ativo: true, itens: [] };

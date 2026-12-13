@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261208-relatorios';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261213-chat-conversas';
 import {
   baixarModeloModulo,
   criarTreinamentoWizard,
@@ -8,18 +8,18 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261208-relatorios';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261208-relatorios';
+} from '../../servico-api.js?v=20261213-chat-conversas';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-conversas';
 import {
   atualizarTrilhaOnboarding,
   buscarParticipantesTreinamento,
   lerTrilhaOnboarding,
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
-} from '../../services/api/onboarding.js?v=20261208-relatorios';
-import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
-import { corTreinamento } from './apresentacao.js?v=20261208-relatorios';
+} from '../../services/api/onboarding.js?v=20261213-chat-conversas';
+import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
+import { corTreinamento } from './apresentacao.js?v=20261213-chat-conversas';
 
 function limparHtmlVazioModulo(valor) {
   const conteudo = String(valor || '').trim();

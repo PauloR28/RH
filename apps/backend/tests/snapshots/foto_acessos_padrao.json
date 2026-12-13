@@ -63,6 +63,8 @@
      "chat.administrar",
      "chat.canais.criar",
      "chat.canais.proprios",
+     "chat.exportar",
+     "chat.moderar",
      "chat.usar"
     ],
     "diario": [
@@ -303,7 +305,7 @@
     "vagas.visualizar"
    ],
    "perfil": "administrador",
-   "total_permissoes": 138
+   "total_permissoes": 140
   },
   "analista_ti": {
    "funcoes": {

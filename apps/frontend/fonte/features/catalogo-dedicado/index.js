@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
@@ -6,17 +6,17 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
-import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261208-relatorios';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
-import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261208-relatorios';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
+import { Badge, ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-conversas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
+import { TelaLgpdRetencao } from './lgpd-retencao.js?v=20261213-chat-conversas';
 import {
   atualizarItemConfiguracao,
   criarItemConfiguracao,
   desativarItemConfiguracao,
   excluirItemConfiguracao,
   listarCatalogoConfiguracoes,
-} from '../../services/api/settings.js?v=20261208-relatorios';
+} from '../../services/api/settings.js?v=20261213-chat-conversas';
 
 // Correções.txt item 5: LGPD e Retenção, Motivos de Eliminação, Modelos de
 // E-mail e Etapas do Processo saem do switcher interno de Operações e viram

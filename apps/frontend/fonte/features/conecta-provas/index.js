@@ -1,6 +1,6 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
 
-﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
 import {
   acessarProvaPorCodigo,
   acessarProvaPorEmail,
@@ -14,15 +14,15 @@ import {
   lerSessaoConectaProvas,
   marcarRevisaoConectaProvas,
   salvarRespostasConectaProvas,
-} from '../../servico-api.js?v=20261208-relatorios';
-import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261208-relatorios';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-relatorios';
+} from '../../servico-api.js?v=20261213-chat-conversas';
+import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261213-chat-conversas';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-conversas';
 import {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
 
 const CHAVE_TOKEN_PUBLICO = 'conecta_provas_token';
 const CHAVE_TIMER_PUBLICO = 'conecta_provas_timer';

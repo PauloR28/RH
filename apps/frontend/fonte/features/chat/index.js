@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { createPortal } from '../../../vendor/react-dom@18.3.1.mjs';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261208-relatorios';
+import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-conversas';
 import {
   curtirMensagemChat,
   descurtirMensagemChat,
@@ -12,14 +12,14 @@ import {
   buscarMensagensChat,
   listarMensagensEmVoltaChat,
   marcarLidoChat,
-} from '../../services/api/chat.js?v=20261208-relatorios';
-import { ResultadosBusca } from './busca.js?v=20261208-relatorios';
-import { NovaConversa } from './diretas.js?v=20261208-relatorios';
-import { ConfigurarCanal } from './configurar.js?v=20261208-relatorios';
-import { QuemLeu } from './leitura.js?v=20261208-relatorios';
-import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261208-relatorios';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261208-relatorios';
-import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261208-relatorios';
+} from '../../services/api/chat.js?v=20261213-chat-conversas';
+import { ResultadosBusca } from './busca.js?v=20261213-chat-conversas';
+import { NovaConversa } from './diretas.js?v=20261213-chat-conversas';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-conversas';
+import { QuemLeu } from './leitura.js?v=20261213-chat-conversas';
+import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-conversas';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-conversas';
+import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-conversas';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -751,7 +751,7 @@ export function Conversa({ canal, eu, admin = false, foco = null, variante = 'te
     ${canal.pode_enviar
       ? html`<${Escrever} canal=${canal} respondendo=${respondendo} aoCancelarResposta=${() => setRespondendo(null)} aoEnviar=${enviar}
           editando=${editando} aoCancelarEdicao=${() => setEditando(null)} />`
-      : html`<div class="c-faixa c-faixa--informacao c-chat-so-le" role="status"><${Ic} nome="info" /><div class="c-faixa-txt"><p>Neste canal você só lê.</p></div></div>`}
+      : html`<div class="c-faixa c-faixa--informacao c-chat-so-le" role="status"><${Ic} nome="info" /><div class="c-faixa-txt"><p>${canal.fechado ? 'Canal fechado. Ninguém envia mensagens aqui.' : 'Neste canal você só lê.'}</p></div></div>`}
     ${quemLeu ? html`<${QuemLeu} mensagem=${quemLeu} canal=${canal} aoFechar=${() => setQuemLeu(null)} />` : null}
     ${configurando
       ? html`<${ConfigurarCanal} canal=${canal} aoFechar=${() => setConfigurando(false)}

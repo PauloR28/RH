@@ -37,6 +37,7 @@ from ..schemas.chat import (
 )
 from ..services import chat_anexos as anexos
 from ..services import chat_limites as limites
+from ..services import chat_moderacao as moderacao
 from ..services import chat_regras as r
 from ..services import relatorio_exportacao as exportacao
 from ..services.chat_hub import Conexao, hub
@@ -353,6 +354,78 @@ async def admin_arquivar_canal(id_canal: int, request: Request, user: Authentica
 async def admin_desarquivar_canal(id_canal: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
                                   repository: DatabaseRepository = Depends(get_repository)):
     return await _arquivar(id_canal, False, request, user, repository)
+
+
+# ------------------------------------------------------------------ moderação (V094): aba Conversas em Tecnologia > Chat
+_EXPORTAR = r.PERMISSAO_EXPORTAR
+_MODERAR = r.PERMISSAO_MODERAR
+
+
+def _filtro(operacao: str = "", id_canal: int | None = None, de: str = "", ate: str = "", q: str = "", pagina: int = 1) -> dict:
+    return {"operacao": operacao, "id_canal": id_canal, "de": de, "ate": ate, "q": q, "pagina": pagina}
+
+
+@router.get("/moderacao/conversas", dependencies=[Depends(require_permissions(_EXPORTAR, _MODERAR))])
+def moderacao_conversas(operacao: str = "", id_canal: int | None = None, de: str = "", ate: str = "", q: str = "", pagina: int = 1,
+                        user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    return repository.chat_conversas(user, _filtro(operacao, id_canal, de, ate, q, pagina))
+
+
+@router.get("/moderacao/conversas/exportar", dependencies=[Depends(require_permissions(_EXPORTAR))])
+def moderacao_exportar(request: Request, formato: str = "csv", operacao: str = "", id_canal: int | None = None, de: str = "", ate: str = "",
+                       q: str = "", user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    """Baixa as conversas do filtro em CSV ou TXT. Fica na Auditoria (quem, quando, filtro e quantidade; nunca o conteúdo)."""
+    if formato not in ("csv", "txt"):
+        raise HTTPException(status_code=422, detail="Formato inválido. Use csv ou txt.")
+    filtro = _filtro(operacao, id_canal, de, ate, q)
+    registros = repository.chat_conversas_exportar(user, filtro)
+    audit_action(repository, user, modulo="Chat", acao="conversas_exportadas", entidade="chat_conversas", entidade_id="filtro",
+                 valor_novo={"formato": formato, "mensagens": len(registros), "operacao": operacao or "todas", "id_canal": id_canal,
+                             "de": de or None, "ate": ate or None, "busca": bool(q.strip())}, request=request)
+    conteudo = moderacao.gerar_csv(registros) if formato == "csv" else moderacao.gerar_txt(registros)
+    nome = exportacao.nome_arquivo("chat-conversas", formato)
+    return Response(content=conteudo, media_type="text/csv; charset=utf-8" if formato == "csv" else "text/plain; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{nome}"', "Access-Control-Expose-Headers": "Content-Disposition"})
+
+
+@router.put("/moderacao/mensagens/{id_mensagem}", dependencies=[Depends(require_permissions(_MODERAR))])
+async def moderacao_editar(id_mensagem: int, payload: ChatEditarRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                           repository: DatabaseRepository = Depends(get_repository)):
+    anterior, mensagem = await run_in_threadpool(repository.chat_moderar_editar, user, id_mensagem, payload.texto)
+    audit_action(repository, user, modulo="Chat", acao="mensagem_editada_moderacao", entidade="chat_mensagem", entidade_id=str(id_mensagem),
+                 valor_anterior={"texto": anterior}, valor_novo={"texto": mensagem["texto"]}, request=request)
+    await hub.publicar(mensagem["id_canal"], {"tipo": "editada", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
+    return mensagem
+
+
+@router.delete("/moderacao/mensagens/{id_mensagem}", dependencies=[Depends(require_permissions(_MODERAR))])
+async def moderacao_excluir(id_mensagem: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                            repository: DatabaseRepository = Depends(get_repository)):
+    mensagem = await run_in_threadpool(repository.chat_moderar_excluir, user, id_mensagem)
+    audit_action(repository, user, modulo="Chat", acao="mensagem_excluida_moderacao", entidade="chat_mensagem", entidade_id=str(id_mensagem),
+                 valor_novo={"id_canal": mensagem["id_canal"]}, request=request)
+    await hub.publicar(mensagem["id_canal"], {"tipo": "atualizada", "id_canal": mensagem["id_canal"], "mensagem": mensagem})
+    return mensagem
+
+
+async def _fechar(id_canal: int, fechar: bool, request: Request, user, repository) -> dict:
+    canal = await run_in_threadpool(repository.chat_moderar_fechar, user, id_canal, fechar)
+    audit_action(repository, user, modulo="Chat", acao="canal_fechado" if fechar else "canal_reaberto", entidade="chat_canal",
+                 entidade_id=str(id_canal), valor_novo={"nome": canal["nome"], "unidade": canal["unidade"]}, request=request)
+    await _avisar_canais_mudaram()
+    return canal
+
+
+@router.post("/moderacao/canais/{id_canal}/fechar", dependencies=[Depends(require_permissions(_MODERAR))])
+async def moderacao_fechar(id_canal: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                           repository: DatabaseRepository = Depends(get_repository)):
+    return await _fechar(id_canal, True, request, user, repository)
+
+
+@router.post("/moderacao/canais/{id_canal}/reabrir", dependencies=[Depends(require_permissions(_MODERAR))])
+async def moderacao_reabrir(id_canal: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                            repository: DatabaseRepository = Depends(get_repository)):
+    return await _fechar(id_canal, False, request, user, repository)
 
 
 # ------------------------------------------------------------------ tempo real

@@ -63,3 +63,14 @@ export const buscarMensagensChat = (termo, antesDe = null, canal = null, dias = 
   requisitar(`/chat/busca?q=${q(termo)}${antesDe ? `&antes_de=${q(antesDe)}` : ''}${canal ? `&canal=${q(canal)}` : ''}${dias !== null ? `&dias=${q(dias)}` : ''}`, { method: 'GET' });
 export const listarMensagensEmVoltaChat = (idCanal, idMensagem) =>
   requisitar(`/chat/canais/${q(idCanal)}/mensagens?em_volta_de=${q(idMensagem)}`, { method: 'GET' });
+
+// Moderação (V094): aba Conversas em Tecnologia > Chat. Exportar exige chat.exportar; editar, excluir e fechar exigem chat.moderar.
+const consulta = (f) => Object.entries(f).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${k}=${q(v)}`).join('&');
+export const listarConversasChat = (filtro) => requisitar(`/chat/moderacao/conversas?${consulta(filtro)}`, { method: 'GET' });
+export const exportarConversasChat = (filtro, formato) =>
+  requisitarArquivo(`/chat/moderacao/conversas/exportar?${consulta({ ...filtro, formato, pagina: '' })}`, { method: 'GET' });
+export const editarMensagemModeracaoChat = (idMensagem, texto) =>
+  requisitar(`/chat/moderacao/mensagens/${q(idMensagem)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ texto }) });
+export const excluirMensagemModeracaoChat = (idMensagem) => requisitar(`/chat/moderacao/mensagens/${q(idMensagem)}`, { method: 'DELETE' });
+export const fecharCanalChat = (idCanal) => requisitar(`/chat/moderacao/canais/${q(idCanal)}/fechar`, { method: 'POST' });
+export const reabrirCanalChat = (idCanal) => requisitar(`/chat/moderacao/canais/${q(idCanal)}/reabrir`, { method: 'POST' });

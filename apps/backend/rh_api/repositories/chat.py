@@ -21,6 +21,7 @@ from ..services import chat_anexos as anexos
 from ..services import chat_regras as r
 from ..services.helpers import normalize_text, rows_to_dicts
 from .chat_canais_proprios_schema import ensure_chat_canais_proprios
+from .chat_moderacao_schema import ensure_chat_moderacao
 from .chat_schema import SQL_SEMEAR_GERAL, ensure_chat_schema
 from .chat_schema_v073 import SQL_MARCAR_GERAL, ensure_chat_v073
 from .chat_schema_v074 import ensure_chat_v074
@@ -52,7 +53,7 @@ def _http(codigo: int, detalhe: str) -> HTTPException:
     return HTTPException(status_code=codigo, detail=detalhe)
 
 
-_COLUNAS_CANAL = "id_canal, unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, arquivado_em, criado_por_id"
+_COLUNAS_CANAL = "id_canal, unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, arquivado_em, criado_por_id, fechado_em"
 
 
 class ChatRepositoryMixin:
@@ -65,7 +66,7 @@ class ChatRepositoryMixin:
             "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
             "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U'), "
             "OBJECT_ID('dbo.chat_canal_membros', 'U'), OBJECT_ID('dbo.chat_curtidas', 'U'), OBJECT_ID('dbo.chat_config', 'U'), "
-            "COL_LENGTH('dbo.chat_canais', 'criado_por_id')"
+            "COL_LENGTH('dbo.chat_canais', 'criado_por_id'), COL_LENGTH('dbo.chat_canais', 'fechado_em')"
         )
         linha = cursor.fetchone()
         if any(v is None for v in linha[:3]):
@@ -88,6 +89,9 @@ class ChatRepositoryMixin:
             cursor.connection.commit()
         if linha[9] is None:  # V089 (canais pela liderança: dono do canal e permissões)
             ensure_chat_canais_proprios(cursor)
+            cursor.connection.commit()
+        if linha[10] is None:  # V094 (moderação: canal fechado, exclusão por moderador e permissões)
+            ensure_chat_moderacao(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
@@ -211,6 +215,7 @@ class ChatRepositoryMixin:
             "todos_enviam": quem_envia is None and tipo == "conversa",
             "permite_anexos": bool(c.get("permite_anexos", True)),
             "arquivado": c.get("arquivado_em") is not None or not c.get("ativo", True),
+            "fechado": c.get("fechado_em") is not None,
         }
 
     @staticmethod
@@ -375,6 +380,8 @@ class ChatRepositoryMixin:
         chave_gravada = None
         try:
             canal = self._chat_canal(cursor, user, id_canal, operacao)  # canal de outra operação: recusa, nunca troca de canal
+            if canal.get("fechado_em") is not None:
+                raise _http(status.HTTP_403_FORBIDDEN, "Este canal está fechado: ninguém envia mensagens.")
             if not r.pode_enviar(user.perfil, canal):
                 raise _http(status.HTTP_403_FORBIDDEN, "Neste canal só alguns perfis podem escrever.")
             if validado and not canal.get("permite_anexos", True):
@@ -552,6 +559,8 @@ class ChatRepositoryMixin:
                 raise _http(status.HTTP_409_CONFLICT, "Esta mensagem foi apagada.")
             if not no_prazo:
                 raise _http(status.HTTP_409_CONFLICT, f"O prazo para editar ({r.PRAZO_EDICAO_MINUTOS} minutos) já passou.")
+            if canal.get("fechado_em") is not None:
+                raise _http(status.HTTP_403_FORBIDDEN, "Este canal está fechado: ninguém envia mensagens.")
             if not r.pode_enviar(user.perfil, canal):
                 raise _http(status.HTTP_403_FORBIDDEN, "Neste canal você só lê.")
             if str(anterior or "") != limpo:

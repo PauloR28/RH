@@ -3,9 +3,9 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../infraestrutura-react.js?v=20261208-relatorios';
-import { IconeSvg } from './icone.js?v=20261208-relatorios';
-import { requisitar } from '../services/api/core.js?v=20261208-relatorios';
+} from '../infraestrutura-react.js?v=20261213-chat-conversas';
+import { IconeSvg } from './icone.js?v=20261213-chat-conversas';
+import { requisitar } from '../services/api/core.js?v=20261213-chat-conversas';
 
 const CARD_WIDTH = 320;
 const CARD_HEIGHT_ESTIMATE = 220;

@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
@@ -8,10 +8,10 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-relatorios';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261208-relatorios';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-conversas';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-conversas';
 import {
   atualizarAmbienteSharePoint,
   excluirAmbienteSharePoint,
@@ -22,9 +22,9 @@ import {
   resetarDadosConecta,
   salvarParametroSistema,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261208-relatorios';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261208-relatorios';
-import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261208-relatorios';
+} from '../../services/api/sistema.js?v=20261213-chat-conversas';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-conversas';
+import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261213-chat-conversas';
 
 // Redesign 10/set/2026 (achado transversal nº3): mesmo padrão contorno+
 // ponto (rh-status-pill) usado em administracao/novo-ambiente.js.
