@@ -409,3 +409,11 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-print { display: flex; align-items: center; gap: var(--espaco-3, 12px); }
 .c-chat-print-previa { width: 96px; height: 60px; object-fit: cover; border-radius: var(--raio-2, 8px); border: 1px solid var(--painel-borda, var(--cor-borda, #ccd)); flex: none; }
 .c-chat-print-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Biblioteca de emojis (Etapa 5b, amostra aprovada em 13/12/2026): janelinha sobre o campo de escrever. */
+.c-chat-emoji { position: relative; display: inline-flex; }
+.c-chat-emoji-painel { position: absolute; left: 0; bottom: calc(100% + var(--espaco-1, 4px)); z-index: 30; width: min(340px, 90vw); height: 320px; padding: var(--espaco-2, 8px); gap: var(--espaco-1, 4px); }
+.c-chat-emoji-painel .c-chat-emoji-titulo { margin-top: var(--espaco-1, 4px); flex: none; }
+.c-chat-emoji-grade { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; overflow: auto; flex: 1; align-content: start; grid-auto-rows: max-content; }
+.c-chat-emoji-item { font-size: 22px; line-height: 1; padding: 6px 0; border: 0; background: none; border-radius: var(--raio-1, 6px); cursor: pointer; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.c-chat-emoji-item:hover, .c-chat-emoji-item:focus-visible { background: var(--cor-fundo-hover, rgba(0, 0, 0, .08)); }

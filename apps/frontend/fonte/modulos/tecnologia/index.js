@@ -1,14 +1,14 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
-import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261213-chat-print';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-print';
-import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261213-chat-print';
-import { montarHashDaTela } from '../../rotas.js?v=20261213-chat-print';
-import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261213-chat-print';
-import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261213-chat-print';
-import { requisitar } from '../../services/api/core.js?v=20261213-chat-print';
-import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261213-chat-print';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
+import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261213-chat-emoji';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-emoji';
+import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261213-chat-emoji';
+import { montarHashDaTela } from '../../rotas.js?v=20261213-chat-emoji';
+import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261213-chat-emoji';
+import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261213-chat-emoji';
+import { requisitar } from '../../services/api/core.js?v=20261213-chat-emoji';
+import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261213-chat-emoji';
 
 // Módulo Tecnologia: centro de administração do Conecta. Início = 2 números + atalhos agrupados por assunto; Módulos = funções por
 // módulo e atribuição. 100% administração: usuários, perfis, operações, módulos, parâmetros, auditoria e a tela "Escalas e Plantões" do WFM.

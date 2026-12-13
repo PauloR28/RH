@@ -1,15 +1,15 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-print';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-emoji';
 import {
   cancelarTrocaWfm,
   decidirTrocaWfm,
   desfazerTrocaWfm,
   listarTrocasWfm,
   responderTrocaWfm,
-} from '../../../services/api/wfm.js?v=20261213-chat-print';
-import { dataHora } from './comum.js?v=20261213-chat-print';
-import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261213-chat-print';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-print';
-import { tomarFocoPessoa } from './foco-pessoa.js?v=20261213-chat-print';
+} from '../../../services/api/wfm.js?v=20261213-chat-emoji';
+import { dataHora } from './comum.js?v=20261213-chat-emoji';
+import { ModalResumoTroca, textoTrocaSupervisor } from './trocas-texto.js?v=20261213-chat-emoji';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-emoji';
+import { tomarFocoPessoa } from './foco-pessoa.js?v=20261213-chat-emoji';
 
 // Trocas de plantão (redesign Fase 15, amostra "Trocas" da Fase 12). Nenhuma troca é automática: mesmo com o colega
 // de acordo, um Supervisor, Control Desk ou Gestor/RH aprova. Todas as regras (janela, prazo, skills, motor) rodam

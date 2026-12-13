@@ -4,7 +4,7 @@ import {
   lerCache,
   requisitar,
   requisitarArquivo,
-} from './core.js?v=20261213-chat-print';
+} from './core.js?v=20261213-chat-emoji';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

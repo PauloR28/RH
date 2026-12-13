@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
 import {
   atualizarPerguntaRaciocinio,
   avancarRaciocinioAdaptativoPublico,
@@ -8,12 +8,12 @@ import {
   lerAplicacaoRaciocinioPublica,
   lerResultadoRaciocinioCandidato,
   listarPerguntasRaciocinio,
-} from '../../servico-api.js?v=20261213-chat-print';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-print';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-print';
-import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261213-chat-print';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
+} from '../../servico-api.js?v=20261213-chat-emoji';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-emoji';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-emoji';
+import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
 
 const TIPOS = [
   { valor: 'sequencia_logica', label: 'Sequência lógica' },

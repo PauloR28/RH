@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-print';
-import { lerContextoWfm, lerEscalaWfm, listarTrocasWfm } from '../../services/api/wfm.js?v=20261213-chat-print';
-import { listarMonitorias } from '../../services/api/monitoria.js?v=20261213-chat-print';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-emoji';
+import { lerContextoWfm, lerEscalaWfm, listarTrocasWfm } from '../../services/api/wfm.js?v=20261213-chat-emoji';
+import { listarMonitorias } from '../../services/api/monitoria.js?v=20261213-chat-emoji';
 
 // Início do Operador (redesign Fase 15, fatia 4, lote 3 · amostra Fase 14, quadro 1): cabeçalho em caixa com a saudação,
 // "Operador · <dia>" e a faixa "Seu dia" (Entrada · pausas · Saída do turno de hoje, da escala publicada); o que já passou

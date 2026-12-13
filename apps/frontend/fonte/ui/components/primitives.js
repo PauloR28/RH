@@ -1,7 +1,7 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-print';
-import { GrupoPaginacao } from './feedback.js?v=20261213-chat-print';
-import { ModalPadrao } from './modals.js?v=20261213-chat-print';
-import { IconeSvg } from '../icone.js?v=20261213-chat-print';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { GrupoPaginacao } from './feedback.js?v=20261213-chat-emoji';
+import { ModalPadrao } from './modals.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../icone.js?v=20261213-chat-emoji';
 
 
 export function Button({ label = '', icon = '', variant = 'primary', className = '', children, ...props }) {

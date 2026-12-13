@@ -3,8 +3,8 @@ let cachePromise = null;
 export async function obterDadosBaseExcel() {
   if (!cachePromise) {
     cachePromise = Promise.all([
-      import('../../../dados-excel/dados.js?v=20261213-chat-print'),
-      import('../../../dados-excel/mailing.js?v=20261213-chat-print'),
+      import('../../../dados-excel/dados.js?v=20261213-chat-emoji'),
+      import('../../../dados-excel/mailing.js?v=20261213-chat-emoji'),
     ]).then(([dadosModule, mailingModule]) => ({
       Dados: dadosModule.DADOS_EXCEL_BASE,
       Mailing: mailingModule.MAILING_EXCEL_BASE,

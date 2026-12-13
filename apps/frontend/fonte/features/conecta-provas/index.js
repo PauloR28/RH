@@ -1,6 +1,6 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
 
-﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
+﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
 import {
   acessarProvaPorCodigo,
   acessarProvaPorEmail,
@@ -14,15 +14,15 @@ import {
   lerSessaoConectaProvas,
   marcarRevisaoConectaProvas,
   salvarRespostasConectaProvas,
-} from '../../servico-api.js?v=20261213-chat-print';
-import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261213-chat-print';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-print';
+} from '../../servico-api.js?v=20261213-chat-emoji';
+import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261213-chat-emoji';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-emoji';
 import {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
 
 const CHAVE_TOKEN_PUBLICO = 'conecta_provas_token';
 const CHAVE_TIMER_PUBLICO = 'conecta_provas_timer';

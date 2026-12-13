@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js?v=20261213-chat-print';
+import { IconeSvg } from '../icone.js?v=20261213-chat-emoji';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-print';
+} from '../../infraestrutura-react.js?v=20261213-chat-emoji';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js?v=20261213-chat-print';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-print';
+} from '../../regras-prova.js?v=20261213-chat-emoji';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-emoji';
 
 function escaparHtml(valor) {
   return String(valor || '')

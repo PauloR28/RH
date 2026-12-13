@@ -1,13 +1,13 @@
 // Apresentação por módulo e chamada (presença e liberação de prova gravadas no servidor).
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
 import {
   baixarImagemSecaoModulo,
   baixarVideoModulo,
   lerChamadaModulo,
   lerTrilhaOnboarding,
   salvarChamadaModulo,
-} from '../../services/api/onboarding.js?v=20261213-chat-print';
+} from '../../services/api/onboarding.js?v=20261213-chat-emoji';
 
 // Texto do editor: só as formatações da barra viram elementos; nada de HTML, atributo ou script é injetado.
 const TAGS_TEXTO = new Set(['b', 'strong', 'i', 'em', 'u', 's', 'strike', 'ul', 'ol', 'li', 'p', 'div', 'br', 'span', 'font']);

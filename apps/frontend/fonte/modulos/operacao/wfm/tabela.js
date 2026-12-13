@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-print';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-emoji';
 import {
   distribuirPausasWfm,
   lancarHoraExtraWfm,
@@ -13,15 +13,15 @@ import {
   replicarPausasWfm,
   salvarItensEscalaWfm,
   salvarPausasWfm,
-} from '../../../services/api/wfm.js?v=20261213-chat-print';
-import { SIGLA_PRESENCA, ROTULO_STATUS_PRESENCA, dataHora, falhaAo, minutosParaHoras, rotuloPresenca, siglaPresenca } from './comum.js?v=20261213-chat-print';
-import { ModalTurno, TURNO_VAZIO } from './cadastros.js?v=20261213-chat-print';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261213-chat-print';
-import { ModalConfigEscala } from './configuracao.js?v=20261213-chat-print';
-import { GavetaAjusteDia } from './ajuste.js?v=20261213-chat-print';
-import { faixaTurno, semAcento, useVisaoEquipes } from './escala-ui.js?v=20261213-chat-print';
-import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261213-chat-print';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-print';
+} from '../../../services/api/wfm.js?v=20261213-chat-emoji';
+import { SIGLA_PRESENCA, ROTULO_STATUS_PRESENCA, dataHora, falhaAo, minutosParaHoras, rotuloPresenca, siglaPresenca } from './comum.js?v=20261213-chat-emoji';
+import { ModalTurno, TURNO_VAZIO } from './cadastros.js?v=20261213-chat-emoji';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261213-chat-emoji';
+import { ModalConfigEscala } from './configuracao.js?v=20261213-chat-emoji';
+import { GavetaAjusteDia } from './ajuste.js?v=20261213-chat-emoji';
+import { faixaTurno, semAcento, useVisaoEquipes } from './escala-ui.js?v=20261213-chat-emoji';
+import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261213-chat-emoji';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-emoji';
 
 // Escala do dia — a tela única do Control Desk. Um dia por vez, uma linha por colaborador, com tudo no lugar:
 // turno, entrada/saída, 3 pausas, presença e hora extra. Dias sem turno são DSR (padrão). Turno e horário podem ser

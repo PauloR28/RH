@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261213-chat-print';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261213-chat-emoji';
 
 export async function listarArquivosOneDrive(caminho = '') {
   const params = new URLSearchParams();

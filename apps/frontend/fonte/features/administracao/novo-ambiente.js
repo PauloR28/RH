@@ -1,19 +1,19 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
 import {
   criarAmbienteSharePoint,
   excluirAmbienteSharePoint,
   listarAmbientesSharePoint,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261213-chat-print';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-print';
+} from '../../services/api/sistema.js?v=20261213-chat-emoji';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-emoji';
 
 const FORM_INICIAL = {
   operacao_id: '',

@@ -1,7 +1,7 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-print';
-import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-print';
-import { gestaoEscalasWfm } from '../../../services/api/wfm.js?v=20261213-chat-print';
-import { foraDeRascunho } from './escalas.js?v=20261213-chat-print';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-emoji';
+import { gestaoEscalasWfm } from '../../../services/api/wfm.js?v=20261213-chat-emoji';
+import { foraDeRascunho } from './escalas.js?v=20261213-chat-emoji';
 
 // Outras escalas do mês, na visão do Gestor: só aparece se houver outra escala ATIVA que já saiu de rascunho
 // (enviada para aprovação, aprovada ou publicada). Um clique troca a escala exibida. `versao` força recarregar.

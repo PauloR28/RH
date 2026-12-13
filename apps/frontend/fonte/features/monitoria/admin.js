@@ -1,4 +1,4 @@
-import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261213-chat-print';
+import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
 import {
   ativarFormularioMatriz,
   lerVersaoMatriz,
@@ -6,9 +6,9 @@ import {
   listarVersoesMatriz,
   restaurarVersaoMatriz,
   salvarMatriz,
-} from '../../services/api/monitoria.js?v=20261213-chat-print';
-import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261213-chat-print';
-import { formatarNota } from './comum.js?v=20261213-chat-print';
+} from '../../services/api/monitoria.js?v=20261213-chat-emoji';
+import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261213-chat-emoji';
+import { formatarNota } from './comum.js?v=20261213-chat-emoji';
 import {
   ChipSituacao,
   DialogoConfirmar,
@@ -16,8 +16,8 @@ import {
   VersionRow,
   alternarMarcadas,
   compararConfigs,
-} from './formularios-comum.js?v=20261213-chat-print';
-import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261213-chat-print';
+} from './formularios-comum.js?v=20261213-chat-emoji';
+import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261213-chat-emoji';
 
 const Fragment = React.Fragment;
 

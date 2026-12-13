@@ -1,8 +1,8 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
-import { ModalPadrao } from '../../ui/components/modals.js?v=20261213-chat-print';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
-import { baixarArquivo } from '../monitoria/comum.js?v=20261213-chat-print';
-import { baixarModeloUsuariosEmMassa, enviarPlanilhaUsuarios } from '../../services/api/settings.js?v=20261213-chat-print';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { ModalPadrao } from '../../ui/components/modals.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
+import { baixarArquivo } from '../monitoria/comum.js?v=20261213-chat-emoji';
+import { baixarModeloUsuariosEmMassa, enviarPlanilhaUsuarios } from '../../services/api/settings.js?v=20261213-chat-emoji';
 
 // Configurações > Usuários > Ações > Cadastro em massa.
 // 1) baixa a planilha modelo; 2) envia a planilha preenchida e vê a prévia (quem será incluído e quem foi ignorado, com o

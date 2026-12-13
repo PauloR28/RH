@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { createPortal } from '../../../vendor/react-dom@18.3.1.mjs';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-print';
+import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-emoji';
 import {
   curtirMensagemChat,
   descurtirMensagemChat,
@@ -12,14 +12,15 @@ import {
   buscarMensagensChat,
   listarMensagensEmVoltaChat,
   marcarLidoChat,
-} from '../../services/api/chat.js?v=20261213-chat-print';
-import { ResultadosBusca } from './busca.js?v=20261213-chat-print';
-import { NovaConversa } from './diretas.js?v=20261213-chat-print';
-import { ConfigurarCanal } from './configurar.js?v=20261213-chat-print';
-import { QuemLeu } from './leitura.js?v=20261213-chat-print';
-import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-print';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-print';
-import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-print';
+} from '../../services/api/chat.js?v=20261213-chat-emoji';
+import { ResultadosBusca } from './busca.js?v=20261213-chat-emoji';
+import { NovaConversa } from './diretas.js?v=20261213-chat-emoji';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-emoji';
+import { QuemLeu } from './leitura.js?v=20261213-chat-emoji';
+import { SeletorEmoji } from './emojis.js?v=20261213-chat-emoji';
+import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-emoji';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-emoji';
+import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-emoji';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -246,6 +247,16 @@ export function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, edi
     const nome = `print-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.${ext}`;
     escolher([new File([imagem], nome, { type: imagem.type })], true);
   };
+  // Emoji escolhido na janelinha: entra na posição do cursor (ou no fim) e o foco volta ao campo.
+  const inserirEmoji = (emoji) => {
+    const alvo = campo.current;
+    const ini = alvo?.selectionStart ?? texto.length;
+    const fim = alvo?.selectionEnd ?? texto.length;
+    const novo = `${texto.slice(0, ini)}${emoji}${texto.slice(fim)}`;
+    if (novo.length > LIMITE) return;
+    setTexto(novo);
+    requestAnimationFrame(() => { alvo?.focus(); alvo?.setSelectionRange(ini + emoji.length, ini + emoji.length); });
+  };
   const aoSoltar = (evento) => {
     if (!evento.dataTransfer?.files?.length) return;
     evento.preventDefault();
@@ -325,6 +336,7 @@ export function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, edi
             <input type="file" hidden accept=${ACEITA} ref=${seletor} aria-label="Escolher arquivo para anexar"
               onChange=${(e) => { escolher(e.target.files); e.target.value = ''; }} />`
         : null}
+      <${SeletorEmoji} aoEscolher=${inserirEmoji} />
       <span class="c-ajuda">${tamanho >= AVISO_LIMITE ? `${tamanho} de ${LIMITE} caracteres` : editando ? 'Enter salva · Esc desiste' : `Enter envia · Shift+Enter quebra a linha${podeAnexar ? ' · Ctrl+V cola um print' : ''}`}</span>
       <button type="submit" class="c-botao c-botao--principal c-botao--compacto" disabled=${(!tamanho && !arquivo) || enviando || null}>
         ${editando

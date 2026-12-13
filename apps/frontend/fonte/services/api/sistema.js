@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-print';
+import { requisitar } from './core.js?v=20261213-chat-emoji';
 
 export async function listarParametrosSistema() {
   return requisitar('/sistema/parametros', { method: 'GET' });

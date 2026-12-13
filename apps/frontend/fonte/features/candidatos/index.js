@@ -5,7 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-print';
+} from '../../infraestrutura-react.js?v=20261213-chat-emoji';
 import {
   atualizarPerfilCandidato,
   atualizarStatusCandidato,
@@ -23,8 +23,8 @@ import {
   removerBancoTalentos,
   uploadCvCandidato,
   usarCandidatoDoBancoTalentos,
-} from '../../servico-api.js?v=20261213-chat-print';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-print';
+} from '../../servico-api.js?v=20261213-chat-emoji';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-emoji';
 import {
   LoadingState,
   MetricGrid,
@@ -34,17 +34,17 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-print';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-print';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261213-chat-print';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-print';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-print';
-import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261213-chat-print';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261213-chat-print';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261213-chat-print';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261213-chat-print';
-import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261213-chat-print';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-emoji';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-emoji';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-emoji';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261213-chat-emoji';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-emoji';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-emoji';
+import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261213-chat-emoji';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261213-chat-emoji';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261213-chat-emoji';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261213-chat-emoji';
+import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261213-chat-emoji';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_APPROVED,
@@ -54,20 +54,20 @@ import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261213-chat-print';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-print';
+} from '../../shared/process-flow.js?v=20261213-chat-emoji';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-emoji';
 import {
   formatarDataHora,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
   obterClasseStatusProcesso,
-} from '../../shared/helpers-visuais.js?v=20261213-chat-print';
-import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261213-chat-print';
-import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261213-chat-print';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261213-chat-print').then((modulo) => ({
+} from '../../shared/helpers-visuais.js?v=20261213-chat-emoji';
+import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261213-chat-emoji';
+import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261213-chat-emoji';
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261213-chat-emoji').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-emoji';
 
 function normalizarTexto(valor) {
   return String(valor || '')

@@ -1,11 +1,11 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-print';
-import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261213-chat-print';
-import { ConfigurarCanal } from './configurar.js?v=20261213-chat-print';
-import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261213-chat-print';
-import { PrazoGuarda } from './retencao.js?v=20261213-chat-print';
-import { AbaConversas, JanelaEncerrarCanal, JanelasConversas, useConversas } from './conversas.js?v=20261213-chat-print';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-emoji';
+import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261213-chat-emoji';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-emoji';
+import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261213-chat-emoji';
+import { PrazoGuarda } from './retencao.js?v=20261213-chat-emoji';
+import { AbaConversas, JanelaEncerrarCanal, JanelasConversas, useConversas } from './conversas.js?v=20261213-chat-emoji';
 
 // Tecnologia > Chat (visual aprovado pelo Paulo em 30/11/2026): tudo o que configura o chat saiu das telas de conversa
 // e veio para cá. Abas: Canais (tabela + Editar/Novo canal, Janela de configurar.js), Conversa direta (regra por Unidade,

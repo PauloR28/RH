@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
-import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261213-chat-print';
-import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261213-chat-print';
-import { EmptyState } from './feedback.js?v=20261213-chat-print';
-import { SectionCard } from './layout.js?v=20261213-chat-print';
-import { IconeSvg } from '../icone.js?v=20261213-chat-print';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-emoji';
+import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261213-chat-emoji';
+import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261213-chat-emoji';
+import { EmptyState } from './feedback.js?v=20261213-chat-emoji';
+import { SectionCard } from './layout.js?v=20261213-chat-emoji';
+import { IconeSvg } from '../icone.js?v=20261213-chat-emoji';
 
 export function ModalPadrao({
   aberto,
