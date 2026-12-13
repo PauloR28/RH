@@ -1,4 +1,4 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-conversas';
+import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-editar-geral';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

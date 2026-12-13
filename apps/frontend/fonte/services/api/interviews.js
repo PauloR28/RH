@@ -1,4 +1,4 @@
-import { gravarCache, invalidarCacheApi, lerCache, requisitar } from './core.js?v=20261213-chat-conversas';
+import { gravarCache, invalidarCacheApi, lerCache, requisitar } from './core.js?v=20261213-chat-editar-geral';
 
 export async function lerEntrevistas({
   idProcesso = '',

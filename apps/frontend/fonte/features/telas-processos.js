@@ -4,4 +4,4 @@ export {
   TelaProcessosDecisoesPendentes,
   TelaProcessosEncerrados,
   TelaProcessos,
-} from './processos/index.js?v=20261213-chat-conversas';
+} from './processos/index.js?v=20261213-chat-editar-geral';

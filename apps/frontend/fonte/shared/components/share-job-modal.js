@@ -1,8 +1,8 @@
-import { html, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
-import { copiarTexto, montarUrlPublicaCandidatura, obterBasePublicaCandidatura } from '../browser-utils.js?v=20261213-chat-conversas';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
-import { quebrarListaTexto } from '../../shared/validacoes.js?v=20261213-chat-conversas';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
+import { html, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { copiarTexto, montarUrlPublicaCandidatura, obterBasePublicaCandidatura } from '../browser-utils.js?v=20261213-chat-editar-geral';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
+import { quebrarListaTexto } from '../../shared/validacoes.js?v=20261213-chat-editar-geral';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
 
 const URL_CARREIRAS_PADRAO = 'https://central24horas.com.br/trabalhe-conosco';
 

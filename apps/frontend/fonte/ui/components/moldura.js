@@ -1,7 +1,7 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
-import { IconeSvg } from '../icone.js?v=20261213-chat-conversas';
-import { montarCaminhoDaTela } from '../../rotas.js?v=20261213-chat-conversas';
-import { useSelosSubbarra } from './selos-subbarra.js?v=20261213-chat-conversas';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { IconeSvg } from '../icone.js?v=20261213-chat-editar-geral';
+import { montarCaminhoDaTela } from '../../rotas.js?v=20261213-chat-editar-geral';
+import { useSelosSubbarra } from './selos-subbarra.js?v=20261213-chat-editar-geral';
 
 // Moldura do redesign (Fase 15, DEC-063): topo escuro de 56 px com o logo e as
 // seções, engrenagem de Configurações à direita, e sub-barra clara de 40 px com

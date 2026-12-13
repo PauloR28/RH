@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
 import {
   atualizarBlocoDisc,
   criarBlocoDisc,
@@ -6,11 +6,11 @@ import {
   lerAplicacaoDiscPublica,
   lerResultadoDiscCandidato,
   listarBlocosDisc,
-} from '../../servico-api.js?v=20261213-chat-conversas';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-conversas';
-import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261213-chat-conversas';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
+} from '../../servico-api.js?v=20261213-chat-editar-geral';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-editar-geral';
+import { obterIdAplicacaoDiscPorHash } from '../../rotas.js?v=20261213-chat-editar-geral';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
 
 const DIMENSOES = ['D', 'I', 'S', 'C'];
 const DIMENSAO_LABEL = { D: 'Dominância (D)', I: 'Influência (I)', S: 'Estabilidade (S)', C: 'Conformidade (C)' };

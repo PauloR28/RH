@@ -155,8 +155,9 @@ def _lista_de_perfis(valor: Any, campo: str, validos: frozenset[str]) -> frozens
 
 
 def validar_canal(dados: dict, *, perfis_validos: Iterable[str], padrao: bool = False) -> dict:
-    """Confere e normaliza nome, tipo, quem vê, quem envia e se permite anexos. O canal Geral (padrao) só pode mudar
-    `permite_anexos`: continua "Geral", conversa, todos da Unidade veem e todos enviam."""
+    """Confere e normaliza nome, tipo, quem vê, quem envia e se permite anexos. Desde 13/dez/2026 o canal Geral (padrao)
+    também pode ser editado por quem administra o Chat (mesmas regras dos outros canais); só não pode ser arquivado e
+    "Geral" segue como nome reservado para canais comuns (o Geral da Unidade é reconhecido por `padrao`, não pelo nome)."""
     validos = frozenset(str(p) for p in perfis_validos)
     nome = " ".join(str(dados.get("nome") or "").split())
     tipo = str(dados.get("tipo") or "conversa").strip()
@@ -165,15 +166,11 @@ def validar_canal(dados: dict, *, perfis_validos: Iterable[str], padrao: bool = 
     permite_anexos = dados.get("permite_anexos", True)
     if not isinstance(permite_anexos, bool):
         raise ConfigInvalida("Permitir anexos: informe sim ou não.")
-    if padrao:
-        if nome != CANAL_PADRAO or tipo != "conversa" or quem_ve is not None or quem_envia is not None:
-            raise ConfigInvalida("O canal Geral é de todos da Unidade: não muda de nome, não vira só-leitura e todos veem.")
-        return {"nome": CANAL_PADRAO, "tipo": "conversa", "quem_ve": None, "quem_envia": None, "permite_anexos": permite_anexos}
     if not nome:
         raise ConfigInvalida("Dê um nome ao canal.")
     if len(nome) > LIMITE_NOME_CANAL:
         raise ConfigInvalida(f"O nome do canal vai até {LIMITE_NOME_CANAL} caracteres.")
-    if nome.casefold() == CANAL_PADRAO.casefold():
+    if nome.casefold() == CANAL_PADRAO.casefold() and not padrao:
         raise ConfigInvalida("'Geral' é o nome do canal de todos da Unidade. Escolha outro nome.")
     if tipo not in ("conversa", "comunicados"):
         raise ConfigInvalida("Tipo de canal inválido.")

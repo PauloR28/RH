@@ -1,22 +1,22 @@
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261213-chat-conversas';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261213-chat-editar-geral';
 import {
   lerProcessos,
   lerEntrevistas,
   lerCandidatosProcessos,
   listarSolicitacoesAlteracaoEmailApi,
-} from '../app/controlador-aplicacao.js?v=20261213-chat-conversas';
+} from '../app/controlador-aplicacao.js?v=20261213-chat-editar-geral';
 import {
   excluirTodasNotificacoes,
   listarNotificacoes,
   marcarNotificacaoLida,
   obterEstadoNotificacoesUsuario,
   registrarEstadoNotificacoesUsuario,
-} from '../services/api/notifications.js?v=20261213-chat-conversas';
-import { listarOperacoes } from '../services/api/operations.js?v=20261213-chat-conversas';
-import { listarUsuarios } from '../services/api/settings.js?v=20261213-chat-conversas';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261213-chat-conversas';
+} from '../services/api/notifications.js?v=20261213-chat-editar-geral';
+import { listarOperacoes } from '../services/api/operations.js?v=20261213-chat-editar-geral';
+import { listarUsuarios } from '../services/api/settings.js?v=20261213-chat-editar-geral';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261213-chat-editar-geral';
 
-import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261213-chat-conversas';
+import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261213-chat-editar-geral';
 
 export const CATEGORIAS_NOTIFICACAO = [
   {

@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
 import {
   atualizarPerguntaRaciocinio,
   avancarRaciocinioAdaptativoPublico,
@@ -8,12 +8,12 @@ import {
   lerAplicacaoRaciocinioPublica,
   lerResultadoRaciocinioCandidato,
   listarPerguntasRaciocinio,
-} from '../../servico-api.js?v=20261213-chat-conversas';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-conversas';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-conversas';
-import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261213-chat-conversas';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
+} from '../../servico-api.js?v=20261213-chat-editar-geral';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-editar-geral';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-editar-geral';
+import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261213-chat-editar-geral';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
 
 const TIPOS = [
   { valor: 'sequencia_logica', label: 'Sequência lógica' },

@@ -1,9 +1,9 @@
 // Configurações do Conecta › Notificações › Avançada: avisos de segurança ao TI (amostra aprovada em 26/11/2026,
 // CONECTA_REBRANDING/27_SENHA_E_ACESSO/amostra_notificacao_avancada.html). Quem recebe (cada e-mail marca o que
 // recebe, sem limite, 4 por vez), quais eventos avisam (na hora / resumo do dia / não avisar + sino) e o horário do resumo.
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
-import { Estado, Esqueleto, Faixa, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-conversas';
-import { lerNotificacaoTi, salvarNotificacaoTi, testarNotificacaoTi } from '../../services/api/settings.js?v=20261213-chat-conversas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { Estado, Esqueleto, Faixa, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-editar-geral';
+import { lerNotificacaoTi, salvarNotificacaoTi, testarNotificacaoTi } from '../../services/api/settings.js?v=20261213-chat-editar-geral';
 
 const COLUNAS = [['logins', 'Logins'], ['senhas', 'Senhas'], ['sessoes', 'Sessões']];
 const GRUPOS = [['logins', 'Logins'], ['senhas', 'Senhas'], ['sessoes', 'Sessões']];

@@ -1,10 +1,10 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
-import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261213-chat-conversas';
-import { PassoCodigoLogin, PrimeiroAcessoMfa } from '../acesso/mfa.js?v=20261213-chat-conversas';
-import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261213-chat-conversas';
-import { listarMural } from '../../services/api/mural.js?v=20261213-chat-conversas';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261213-chat-conversas';
-import { VersaoApp } from '../../ui/versao-app.js?v=20261213-chat-conversas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
+import { RecuperarAcesso, SessaoEncerrada } from '../acesso/senha.js?v=20261213-chat-editar-geral';
+import { PassoCodigoLogin, PrimeiroAcessoMfa } from '../acesso/mfa.js?v=20261213-chat-editar-geral';
+import { CHAVE_SESSAO_ENCERRADA } from '../../services/api/core.js?v=20261213-chat-editar-geral';
+import { listarMural } from '../../services/api/mural.js?v=20261213-chat-editar-geral';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261213-chat-editar-geral';
+import { VersaoApp } from '../../ui/versao-app.js?v=20261213-chat-editar-geral';
 
 import {
   React,
@@ -13,12 +13,12 @@ import {
   useMemo,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-conversas';
+} from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
 import {
   blocosVisiveisTelaInicial,
   configTelaInicialPadrao,
   lerMinhaTelaInicial,
-} from '../../shared/tela-inicial.js?v=20261213-chat-conversas';
+} from '../../shared/tela-inicial.js?v=20261213-chat-editar-geral';
 
 const Fragment = React.Fragment;
 import {
@@ -29,13 +29,13 @@ import {
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261213-chat-conversas';
+} from '../../perguntas.js?v=20261213-chat-editar-geral';
 import {
   NIVEIS_PERSONALIZACAO,
   TIPOS_ATENDIMENTO_PERSONALIZACAO,
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
-} from '../prova/services/personalizacao-inteligente.js?v=20261213-chat-conversas';
+} from '../prova/services/personalizacao-inteligente.js?v=20261213-chat-editar-geral';
 import {
   TAMANHO_HISTORICO,
   TAMANHO_RECENTES,
@@ -77,7 +77,7 @@ import {
   vincularEmailRecebidoProcesso,
   lerRelatorioCandidatos,
   lerRelatorioProcessos,
-} from '../../app/controlador-aplicacao.js?v=20261213-chat-conversas';
+} from '../../app/controlador-aplicacao.js?v=20261213-chat-editar-geral';
 import {
   baixarBlob,
   formatarDataParaInput,
@@ -85,49 +85,49 @@ import {
   formatarPercentualAfinidade,
   formatarPontuacaoDetalhada,
   obterItensPaginados,
-} from '../../utilitarios.js?v=20261213-chat-conversas';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-conversas';
-import { NOVIDADES } from '../../shared/novidades.js?v=20261213-chat-conversas';
-import { CONTATO_TECNOLOGIA, PRIVACIDADE, TERMOS } from '../../shared/textos-legais.js?v=20261213-chat-conversas';
-import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261213-chat-conversas';
+} from '../../utilitarios.js?v=20261213-chat-editar-geral';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-editar-geral';
+import { NOVIDADES } from '../../shared/novidades.js?v=20261213-chat-editar-geral';
+import { CONTATO_TECNOLOGIA, PRIVACIDADE, TERMOS } from '../../shared/textos-legais.js?v=20261213-chat-editar-geral';
+import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261213-chat-editar-geral';
 import {
   formatarDataHora,
   obterClasseAderencia,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261213-chat-conversas';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261213-chat-conversas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-conversas';
+} from '../../shared/helpers-visuais.js?v=20261213-chat-editar-geral';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261213-chat-editar-geral';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-editar-geral';
 import {
   ModalCompartilharVaga,
   REQUISITOS_PUBLICOS_PADRAO,
   RESPONSABILIDADES_PUBLICAS_PADRAO,
   montarItensPublicosPadrao,
   montarTextoCompartilhamentoVaga,
-} from '../../shared/components/share-job-modal.js?v=20261213-chat-conversas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-conversas';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-conversas';
+} from '../../shared/components/share-job-modal.js?v=20261213-chat-editar-geral';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-editar-geral';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-editar-geral';
 import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261213-chat-conversas';
-import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from '../processos-estado.js?v=20261213-chat-conversas';
-import { obterTourLogin } from '../../shared/tour-config.js?v=20261213-chat-conversas';
+} from '../../shared/process-flow.js?v=20261213-chat-editar-geral';
+import { CHAVE_DUPLICAR_PROCESSO, CHAVE_PROCESSO_DETALHE } from '../processos-estado.js?v=20261213-chat-editar-geral';
+import { obterTourLogin } from '../../shared/tour-config.js?v=20261213-chat-editar-geral';
 import {
   obterChaveProcesso,
   obterReferenciaProcessoDoCandidato,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261213-chat-conversas';
+} from '../../shared/process-reference.js?v=20261213-chat-editar-geral';
 import {
   quebrarListaTexto,
   validarFormularioProcesso,
   validarPerfilCandidato,
-} from '../../shared/validacoes.js?v=20261213-chat-conversas';
-import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261213-chat-conversas';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-conversas';
-import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261213-chat-conversas';
-import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261213-chat-conversas';
+} from '../../shared/validacoes.js?v=20261213-chat-editar-geral';
+import { BlocoFiltro, CampoFiltro } from './components/filtros.js?v=20261213-chat-editar-geral';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-editar-geral';
+import { listarTrilhasOnboarding } from '../../services/api/onboarding.js?v=20261213-chat-editar-geral';
+import { CHAVE_COMANDO_NOVO_PROCESSO } from '../../ui/busca-global.js?v=20261213-chat-editar-geral';
 import {
   AcceptanceDonutChart,
   AvatarUsuario,
@@ -143,8 +143,8 @@ import {
   SectionCard,
   WizardStepper,
   WizardSummaryStrip,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
-import { TourGuiado } from '../../ui/tour-guiado.js?v=20261213-chat-conversas';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
+import { TourGuiado } from '../../ui/tour-guiado.js?v=20261213-chat-editar-geral';
 
 const MENSAGEM_EMAIL_NAO_CONFIGURADO =
   'Caixa de e-mail corporativa ainda não configurada. Informe TENANT_ID, CLIENT_ID e CLIENT_SECRET no servidor.';
@@ -2081,7 +2081,7 @@ export function TelaInicio({ controlador }) {
       .catch(() => {});
     // Mesmas "sessões" da Início por sessões (Treinamentos, Monitoria...), para o
     // bloco "Suas áreas" — mesma URL de módulo usada em aplicacao-raiz.js.
-    import('../monitoria/index.js?v=20261213-chat-conversas')
+    import('../monitoria/index.js?v=20261213-chat-editar-geral')
       .then((modulo) => { if (ativo) setSessoesUsuario(modulo.sessoesDoUsuario(controlador)); })
       .catch(() => {});
     return () => { ativo = false; };

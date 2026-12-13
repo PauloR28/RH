@@ -1,8 +1,8 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
-import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-conversas';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
-import { requisitar } from '../../services/api/core.js?v=20261213-chat-conversas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-editar-geral';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
+import { requisitar } from '../../services/api/core.js?v=20261213-chat-editar-geral';
 
 // Configurações > LGPD e Retenção (Correções 27/set/2026). Regras do RH:
 // prazo contado da candidatura (ou da entrada no banco de talentos), aviso

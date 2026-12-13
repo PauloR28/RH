@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-conversas';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-editar-geral';
 import {
   aprovarEscalaWfm,
   cancelarEnvioEscalaWfm,
@@ -11,15 +11,15 @@ import {
   publicarEscalaWfm,
   salvarItensEscalaWfm,
   validarEscalaWfm,
-} from '../../../services/api/wfm.js?v=20261213-chat-conversas';
-import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261213-chat-conversas';
-import { MenuCompartilharEscala } from './compartilhar.js?v=20261213-chat-conversas';
-import { ModalConfigEscala } from './configuracao.js?v=20261213-chat-conversas';
-import { OutrasEscalas } from './outras.js?v=20261213-chat-conversas';
-import { GavetaAjusteDia } from './ajuste.js?v=20261213-chat-conversas';
-import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261213-chat-conversas';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-conversas';
-import { tomarFocoPessoa } from './foco-pessoa.js?v=20261213-chat-conversas';
+} from '../../../services/api/wfm.js?v=20261213-chat-editar-geral';
+import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261213-chat-editar-geral';
+import { MenuCompartilharEscala } from './compartilhar.js?v=20261213-chat-editar-geral';
+import { ModalConfigEscala } from './configuracao.js?v=20261213-chat-editar-geral';
+import { OutrasEscalas } from './outras.js?v=20261213-chat-editar-geral';
+import { GavetaAjusteDia } from './ajuste.js?v=20261213-chat-editar-geral';
+import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261213-chat-editar-geral';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-editar-geral';
+import { tomarFocoPessoa } from './foco-pessoa.js?v=20261213-chat-editar-geral';
 
 // Escala aberta (redesign Fase 15, amostra "Escala padrão" da Fase 12): visões Semana e Mês. Supervisor/Control Desk/
 // Gestor editam; Qualidade lê; o Operador lê a própria escala PUBLICADA. Toda validação (jornada, interjornada, pausas,

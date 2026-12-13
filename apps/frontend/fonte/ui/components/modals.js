@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
-import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261213-chat-conversas';
-import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261213-chat-conversas';
-import { EmptyState } from './feedback.js?v=20261213-chat-conversas';
-import { SectionCard } from './layout.js?v=20261213-chat-conversas';
-import { IconeSvg } from '../icone.js?v=20261213-chat-conversas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261213-chat-editar-geral';
+import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261213-chat-editar-geral';
+import { EmptyState } from './feedback.js?v=20261213-chat-editar-geral';
+import { SectionCard } from './layout.js?v=20261213-chat-editar-geral';
+import { IconeSvg } from '../icone.js?v=20261213-chat-editar-geral';
 
 export function ModalPadrao({
   aberto,

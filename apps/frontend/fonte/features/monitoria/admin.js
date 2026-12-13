@@ -1,4 +1,4 @@
-import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
+import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
 import {
   ativarFormularioMatriz,
   lerVersaoMatriz,
@@ -6,9 +6,9 @@ import {
   listarVersoesMatriz,
   restaurarVersaoMatriz,
   salvarMatriz,
-} from '../../services/api/monitoria.js?v=20261213-chat-conversas';
-import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261213-chat-conversas';
-import { formatarNota } from './comum.js?v=20261213-chat-conversas';
+} from '../../services/api/monitoria.js?v=20261213-chat-editar-geral';
+import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261213-chat-editar-geral';
+import { formatarNota } from './comum.js?v=20261213-chat-editar-geral';
 import {
   ChipSituacao,
   DialogoConfirmar,
@@ -16,8 +16,8 @@ import {
   VersionRow,
   alternarMarcadas,
   compararConfigs,
-} from './formularios-comum.js?v=20261213-chat-conversas';
-import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261213-chat-conversas';
+} from './formularios-comum.js?v=20261213-chat-editar-geral';
+import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261213-chat-editar-geral';
 
 const Fragment = React.Fragment;
 

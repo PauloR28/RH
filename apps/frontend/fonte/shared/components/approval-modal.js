@@ -2,8 +2,8 @@ import {
   html,
   useEffect,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-conversas';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-conversas';
+} from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
 
 export const DOCUMENTOS_APROVACAO_PADRAO = [
   'RG',

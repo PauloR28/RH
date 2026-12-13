@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-conversas';
+import { requisitar } from './core.js?v=20261213-chat-editar-geral';
 
 export async function lerPaginaPublicaCandidatura(slug) {
   return requisitar(

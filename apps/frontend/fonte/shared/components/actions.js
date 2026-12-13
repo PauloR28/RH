@@ -1,5 +1,5 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-conversas';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
 
 export function AcaoSair({ controlador }) {
   return html`

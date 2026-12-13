@@ -695,13 +695,24 @@ def test_validar_canal_regras_de_configuracao():
         assert trecho.lower() in str(exc.value).lower(), (dados, str(exc.value))
 
 
-def test_geral_so_pode_mudar_anexos():
-    validos = {"supervisor"}
-    assert r.validar_canal({"nome": "Geral", "permite_anexos": False}, perfis_validos=validos, padrao=True)["permite_anexos"] is False
-    for dados in ({"nome": "Geral", "quem_envia": ["supervisor"]}, {"nome": "Geral", "tipo": "comunicados", "quem_envia": ["supervisor"]},
-                  {"nome": "Geral", "quem_ve": ["supervisor"]}, {"nome": "Outro"}):
+def test_geral_agora_pode_ser_editado_com_as_mesmas_regras_dos_outros_canais():
+    """13/dez/2026: quem administra edita o Geral (nome, tipo, quem vê, quem envia, anexos). Arquivar continua proibido."""
+    validos = {"supervisor", "gestor"}
+    ok = r.validar_canal({"nome": "Todos", "quem_ve": ["supervisor", "gestor"], "quem_envia": ["supervisor"], "permite_anexos": False},
+                         perfis_validos=validos, padrao=True)
+    assert ok["nome"] == "Todos" and ok["quem_envia"] == frozenset({"supervisor"}) and ok["permite_anexos"] is False
+    assert r.validar_canal({"nome": "Geral"}, perfis_validos=validos, padrao=True)["nome"] == "Geral"  # manter o nome continua valendo
+    for dados in ({"nome": ""}, {"nome": "Geral", "quem_envia": ["supervisor"], "quem_ve": ["gestor"]}):
         with pytest.raises(r.ConfigInvalida):
             r.validar_canal(dados, perfis_validos=validos, padrao=True)
+    with pytest.raises(r.ConfigInvalida):  # "Geral" segue reservado para canal comum
+        r.validar_canal({"nome": "geral"}, perfis_validos=validos)
+
+
+def test_semente_do_geral_reconhece_o_geral_renomeado():
+    from rh_api.repositories.chat import SQL_SEMEAR_GERAL_V073
+
+    assert "c.padrao = 1" in SQL_SEMEAR_GERAL_V073
 
 
 def test_quem_ve_por_perfil_esconde_o_canal(db):
@@ -778,16 +789,17 @@ def test_admin_cria_edita_arquiva_e_desarquiva_sem_apagar_mensagens(db):
     assert {"id": "gestor", "nome": "Gestor"} in listagem["perfis"]
 
 
-def test_geral_protegido_na_api(db):
+def test_geral_nao_arquiva_mas_edita_na_api(db):
     repo = _Repo(db)
     with pytest.raises(HTTPException) as arquivar:
         repo.chat_admin_arquivar(ADMIN, 1, True)
     assert arquivar.value.status_code == 409
-    with pytest.raises(HTTPException) as so_le:
-        repo.chat_admin_editar(ADMIN, 1, {"nome": "Geral", "quem_envia": ["gestor"]})
-    assert so_le.value.status_code == 422
-    _antes, depois = repo.chat_admin_editar(ADMIN, 1, {"nome": "Geral", "permite_anexos": False})
-    assert depois["permite_anexos"] is False and depois["todos_enviam"] is True
+    with pytest.raises(HTTPException) as vazio:
+        repo.chat_admin_editar(ADMIN, 1, {"nome": "  "})
+    assert vazio.value.status_code == 422
+    _antes, depois = repo.chat_admin_editar(ADMIN, 1, {"nome": "Todos da CRF", "quem_envia": ["gestor"], "permite_anexos": False})
+    assert depois["nome"] == "Todos da CRF" and depois["padrao"] is True and depois["permite_anexos"] is False
+    assert depois["todos_enviam"] is False and [p["id"] for p in depois["quem_envia"]] == ["gestor"]
 
 
 def test_admin_fora_do_escopo_da_unidade(db):

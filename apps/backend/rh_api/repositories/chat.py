@@ -29,6 +29,8 @@ from .chat_schema_v075 import ensure_chat_v075
 from .chat_schema_v076 import ensure_chat_v076
 from .chat_schema_v077 import ensure_chat_v077
 
+# Como SQL_SEMEAR_GERAL, mas reconhece o Geral renomeado (padrao = 1): sem isso, renomear criaria outro "Geral" na Unidade.
+SQL_SEMEAR_GERAL_V073 = SQL_SEMEAR_GERAL.replace("AND c.nome = N'Geral')", "AND (c.nome = N'Geral' OR c.padrao = 1))")
 _SEMEAR_A_CADA_SEGUNDOS = 60.0
 _semear_lock = threading.Lock()
 _semeado_em = 0.0
@@ -111,7 +113,7 @@ class ChatRepositoryMixin:
         with _semear_lock:
             if agora - _semeado_em < _SEMEAR_A_CADA_SEGUNDOS:
                 return
-            cursor.execute(SQL_SEMEAR_GERAL)
+            cursor.execute(SQL_SEMEAR_GERAL_V073)
             cursor.execute(SQL_MARCAR_GERAL)  # o "Geral" novo já nasce protegido (padrao = 1)
             cursor.connection.commit()
             _semeado_em = agora

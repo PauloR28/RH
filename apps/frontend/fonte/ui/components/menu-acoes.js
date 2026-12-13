@@ -1,5 +1,5 @@
-import { IconeSvg } from '../icone.js?v=20261213-chat-conversas';
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-conversas';
+import { IconeSvg } from '../icone.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
 
 // Extraído de features/processos/index.js (Correções.txt item 3) para ser
 // reaproveitado também em telas fora de Processos, como Provas e Resultados.

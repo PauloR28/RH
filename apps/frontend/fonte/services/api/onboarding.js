@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261213-chat-conversas';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261213-chat-editar-geral';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

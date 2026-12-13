@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js?v=20261213-chat-conversas';
+import { IconeSvg } from '../icone.js?v=20261213-chat-editar-geral';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-conversas';
+} from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js?v=20261213-chat-conversas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-conversas';
+} from '../../regras-prova.js?v=20261213-chat-editar-geral';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-editar-geral';
 
 function escaparHtml(valor) {
   return String(valor || '')

@@ -1,5 +1,5 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-conversas';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261213-chat-conversas';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261213-chat-editar-geral';
 import {
   atribuirFeriasOperadorEquipe,
   exportarPresencaOperadorEquipe,
@@ -7,12 +7,12 @@ import {
   listarSupervisoresDestinoEquipe,
   listarSupervisoresOperacaoEquipe,
   removerOperadorEquipe,
-} from '../../../services/api/equipes.js?v=20261213-chat-conversas';
-import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261213-chat-conversas';
-import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261213-chat-conversas';
-import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261213-chat-conversas';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-conversas';
-import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261213-chat-conversas';
+} from '../../../services/api/equipes.js?v=20261213-chat-editar-geral';
+import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261213-chat-editar-geral';
+import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261213-chat-editar-geral';
+import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261213-chat-editar-geral';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-editar-geral';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261213-chat-editar-geral';
 
 // Janela de resumo do operador (Equipes, etapa 7; amostra aprovada por Paulo). Todos os números vêm prontos do servidor
 // (GET /equipes/operadores/{id}/resumo): aqui só o desenho e as ações que o servidor liberou em `acoes`.

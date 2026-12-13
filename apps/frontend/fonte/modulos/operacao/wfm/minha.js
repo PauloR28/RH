@@ -1,8 +1,8 @@
-import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-conversas';
-import { lerEscalaWfm, listarColegasTrocaWfm, listarTrocasWfm, solicitarTrocaWfm } from '../../../services/api/wfm.js?v=20261213-chat-conversas';
-import { TextoFormal, textoTrocaOperador } from './trocas-texto.js?v=20261213-chat-conversas';
-import { horasMin, ROTULO_STATUS_PRESENCA } from './comum.js?v=20261213-chat-conversas';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-conversas';
+import { html, useCallback, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { lerEscalaWfm, listarColegasTrocaWfm, listarTrocasWfm, solicitarTrocaWfm } from '../../../services/api/wfm.js?v=20261213-chat-editar-geral';
+import { TextoFormal, textoTrocaOperador } from './trocas-texto.js?v=20261213-chat-editar-geral';
+import { horasMin, ROTULO_STATUS_PRESENCA } from './comum.js?v=20261213-chat-editar-geral';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-editar-geral';
 
 // Minha escala (redesign Fase 15, amostras "Minha escala" e "Pedir troca" da Fase 14). Só a própria escala PUBLICADA.
 // Duas visões do mês: Planilha (um dia por linha) e Calendário. O detalhe do dia (jornada, pausas, presença) abre no

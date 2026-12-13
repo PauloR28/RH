@@ -1,6 +1,6 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261213-chat-conversas';
-import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261213-chat-conversas';
+import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261213-chat-editar-geral';
+import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261213-chat-editar-geral';
 
 // Configurar canal (Etapa 2, tela aprovada pelo Paulo em 13/11/2026). Abre para quem administra o Chat, para
 // quem tem "Criar canal" e para quem edita o canal que criou. O servidor confere tudo de novo (escopo da Unidade, função
@@ -125,7 +125,7 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
   const salvar = async (evento) => {
     evento?.preventDefault();
     setErro('');
-    if (!geral && !nome.trim()) { setErro('Dê um nome ao canal.'); return; }
+    if (!nome.trim()) { setErro('Dê um nome ao canal.'); return; }
     if (veModo === ALGUNS && !veQuem.size) { setErro('Escolha ao menos um perfil em "Quem vê o canal".'); return; }
     if (enviaModo === ALGUNS && !enviaQuem.size) { setErro('Escolha ao menos um perfil em "Quem envia".'); return; }
     setSalvando(true);
@@ -164,9 +164,9 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
       <div class="c-chat-cfg-linha">
         <label class="c-campo c-cheio">
           <span class="c-rotulo">Nome do canal</span>
-          <input class="c-entrada" value=${nome} maxLength="80" disabled=${geral || null} onInput=${(e) => setNome(e.target.value)}
+          <input class="c-entrada" value=${nome} maxLength="80" onInput=${(e) => setNome(e.target.value)}
             placeholder="Ex.: Avisos da escala" />
-          ${geral ? html`<span class="c-ajuda">O Geral é de todos da Unidade: não muda de nome.</span>` : null}
+          ${geral ? html`<span class="c-ajuda">Este é o canal geral da Unidade: pode ser editado, mas não arquivado.</span>` : null}
         </label>
         <label class="c-campo c-chat-cfg-unidade">
           <span class="c-rotulo">Unidade</span>
@@ -180,35 +180,29 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
 
       <div class="c-campo">
         <span class="c-rotulo">Tipo</span>
-        ${geral
-          ? html`<span class="c-ajuda">Conversa. O Geral não muda de tipo.</span>`
-          : html`<${Segmento} rotulo="Tipo do canal" valor=${tipo} aoMudar=${mudarTipo}
-              opcoes=${[['conversa', html`<${Ic} nome="chat-text" />Conversa`], ['comunicados', html`<${Ic} nome="megaphone" />Comunicados`]]} />`}
-        ${geral ? null : html`<span class="c-ajuda">Comunicados: cada mensagem pede confirmação de leitura (curtir).</span>`}
+        <${Segmento} rotulo="Tipo do canal" valor=${tipo} aoMudar=${mudarTipo}
+          opcoes=${[['conversa', html`<${Ic} nome="chat-text" />Conversa`], ['comunicados', html`<${Ic} nome="megaphone" />Comunicados`]]} />
+        <span class="c-ajuda">Comunicados: cada mensagem pede confirmação de leitura (curtir).</span>
       </div>
 
       <div class="c-campo">
         <span class="c-rotulo">Quem vê o canal</span>
-        ${geral
-          ? html`<span class="c-ajuda">Todos da Unidade.</span>`
-          : html`<${Opcoes} nome="chat-ve" valor=${veModo} aoMudar=${setVeModo} opcoes=${[[TODOS, 'Todos da Unidade'], [ALGUNS, 'Só estes perfis']]} />
-              ${veModo === ALGUNS ? html`<${SelecaoPerfis} perfis=${perfis} marcados=${veQuem} aoMudar=${setVeQuem} rotulo="Perfis que veem o canal" />` : null}`}
+        <${Opcoes} nome="chat-ve" valor=${veModo} aoMudar=${setVeModo} opcoes=${[[TODOS, 'Todos da Unidade'], [ALGUNS, 'Só estes perfis']]} />
+        ${veModo === ALGUNS ? html`<${SelecaoPerfis} perfis=${perfis} marcados=${veQuem} aoMudar=${setVeQuem} rotulo="Perfis que veem o canal" />` : null}
         <span class="c-ajuda">Quem não está aqui nem enxerga o canal na lista.</span>
       </div>
 
       <div class="c-campo">
-        <span class="c-rotulo">${tipo === 'comunicados' && !geral ? 'Quem envia · Só estes perfis' : 'Quem envia'}</span>
-        ${geral
-          ? html`<span class="c-ajuda">Todos que veem. O Geral não vira só-leitura.</span>`
-          : html`${tipo === 'comunicados'
-                ? null /* uma opção só: vira texto no rótulo, sem rádio sozinho */
-                : html`<${Opcoes} nome="chat-envia" valor=${enviaModo} aoMudar=${setEnviaModo}
-                    opcoes=${[[TODOS, 'Todos que veem'], [ALGUNS, 'Só estes perfis (os outros só leem)']]} />`}
-              ${enviaModo === ALGUNS
-                ? html`<${SelecaoPerfis} perfis=${veModo === ALGUNS ? perfis.filter((p) => veQuem.has(p.id)) : perfis} marcados=${enviaQuem}
-                    aoMudar=${setEnviaQuem} rotulo="Perfis que enviam" />`
-                : null}
-              ${tipo === 'comunicados' ? html`<span class="c-ajuda">Os outros só leem.</span>` : null}`}
+        <span class="c-rotulo">${tipo === 'comunicados' ? 'Quem envia · Só estes perfis' : 'Quem envia'}</span>
+        ${tipo === 'comunicados'
+          ? null /* uma opção só: vira texto no rótulo, sem rádio sozinho */
+          : html`<${Opcoes} nome="chat-envia" valor=${enviaModo} aoMudar=${setEnviaModo}
+              opcoes=${[[TODOS, 'Todos que veem'], [ALGUNS, 'Só estes perfis (os outros só leem)']]} />`}
+        ${enviaModo === ALGUNS
+          ? html`<${SelecaoPerfis} perfis=${veModo === ALGUNS ? perfis.filter((p) => veQuem.has(p.id)) : perfis} marcados=${enviaQuem}
+              aoMudar=${setEnviaQuem} rotulo="Perfis que enviam" />`
+          : null}
+        ${tipo === 'comunicados' ? html`<span class="c-ajuda">Os outros só leem.</span>` : null}
       </div>
 
       <div class="c-campo">
