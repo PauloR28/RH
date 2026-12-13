@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
 import {
   atualizarPerguntaRaciocinio,
   avancarRaciocinioAdaptativoPublico,
@@ -8,12 +8,12 @@ import {
   lerAplicacaoRaciocinioPublica,
   lerResultadoRaciocinioCandidato,
   listarPerguntasRaciocinio,
-} from '../../servico-api.js?v=20261208-treinamento-provas';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-provas';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-provas';
-import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+} from '../../servico-api.js?v=20261208-relatorios';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-relatorios';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-relatorios';
+import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
 
 const TIPOS = [
   { valor: 'sequencia_logica', label: 'Sequência lógica' },

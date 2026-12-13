@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { escolherDesignOperacao, lerContextoMonitoria, trocarSenhaInicial } from '../../services/api/monitoria.js?v=20261208-treinamento-provas';
-import { salvarSessaoAutenticacao } from '../../services/api/core.js?v=20261208-treinamento-provas';
-import { CrieSuaSenha } from '../acesso/senha.js?v=20261208-treinamento-provas';
-import { definirTemaOperacao, limparTemaOperacao } from '../../shared/tema-operacao.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { escolherDesignOperacao, lerContextoMonitoria, trocarSenhaInicial } from '../../services/api/monitoria.js?v=20261208-relatorios';
+import { salvarSessaoAutenticacao } from '../../services/api/core.js?v=20261208-relatorios';
+import { CrieSuaSenha } from '../acesso/senha.js?v=20261208-relatorios';
+import { definirTemaOperacao, limparTemaOperacao } from '../../shared/tema-operacao.js?v=20261208-relatorios';
 
 // Peças GLOBAIS da vertente Monitoria (montadas uma vez na raiz do app):
 //  * tema/logo por operação;

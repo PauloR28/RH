@@ -1,6 +1,6 @@
-import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../icone.js?v=20261208-treinamento-provas';
-import { MetricGrid } from './feedback.js?v=20261208-treinamento-provas';
+import { html } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { IconeSvg } from '../icone.js?v=20261208-relatorios';
+import { MetricGrid } from './feedback.js?v=20261208-relatorios';
 
 /*
  * Extraído da rodada 2 de promt.txt (padrão de leitura em Z): o stepper de

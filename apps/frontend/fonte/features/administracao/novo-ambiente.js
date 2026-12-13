@@ -1,19 +1,19 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
 import {
   criarAmbienteSharePoint,
   excluirAmbienteSharePoint,
   listarAmbientesSharePoint,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261208-treinamento-provas';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-provas';
+} from '../../services/api/sistema.js?v=20261208-relatorios';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-relatorios';
 
 const FORM_INICIAL = {
   operacao_id: '',

@@ -59,18 +59,17 @@ def _como_data(valor: Any) -> date:
 
 # ------------------------------------------------------------------ presença
 def classificar_dias(registros: Iterable[Mapping[str, Any]], mapa: Mapping[str, str], principal: str = "") -> dict[date, dict]:
-    """Um registro por DIA (data -> registro com `categoria`). Se o dia tem lançamento em mais de uma escala, vale o da escala
-    principal; depois, o primeiro lido. Status desconhecido (sem categoria) não entra em nenhuma conta."""
-    por_dia: dict[date, dict] = {}
+    """Um registro por DIA (data -> registro com `categoria`). Se o dia tem lançamento em mais de uma escala, vale a mesma
+    precedência dos relatórios (`escolher_presencas`: manual > automática; escala principal; mais recente). Status desconhecido
+    (sem categoria) não entra em nenhuma conta."""
+    linhas = []
     for r in registros:
         dia = _como_data(r["data"])
         codigo = str(r.get("status") or "").strip().upper()
         # `categoria` já resolvida pelo repositório (catálogo da operação do lançamento) tem prioridade sobre o mapa geral.
         item = {**r, "data": dia, "status": codigo, "categoria": r["categoria"] if "categoria" in r else ps.categoria_de(codigo, mapa)}
-        atual = por_dia.get(dia)
-        if atual is None or (principal and r.get("operacao") == principal and atual.get("operacao") != principal):
-            por_dia[dia] = item
-    return por_dia
+        linhas.append((0, dia, codigo, None, r.get("lancado_por"), r.get("operacao"), r.get("atualizado_em"), item))
+    return {linha[1]: linha[7] for linha in ps.escolher_presencas(linhas, principal)}
 
 
 def contar_presencas(por_dia: Mapping[date, Mapping[str, Any]], ini: date, fim: date) -> dict:

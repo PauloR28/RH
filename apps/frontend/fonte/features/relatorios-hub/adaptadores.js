@@ -1,10 +1,10 @@
-import { lerContextoWfm, lerRelatorioWfm, listarHistoricoWfm } from '../../services/api/wfm.js?v=20261208-treinamento-provas';
-import { lerContextoMonitoria, lerRelatorio as lerRelatorioMonitoria, listarLogsMonitoria } from '../../services/api/monitoria.js?v=20261208-treinamento-provas';
-import { lerAnalisesCandidatos, lerRelatorioCandidatos, lerRelatorioProcessos } from '../../services/api/analytics.js?v=20261208-treinamento-provas';
-import { lerHistoricoPaginado } from '../../services/api/history.js?v=20261208-treinamento-provas';
-import { listarLogsAuditoria } from '../../services/api/settings.js?v=20261208-treinamento-provas';
-import { lerContextoDiario, lerRelatorioDiario } from '../../services/api/diario.js?v=20261208-treinamento-provas';
-export { TELA_ANTIGA_PARA_RELATORIO } from '../../shared/relatorios-hub.js?v=20261208-treinamento-provas';
+import { lerContextoWfm, lerRelatorioWfm, listarHistoricoWfm } from '../../services/api/wfm.js?v=20261208-relatorios';
+import { lerContextoMonitoria, lerRelatorio as lerRelatorioMonitoria, listarLogsMonitoria } from '../../services/api/monitoria.js?v=20261208-relatorios';
+import { lerAnalisesCandidatos, lerRelatorioCandidatos, lerRelatorioProcessos } from '../../services/api/analytics.js?v=20261208-relatorios';
+import { lerHistoricoPaginado } from '../../services/api/history.js?v=20261208-relatorios';
+import { listarLogsAuditoria } from '../../services/api/settings.js?v=20261208-relatorios';
+import { lerContextoDiario, lerRelatorioDiario } from '../../services/api/diario.js?v=20261208-relatorios';
+export { TELA_ANTIGA_PARA_RELATORIO } from '../../shared/relatorios-hub.js?v=20261208-relatorios';
 
 // Relatórios e Históricos — registro de relatórios. Cada item descreve: onde aparece (área), qual permissão o liga ao perfil
 // (`relhub.*`, conferida também no servidor), quais filtros unificados valem e como carregar os dados como PLANILHA
@@ -150,11 +150,11 @@ export const RELATORIOS = [
   })),
   { id: 'monitoria.dashboard', area: 'monitoria', rotulo: 'Dashboard', descricao: 'Indicadores e gráficos da Monitoria (também em Monitoria > Dashboard).', permissao: 'relhub.monitoria.dashboard', filtros: [], tela: 'dashboard-monitoria' },
   {
-    id: 'monitoria.logs', area: 'monitoria', rotulo: 'Logs da Monitoria', descricao: 'Trilha de auditoria da Monitoria (escopo das suas operações).',
-    permissao: 'relhub.monitoria.logs', filtros: ['periodo', 'operacao', 'busca'],
+    id: 'monitoria.logs', area: 'sistema', rotulo: 'Logs da Monitoria', descricao: 'Trilha de auditoria da Monitoria (só Administrador).',
+    permissao: 'relhub.monitoria.logs', filtros: ['periodo', 'busca'],
     async carregar(f) {
       const { linhas, truncado } = await lerTudo(async (pagina) => {
-        const r = await listarLogsMonitoria({ operacao: f.operacao || '', usuario: f.busca || '', data_inicio: f.ini, data_fim: f.fim, pagina, por_pagina: 500 });
+        const r = await listarLogsMonitoria({ usuario: f.busca || '', data_inicio: f.ini, data_fim: f.fim, pagina, por_pagina: 500 });
         return { itens: r.itens || [], total: r.total };
       });
       return {
@@ -188,7 +188,7 @@ export const RELATORIOS = [
       {
         id: 'rh.processos', area: 'rh', origem: 'screen-analysis-candidates', rotulo: 'Processos seletivos', descricao: 'Processos abertos no período, vagas, aprovados e eliminados.', permissao: 'relhub.rh.processos', filtros: filtrosRh,
         async carregar(f) {
-          const { COLUNAS_RELATORIO_PROCESSOS, montarLinhaProcessoRelatorio } = await import('../gestao/index.js?v=20261208-treinamento-provas');
+          const { COLUNAS_RELATORIO_PROCESSOS, montarLinhaProcessoRelatorio } = await import('../gestao/index.js?v=20261208-relatorios');
           const procs = await operacaoDosProcessos(f);
           const operacoes = [...new Set(procs.map((p) => p.operacao).filter(Boolean))].sort().map((o) => [o, o]);
           const linhas = procs.filter((p) => !f.operacao || p.operacao === f.operacao).map((p) => ({ ...montarLinhaProcessoRelatorio(p), operacao_relatorio: p.operacao || '' }));
@@ -198,7 +198,7 @@ export const RELATORIOS = [
       {
         id: 'rh.candidatos', area: 'rh', origem: 'screen-analysis-candidates', rotulo: 'Candidatos', descricao: 'Candidatos por processo, notas, aprovação e eliminação.', permissao: 'relhub.rh.candidatos', filtros: filtrosRh,
         async carregar(f) {
-          const { COLUNAS_RELATORIO_CANDIDATOS } = await import('../gestao/index.js?v=20261208-treinamento-provas');
+          const { COLUNAS_RELATORIO_CANDIDATOS } = await import('../gestao/index.js?v=20261208-relatorios');
           const [procs, cands] = await Promise.all([operacaoDosProcessos(f), lerRelatorioCandidatos({ dataInicial: f.ini, dataFinal: f.fim })]);
           const opPorProcesso = new Map(procs.flatMap((p) => [[p.id_processo, p.operacao], [p.nome_relatorio_processo, p.operacao]].filter(([k]) => k)));
           const operacoes = [...new Set(procs.map((p) => p.operacao).filter(Boolean))].sort().map((o) => [o, o]);
@@ -209,7 +209,7 @@ export const RELATORIOS = [
       {
         id: 'rh.ranking', area: 'rh', origem: 'screen-analysis-candidates', rotulo: 'Ranking analítico', descricao: 'Nota final, afinidade e recomendação por candidato.', permissao: 'relhub.rh.ranking', filtros: filtrosRh,
         async carregar(f) {
-          const { COLUNAS_RANKING_ANALITICO, montarLinhaRankingRelatorio } = await import('../gestao/index.js?v=20261208-treinamento-provas');
+          const { COLUNAS_RANKING_ANALITICO, montarLinhaRankingRelatorio } = await import('../gestao/index.js?v=20261208-relatorios');
           const [procs, analises] = await Promise.all([operacaoDosProcessos(f), lerAnalisesCandidatos()]);
           const opPorProcesso = new Map(procs.flatMap((p) => [[p.id_processo, p.operacao], [p.nome_relatorio_processo, p.operacao]].filter(([k]) => k)));
           const operacoes = [...new Set(procs.map((p) => p.operacao).filter(Boolean))].sort().map((o) => [o, o]);

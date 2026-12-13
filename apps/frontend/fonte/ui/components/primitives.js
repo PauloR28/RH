@@ -1,7 +1,7 @@
-import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { GrupoPaginacao } from './feedback.js?v=20261208-treinamento-provas';
-import { ModalPadrao } from './modals.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../icone.js?v=20261208-treinamento-provas';
+import { html } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { GrupoPaginacao } from './feedback.js?v=20261208-relatorios';
+import { ModalPadrao } from './modals.js?v=20261208-relatorios';
+import { IconeSvg } from '../icone.js?v=20261208-relatorios';
 
 
 export function Button({ label = '', icon = '', variant = 'primary', className = '', children, ...props }) {

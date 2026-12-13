@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
 import {
   compartilharMonitorias,
   criarPlano,
@@ -13,8 +13,8 @@ import {
   listarOperadoresMonitoria,
   listarPlanos,
   revisarPlano,
-} from '../../services/api/monitoria.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+} from '../../services/api/monitoria.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
 import {
   BadgeSla,
   BadgeStatus,
@@ -28,7 +28,7 @@ import {
   formatarDataHoraCurta,
   formatarNota,
   hoje,
-} from './comum.js?v=20261208-treinamento-provas';
+} from './comum.js?v=20261208-relatorios';
 
 // ---------------------------------------------------------------------------
 // Lista de monitorias (histórico + busca; fila de feedback; contestações; minhas)

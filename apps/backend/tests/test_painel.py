@@ -146,11 +146,11 @@ def test_painel_operador_em_duas_escalas_conta_uma_vez():
     from rh_api.repositories.painel import juntar_coletas
 
     hoje = date(2026, 11, 16)
-    a = _coleta([1], [{"id_operador": 1, "data": hoje, "trabalha": False}], {(1, hoje): {"status": "FALTA"}})
-    b = _coleta([1], [{"id_operador": 1, "data": hoje, "trabalha": True}], {(1, hoje): {"status": "PRESENTE"}})
+    a = _coleta([1], [{"id_operador": 1, "data": hoje, "trabalha": False}], {(1, hoje): {"status": "PRESENTE", "lancado_por": "Automática (1º login)", "operacao": "CRF"}})
+    b = _coleta([1], [{"id_operador": 1, "data": hoje, "trabalha": True}], {(1, hoje): {"status": "FALTA", "lancado_por": "Supervisora", "operacao": "CRF::ESCALA"}})
     dado = juntar_coletas([a, b])
     assert dado["dias_escala"] == [{"id_operador": 1, "data": hoje, "trabalha": True}]
-    assert dado["presencas"][(1, hoje)]["status"] == "PRESENTE"
+    assert dado["presencas"][(1, hoje)]["status"] == "FALTA"  # manual vence a automática, como nos relatórios e no Diário
 
 
 def test_like_das_escalas_escapa_curinga():

@@ -1,5 +1,5 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261208-relatorios';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261208-relatorios';
 import {
   atribuirFeriasOperadorEquipe,
   exportarPresencaOperadorEquipe,
@@ -7,12 +7,12 @@ import {
   listarSupervisoresDestinoEquipe,
   listarSupervisoresOperacaoEquipe,
   removerOperadorEquipe,
-} from '../../../services/api/equipes.js?v=20261208-treinamento-provas';
-import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261208-treinamento-provas';
-import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261208-treinamento-provas';
-import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261208-treinamento-provas';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261208-treinamento-provas';
-import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261208-treinamento-provas';
+} from '../../../services/api/equipes.js?v=20261208-relatorios';
+import { registrarTurnoverWfm } from '../../../services/api/wfm.js?v=20261208-relatorios';
+import { listarEquipesAdmin, moverEquipe } from '../../../services/api/equipes-admin.js?v=20261208-relatorios';
+import { lerContextoMonitoria, transferirOperacaoUsuario } from '../../../services/api/monitoria.js?v=20261208-relatorios';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261208-relatorios';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../../shared/relatorios-hub.js?v=20261208-relatorios';
 
 // Janela de resumo do operador (Equipes, etapa 7; amostra aprovada por Paulo). Todos os números vêm prontos do servidor
 // (GET /equipes/operadores/{id}/resumo): aqui só o desenho e as ações que o servidor liberou em `acoes`.

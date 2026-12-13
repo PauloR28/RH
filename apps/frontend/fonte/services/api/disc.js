@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261208-treinamento-provas';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261208-relatorios';
 
 // RH: banco de blocos/frases do teste DISC próprio (calibrado para Call Center).
 export async function listarBlocosDisc() {

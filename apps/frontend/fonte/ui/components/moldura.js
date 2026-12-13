@@ -1,7 +1,7 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../icone.js?v=20261208-treinamento-provas';
-import { montarCaminhoDaTela } from '../../rotas.js?v=20261208-treinamento-provas';
-import { useSelosSubbarra } from './selos-subbarra.js?v=20261208-treinamento-provas';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { IconeSvg } from '../icone.js?v=20261208-relatorios';
+import { montarCaminhoDaTela } from '../../rotas.js?v=20261208-relatorios';
+import { useSelosSubbarra } from './selos-subbarra.js?v=20261208-relatorios';
 
 // Moldura do redesign (Fase 15, DEC-063): topo escuro de 56 px com o logo e as
 // seções, engrenagem de Configurações à direita, e sub-barra clara de 40 px com

@@ -267,8 +267,13 @@ def test_lancamento_aceita_personalizado_ativo_so_da_propria_operacao():
     assert _status(e) == 400
 
 
+def _linha_diario(id_operador, dia, status_dia, autor="Sup", operacao="OPA"):
+    return (id_operador, dia, status_dia, None, autor, operacao, None)
+
+
 def test_diario_abs_do_dia_tira_to_e_usa_categoria_do_personalizado():
-    presencas = [(1, "PRESENTE"), (2, "TURNOVER"), (3, "DESLIG"), (4, "FALTA"), (5, "LIC"), (6, "AFASTAMENTO_INSS")]
+    presencas = [_linha_diario(i, date(2026, 11, 30), s) for i, s in
+                 ((1, "PRESENTE"), (2, "TURNOVER"), (3, "DESLIG"), (4, "FALTA"), (5, "LIC"), (6, "AFASTAMENTO_INSS"))]
     catalogo = [("DESLIG", "DS", "Desligado", "FORA_CALCULO", 1), ("LIC", "LC", "Licença", "AUSENCIA_PLANEJADA", 0)]
     cur = _Cursor([("FROM dbo.wfm_presencas WHERE data", presencas), ("FROM dbo.wfm_presenca_status WHERE operacao", catalogo)])
     r = _Repo(cur)._db_presenca_do_dia(cur, "OPA", date(2026, 11, 30))
@@ -350,7 +355,7 @@ def test_heranca_sem_to_para_na_primeira_consulta():
 
 def test_diario_tira_o_to_herdado_mesmo_com_presenca_automatica():
     hoje = _d(15)
-    cur = _Cursor([("FROM dbo.wfm_presencas WHERE data", [(1, "PRESENTE"), (2, "PRESENTE"), (3, "FALTA")]),
+    cur = _Cursor([("FROM dbo.wfm_presencas WHERE data", [_linha_diario(1, hoje, "PRESENTE"), _linha_diario(2, hoje, "PRESENTE"), _linha_diario(3, hoje, "FALTA")]),
                    *_regras_to([(2, _d(10))], [(2, _d(10), "TURNOVER", "Sup"), (2, hoje, "PRESENTE", ps.PRESENCA_AUTOMATICA)])])
     r = _Repo(cur)._db_presenca_do_dia(cur, "OPA", hoje)
     assert (r["lancamentos"], r["presentes"], r["faltas"], r["escalados"]) == (2, 1, 1, 2)

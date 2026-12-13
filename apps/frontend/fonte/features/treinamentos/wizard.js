@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261208-treinamento-provas';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261208-relatorios';
 import {
   baixarModeloModulo,
   criarTreinamentoWizard,
@@ -8,18 +8,18 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261208-treinamento-provas';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-provas';
+} from '../../servico-api.js?v=20261208-relatorios';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-relatorios';
 import {
   atualizarTrilhaOnboarding,
   buscarParticipantesTreinamento,
   lerTrilhaOnboarding,
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
-} from '../../services/api/onboarding.js?v=20261208-treinamento-provas';
-import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
-import { corTreinamento } from './apresentacao.js?v=20261208-chamada-escala';
+} from '../../services/api/onboarding.js?v=20261208-relatorios';
+import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
+import { corTreinamento } from './apresentacao.js?v=20261208-relatorios';
 
 function limparHtmlVazioModulo(valor) {
   const conteudo = String(valor || '').trim();

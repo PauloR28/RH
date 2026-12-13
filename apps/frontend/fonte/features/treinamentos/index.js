@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
 import {
   atualizarTrilhaOnboarding,
   baixarAnexoTreinamento,
@@ -18,29 +18,29 @@ import {
   relatorioPresencaColaborador,
   relatorioTreinamentosStatus,
   salvarPresencaTreinamento,
-} from '../../servico-api.js?v=20261208-treinamento-provas';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261208-treinamento-provas';
+} from '../../servico-api.js?v=20261208-relatorios';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261208-relatorios';
 import {
   atribuirTreinamentoUsuarios,
   buscarParticipantesTreinamento,
   listarOperacoesParaTreinamento,
   vincularTrilhaProcesso,
-} from '../../services/api/onboarding.js?v=20261208-treinamento-provas';
-import { ApresentacaoModulo, ChamadaAvulsa } from './apresentacao.js?v=20261208-chamada-escala';
-import { MinhasProvas, ResultadosProvas } from './provas.js?v=20261208-chamada-escala';
-import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261208-chamada-escala';
-import { lerProcessos } from '../../services/api/processes.js?v=20261208-treinamento-provas';
+} from '../../services/api/onboarding.js?v=20261208-relatorios';
+import { ApresentacaoModulo, ChamadaAvulsa } from './apresentacao.js?v=20261208-relatorios';
+import { MinhasProvas, ResultadosProvas } from './provas.js?v=20261208-relatorios';
+import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261208-relatorios';
+import { lerProcessos } from '../../services/api/processes.js?v=20261208-relatorios';
 import {
   MinistrantePicker,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-treinamento-provas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-provas';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261208-relatorios';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-relatorios';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
 
 // QA T2-TRE-01: quem recebe o treinamento pode ser um candidato, um usuário do
 // sistema (operador, funcionário...) ou uma operação inteira. Tudo vira uma

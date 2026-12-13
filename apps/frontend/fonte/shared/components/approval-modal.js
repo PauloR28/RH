@@ -2,8 +2,8 @@ import {
   html,
   useEffect,
   useState,
-} from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+} from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
 
 export const DOCUMENTOS_APROVACAO_PADRAO = [
   'RG',

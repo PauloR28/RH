@@ -1,7 +1,7 @@
-import { html } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { formatarDataHora } from '../helpers-visuais.js?v=20261208-treinamento-provas';
-import { isProcessClosed } from '../process-flow.js?v=20261208-treinamento-provas';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
+import { html } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { formatarDataHora } from '../helpers-visuais.js?v=20261208-relatorios';
+import { isProcessClosed } from '../process-flow.js?v=20261208-relatorios';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
 
 export const STATUS_ENTREVISTA = [
   'Pendente',

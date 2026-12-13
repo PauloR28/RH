@@ -1,5 +1,5 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { buscarUsuariosMinistrante } from '../../services/api/onboarding.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { buscarUsuariosMinistrante } from '../../services/api/onboarding.js?v=20261208-relatorios';
 
 /** Busca rápida de usuário do sistema para o campo "ministrante" (Correções.txt,
  * rodada 22/set/2026) — continua aceitando texto livre (pessoa sem cadastro no

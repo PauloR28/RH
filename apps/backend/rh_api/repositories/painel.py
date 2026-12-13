@@ -27,6 +27,7 @@ from ..services import acesso, wfm_scope
 from ..services import monitoria_indicadores as ind
 from ..services import monitoria_workflow as wf
 from ..services import painel_regras as regras
+from ..services import wfm_presenca_status as presenca_status
 from ..services.helpers import normalize_text
 from ..services.wfm_historico import FUSO_BRASIL
 from .painel_metricas import PainelMetricasMixin, like_escalas
@@ -77,10 +78,19 @@ def limpar_cache() -> None:
         _cache.clear()
 
 
-def _peso_presenca(p: dict) -> int:
-    # Mesmo critério do Diário: operador em mais de uma escala no dia vale o status mais "presente".
-    st = p.get("status") or ""
-    return 0 if st == "PRESENTE" else (2 if not st else 1)
+def _presencas_unicas(partes: list[dict]) -> dict[tuple, dict]:
+    """Uma presença por operador/dia entre as escalas, pela mesma `escolher_presencas` dos relatórios e do Diário (chave exata =
+    operação-base, a 1ª parte). TO herdado já é derivado da operação inteira e vence."""
+    herdadas: dict[tuple, dict] = {}
+    linhas = []
+    for p in partes:
+        for k, v in p["presencas"].items():
+            if v.get("herdado"):
+                herdadas[k] = v
+            else:
+                linhas.append((k[0], k[1], None, None, v.get("lancado_por"), v.get("operacao"), v.get("atualizado_em"), v))
+    unicas = {(int(l[0]), l[1]): l[7] for l in presenca_status.escolher_presencas(linhas, partes[0].get("chave", ""))}
+    return {**unicas, **herdadas}
 
 
 def juntar_coletas(partes: list[dict]) -> dict:
@@ -89,7 +99,6 @@ def juntar_coletas(partes: list[dict]) -> dict:
         return partes[0]
     ops = {o["id_usuario"]: o for o in partes[0]["operadores"]}
     dias: dict[tuple, dict] = {}
-    presencas: dict[tuple, dict] = {}
     extras: dict[tuple, int] = {}
     versoes, trocas, aprovacoes = [], [], []
     for p in partes:
@@ -102,9 +111,6 @@ def juntar_coletas(partes: list[dict]) -> dict:
             k = (d["id_operador"], d["data"])
             if k not in dias or (d["trabalha"] and not dias[k]["trabalha"]):
                 dias[k] = d
-        for k, v in p["presencas"].items():
-            if k not in presencas or _peso_presenca(v) < _peso_presenca(presencas[k]):
-                presencas[k] = v
         for k, m in p["extras"].items():
             extras[k] = extras.get(k, 0) + m
         versoes += p["versoes"]
@@ -113,7 +119,7 @@ def juntar_coletas(partes: list[dict]) -> dict:
     operadores = sorted(ops.values(), key=lambda o: o["nome"])
     return {
         "operadores": operadores, "nomes": {o["id_usuario"]: o["nome"] for o in operadores}, "dias_escala": list(dias.values()),
-        "presencas": presencas, "extras": extras, "versoes": versoes, "trocas": trocas, "aprovacoes": aprovacoes,
+        "presencas": _presencas_unicas(partes), "extras": extras, "versoes": versoes, "trocas": trocas, "aprovacoes": aprovacoes,
     }
 
 

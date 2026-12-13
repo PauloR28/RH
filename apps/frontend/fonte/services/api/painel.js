@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261208-treinamento-provas';
+import { requisitar } from './core.js?v=20261208-relatorios';
 
 // Painel (14/11/2026): visão analítica por módulo e unidade. Acesso, escopo e métricas são decididos no servidor (/painel/*).
 const JSON_HEADERS = { 'Content-Type': 'application/json' };

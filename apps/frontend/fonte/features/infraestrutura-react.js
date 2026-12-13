@@ -1,1 +1,1 @@
-export * from '../infraestrutura-react.js?v=20261208-treinamento-provas';
+export * from '../infraestrutura-react.js?v=20261208-relatorios';

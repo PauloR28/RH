@@ -1,16 +1,16 @@
-import { html } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261208-treinamento-provas';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261208-treinamento-provas';
+import { html } from '../../../infraestrutura-react.js?v=20261208-relatorios';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261208-relatorios';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261208-relatorios';
 import {
   ABAS_CHAMADOS, Icone, TELA_CONFIG, TELA_DASHBOARD, TELA_DETALHE, TELA_FILA, TELA_LISTA, TELA_NOVO,
-} from './comum.js?v=20261208-treinamento-provas';
-import { ListaChamados } from './lista.js?v=20261208-treinamento-provas';
-import { NovoChamado } from './novo.js?v=20261208-treinamento-provas';
-import { PaginaDetalheChamado } from './detalhe.js?v=20261208-treinamento-provas';
-import { FilaChamados } from './fila.js?v=20261208-treinamento-provas';
-import { DashboardChamados } from './dashboard.js?v=20261208-treinamento-provas';
-import { ConfiguracoesChamados } from './configuracoes.js?v=20261208-treinamento-provas';
+} from './comum.js?v=20261208-relatorios';
+import { ListaChamados } from './lista.js?v=20261208-relatorios';
+import { NovoChamado } from './novo.js?v=20261208-relatorios';
+import { PaginaDetalheChamado } from './detalhe.js?v=20261208-relatorios';
+import { FilaChamados } from './fila.js?v=20261208-relatorios';
+import { DashboardChamados } from './dashboard.js?v=20261208-relatorios';
+import { ConfiguracoesChamados } from './configuracoes.js?v=20261208-relatorios';
 
 // Suporte TI (Conecta Tecnologia): abertura e gestão de chamados. As abas visíveis dependem das permissões do usuário,
 // nunca do nome do perfil. Quem só abre/acompanha (ex.: Supervisor) vê apenas a página "Chamados", sem barra de abas.

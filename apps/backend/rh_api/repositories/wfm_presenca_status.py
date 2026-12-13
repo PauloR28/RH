@@ -22,6 +22,28 @@ def _http(code: int, msg: str) -> HTTPException:
     return HTTPException(status_code=code, detail=msg)
 
 
+def chaves_da_operacao(operacao: str) -> tuple[str, str]:
+    """(operação-base, padrão LIKE das escalas próprias dela, "OP::%"), com os curingas da chave escapados."""
+    base = wfm_scope.operacao_base(operacao)
+    return base, base.replace("[", "[[]").replace("_", "[_]").replace("%", "[%]") + wfm_scope.SEPARADOR_TIPO + "%"
+
+
+def ler_presencas(cursor, operacao: str, ini, fim, ids) -> list[tuple]:
+    """Presenças dos operadores `ids` no período, vistas de qualquer escala da MESMA operação-base: uma por pessoa e dia
+    (precedência em `services.wfm_presenca_status.escolher_presencas`). `operacao` já deve ter o escopo validado.
+    Devolve (id_operador, data, status, observacao, lancado_por, operacao, atualizado_em). Nada é gravado."""
+    ids = [int(i) for i in ids]
+    if not ids:
+        return []
+    base, escalas = chaves_da_operacao(operacao)
+    cursor.execute(
+        "SELECT id_operador, data, status, observacao, lancado_por, operacao, atualizado_em FROM dbo.wfm_presencas "  # nosec B608 - só marcadores "?"
+        f"WHERE (operacao = ? OR operacao LIKE ?) AND data BETWEEN ? AND ? AND id_operador IN ({','.join('?' for _ in ids)})",
+        (base, escalas, ini, fim, *ids),
+    )
+    return ps.escolher_presencas(cursor.fetchall(), operacao)
+
+
 class WfmPresencaStatusRepositoryMixin:
     def _wfm_garantir_v078(self, cursor) -> None:
         """Se a V078 ainda não rodou neste ambiente, cria a tabela (idempotente) na primeira necessidade."""

@@ -12,7 +12,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from .auth import AuthenticatedUser, validate_access_token
 from .config import get_settings
 from .modulos_catalogo import MODULO_OPERACAO, MODULO_RH, MODULO_TECNOLOGIA
-from .rbac import ACCESS_DENIED_MESSAGE, is_critical_permission
+from .rbac import ACCESS_DENIED_MESSAGE, ROLE_ADMIN, is_critical_permission
 from .repositories import DatabaseRepository
 from .services import acesso as acesso_modulos
 from .services import acesso_cache, acesso_decisao
@@ -351,4 +351,10 @@ def is_permission_critical(permission: str) -> bool:
 def exigir_relatorio_hub(user: AuthenticatedUser, chave: str) -> None:
     """Relatórios e Históricos: o relatório precisa estar ligado ao perfil (`relhub.*`), além da permissão de base da rota."""
     if not user.has_permission(chave):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ACCESS_DENIED_MESSAGE)
+
+
+def exigir_logs_monitoria(user: AuthenticatedUser = Depends(get_current_user)) -> None:
+    """Logs da Monitoria: somente o perfil Administrador, e nunca com o módulo Operação aberto (08/12/2026)."""
+    if user.perfil != ROLE_ADMIN or user.modulo_aberto == MODULO_OPERACAO:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ACCESS_DENIED_MESSAGE)

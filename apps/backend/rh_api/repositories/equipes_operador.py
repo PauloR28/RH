@@ -129,13 +129,13 @@ class EquipesOperadorRepositoryMixin:
         """Lançamentos do operador no período (todas as escalas), já com a categoria de cálculo de cada status. Devolve também
         o catálogo de status personalizados por operação-base (sigla/rótulo para exibição)."""
         cursor.execute(
-            "SELECT operacao, data, status, observacao, lancado_por FROM dbo.wfm_presencas WHERE id_operador = ? AND data BETWEEN ? AND ?",
+            "SELECT operacao, data, status, observacao, lancado_por, atualizado_em FROM dbo.wfm_presencas WHERE id_operador = ? AND data BETWEEN ? AND ?",
             (int(id_operador), ini, fim),
         )
         linhas = cursor.fetchall()
         catalogos: dict[str, dict] = {}
         registros = []
-        for op, dia, st, obs, por in linhas:
+        for op, dia, st, obs, por, em in linhas:
             op = normalize_text(op)
             base = wfm_scope.operacao_base(op)
             if base not in catalogos:
@@ -144,7 +144,7 @@ class EquipesOperadorRepositoryMixin:
             mapa = {c: v["categoria"] for c, v in catalogos[base].items()}
             registros.append({
                 "operacao": op, "data": dia, "status": codigo, "observacao": normalize_text(obs), "lancado_por": normalize_text(por),
-                "categoria": ps.categoria_de(codigo, mapa), "_base": base,
+                "categoria": ps.categoria_de(codigo, mapa), "_base": base, "atualizado_em": em,
             })
         return registros, catalogos
 
@@ -187,6 +187,11 @@ class EquipesOperadorRepositoryMixin:
             principal = sorted(cont, key=lambda o: (-cont[o], wfm_scope.eh_tipo_escala(o), o))[0]
             return principal, cont
         return (operacoes_operador[0] if len(operacoes_operador) == 1 else None), cont
+
+    def _eqo_chave_principal(self, cursor, op: dict, hoje: date) -> str:
+        """Escala principal do mês corrente (a mesma do Resumo), para o histórico e a exportação escolherem a mesma presença."""
+        itens = self._eqo_dias_efetivos(cursor, op["id_usuario"], hoje.replace(day=1), _fim_do_mes(hoje))
+        return self._eqo_escala_principal(itens, op["operacoes"])[0] or ""
 
     # ------------------------------------------------------------------
     # Resumo
@@ -298,10 +303,11 @@ class EquipesOperadorRepositoryMixin:
             cursor = conn.cursor()
             op = self._eqo_carregar_operador(cursor, user, id_operador)
             registros, catalogos = self._eqo_presencas(cursor, op["id_usuario"], hoje - timedelta(days=eo.JANELA_HISTORICO_DIAS - 1), hoje)
+            principal = self._eqo_chave_principal(cursor, op, hoje)
         finally:
             conn.close()
         sigla, rotulo = self._eqo_texto_status(catalogos)
-        return eo.pagina_historico(eo.classificar_dias(registros, {}), sigla, rotulo, pagina, limite, user.has_permission("wfm.escala.editar"))
+        return eo.pagina_historico(eo.classificar_dias(registros, {}, principal), sigla, rotulo, pagina, limite, user.has_permission("wfm.escala.editar"))
 
     # ------------------------------------------------------------------
     # Exportação do mini relatório de presença/falta
@@ -326,9 +332,10 @@ class EquipesOperadorRepositoryMixin:
             id_operador = op["id_usuario"]
             registros, catalogos = self._eqo_presencas(cursor, id_operador, ini, fim)
             dias = self._eqo_dias_efetivos(cursor, id_operador, ini, fim)
+            principal = self._eqo_chave_principal(cursor, op, hoje)
         finally:
             conn.close()
-        por_dia = eo.classificar_dias(registros, {})
+        por_dia = eo.classificar_dias(registros, {}, principal)
         sigla, rotulo = self._eqo_texto_status(catalogos)
         datas = sorted(set(por_dia) | {d for d, v in dias.items() if ini <= d <= min(fim, hoje) and eo.escolher_item_do_dia(v)
                                          and eo.escolher_item_do_dia(v)["tipo"] == eo.SITUACAO_TRABALHO})

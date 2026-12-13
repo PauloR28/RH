@@ -3,9 +3,9 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { IconeSvg } from './icone.js?v=20261208-treinamento-provas';
-import { requisitar } from '../services/api/core.js?v=20261208-treinamento-provas';
+} from '../infraestrutura-react.js?v=20261208-relatorios';
+import { IconeSvg } from './icone.js?v=20261208-relatorios';
+import { requisitar } from '../services/api/core.js?v=20261208-relatorios';
 
 const CARD_WIDTH = 320;
 const CARD_HEIGHT_ESTIMATE = 220;

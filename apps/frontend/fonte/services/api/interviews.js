@@ -1,4 +1,4 @@
-import { gravarCache, invalidarCacheApi, lerCache, requisitar } from './core.js?v=20261208-treinamento-provas';
+import { gravarCache, invalidarCacheApi, lerCache, requisitar } from './core.js?v=20261208-relatorios';
 
 export async function lerEntrevistas({
   idProcesso = '',

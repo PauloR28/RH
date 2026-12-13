@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261208-treinamento-provas';
-import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261208-treinamento-provas';
-import { EmptyState } from './feedback.js?v=20261208-treinamento-provas';
-import { SectionCard } from './layout.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../icone.js?v=20261208-treinamento-provas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
+import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261208-relatorios';
+import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261208-relatorios';
+import { EmptyState } from './feedback.js?v=20261208-relatorios';
+import { SectionCard } from './layout.js?v=20261208-relatorios';
+import { IconeSvg } from '../icone.js?v=20261208-relatorios';
 
 export function ModalPadrao({
   aberto,

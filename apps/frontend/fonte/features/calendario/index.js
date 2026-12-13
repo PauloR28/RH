@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
 import {
   atualizarDataComemorativa,
   buscarEnderecoEmpresaCalendario,
@@ -8,20 +8,20 @@ import {
   listarEventosCalendario,
   removerDataComemorativa,
   uploadImagemCalendario,
-} from '../../servico-api.js?v=20261208-treinamento-provas';
+} from '../../servico-api.js?v=20261208-relatorios';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261208-treinamento-provas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-treinamento-provas';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-treinamento-provas';
-import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261208-treinamento-provas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-treinamento-provas';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-treinamento-provas';
+} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261208-relatorios';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261208-relatorios';
+import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261208-relatorios';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261208-relatorios';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261208-relatorios';
+import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
 
 const MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',

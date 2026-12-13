@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -17,7 +19,7 @@ from rh_api.rbac import (
     ROLE_PERMISSIONS,
     ROLE_SUPERVISOR,
 )
-from rh_api.routers import relatorios_hub
+from rh_api.routers import monitoria, relatorios_hub
 from rh_api.services import relatorio_exportacao as exportacao
 
 
@@ -85,3 +87,26 @@ def test_exportar_valida_relatorio_formato_e_limite():
     assert cliente.post("/relatorios-hub/exportar", json={**CORPO, "formato": "docx"}).status_code == 400
     grande = {**CORPO, "formato": "pdf", "linhas": [["x", 1]] * (exportacao.LIMITE_LINHAS_PDF + 1)}
     assert cliente.post("/relatorios-hub/exportar", json=grande).status_code == 413
+
+
+# ---------------------------------------------------------------------------
+# Logs da Monitoria: só o perfil Administrador, nunca com o módulo Operação aberto (08/12/2026)
+# ---------------------------------------------------------------------------
+_PERMS_LOGS = {"sessao.relatorios.acessar", "relhub.monitoria.logs", "monitoria.logs"}
+
+
+@pytest.mark.parametrize("perfil, modulo, esperado", [
+    (ROLE_ADMIN, "tecnologia", 200), (ROLE_ADMIN, "", 200), (ROLE_ADMIN, "operacao", 403), (ROLE_SUPERVISOR, "tecnologia", 403),
+])
+def test_logs_da_monitoria_so_administrador_fora_da_operacao(monkeypatch, perfil, modulo, esperado):
+    monkeypatch.setattr(relatorios_hub, "audit_action", lambda *a, **k: None)
+    usuario = AuthenticatedUser(username="u", perfil=perfil, permissions=frozenset(_PERMS_LOGS), modulo_aberto=modulo)
+    repositorio = SimpleNamespace(mon_logs=lambda *a, **k: {"itens": []})
+    app = FastAPI()
+    app.include_router(relatorios_hub.router)
+    app.include_router(monitoria.router)
+    app.dependency_overrides[dep.get_current_user] = lambda: usuario
+    app.dependency_overrides[dep.get_repository] = lambda: repositorio
+    cliente = TestClient(app)
+    assert cliente.get("/monitoria/logs").status_code == esperado
+    assert cliente.post("/relatorios-hub/exportar", json={**CORPO, "relatorio": "monitoria.logs"}).status_code == esperado

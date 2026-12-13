@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 
 from ..auth import AuthenticatedUser
-from ..dependencies import exigir_relatorio_hub, get_current_user, get_repository, require_permissions
+from ..dependencies import exigir_logs_monitoria, exigir_relatorio_hub, get_current_user, get_repository, require_permissions
 from ..repositories import DatabaseRepository
 from ..schemas.monitoria import (
     AmbienteOperacaoRequest,
@@ -686,7 +686,7 @@ def compartilhar(
 # ---------------------------------------------------------------------------
 # Logs, guia, configurações, zona de risco e identidade por operação
 # ---------------------------------------------------------------------------
-@router.get("/logs", dependencies=[Depends(require_permissions("monitoria.logs"))])
+@router.get("/logs", dependencies=[Depends(require_permissions("monitoria.logs")), Depends(exigir_logs_monitoria)])
 def listar_logs(
     usuario: str = "", acao: str = "", entidade: str = "", operacao: str = "", resultado: str = "", perfil: str = "",
     data_inicio: str = "", data_fim: str = "", pagina: int = 1, por_pagina: int = 50,

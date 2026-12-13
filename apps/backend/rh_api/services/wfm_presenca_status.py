@@ -182,3 +182,26 @@ def dias_turnover_herdado(
                 saida.add((id_operador, dia))
                 dia += um_dia
     return saida
+
+
+# ------------------------------------------------------------------ presença única por pessoa+dia na operação (Paulo, 08/12/2026)
+def escolher_presencas(linhas: Iterable[tuple], chave_escala: str) -> list[tuple]:
+    """Uma linha por (id_operador, data) entre as escalas da mesma operação-base ("OP" e "OP::ESCALA"). Só leitura.
+
+    `linhas` = (id_operador, data, status, observacao, lancado_por, operacao, atualizado_em). Precedência: lançamento manual
+    (inclui atestado, TO e férias) > automática (1º login); entre iguais, a chave da escala aberta; depois `atualizado_em` mais recente.
+    Devolve as linhas escolhidas inteiras (colunas além da 7ª passam adiante, para quem precisa levar o registro junto).
+    """
+    exata = str(chave_escala or "").strip().casefold()
+    escolhidas: dict[tuple, tuple] = {}
+    for linha in linhas:
+        peso = (
+            str(linha[4] or "").strip() != PRESENCA_AUTOMATICA,
+            str(linha[5] or "").strip().casefold() == exata,
+            linha[6] is not None,
+            linha[6] or 0,
+        )
+        chave = (int(linha[0]), linha[1])
+        if chave not in escolhidas or peso > escolhidas[chave][0]:
+            escolhidas[chave] = (peso, tuple(linha))
+    return [linha for _peso, linha in escolhidas.values()]

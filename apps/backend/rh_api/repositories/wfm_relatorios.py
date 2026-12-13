@@ -31,6 +31,7 @@ from ..services.helpers import normalize_text
 from ..services.monitoria_export import gerar_csv, gerar_xlsx
 from ..services.wfm_montagem import EventoCalendario, horario_efetivo
 from .monitoria_schema import SQL_MONITORIA_NAO_EXCLUIDA
+from .wfm_presenca_status import ler_presencas
 
 MAX_DIAS = 366
 TIPOS = ("resumo", "escalas", "escalados", "presencas", "trocas", "aprovacoes")  # relatórios em tabela (exportáveis)
@@ -178,21 +179,19 @@ class WfmRelatoriosRepositoryMixin:
         monitorias: dict[int, list[dict]] | None = None  # None = quem pede não vê monitorias (colunas ficam de fora)
         if ids:
             marc = ",".join("?" for _ in ids)
-            cursor.execute(
-                f"SELECT id_operador, data, status, observacao, lancado_por FROM dbo.wfm_presencas WHERE operacao = ? AND data BETWEEN ? AND ? AND id_operador IN ({marc})",
-                (operacao, ini, fim, *ids),
-            )
+            linhas_presenca = ler_presencas(cursor, operacao, ini, fim, ids)  # qualquer escala da mesma operação
             # Status personalizado da operação (V078) entra nas contas pela categoria (vira o código de sistema dela); o código
             # gravado, a sigla e o nome continuam disponíveis para exibição. Nada no banco muda.
             catalogo = self._wfm_catalogo_personalizado(cursor, operacao) if hasattr(self, "_wfm_catalogo_personalizado") else {}
             mapa = {c: v["categoria"] for c, v in catalogo.items()}
-            for r in cursor.fetchall():
+            for r in linhas_presenca:
                 bruto = normalize_text(r[2]).upper()
                 presencas[(int(r[0]), r[1])] = {
                     "status": presenca_status.canonico(bruto, mapa), "status_original": bruto,
                     "sigla": presenca_status.SIGLA_SISTEMA.get(bruto) or (catalogo.get(bruto) or {}).get("sigla") or bruto[:4],
                     "rotulo": (catalogo.get(bruto) or {}).get("rotulo") or None,  # nome do personalizado (só exibição)
                     "observacao": normalize_text(r[3]), "lancado_por": normalize_text(r[4]),
+                    "operacao": r[5], "atualizado_em": r[6],  # precedência ao juntar escalas (Painel do Gestor)
                 }
             # TO vale daquele dia em diante (operação-base): os dias seguintes viram TO herdado, derivado aqui (nada é gravado).
             for chave in self._wfm_turnover_herdado(cursor, operacao, ini, fim, ids) if hasattr(self, "_wfm_turnover_herdado") else ():
@@ -268,6 +267,7 @@ class WfmRelatoriosRepositoryMixin:
             if normalize_text(r[4])[:7] in meses and not so_proprio
         ]
         return {
+            "chave": operacao,
             "operadores": operadores, "nomes": nomes, "dias_escala": dias_escala, "presencas": presencas, "extras": extras,
             "pausas": pausas, "monitorias": monitorias, "versoes": versoes, "trocas": trocas, "aprovacoes": aprovacoes,
         }

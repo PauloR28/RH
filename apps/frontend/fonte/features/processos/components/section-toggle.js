@@ -1,5 +1,5 @@
-import { html } from '../../../infraestrutura-react.js?v=20261208-treinamento-provas';
-import { IconeSvg } from '../../../ui/icone.js?v=20261208-treinamento-provas';
+import { html } from '../../../infraestrutura-react.js?v=20261208-relatorios';
+import { IconeSvg } from '../../../ui/icone.js?v=20261208-relatorios';
 
 export function CabecalhoSecaoColapsavel({ aberto, titulo, onClick }) {
   return html`

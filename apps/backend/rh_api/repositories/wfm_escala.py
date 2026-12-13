@@ -47,6 +47,7 @@ from .monitoria_schema import SQL_MONITORIA_NAO_EXCLUIDA
 from .usuarios_desligamento import desligamentos_da_operacao
 from .usuarios_status import SQL_USUARIO_ATIVO, nome_com_situacao
 from .usuarios_status import situacao as situacao_usuario
+from .wfm_presenca_status import chaves_da_operacao, ler_presencas
 
 logger = logging.getLogger(__name__)
 
@@ -484,11 +485,10 @@ class WfmEscalaRepositoryMixin:
             presencas_proprias: list[dict] = []
             if somente_propria:
                 # Operador vê só a própria presença (presente, falta, atestado...) para mostrá-la no dia selecionado.
-                cursor.execute(
-                    "SELECT data, status, observacao FROM dbo.wfm_presencas WHERE operacao = ? AND id_operador = ? AND data BETWEEN ? AND ?",
-                    (operacao, user.id_usuario, dias[0], dias[-1]),
-                )
-                presencas_proprias = [{"data": r[0].isoformat(), "status": normalize_text(r[1]), "observacao": normalize_text(r[2]) or None} for r in cursor.fetchall()]
+                presencas_proprias = [
+                    {"data": r[1].isoformat(), "status": normalize_text(r[2]), "observacao": normalize_text(r[3]) or None}
+                    for r in sorted(ler_presencas(cursor, operacao, dias[0], dias[-1], [user.id_usuario]), key=lambda r: r[1])
+                ]
             status_cab = {k: v for k, v in cab.items() if k != "aprovacao"}
             cursor.execute("SELECT troca_antecedencia_dias FROM dbo.wfm_operacao_config WHERE operacao = ?", (operacao,))
             cfg_troca = cursor.fetchone()
@@ -1093,15 +1093,9 @@ class WfmEscalaRepositoryMixin:
                                                                               historico=(dias[0], dias[-1]))]
             if not ids:
                 return []
-            marcadores = ",".join("?" for _ in ids)
-            cursor.execute(
-                f"SELECT id_operador, data, status, observacao, lancado_por FROM dbo.wfm_presencas "
-                f"WHERE operacao = ? AND data BETWEEN ? AND ? AND id_operador IN ({marcadores})",
-                (operacao, dias[0], dias[-1], *ids),
-            )
+            linhas = ler_presencas(cursor, operacao, dias[0], dias[-1], ids)  # qualquer escala da mesma operação
             # O operador não sabe que existe presença automática: o texto e a origem ficam só para quem gere a escala.
             ocultar = alcance(user.perfil).wfm == PROPRIO
-            linhas = cursor.fetchall()
             # TO vale daquele dia em diante: os dias seguintes aparecem como TO "herdado" (derivado na leitura, nada gravado);
             # uma presença automática num desses dias é substituída pelo TO.
             herdado = self._wfm_turnover_herdado(cursor, operacao, dias[0], dias[-1], ids)
@@ -1138,9 +1132,9 @@ class WfmEscalaRepositoryMixin:
                 f"SELECT i.id_operador, i.data FROM dbo.wfm_escala_itens i "
                 f"JOIN dbo.wfm_turnos t ON t.id_turno = i.id_turno AND t.tipo = 'TRABALHO' "
                 f"WHERE i.operacao = ? AND i.data BETWEEN ? AND ? AND i.id_operador IN ({marcadores}) "
-                f"AND NOT EXISTS (SELECT 1 FROM dbo.wfm_presencas p WHERE p.operacao = i.operacao AND p.id_operador = i.id_operador AND p.data = i.data) "
+                f"AND NOT EXISTS (SELECT 1 FROM dbo.wfm_presencas p WHERE (p.operacao = ? OR p.operacao LIKE ?) AND p.id_operador = i.id_operador AND p.data = i.data) "
                 f"ORDER BY i.data, i.id_operador",
-                (operacao, ini, fim, *ids),
+                (operacao, ini, fim, *ids, *chaves_da_operacao(operacao)),
             )
             linhas = cursor.fetchall()
             herdado = self._wfm_turnover_herdado(cursor, operacao, ini, fim, ids)  # TO herdado não é pendência

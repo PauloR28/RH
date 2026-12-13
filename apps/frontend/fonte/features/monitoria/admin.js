@@ -1,4 +1,4 @@
-import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261208-treinamento-provas';
+import { html, useEffect, useRef, useState, React } from '../../infraestrutura-react.js?v=20261208-relatorios';
 import {
   ativarFormularioMatriz,
   lerVersaoMatriz,
@@ -6,9 +6,9 @@ import {
   listarVersoesMatriz,
   restaurarVersaoMatriz,
   salvarMatriz,
-} from '../../services/api/monitoria.js?v=20261208-treinamento-provas';
-import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261208-treinamento-provas';
-import { formatarNota } from './comum.js?v=20261208-treinamento-provas';
+} from '../../services/api/monitoria.js?v=20261208-relatorios';
+import { Esqueleto, Estado, Ic, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261208-relatorios';
+import { formatarNota } from './comum.js?v=20261208-relatorios';
 import {
   ChipSituacao,
   DialogoConfirmar,
@@ -16,8 +16,8 @@ import {
   VersionRow,
   alternarMarcadas,
   compararConfigs,
-} from './formularios-comum.js?v=20261208-treinamento-provas';
-import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261208-treinamento-provas';
+} from './formularios-comum.js?v=20261208-relatorios';
+import { DialogoDuplicar, ESTADO_LISTA_INICIAL, TelaListaFormularios } from './formularios-lista.js?v=20261208-relatorios';
 
 const Fragment = React.Fragment;
 

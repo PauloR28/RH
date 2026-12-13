@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261208-treinamento-provas';
+import { requisitar } from './core.js?v=20261208-relatorios';
 
 // "Preencher com o CV": lê o currículo salvo do candidato e devolve
 // nome/e-mail/telefone para o RH revisar antes de gerar a prova individual.
