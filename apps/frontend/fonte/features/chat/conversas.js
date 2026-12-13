@@ -1,8 +1,8 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-editar-geral';
+import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-pessoas';
 import {
   editarMensagemModeracaoChat, excluirMensagemModeracaoChat, exportarConversasChat, fecharCanalChat, listarConversasChat, reabrirCanalChat,
-} from '../../services/api/chat.js?v=20261213-chat-editar-geral';
+} from '../../services/api/chat.js?v=20261213-chat-pessoas';
 
 // Tecnologia > Chat > Conversas (amostra aprovada pelo Paulo em 13/12/2026). Filtrar, exportar (CSV/TXT), editar e excluir
 // mensagens e fechar/reabrir canal. O servidor confere tudo: chat.exportar (exportar), chat.moderar (editar, excluir, fechar),

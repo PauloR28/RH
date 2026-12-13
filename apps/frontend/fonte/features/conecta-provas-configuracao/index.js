@@ -1,6 +1,6 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
 
 const DIRETRIZES = [
   {

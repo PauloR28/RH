@@ -4,19 +4,19 @@ import {
   useMemo,
   useRef,
   useState,
-} from '../infraestrutura-react.js?v=20261213-chat-editar-geral';
+} from '../infraestrutura-react.js?v=20261213-chat-pessoas';
 import {
   lerCandidatosProcessos,
   lerProcessos,
-} from '../servico-api.js?v=20261213-chat-editar-geral';
-import { montarIndiceRequisitosBusca } from '../perguntas.js?v=20261213-chat-editar-geral';
+} from '../servico-api.js?v=20261213-chat-pessoas';
+import { montarIndiceRequisitosBusca } from '../perguntas.js?v=20261213-chat-pessoas';
 import {
   CHAVE_PIPELINE_CANDIDATO,
   CHAVE_PIPELINE_PROCESSO,
   CHAVE_PROCESSO_DETALHE,
-} from '../features/processos-estado.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from './icone.js?v=20261213-chat-editar-geral';
-import { AREA_PROCESSOS, AREA_PROVAS, areaAtiva, telaEmAreaInativa } from '../shared/areas.js?v=20261213-chat-editar-geral';
+} from '../features/processos-estado.js?v=20261213-chat-pessoas';
+import { IconeSvg } from './icone.js?v=20261213-chat-pessoas';
+import { AREA_PROCESSOS, AREA_PROVAS, areaAtiva, telaEmAreaInativa } from '../shared/areas.js?v=20261213-chat-pessoas';
 
 export const CHAVE_REQUISITO_BUSCA = 'rh_requisito_busca_atual';
 export const CHAVE_COMANDO_NOVO_PROCESSO = 'rh_comando_novo_processo';

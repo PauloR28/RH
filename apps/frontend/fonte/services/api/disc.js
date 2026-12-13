@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-editar-geral';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-pessoas';
 
 // RH: banco de blocos/frases do teste DISC próprio (calibrado para Call Center).
 export async function listarBlocosDisc() {

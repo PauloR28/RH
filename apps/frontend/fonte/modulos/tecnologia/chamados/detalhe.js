@@ -1,18 +1,18 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { obterRotaAtual } from '../../../rotas.js?v=20261213-chat-editar-geral';
-import { marcarNotificacoesEntidadeLidas } from '../../../services/api/notifications.js?v=20261213-chat-editar-geral';
-import { atualizarChamadosNaoLidos } from '../../../shared/chamados-nao-lidos.js?v=20261213-chat-editar-geral';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-editar-geral';
+import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { obterRotaAtual } from '../../../rotas.js?v=20261213-chat-pessoas';
+import { marcarNotificacoesEntidadeLidas } from '../../../services/api/notifications.js?v=20261213-chat-pessoas';
+import { atualizarChamadosNaoLidos } from '../../../shared/chamados-nao-lidos.js?v=20261213-chat-pessoas';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-pessoas';
 import {
   assumirChamado, atribuirChamado, baixarAnexoChamado, buscarAtendentesChamado, cancelarChamado, confirmarEncerramentoChamado,
   enviarMensagemChamado, excluirAnexoChamado, lerChamado, lerHistoricoChamado, listarEventosChamado, mudarStatusChamado,
   mudarUrgenciaChamado, reabrirChamado,
-} from '../../../services/api/chamados.js?v=20261213-chat-editar-geral';
+} from '../../../services/api/chamados.js?v=20261213-chat-pessoas';
 import {
   AcessoRestrito, Avatar, EstadoErro, Icone, MenuCompartilhar, ORDEM_URGENCIA, Pill, PillSla, PillStatus, PillUrgencia, ROTULO_STATUS,
   ROTULO_URGENCIA, TELA_LISTA, formatarDataCompleta, formatarDataHora, tamanhoLegivel, useDebounce,
-} from './comum.js?v=20261213-chat-editar-geral';
+} from './comum.js?v=20261213-chat-pessoas';
 
 // Detalhe do chamado. Vive em dois lugares com o mesmo componente: painel ao lado da lista (`embutido`) e a rota própria
 // /suporte-ti/chamado/:id (links de notificação). Descrição sempre à vista; Conversa, Histórico e Anexos em abas; ações numa barra só.

@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { construirModeloPaginacao } from '../../utilitarios.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../icone.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { construirModeloPaginacao } from '../../utilitarios.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../icone.js?v=20261213-chat-pessoas';
 
 function BotaoPaginacao({ pagina, ativa, onClick }) {
   return html`

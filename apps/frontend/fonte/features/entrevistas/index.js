@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+} from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
 import {
   atualizarEntrevista,
   atualizarSlotEntrevista,
@@ -12,36 +12,36 @@ import {
   lerEntrevistas,
   lerProcessos,
   lerSlotsEntrevista,
-} from '../../app/controlador-aplicacao.js?v=20261213-chat-editar-geral';
+} from '../../app/controlador-aplicacao.js?v=20261213-chat-pessoas';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261213-chat-editar-geral';
-import { copiarTexto } from '../../shared/browser-utils.js?v=20261213-chat-editar-geral';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-editar-geral';
+} from '../../shared/helpers-visuais.js?v=20261213-chat-pessoas';
+import { copiarTexto } from '../../shared/browser-utils.js?v=20261213-chat-pessoas';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-pessoas';
 import {
   ModalEdicaoEntrevista,
   STATUS_ENTREVISTA,
-} from '../../shared/components/interview-edit-modal.js?v=20261213-chat-editar-geral';
+} from '../../shared/components/interview-edit-modal.js?v=20261213-chat-pessoas';
 import {
   CANDIDATE_STATUS_PENDING_CONFIRMATION,
   canonicalizeCandidateStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261213-chat-editar-geral';
-import { validarFormularioEntrevista } from '../../shared/validacoes.js?v=20261213-chat-editar-geral';
+} from '../../shared/process-flow.js?v=20261213-chat-pessoas';
+import { validarFormularioEntrevista } from '../../shared/validacoes.js?v=20261213-chat-pessoas';
 import {
   LoadingState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
 import {
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261213-chat-editar-geral';
-import { obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
+} from '../../shared/process-reference.js?v=20261213-chat-pessoas';
+import { obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
 
 const STATUS_SLOT_DISPONIVEL = 'Disponivel';
 const STATUS_SLOT_BLOQUEADO = 'Bloqueado';

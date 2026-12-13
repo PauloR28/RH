@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-editar-geral';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-pessoas';
 
 // RH: banco de questões de raciocínio lógico/numérico.
 export async function listarPerguntasRaciocinio() {

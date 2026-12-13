@@ -1,7 +1,7 @@
-import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { aprovarEscalaWfm, criarEscalaWfm, declinarEscalaWfm, duplicarEscalaMesWfm, gestaoEscalasWfm, previaDuplicarEscalaMesWfm, publicarEscalaWfm } from '../../../services/api/wfm.js?v=20261213-chat-editar-geral';
-import { dataHora, falhaAo } from './comum.js?v=20261213-chat-editar-geral';
-import { CabPagina, Campo, Esqueleto, Estado, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { aprovarEscalaWfm, criarEscalaWfm, declinarEscalaWfm, duplicarEscalaMesWfm, gestaoEscalasWfm, previaDuplicarEscalaMesWfm, publicarEscalaWfm } from '../../../services/api/wfm.js?v=20261213-chat-pessoas';
+import { dataHora, falhaAo } from './comum.js?v=20261213-chat-pessoas';
+import { CabPagina, Campo, Esqueleto, Estado, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Selo } from '../../../ui/components/ds.js?v=20261213-chat-pessoas';
 
 // Tela inicial da aba Escalas: a lista de escalas do mês (redesign Fase 15, amostra "Escalas" da Fase 12).
 //  - Quem cria escalas (Supervisor, Control Desk, Analista de TI): vê todas (ativas e inativas), abre a escala para montar,

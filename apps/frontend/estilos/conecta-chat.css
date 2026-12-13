@@ -397,3 +397,10 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-msg:not(.c-chat-msg--minha) .c-chat-balao { text-align: right; }
 .c-chat-msg:not(.c-chat-msg--minha) .c-chat-meta { justify-content: flex-end; }
 .c-chat-msg:not(.c-chat-msg--minha) .c-chat-texto { margin-left: auto; }
+
+/* Quem vê / Quem envia por pessoa, cargo e equipe (Etapa 3, 13/12/2026). */
+.c-chat-quem-busca { margin-top: var(--espaco-2); }
+.c-chat-quem-etiquetas { display: flex; flex-wrap: wrap; gap: var(--espaco-1); margin-top: var(--espaco-2); }
+.c-chat-quem-tirar { height: 16px; width: 16px; min-width: 0; padding: 0; }
+.c-chat-quem-vazio { padding: var(--espaco-2); }
+.c-chat-quem-lista { max-height: 240px; overflow: auto; }

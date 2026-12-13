@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-editar-geral';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-pessoas';
 
 export async function lerPipelineCandidatos(idProcesso = '', search = '') {
   const params = new URLSearchParams();

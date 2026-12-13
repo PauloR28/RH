@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
 import {
   enviarLogoOperacao,
   lerAmbienteOperacao,
@@ -13,9 +13,9 @@ import {
   salvarCorOperacao,
   salvarEquipeMonitoria,
   salvarModulosOperacao,
-} from '../../services/api/monitoria.js?v=20261213-chat-editar-geral';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261213-chat-editar-geral';
-import { CartaoLista } from './monitoria-config.js?v=20261213-chat-editar-geral';
+} from '../../services/api/monitoria.js?v=20261213-chat-pessoas';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261213-chat-pessoas';
+import { CartaoLista } from './monitoria-config.js?v=20261213-chat-pessoas';
 
 // Aba "Configurar ambiente" da operação (Configurações > Operações): quem trabalha nela
 // (supervisores, Qualidade), se ela tem Qualidade, turnos/equipes e as intranets (ambientes

@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { EmptyState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { EmptyState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
 import {
   calcularPrevia,
   descartarRascunho,
@@ -10,10 +10,10 @@ import {
   listarRascunhos,
   realizarMonitoria,
   salvarRascunho,
-} from '../../services/api/monitoria.js?v=20261213-chat-editar-geral';
-import { RESPOSTAS, formatarNota, hoje, SelectOperacao } from './comum.js?v=20261213-chat-editar-geral';
-import { AnswerSegmented, ProgressBar, RatingScale, StepRail } from './nova-componentes.js?v=20261213-chat-editar-geral';
-import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261213-chat-editar-geral';
+} from '../../services/api/monitoria.js?v=20261213-chat-pessoas';
+import { RESPOSTAS, formatarNota, hoje, SelectOperacao } from './comum.js?v=20261213-chat-pessoas';
+import { AnswerSegmented, ProgressBar, RatingScale, StepRail } from './nova-componentes.js?v=20261213-chat-pessoas';
+import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261213-chat-pessoas';
 
 // Formulário de monitoria (avaliador), em etapas: trilho + resumo fixos à esquerda e a etapa
 // aberta à direita. A nota exibida é sempre calculada pelo servidor (mesmo motor da gravação) —

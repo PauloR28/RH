@@ -2,8 +2,8 @@
   getQuestoes,
   getQuestoesParaBlueprint,
   obterResumoBancoQuestoes,
-} from './banco-questoes.js?v=20261213-chat-editar-geral';
-import { ROTULOS_ETAPAS as STAGE_LABELS } from './rotulos-etapas.js?v=20261213-chat-editar-geral';
+} from './banco-questoes.js?v=20261213-chat-pessoas';
+import { ROTULOS_ETAPAS as STAGE_LABELS } from './rotulos-etapas.js?v=20261213-chat-pessoas';
 
 function wordQ(
   stageKey,

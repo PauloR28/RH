@@ -20,6 +20,8 @@ export const listarCanaisAdminChat = (unidade) => requisitar(`/chat/admin/canais
 export const criarCanalChat = (corpo) => requisitar('/chat/admin/canais', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(corpo) });
 export const editarCanalChat = (idCanal, corpo) =>
   requisitar(`/chat/admin/canais/${q(idCanal)}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(corpo) });
+export const listarPessoasDoCanalChat = (idCanal) => requisitar(`/chat/admin/canais/${q(idCanal)}/pessoas`, { method: 'GET' });
+export const tirarPessoaDoCanalChat = (idCanal, idUsuario) => requisitar(`/chat/admin/canais/${q(idCanal)}/pessoas/${q(idUsuario)}`, { method: 'DELETE' });
 export const arquivarCanalChat = (idCanal) => requisitar(`/chat/admin/canais/${q(idCanal)}/arquivar`, { method: 'POST' });
 
 // Anexos (Etapa 3): 1 arquivo por mensagem, texto opcional. O servidor confere tipo pelo conteúdo, tamanho e o canal.

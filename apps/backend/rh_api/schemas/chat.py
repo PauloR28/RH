@@ -27,6 +27,11 @@ class ChatCanalRequest(BaseSchema):
     quem_ve: list[str] | None = None
     quem_envia: list[str] | None = None
     permite_anexos: bool = True
+    # V095: pessoas (id do usuário) e equipes (id da equipe) escolhidas, além dos cargos. Só valem com "Só quem eu escolher".
+    ve_pessoas: list[int] = Field(default_factory=list)
+    ve_equipes: list[int] = Field(default_factory=list)
+    envia_pessoas: list[int] = Field(default_factory=list)
+    envia_equipes: list[int] = Field(default_factory=list)
 
 
 class ChatCanalNovoRequest(ChatCanalRequest):

@@ -336,6 +336,23 @@ async def admin_editar_canal(
     return depois
 
 
+@router.get("/admin/canais/{id_canal}/pessoas", dependencies=[Depends(require_permissions(_ADMIN, _PROPRIOS))])
+def admin_pessoas_do_canal(id_canal: int, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
+    """Quem vê o canal agora e como entrou (cargo, equipe ou escolhida pelo nome)."""
+    return repository.chat_admin_pessoas_do_canal(user, id_canal)
+
+
+@router.delete("/admin/canais/{id_canal}/pessoas/{id_usuario}", dependencies=[Depends(require_permissions(_ADMIN, _PROPRIOS))])
+async def admin_tirar_pessoa(id_canal: int, id_usuario: int, request: Request, user: AuthenticatedUser = Depends(get_current_user),
+                             repository: DatabaseRepository = Depends(get_repository)):
+    """Tira uma pessoa escolhida pelo nome: o canal some para ela (a tela dela relê os canais pelo tempo real)."""
+    antes, depois = await run_in_threadpool(repository.chat_admin_tirar_pessoa, user, id_canal, id_usuario)
+    audit_action(repository, user, modulo="Chat", acao="pessoa_tirada_do_canal", entidade="chat_canal", entidade_id=str(id_canal),
+                 valor_anterior=antes, valor_novo=depois, request=request)
+    await _avisar_canais_mudaram()
+    return depois
+
+
 async def _arquivar(id_canal: int, arquivar: bool, request: Request, user, repository) -> dict:
     canal = await run_in_threadpool(repository.chat_admin_arquivar, user, id_canal, arquivar)
     audit_action(repository, user, modulo="Chat", acao="canal_arquivado" if arquivar else "canal_desarquivado",

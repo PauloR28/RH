@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
 import {
   atualizarTrilhaOnboarding,
   criarTrilhaOnboarding,
@@ -6,16 +6,16 @@ import {
   lerProgressoOnboardingCandidato,
   listarTrilhasOnboarding,
   marcarItemOnboarding,
-} from '../../servico-api.js?v=20261213-chat-editar-geral';
+} from '../../servico-api.js?v=20261213-chat-pessoas';
 import {
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-editar-geral';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-pessoas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
 
 const ITEM_INICIAL = { titulo: '', descricao: '', obrigatorio: true };
 const FORM_INICIAL = { id_trilha: '', nome: '', descricao: '', ativo: true, itens: [] };

@@ -1,4 +1,4 @@
-import { lerSessaoAutenticacao, requisitar, requisitarArquivo } from './core.js?v=20261213-chat-editar-geral';
+import { lerSessaoAutenticacao, requisitar, requisitarArquivo } from './core.js?v=20261213-chat-pessoas';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

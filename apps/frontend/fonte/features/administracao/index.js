@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
@@ -8,10 +8,10 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-editar-geral';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-editar-geral';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-pessoas';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-pessoas';
 import {
   atualizarAmbienteSharePoint,
   excluirAmbienteSharePoint,
@@ -22,9 +22,9 @@ import {
   resetarDadosConecta,
   salvarParametroSistema,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261213-chat-editar-geral';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-editar-geral';
-import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261213-chat-editar-geral';
+} from '../../services/api/sistema.js?v=20261213-chat-pessoas';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-pessoas';
+import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261213-chat-pessoas';
 
 // Redesign 10/set/2026 (achado transversal nº3): mesmo padrão contorno+
 // ponto (rh-status-pill) usado em administracao/novo-ambiente.js.

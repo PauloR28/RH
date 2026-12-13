@@ -1,8 +1,8 @@
-import { html, useEffect, useRef, useState } from '../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { useChamadosNaoLidos } from '../shared/chamados-nao-lidos.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../ui/icone.js?v=20261213-chat-editar-geral';
-import { selecionarModulo, selecionarOperacao } from './estado.js?v=20261213-chat-editar-geral';
-import { MODULO_TECNOLOGIA, NOMES_MODULOS, montarMenuTecnologia, telaInicialDoModulo } from './registro.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useRef, useState } from '../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { useChamadosNaoLidos } from '../shared/chamados-nao-lidos.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../ui/icone.js?v=20261213-chat-pessoas';
+import { selecionarModulo, selecionarOperacao } from './estado.js?v=20261213-chat-pessoas';
+import { MODULO_TECNOLOGIA, NOMES_MODULOS, montarMenuTecnologia, telaInicialDoModulo } from './registro.js?v=20261213-chat-pessoas';
 
 // Peças de interface dos módulos usadas pela navbar (ui/components/layout.js): seletor de módulo e menu da Tecnologia.
 

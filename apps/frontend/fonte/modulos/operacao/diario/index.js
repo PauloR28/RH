@@ -1,17 +1,17 @@
-import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261213-chat-editar-geral';
-import { aceitarTermosDiario, lerContextoDiario } from '../../../services/api/diario.js?v=20261213-chat-editar-geral';
-import { Esqueleto, Estado, Ic } from '../../../ui/components/ds.js?v=20261213-chat-editar-geral';
-import { AbaHoje } from './hoje.js?v=20261213-chat-editar-geral';
-import { AbaHistorico } from './historico.js?v=20261213-chat-editar-geral';
-import { AbaCadastros } from './cadastros.js?v=20261213-chat-editar-geral';
-import { tomarDiaPedido } from './ligacoes.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261213-chat-pessoas';
+import { aceitarTermosDiario, lerContextoDiario } from '../../../services/api/diario.js?v=20261213-chat-pessoas';
+import { Esqueleto, Estado, Ic } from '../../../ui/components/ds.js?v=20261213-chat-pessoas';
+import { AbaHoje } from './hoje.js?v=20261213-chat-pessoas';
+import { AbaHistorico } from './historico.js?v=20261213-chat-pessoas';
+import { AbaCadastros } from './cadastros.js?v=20261213-chat-pessoas';
+import { tomarDiaPedido } from './ligacoes.js?v=20261213-chat-pessoas';
 
 // Diário de bordo (seção própria na barra de cima, D1 aprovada em 08/11/2026): Hoje · Histórico · Cadastros.
 // O registro do DIA DA OPERAÇÃO por turno (não é o "Diário do operador" de Equipes, que é sobre uma pessoa).
 
-export { pedirDiaDiario } from './ligacoes.js?v=20261213-chat-editar-geral';
+export { pedirDiaDiario } from './ligacoes.js?v=20261213-chat-pessoas';
 
 function Termos({ onAceitar }) {
   const [li, setLi] = useState(false);

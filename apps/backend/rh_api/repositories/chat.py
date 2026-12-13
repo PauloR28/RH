@@ -20,6 +20,8 @@ from ..services import chamados_storage as storage_base
 from ..services import chat_anexos as anexos
 from ..services import chat_regras as r
 from ..services.helpers import normalize_text, rows_to_dicts
+from .chat_acesso import ChatAcessoRepositoryMixin
+from .chat_acesso_schema import ensure_chat_acesso
 from .chat_canais_proprios_schema import ensure_chat_canais_proprios
 from .chat_moderacao_schema import ensure_chat_moderacao
 from .chat_schema import SQL_SEMEAR_GERAL, ensure_chat_schema
@@ -58,7 +60,7 @@ def _http(codigo: int, detalhe: str) -> HTTPException:
 _COLUNAS_CANAL = "id_canal, unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, arquivado_em, criado_por_id, fechado_em"
 
 
-class ChatRepositoryMixin:
+class ChatRepositoryMixin(ChatAcessoRepositoryMixin):
     # ------------------------------------------------------------------ infraestrutura
     def _chat_garantir_schema(self, cursor) -> None:
         """Se a V072 ainda não rodou neste ambiente (servidor ligado antes do deploy), aplica na primeira necessidade."""
@@ -68,7 +70,7 @@ class ChatRepositoryMixin:
             "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
             "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U'), "
             "OBJECT_ID('dbo.chat_canal_membros', 'U'), OBJECT_ID('dbo.chat_curtidas', 'U'), OBJECT_ID('dbo.chat_config', 'U'), "
-            "COL_LENGTH('dbo.chat_canais', 'criado_por_id'), COL_LENGTH('dbo.chat_canais', 'fechado_em')"
+            "COL_LENGTH('dbo.chat_canais', 'criado_por_id'), COL_LENGTH('dbo.chat_canais', 'fechado_em'), OBJECT_ID('dbo.chat_canal_acesso', 'U')"
         )
         linha = cursor.fetchone()
         if any(v is None for v in linha[:3]):
@@ -94,6 +96,9 @@ class ChatRepositoryMixin:
             cursor.connection.commit()
         if linha[10] is None:  # V094 (moderação: canal fechado, exclusão por moderador e permissões)
             ensure_chat_moderacao(cursor)
+            cursor.connection.commit()
+        if linha[11] is None:  # V095 (quem vê e quem envia por pessoa e por equipe)
+            ensure_chat_acesso(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
@@ -171,7 +176,9 @@ class ChatRepositoryMixin:
             tuple(unidades),
         )
         # Vê o canal quem é de um dos perfis escolhidos (ou todos da Unidade, sem escolha). Vale para todos os perfis.
-        canais = [c for c in rows_to_dicts(cursor, cursor.fetchall()) if r.ve_o_canal(user.perfil, c)]
+        todos = rows_to_dicts(cursor, cursor.fetchall())
+        quem = self._chat_quem_de(cursor, user, todos)  # também anexa as pessoas/equipes escolhidas em cada canal
+        canais = [c for c in todos if r.ve_o_canal(user.perfil, c, quem)]
         for c in canais:
             c["unidade"] = normalize_text(c["unidade"])
             c["unidade_nome"] = unidades.get(c["unidade"], c["unidade"])
@@ -218,11 +225,17 @@ class ChatRepositoryMixin:
             "permite_anexos": bool(c.get("permite_anexos", True)),
             "arquivado": c.get("arquivado_em") is not None or not c.get("ativo", True),
             "fechado": c.get("fechado_em") is not None,
+            # V095: pessoas e equipes escolhidas (além dos cargos acima). A tela monta os nomes com a lista da operação.
+            "ve_pessoas": sorted(r._escolhidos(c, "ve")[0]), "ve_equipes": sorted(r._escolhidos(c, "ve")[1]),
+            "envia_pessoas": sorted(r._escolhidos(c, "envia")[0]), "envia_equipes": sorted(r._escolhidos(c, "envia")[1]),
         }
 
     @staticmethod
-    def _chat_pessoas(c: dict, pessoas: dict[tuple[str, str], int]) -> int:
-        """Pessoas ativas da Unidade que veem o canal (todas, ou só as dos perfis escolhidos)."""
+    def _chat_pessoas(c: dict, pessoas: dict[tuple[str, str], int], roster: list[dict] | None = None) -> int:
+        """Pessoas ativas da Unidade que veem o canal (todas, ou só as dos perfis escolhidos). Com pessoas ou equipes
+        escolhidas, conta uma a uma (`roster`)."""
+        if roster is not None and ChatRepositoryMixin._chat_tem_acesso_escolhido([c]):
+            return sum(1 for p in roster if r.ve_o_canal(p["perfil"], c, r.Quem(p["id"], p["equipe"])))
         perfis = r.perfis_que_veem(c.get("quem_ve"))
         return sum(n for (u, perfil), n in pessoas.items() if u == c["unidade"] and (perfis is None or perfil in perfis))
 
@@ -274,17 +287,20 @@ class ChatRepositoryMixin:
                     tuple(unidades),
                 )
                 pessoas = {(normalize_text(u), normalize_text(pf)): int(n) for u, pf, n in cursor.fetchall()}
+            escolhidos = self._chat_tem_acesso_escolhido(canais) if canais else False
+            quem = self._chat_quem(cursor, user) if escolhidos else None
+            roster = self._chat_roster(cursor, sorted({c["unidade"] for c in canais})) if escolhidos else {}
             return {
                 "eu": {"login": user.username, "nome": _nome(user), "cargo": _cargo(user), "iniciais": r.iniciais(_nome(user))},
                 "prazo_edicao_minutos": r.PRAZO_EDICAO_MINUTOS,
                 "canais": [
                     {
                         **self._chat_canal_saida(c, nomes_perfis),
-                        "pode_enviar": r.pode_enviar(user.perfil, c),
+                        "pode_enviar": r.pode_enviar(user.perfil, c, quem),
                         "pode_editar": self._chat_pode_editar_proprio(user, c),
                         "nao_lidas": nao_lidas.get(int(c["id_canal"]), 0),
                         "pendentes": pendentes.get(int(c["id_canal"]), 0),  # Comunicados esperando a minha curtida (= li)
-                        "pessoas": self._chat_pessoas(c, pessoas),
+                        "pessoas": self._chat_pessoas(c, pessoas, roster.get(c["unidade"])),
                     }
                     for c in canais
                 ],
@@ -384,7 +400,7 @@ class ChatRepositoryMixin:
             canal = self._chat_canal(cursor, user, id_canal, operacao)  # canal de outra operação: recusa, nunca troca de canal
             if canal.get("fechado_em") is not None:
                 raise _http(status.HTTP_403_FORBIDDEN, "Este canal está fechado: ninguém envia mensagens.")
-            if not r.pode_enviar(user.perfil, canal):
+            if not r.pode_enviar(user.perfil, canal, self._chat_quem(cursor, user)):
                 raise _http(status.HTTP_403_FORBIDDEN, "Neste canal só alguns perfis podem escrever.")
             if validado and not canal.get("permite_anexos", True):
                 raise _http(status.HTTP_403_FORBIDDEN, "Este canal não aceita anexos.")
@@ -563,7 +579,7 @@ class ChatRepositoryMixin:
                 raise _http(status.HTTP_409_CONFLICT, f"O prazo para editar ({r.PRAZO_EDICAO_MINUTOS} minutos) já passou.")
             if canal.get("fechado_em") is not None:
                 raise _http(status.HTTP_403_FORBIDDEN, "Este canal está fechado: ninguém envia mensagens.")
-            if not r.pode_enviar(user.perfil, canal):
+            if not r.pode_enviar(user.perfil, canal, self._chat_quem(cursor, user)):
                 raise _http(status.HTTP_403_FORBIDDEN, "Neste canal você só lê.")
             if str(anterior or "") != limpo:
                 cursor.execute(
@@ -633,11 +649,14 @@ class ChatRepositoryMixin:
         if not self._chat_pode_na_unidade(user, chave, unidade):
             raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
 
-    @staticmethod
-    def _chat_exigir_criador_ve(user, cfg: dict) -> None:
+    def _chat_exigir_criador_ve(self, cursor, user, cfg: dict) -> None:
         """Sem administrar, ninguém cria nem deixa um canal que ele mesmo não enxerga (ficaria sem como cuidar dele)."""
-        if cfg["quem_ve"] is not None and user.perfil not in cfg["quem_ve"]:
-            raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, "Inclua o seu perfil em \"Quem vê o canal\".")
+        if cfg["quem_ve"] is None:
+            return
+        quem = self._chat_quem(cursor, user)
+        virtual = {"quem_ve": r.json_perfis(cfg["quem_ve"]), "acesso": {"ve": {"pessoas": cfg["ve_pessoas"], "equipes": cfg["ve_equipes"]}}}
+        if not r.ve_o_canal(user.perfil, virtual, quem):
+            raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, "Inclua você (pessoa, cargo ou equipe) em \"Quem vê o canal\".")
 
     def _chat_canal_gerivel(self, cursor, user, id_canal: int) -> dict:
         """Canal que a pessoa pode editar ou arquivar: com administrar, qualquer um do escopo; senão, só o que ela criou e
@@ -645,7 +664,7 @@ class ChatRepositoryMixin:
         canal = self._chat_canal_admin(cursor, user, id_canal)
         if user.has_permission(r.PERMISSAO_ADMINISTRAR):
             return canal
-        if not r.ve_o_canal(user.perfil, canal):
+        if not r.ve_o_canal(user.perfil, canal, self._chat_quem(cursor, user)):
             raise _http(status.HTTP_404_NOT_FOUND, "Canal não encontrado.")
         if not r.criou_o_canal(user.id_usuario, canal):
             raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
@@ -659,6 +678,7 @@ class ChatRepositoryMixin:
             raise _http(status.HTTP_404_NOT_FOUND, "Canal não encontrado.")
         canal = linhas[0]
         canal["unidade"], canal["unidade_nome"] = self._chat_unidade_admin(cursor, user, normalize_text(canal["unidade"]))
+        self._chat_anexar_acesso(cursor, [canal])
         return canal
 
     def _chat_validar(self, cursor, dados: dict, *, padrao: bool = False) -> dict:
@@ -721,15 +741,24 @@ class ChatRepositoryMixin:
             nomes = self._chat_nomes_perfis(cursor)
             cursor.execute(f"SELECT {_COLUNAS_CANAL} FROM dbo.chat_canais WHERE unidade = ? AND tipo <> 'direta' ORDER BY padrao DESC, nome", (chave,))
             canais = rows_to_dicts(cursor, cursor.fetchall())
+            quem = self._chat_quem_de(cursor, user, canais)
             if not admin:
-                canais = [c for c in canais if r.criou_o_canal(user.id_usuario, c) and r.ve_o_canal(user.perfil, c)]
+                canais = [c for c in canais if r.criou_o_canal(user.id_usuario, c) and r.ve_o_canal(user.perfil, c, quem)]
             for c in canais:
                 c["unidade"], c["unidade_nome"] = chave, nome_unidade
+            roster = self._chat_roster(cursor, [chave])[chave]
+            por_perfil = self._chat_pessoas_por_perfil(cursor, chave)
+            usados = {p for c in canais for papel in ("quem_ve", "quem_envia") for p in (r.perfis_que_enviam(c.get(papel)) or ())}
+            # Cargos que dá para escolher: só os que existem nesta operação (+ Administrador) e os que já estão em uso num canal.
+            cargos = {i for i in nomes if i in por_perfil or i == r.ROLE_ADMIN or i in usados}
             return {
+                "pessoas": [{"id": p["id"], "nome": p["nome"], "cargo": p["cargo"], "perfil": p["perfil"], "equipe": p["equipe"], "equipe_nome": p["equipe_nome"]}
+                            for p in roster],
+                "equipes": [{**e, "pessoas": sum(1 for p in roster if p["equipe"] == e["id"])} for e in self._chat_equipes_da_unidade(cursor, chave)],
                 "unidade": chave,
                 "unidade_nome": nome_unidade,
                 "chat_ligado": self._chat_funcao_ligada(chave),
-                "perfis": [{"id": i, "nome": n} for i, n in sorted(nomes.items(), key=lambda x: x[1])],
+                "perfis": [{"id": i, "nome": n} for i, n in sorted(nomes.items(), key=lambda x: x[1]) if i in cargos],
                 "pessoas_por_perfil": self._chat_pessoas_por_perfil(cursor, chave),
                 "canais": [self._chat_canal_saida(c, nomes) for c in canais],
             }
@@ -746,8 +775,9 @@ class ChatRepositoryMixin:
             if not admin:
                 self._chat_exigir_na_unidade(user, r.PERMISSAO_CRIAR_CANAL, chave)
             cfg = self._chat_validar(cursor, dados)
+            self._chat_conferir_acesso(cursor, chave, cfg)
             if not admin:
-                self._chat_exigir_criador_ve(user, cfg)
+                self._chat_exigir_criador_ve(cursor, user, cfg)
             self._chat_nome_livre(cursor, chave, cfg["nome"])
             cursor.execute(
                 "INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, criado_por, criado_por_id) "
@@ -756,6 +786,7 @@ class ChatRepositoryMixin:
                  int(cfg["permite_anexos"]), user.username[:180], user.id_usuario or None),
             )
             novo = int(cursor.fetchone()[0])
+            self._chat_gravar_acesso(cursor, novo, cfg, user.username)
             conn.commit()
             return self._chat_canal_saida(self._chat_canal_admin(cursor, user, novo), self._chat_nomes_perfis(cursor))
         except Exception:
@@ -775,8 +806,9 @@ class ChatRepositoryMixin:
             nomes = self._chat_nomes_perfis(cursor)
             antes = self._chat_canal_saida(canal, nomes)
             cfg = self._chat_validar(cursor, dados, padrao=bool(canal.get("padrao")))
+            self._chat_conferir_acesso(cursor, canal["unidade"], cfg)
             if not admin:
-                self._chat_exigir_criador_ve(user, cfg)
+                self._chat_exigir_criador_ve(cursor, user, cfg)
             self._chat_nome_livre(cursor, canal["unidade"], cfg["nome"], int(canal["id_canal"]))
             cursor.execute(
                 "UPDATE dbo.chat_canais SET nome = ?, tipo = ?, quem_envia = ?, quem_ve = ?, permite_anexos = ?, "
@@ -784,6 +816,7 @@ class ChatRepositoryMixin:
                 (cfg["nome"], cfg["tipo"], r.json_perfis(cfg["quem_envia"]), r.json_perfis(cfg["quem_ve"]),
                  int(cfg["permite_anexos"]), user.username[:180], int(canal["id_canal"])),
             )
+            self._chat_gravar_acesso(cursor, int(canal["id_canal"]), cfg, user.username)
             conn.commit()
             return antes, self._chat_canal_saida(self._chat_canal_admin(cursor, user, id_canal), nomes)
         except Exception:

@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-editar-geral';
+import { requisitar } from './core.js?v=20261213-chat-pessoas';
 
 export async function listarOperacoes() {
   // Correções.txt (24/set/2026, item 5/13): endpoint quase estático (poucas

@@ -1,6 +1,6 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../icone.js?v=20261213-chat-editar-geral';
-import { MetricGrid } from './feedback.js?v=20261213-chat-editar-geral';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../icone.js?v=20261213-chat-pessoas';
+import { MetricGrid } from './feedback.js?v=20261213-chat-pessoas';
 
 /*
  * Extraído da rodada 2 de promt.txt (padrão de leitura em Z): o stepper de

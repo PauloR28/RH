@@ -1,16 +1,16 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
-import { Esqueleto, Estado, Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261213-chat-editar-geral';
-import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261213-chat-editar-geral';
-import { pedirDiaDiario, pendenciasDiario } from '../../modulos/operacao/diario/ligacoes.js?v=20261213-chat-editar-geral';
-import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
+import { Esqueleto, Estado, Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261213-chat-pessoas';
+import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261213-chat-pessoas';
+import { pedirDiaDiario, pendenciasDiario } from '../../modulos/operacao/diario/ligacoes.js?v=20261213-chat-pessoas';
+import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261213-chat-pessoas';
 import {
   EixoHoras, agoraNoDia, agruparPorTurno, carregarDia, faixa, iniciais, montarLinhas, paraIso, pctEixo, resumoGrupo, rotuloDiaMes,
-} from '../../modulos/operacao/wfm/painel-dia.js?v=20261213-chat-editar-geral';
-import { pedirFocoPessoa } from '../../modulos/operacao/wfm/foco-pessoa.js?v=20261213-chat-editar-geral';
-import { funcaoLigada } from '../../modulos/registro.js?v=20261213-chat-editar-geral';
-import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261213-chat-editar-geral';
+} from '../../modulos/operacao/wfm/painel-dia.js?v=20261213-chat-pessoas';
+import { pedirFocoPessoa } from '../../modulos/operacao/wfm/foco-pessoa.js?v=20261213-chat-pessoas';
+import { funcaoLigada } from '../../modulos/registro.js?v=20261213-chat-pessoas';
+import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261213-chat-pessoas';
 
 // Início da Operação (reestruturação, Etapa 8 — amostra aprovada em 17/11/2026). Vale para todos os perfis no módulo
 // Operação, menos o Operador (que tem o Início próprio, "Seu dia"). Mesmo desenho do Início do Supervisor (08/11/2026):

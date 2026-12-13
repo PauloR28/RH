@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
 import {
   atualizarTrilhaOnboarding,
   baixarAnexoTreinamento,
@@ -18,29 +18,29 @@ import {
   relatorioPresencaColaborador,
   relatorioTreinamentosStatus,
   salvarPresencaTreinamento,
-} from '../../servico-api.js?v=20261213-chat-editar-geral';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-editar-geral';
+} from '../../servico-api.js?v=20261213-chat-pessoas';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-pessoas';
 import {
   atribuirTreinamentoUsuarios,
   buscarParticipantesTreinamento,
   listarOperacoesParaTreinamento,
   vincularTrilhaProcesso,
-} from '../../services/api/onboarding.js?v=20261213-chat-editar-geral';
-import { ApresentacaoModulo, ChamadaAvulsa } from './apresentacao.js?v=20261213-chat-editar-geral';
-import { MinhasProvas, ResultadosProvas } from './provas.js?v=20261213-chat-editar-geral';
-import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261213-chat-editar-geral';
-import { lerProcessos } from '../../services/api/processes.js?v=20261213-chat-editar-geral';
+} from '../../services/api/onboarding.js?v=20261213-chat-pessoas';
+import { ApresentacaoModulo, ChamadaAvulsa } from './apresentacao.js?v=20261213-chat-pessoas';
+import { MinhasProvas, ResultadosProvas } from './provas.js?v=20261213-chat-pessoas';
+import { CHAVE_TRILHA_EDICAO } from './wizard.js?v=20261213-chat-pessoas';
+import { lerProcessos } from '../../services/api/processes.js?v=20261213-chat-pessoas';
 import {
   MinistrantePicker,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-editar-geral';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-editar-geral';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-pessoas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-pessoas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
 
 // QA T2-TRE-01: quem recebe o treinamento pode ser um candidato, um usuário do
 // sistema (operador, funcionário...) ou uma operação inteira. Tudo vira uma

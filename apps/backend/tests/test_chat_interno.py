@@ -322,8 +322,8 @@ class _Cursor:
                 db["curtidas"][(params[0], params[1])]["ativo"] = False
         elif texto.startswith("SELECT id_canal, autor_login, autor_nome, texto, criado_em, apagado_em FROM dbo.chat_mensagens"):
             self._linhas = [(m[1], m[2], m[3], m[5], m[7], m[9]) for m in db["mensagens"] if m[0] == params[0]]
-        elif texto.startswith("SELECT u.id_usuario, u.login, u.email, u.nome, u.sobrenome, u.cargo, u.perfil_id FROM dbo.usuarios_operacoes"):
-            self._linhas = [(i, u[0], u[0] + "@c24h", u[1], u[2], u[3], u[4]) for i, u in db["usuarios"].items() if params[0] in db["vinculos"].get(i, [])]
+        elif texto.startswith("SELECT u.id_usuario, u.login, u.email, u.nome, u.sobrenome, u.cargo, u.perfil_id, u.id_equipe FROM dbo.usuarios_operacoes"):
+            self._linhas = [(i, u[0], u[0] + "@c24h", u[1], u[2], u[3], u[4], db.get("equipe_de", {}).get(i)) for i, u in db["usuarios"].items() if params[0] in db["vinculos"].get(i, [])]
         elif texto.startswith("SELECT c.usuario, c.primeira_leitura_em, c.ativo, u.nome, u.sobrenome, u.cargo FROM dbo.chat_curtidas c"):
             por_login = {u[0]: u for u in db["usuarios"].values()}
             self._linhas = [(u, c["primeira"], c["ativo"], *(por_login.get(u, (u, u, "", ""))[1:4])) for (i, u), c in db["curtidas"].items() if i == params[0]]
@@ -336,6 +336,24 @@ class _Cursor:
             self._linhas = list(conta.items())
         elif texto.startswith("SELECT uo.operacao, u.perfil_id, COUNT"):
             self._linhas = [(u, p, n) for (u, p), n in db["pessoas"].items() if u in params]
+        elif texto.startswith("SELECT id_equipe FROM dbo.usuarios WHERE id_usuario"):
+            eq = db.get("equipe_de", {}).get(params[0])
+            self._linhas = [(eq,)]
+        elif texto.startswith("SELECT id_canal, papel, tipo, ref FROM dbo.chat_canal_acesso"):
+            self._linhas = [a for a in db.get("acesso", []) if a[0] in params]
+        elif texto.startswith("DELETE FROM dbo.chat_canal_acesso WHERE id_canal = ? AND tipo = 'pessoa'"):
+            db["acesso"] = [a for a in db.get("acesso", []) if not (a[0] == params[0] and a[2] == "pessoa" and a[3] == params[1])]
+        elif texto.startswith("DELETE FROM dbo.chat_canal_acesso"):
+            db["acesso"] = [a for a in db.get("acesso", []) if a[0] != params[0]]
+        elif texto.startswith("INSERT INTO dbo.chat_canal_acesso"):
+            db.setdefault("acesso", []).append((params[0], params[1], params[2], params[3]))
+        elif texto.startswith("SELECT DISTINCT uo.operacao, u.id_usuario"):
+            self._linhas = [
+                (op, uid, nome, sobrenome, login, perfil, cargo, db.get("equipe_de", {}).get(uid), db.get("equipes", {}).get(db.get("equipe_de", {}).get(uid)))
+                for uid, (login, nome, sobrenome, cargo, perfil) in db["usuarios"].items() for op in db["vinculos"].get(uid, []) if op in params
+            ]
+        elif texto.startswith("SELECT id_equipe, nome FROM dbo.equipes_operacao"):
+            self._linhas = [(i, n) for i, n in db.get("equipes", {}).items()]
         elif texto.startswith("SELECT u.perfil_id, COUNT"):
             self._linhas = [(p, n) for (u, p), n in db["pessoas"].items() if u == params[0]]
         else:
@@ -681,7 +699,8 @@ def test_migration_v073_e_gerada_do_mesmo_ddl_e_aditiva():
 def test_validar_canal_regras_de_configuracao():
     validos = {"supervisor", "gestor", "operador"}
     ok = r.validar_canal({"nome": "  Avisos  da  escala ", "tipo": "comunicados", "quem_envia": ["gestor"]}, perfis_validos=validos)
-    assert ok == {"nome": "Avisos da escala", "tipo": "comunicados", "quem_ve": None, "quem_envia": frozenset({"gestor"}), "permite_anexos": True}
+    assert ok == {"nome": "Avisos da escala", "tipo": "comunicados", "quem_ve": None, "quem_envia": frozenset({"gestor"}), "permite_anexos": True,
+                  "ve_pessoas": frozenset(), "ve_equipes": frozenset(), "envia_pessoas": frozenset(), "envia_equipes": frozenset()}
     casos = [
         ({"nome": ""}, "nome"), ({"nome": "geral"}, "Geral"), ({"nome": "x" * 81}, "80"),
         ({"nome": "A", "tipo": "forum"}, "Tipo"), ({"nome": "A", "tipo": "comunicados"}, "quem envia"),

@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-editar-geral';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-pessoas';
 import {
   atualizarDataComemorativa,
   buscarEnderecoEmpresaCalendario,
@@ -8,20 +8,20 @@ import {
   listarEventosCalendario,
   removerDataComemorativa,
   uploadImagemCalendario,
-} from '../../servico-api.js?v=20261213-chat-editar-geral';
+} from '../../servico-api.js?v=20261213-chat-pessoas';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-editar-geral';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-editar-geral';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-editar-geral';
-import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261213-chat-editar-geral';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-editar-geral';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-editar-geral';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-editar-geral';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-pessoas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-pessoas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-pessoas';
+import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261213-chat-pessoas';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-pessoas';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261213-chat-pessoas';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-pessoas';
 
 const MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
