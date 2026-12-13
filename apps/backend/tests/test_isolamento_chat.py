@@ -10,6 +10,7 @@ import os
 os.environ.setdefault("RH_SESSION_SECRET_KEY", "teste")
 
 import asyncio
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi import HTTPException
@@ -180,7 +181,8 @@ def test_relatorio_de_leitura_so_da_operacao_ativa(iso):
 @pytest.mark.parametrize("nome", ["ambas", "gestor", "admin"])
 def test_busca_so_devolve_a_operacao_ativa(iso, nome):
     repo, user = _Repo(iso), TODOS[nome]
-    iso["mensagens"] = [_msg(1, canal=C_DAV_GERAL), _msg(2, canal=C_CRF_GERAL)]  # os dois textos contêm "msg"
+    recente = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=1)  # a busca só olha os últimos 30 dias
+    iso["mensagens"] = [_msg(1, canal=C_DAV_GERAL, criado=recente), _msg(2, canal=C_CRF_GERAL, criado=recente)]  # os dois textos contêm "msg"
     davita = repo.chat_buscar(user, "msg", operacao=DAVITA)
     assert [x["id"] for x in davita["resultados"]] == [1]
     crf = repo.chat_buscar(user, "msg", operacao=CRF)

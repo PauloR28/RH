@@ -9,6 +9,7 @@ class ChatEnviarRequest(BaseSchema):
     # O limite de 4000 é conferido no serviço (mensagem clara); aqui só barra corpo absurdo antes de chegar lá.
     texto: str = Field(default="", max_length=20000)
     responde_a: int | None = None
+    mencoes: list[int] = Field(default_factory=list, max_length=20)  # V096: ids das pessoas marcadas com @
 
 
 class ChatLidoRequest(BaseSchema):
@@ -27,6 +28,11 @@ class ChatCanalRequest(BaseSchema):
     quem_ve: list[str] | None = None
     quem_envia: list[str] | None = None
     permite_anexos: bool = True
+    # V095: pessoas (id do usuário) e equipes (id da equipe) escolhidas, além dos cargos. Só valem com "Só quem eu escolher".
+    ve_pessoas: list[int] = Field(default_factory=list)
+    ve_equipes: list[int] = Field(default_factory=list)
+    envia_pessoas: list[int] = Field(default_factory=list)
+    envia_equipes: list[int] = Field(default_factory=list)
 
 
 class ChatCanalNovoRequest(ChatCanalRequest):
@@ -40,6 +46,10 @@ class ChatDmAbrirRequest(BaseSchema):
 
 class ChatRegraDmRequest(BaseSchema):
     regra: str
+
+
+class ChatIconeRequest(BaseSchema):
+    icone: str
 
 
 class ChatRetencaoRequest(BaseSchema):

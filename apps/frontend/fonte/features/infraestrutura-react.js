@@ -1,1 +1,1 @@
-export * from '../infraestrutura-react.js?v=20261208-relatorios';
+export * from '../infraestrutura-react.js?v=20261213-chat-icone';

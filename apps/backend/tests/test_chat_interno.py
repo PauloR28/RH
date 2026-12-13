@@ -124,14 +124,14 @@ def test_iniciais_e_citacao():
 
 
 # ------------------------------------------------------------------ repositório (banco falso)
-_COLUNAS_CANAL = ("id_canal", "unidade", "nome", "tipo", "quem_envia", "quem_ve", "permite_anexos", "padrao", "ativo", "arquivado_em", "criado_por_id")
+_COLUNAS_CANAL = ("id_canal", "unidade", "nome", "tipo", "quem_envia", "quem_ve", "permite_anexos", "padrao", "ativo", "arquivado_em", "criado_por_id", "fechado_em")
 AGORA = datetime(2026, 11, 13, 13, 0)
 
 
 def _canal(id_canal, unidade, nome, tipo="conversa", quem_envia=None, quem_ve=None, padrao=False, anexos=True, ativo=True, arquivado=None, dono=None):
     return {"id_canal": id_canal, "unidade": unidade, "nome": nome, "tipo": tipo, "quem_envia": quem_envia, "quem_ve": quem_ve,
             "permite_anexos": anexos, "padrao": padrao, "ativo": ativo, "arquivado_em": arquivado,
-            "criado_por_id": dono}
+            "criado_por_id": dono, "fechado_em": None}
 
 
 class _Cursor:
@@ -155,7 +155,7 @@ class _Cursor:
         self._linhas = []
         db = self.db
         if texto.startswith("SELECT OBJECT_ID('dbo.chat_canais'"):
-            self._linhas = [(1, 2, 3, 4, 1, 5, 6, 7, 8, 4)]
+            self._linhas = [(1, 2, 3, 4, 1, 5, 6, 7, 8, 4, 9, 10, 11, 12)]
         elif texto.startswith("SELECT chave, nome FROM dbo.operacoes"):
             self._linhas = [(k, n) for k, n in db["unidades"]]
         elif texto.startswith("SELECT operacao FROM dbo.usuarios_operacoes"):
@@ -173,6 +173,10 @@ class _Cursor:
         elif texto.startswith("SELECT o.chave, o.nome FROM dbo.usuarios_operacoes uo JOIN dbo.operacoes o"):
             nomes = dict(db["unidades"])
             self._linhas = [(u, nomes[u]) for u in db["vinculos"].get(params[0], []) if u in nomes]
+        elif texto.startswith("SELECT unidade, icone FROM dbo.chat_unidade_config"):
+            self._linhas = [(u, i) for u, i in db.get("icones", {}).items() if u in params]
+        elif texto.startswith("UPDATE dbo.chat_unidade_config SET icone"):
+            db.setdefault("icones", {})[params[2]] = params[0]
         elif texto.startswith("SELECT unidade, regra_dm FROM dbo.chat_unidade_config"):
             self._linhas = [(u, g) for u, g in db["regras"].items() if u in params]
         elif texto.startswith("SELECT u.id_usuario, u.login, u.nome, u.sobrenome, u.cargo, u.perfil_id FROM dbo.usuarios_operacoes"):
@@ -322,8 +326,8 @@ class _Cursor:
                 db["curtidas"][(params[0], params[1])]["ativo"] = False
         elif texto.startswith("SELECT id_canal, autor_login, autor_nome, texto, criado_em, apagado_em FROM dbo.chat_mensagens"):
             self._linhas = [(m[1], m[2], m[3], m[5], m[7], m[9]) for m in db["mensagens"] if m[0] == params[0]]
-        elif texto.startswith("SELECT u.id_usuario, u.login, u.email, u.nome, u.sobrenome, u.cargo, u.perfil_id FROM dbo.usuarios_operacoes"):
-            self._linhas = [(i, u[0], u[0] + "@c24h", u[1], u[2], u[3], u[4]) for i, u in db["usuarios"].items() if params[0] in db["vinculos"].get(i, [])]
+        elif texto.startswith("SELECT u.id_usuario, u.login, u.email, u.nome, u.sobrenome, u.cargo, u.perfil_id, u.id_equipe FROM dbo.usuarios_operacoes"):
+            self._linhas = [(i, u[0], u[0] + "@c24h", u[1], u[2], u[3], u[4], db.get("equipe_de", {}).get(i)) for i, u in db["usuarios"].items() if params[0] in db["vinculos"].get(i, [])]
         elif texto.startswith("SELECT c.usuario, c.primeira_leitura_em, c.ativo, u.nome, u.sobrenome, u.cargo FROM dbo.chat_curtidas c"):
             por_login = {u[0]: u for u in db["usuarios"].values()}
             self._linhas = [(u, c["primeira"], c["ativo"], *(por_login.get(u, (u, u, "", ""))[1:4])) for (i, u), c in db["curtidas"].items() if i == params[0]]
@@ -336,6 +340,34 @@ class _Cursor:
             self._linhas = list(conta.items())
         elif texto.startswith("SELECT uo.operacao, u.perfil_id, COUNT"):
             self._linhas = [(u, p, n) for (u, p), n in db["pessoas"].items() if u in params]
+        elif texto.startswith("SELECT login, avatar_ilustrado FROM dbo.usuarios"):
+            self._linhas = [(lg, db.get("avatares_login", {}).get(lg, "")) for lg in params]
+        elif texto.startswith("SELECT id_usuario, avatar_ilustrado FROM dbo.usuarios"):
+            self._linhas = [(i, db.get("avatares", {}).get(i, "")) for i in params]
+        elif texto.startswith("SELECT mm.id_mensagem, u.id_usuario"):
+            self._linhas = [x for x in db.get("mencoes", []) if x[0] in params]
+        elif texto.startswith("SELECT m.id_canal, COUNT(*) FROM dbo.chat_mensagem_mencoes"):
+            self._linhas = []
+        elif texto.startswith("INSERT INTO dbo.chat_mensagem_mencoes"):
+            db.setdefault("gravadas", []).append((params[0], params[1]))
+        elif texto.startswith("SELECT id_equipe FROM dbo.usuarios WHERE id_usuario"):
+            eq = db.get("equipe_de", {}).get(params[0])
+            self._linhas = [(eq,)]
+        elif texto.startswith("SELECT id_canal, papel, tipo, ref FROM dbo.chat_canal_acesso"):
+            self._linhas = [a for a in db.get("acesso", []) if a[0] in params]
+        elif texto.startswith("DELETE FROM dbo.chat_canal_acesso WHERE id_canal = ? AND tipo = 'pessoa'"):
+            db["acesso"] = [a for a in db.get("acesso", []) if not (a[0] == params[0] and a[2] == "pessoa" and a[3] == params[1])]
+        elif texto.startswith("DELETE FROM dbo.chat_canal_acesso"):
+            db["acesso"] = [a for a in db.get("acesso", []) if a[0] != params[0]]
+        elif texto.startswith("INSERT INTO dbo.chat_canal_acesso"):
+            db.setdefault("acesso", []).append((params[0], params[1], params[2], params[3]))
+        elif texto.startswith("SELECT DISTINCT uo.operacao, u.id_usuario"):
+            self._linhas = [
+                (op, uid, nome, sobrenome, login, perfil, cargo, db.get("equipe_de", {}).get(uid), db.get("equipes", {}).get(db.get("equipe_de", {}).get(uid)))
+                for uid, (login, nome, sobrenome, cargo, perfil) in db["usuarios"].items() for op in db["vinculos"].get(uid, []) if op in params
+            ]
+        elif texto.startswith("SELECT id_equipe, nome FROM dbo.equipes_operacao"):
+            self._linhas = [(i, n) for i, n in db.get("equipes", {}).items()]
         elif texto.startswith("SELECT u.perfil_id, COUNT"):
             self._linhas = [(p, n) for (u, p), n in db["pessoas"].items() if u == params[0]]
         else:
@@ -422,7 +454,7 @@ def test_supervisor_ve_so_canais_da_sua_unidade_e_gestor_ve_todos(db):
     repo = _Repo(db)
     meus = repo.chat_listar_canais(_user("supervisor", uid=10))
     assert [(c["unidade"], c["nome"]) for c in meus["canais"]] == [("CRF", "Geral"), ("CRF", "Avisos")]
-    assert meus["eu"] == {"login": "ana", "nome": "Ana Lima", "cargo": "Supervisora", "iniciais": "AL"}
+    assert meus["eu"] == {"id": 10, "login": "ana", "nome": "Ana Lima", "cargo": "Supervisora", "iniciais": "AL", "avatar": ""}
     # Gestor tem escopo global, mas o chat mostra SÓ a operação ativa (07/12/2026): sem operação = nada; com ela, só os dela.
     assert repo.chat_listar_canais(_user("gestor", uid=99))["canais"] == []
     for operacao, esperados in (("CRF", {1, 3}), ("BRAVA", {2}), ("TI", {4})):
@@ -681,7 +713,8 @@ def test_migration_v073_e_gerada_do_mesmo_ddl_e_aditiva():
 def test_validar_canal_regras_de_configuracao():
     validos = {"supervisor", "gestor", "operador"}
     ok = r.validar_canal({"nome": "  Avisos  da  escala ", "tipo": "comunicados", "quem_envia": ["gestor"]}, perfis_validos=validos)
-    assert ok == {"nome": "Avisos da escala", "tipo": "comunicados", "quem_ve": None, "quem_envia": frozenset({"gestor"}), "permite_anexos": True}
+    assert ok == {"nome": "Avisos da escala", "tipo": "comunicados", "quem_ve": None, "quem_envia": frozenset({"gestor"}), "permite_anexos": True,
+                  "ve_pessoas": frozenset(), "ve_equipes": frozenset(), "envia_pessoas": frozenset(), "envia_equipes": frozenset()}
     casos = [
         ({"nome": ""}, "nome"), ({"nome": "geral"}, "Geral"), ({"nome": "x" * 81}, "80"),
         ({"nome": "A", "tipo": "forum"}, "Tipo"), ({"nome": "A", "tipo": "comunicados"}, "quem envia"),
@@ -695,13 +728,24 @@ def test_validar_canal_regras_de_configuracao():
         assert trecho.lower() in str(exc.value).lower(), (dados, str(exc.value))
 
 
-def test_geral_so_pode_mudar_anexos():
-    validos = {"supervisor"}
-    assert r.validar_canal({"nome": "Geral", "permite_anexos": False}, perfis_validos=validos, padrao=True)["permite_anexos"] is False
-    for dados in ({"nome": "Geral", "quem_envia": ["supervisor"]}, {"nome": "Geral", "tipo": "comunicados", "quem_envia": ["supervisor"]},
-                  {"nome": "Geral", "quem_ve": ["supervisor"]}, {"nome": "Outro"}):
+def test_geral_agora_pode_ser_editado_com_as_mesmas_regras_dos_outros_canais():
+    """13/dez/2026: quem administra edita o Geral (nome, tipo, quem vê, quem envia, anexos). Arquivar continua proibido."""
+    validos = {"supervisor", "gestor"}
+    ok = r.validar_canal({"nome": "Todos", "quem_ve": ["supervisor", "gestor"], "quem_envia": ["supervisor"], "permite_anexos": False},
+                         perfis_validos=validos, padrao=True)
+    assert ok["nome"] == "Todos" and ok["quem_envia"] == frozenset({"supervisor"}) and ok["permite_anexos"] is False
+    assert r.validar_canal({"nome": "Geral"}, perfis_validos=validos, padrao=True)["nome"] == "Geral"  # manter o nome continua valendo
+    for dados in ({"nome": ""}, {"nome": "Geral", "quem_envia": ["supervisor"], "quem_ve": ["gestor"]}):
         with pytest.raises(r.ConfigInvalida):
             r.validar_canal(dados, perfis_validos=validos, padrao=True)
+    with pytest.raises(r.ConfigInvalida):  # "Geral" segue reservado para canal comum
+        r.validar_canal({"nome": "geral"}, perfis_validos=validos)
+
+
+def test_semente_do_geral_reconhece_o_geral_renomeado():
+    from rh_api.repositories.chat import SQL_SEMEAR_GERAL_V073
+
+    assert "c.padrao = 1" in SQL_SEMEAR_GERAL_V073
 
 
 def test_quem_ve_por_perfil_esconde_o_canal(db):
@@ -778,16 +822,17 @@ def test_admin_cria_edita_arquiva_e_desarquiva_sem_apagar_mensagens(db):
     assert {"id": "gestor", "nome": "Gestor"} in listagem["perfis"]
 
 
-def test_geral_protegido_na_api(db):
+def test_geral_nao_arquiva_mas_edita_na_api(db):
     repo = _Repo(db)
     with pytest.raises(HTTPException) as arquivar:
         repo.chat_admin_arquivar(ADMIN, 1, True)
     assert arquivar.value.status_code == 409
-    with pytest.raises(HTTPException) as so_le:
-        repo.chat_admin_editar(ADMIN, 1, {"nome": "Geral", "quem_envia": ["gestor"]})
-    assert so_le.value.status_code == 422
-    _antes, depois = repo.chat_admin_editar(ADMIN, 1, {"nome": "Geral", "permite_anexos": False})
-    assert depois["permite_anexos"] is False and depois["todos_enviam"] is True
+    with pytest.raises(HTTPException) as vazio:
+        repo.chat_admin_editar(ADMIN, 1, {"nome": "  "})
+    assert vazio.value.status_code == 422
+    _antes, depois = repo.chat_admin_editar(ADMIN, 1, {"nome": "Todos da CRF", "quem_envia": ["gestor"], "permite_anexos": False})
+    assert depois["nome"] == "Todos da CRF" and depois["padrao"] is True and depois["permite_anexos"] is False
+    assert depois["todos_enviam"] is False and [p["id"] for p in depois["quem_envia"]] == ["gestor"]
 
 
 def test_admin_fora_do_escopo_da_unidade(db):
@@ -1097,7 +1142,7 @@ def test_rota_de_envio_com_anexo_dispara_a_analise_e_avisa(monkeypatch):
     monkeypatch.setattr(rota, "analisar_anexo", lambda id_anexo: {"id": 9, "id_canal": 1, "anexo": {"id": id_anexo, "situacao": "liberado"}})
 
     class Repo:
-        def chat_enviar(self, _u, id_canal, texto, responde_a, anexo, operacao=""):
+        def chat_enviar(self, _u, id_canal, texto, responde_a, anexo, operacao="", mencoes=None):
             assert anexo[0] == "escala.pdf" and anexo[1] == _PDF and texto == "segue"
             return {"id": 9, "id_canal": id_canal, "texto": texto, "anexo": {"id": 4, "situacao": "analise"}}
 
@@ -1336,6 +1381,29 @@ def test_admin_define_regra_de_dm(db, equipe):
     assert invalida.value.status_code == 422
     with pytest.raises(HTTPException) as sem:
         repo.chat_admin_definir_regra_dm(equipe[10], "CRF", "livre")
+    assert sem.value.status_code == 403
+
+
+def test_admin_define_icone_do_chat_por_operacao(db, equipe):
+    """13/dez/2026: o Administrador escolhe o ícone do topo por operação; só nomes da lista fixa; todos da operação o recebem."""
+    from rh_api.repositories import chat_icone_schema as esquema_icone
+
+    migracoes = Path(__file__).resolve().parents[3] / "infra" / "sql" / "migrations"
+    assert (migracoes / "V097__chat_icone.sql").read_text(encoding="utf-8") == esquema_icone.render_migration_sql()
+    assert (migracoes / "V097__chat_icone.rollback.sql").read_text(encoding="utf-8") == esquema_icone.render_rollback_sql()
+    admin = _user("administrador", uid=99, login="adm", perms=("chat.usar", "chat.administrar"))
+    repo = _Repo(db)
+    assert repo.chat_listar_canais(equipe[10])["icone"] == "chat-circle"
+    resultado = repo.chat_admin_definir_icone(admin, "CRF", "headset")
+    assert resultado["icone_anterior"] == "chat-circle" and db["icones"]["CRF"] == "headset"
+    assert repo.chat_listar_canais(equipe[10])["icone"] == "headset"
+    assert {u["chave"]: u["icone"] for u in repo.chat_admin_unidades(admin)["unidades"]}["CRF"] == "headset"
+    for ruim in ("<script>", "lucide-x", ""):
+        with pytest.raises(HTTPException) as invalida:
+            repo.chat_admin_definir_icone(admin, "CRF", ruim)
+        assert invalida.value.status_code == 422
+    with pytest.raises(HTTPException) as sem:
+        repo.chat_admin_definir_icone(equipe[10], "CRF", "star")
     assert sem.value.status_code == 403
 
 

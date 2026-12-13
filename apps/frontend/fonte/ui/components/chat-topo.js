@@ -1,7 +1,8 @@
 import { html, useEffect } from '../../infraestrutura-react.js';
 import { IconeSvg } from '../icone.js';
+import { iconeChatValido } from '../../features/chat/icones.js?v=20261213-chat-icone';
 import { montarCaminhoDaTela } from '../../rotas.js';
-import { iniciarChat, pararChat, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261208-relatorios';
+import { iniciarChat, pararChat, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261213-chat-icone';
 
 // Ícone do Chat no topo (ao lado do menu do usuário, onde ficam os Avisos), em todas as telas da moldura.
 // Ponto vermelho quando há mensagem não lida em algum canal. Só aparece para quem tem `chat.usar` E tem algum canal ligado
@@ -31,7 +32,7 @@ export function BotaoChatTopo({ controlador, ativo = false }) {
   };
   return html`<a class="c-topo-icone c-topo-chat" href=${href} aria-label=${rotulo} title=${rotulo}
     aria-current=${ativo ? 'page' : null} onClick=${abrir}>
-    <span class="c-ic" aria-hidden="true">${IconeSvg('chat-circle')}</span>
+    <span class="c-ic" aria-hidden="true">${IconeSvg(iconeChatValido(chat.icone))}</span>
     ${total ? html`<span class="c-ponto" aria-hidden="true"></span>` : null}
   </a>`;
 }

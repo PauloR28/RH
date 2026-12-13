@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261208-relatorios';
-import { lerFunilDashboard } from '../../servico-api.js?v=20261208-relatorios';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
+import { lerFunilDashboard } from '../../servico-api.js?v=20261213-chat-icone';
 import {
   EmptyState,
   LoadingState,
@@ -7,8 +7,8 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261208-relatorios';
-import { IconeSvg } from '../../ui/icone.js?v=20261208-relatorios';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-icone';
 
 const FILTROS_INICIAIS = { dataInicial: '', dataFinal: '', processo: '' };
 

@@ -1,6 +1,7 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261208-relatorios';
-import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261208-relatorios';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
+import { Esqueleto, Ic, Janela, Segmento } from '../../ui/components/ds.js?v=20261213-chat-icone';
+import { PessoasDoCanal, SelecaoQuem, alcanca, daLista, total } from './quem.js?v=20261213-chat-icone';
+import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminChat, listarUnidadesAdminChat } from '../../services/api/chat.js?v=20261213-chat-icone';
 
 // Configurar canal (Etapa 2, tela aprovada pelo Paulo em 13/11/2026). Abre para quem administra o Chat, para
 // quem tem "Criar canal" e para quem edita o canal que criou. O servidor confere tudo de novo (escopo da Unidade, função
@@ -8,53 +9,6 @@ import { arquivarCanalChat, criarCanalChat, editarCanalChat, listarCanaisAdminCh
 
 const TODOS = 'todos';
 const ALGUNS = 'alguns';
-
-// "Só estes perfis" (visual aprovado em 30/11/2026): seleção múltipla compacta. O botão mostra o resumo e abre a lista
-// de caixas logo abaixo (no fluxo da janela, não por cima); Esc ou clique fora fecham e o foco volta ao botão.
-function resumoPerfis(nomes) {
-  if (!nomes.length) return 'Selecione…';
-  if (nomes.length <= 2) return nomes.join(', ');
-  return `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}`;
-}
-
-function SelecaoPerfis({ perfis, marcados, aoMudar, rotulo }) {
-  const [aberta, setAberta] = useState(false);
-  const caixa = useRef(null);
-  const botao = useRef(null);
-  const fechar = (devolverFoco = true) => {
-    setAberta(false);
-    if (devolverFoco) botao.current?.focus();
-  };
-  useEffect(() => {
-    if (!aberta) return undefined;
-    const fora = (e) => { if (caixa.current && !caixa.current.contains(e.target)) setAberta(false); };
-    document.addEventListener('mousedown', fora);
-    return () => document.removeEventListener('mousedown', fora);
-  }, [aberta]);
-  // Esc com a lista aberta fecha só a lista (a janela de configurar continua aberta).
-  const aoTeclar = (e) => {
-    if (e.key !== 'Escape' || !aberta) return;
-    e.preventDefault();
-    e.stopPropagation();
-    e.nativeEvent?.stopImmediatePropagation?.();
-    fechar();
-  };
-  const nomes = perfis.filter((p) => marcados.has(p.id)).map((p) => p.nome);
-  return html`<div class="c-chat-selecao" ref=${caixa} onKeyDown=${aoTeclar}>
-    <button type="button" class="c-entrada c-chat-selecao-botao" ref=${botao} aria-haspopup="true" aria-expanded=${aberta ? 'true' : 'false'}
-      aria-label=${`${rotulo}: ${resumoPerfis(nomes)}`} onClick=${() => setAberta(!aberta)}>
-      <span class=${nomes.length ? '' : 'c-chat-selecao-vazio'}>${resumoPerfis(nomes)}</span><${Ic} nome="caret-down" /></button>
-    ${aberta
-      ? html`<div class="c-menu c-menu--colunas c-chat-selecao-menu" role="group" aria-label=${rotulo}>
-          ${perfis.map((p) => html`<label key=${p.id} class="c-menu-item">
-            <input type="checkbox" checked=${marcados.has(p.id)}
-              onChange=${(e) => { const novo = new Set(marcados); if (e.target.checked) novo.add(p.id); else novo.delete(p.id); aoMudar(novo); }} />
-            ${p.nome}
-          </label>`)}
-        </div>`
-      : null}
-  </div>`;
-}
 
 function Opcoes({ nome, valor, aoMudar, opcoes }) {
   return html`<div class="c-chat-cfg-opcoes" role="radiogroup">
@@ -64,8 +18,6 @@ function Opcoes({ nome, valor, aoMudar, opcoes }) {
   </div>`;
 }
 
-const ids = (lista) => new Set((lista || []).map((p) => p.id));
-const soma = (porPerfil, perfis) => [...perfis].reduce((t, p) => t + (Number(porPerfil[p]) || 0), 0);
 
 export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, aoSalvar }) {
   const editando = Boolean(canal);
@@ -76,9 +28,10 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
   const [nome, setNome] = useState(canal?.nome || '');
   const [tipo, setTipo] = useState(canal?.tipo || 'conversa');
   const [veModo, setVeModo] = useState(canal?.quem_ve ? ALGUNS : TODOS);
-  const [veQuem, setVeQuem] = useState(ids(canal?.quem_ve));
+  const [ve, setVe] = useState(daLista(canal?.quem_ve, canal?.ve_pessoas, canal?.ve_equipes));
   const [enviaModo, setEnviaModo] = useState(canal?.quem_envia ? ALGUNS : TODOS);
-  const [enviaQuem, setEnviaQuem] = useState(ids(canal?.quem_envia));
+  const [envia, setEnvia] = useState(daLista(canal?.quem_envia, canal?.envia_pessoas, canal?.envia_equipes));
+  const [verPessoas, setVerPessoas] = useState(false);
   const [anexos, setAnexos] = useState(canal ? canal.permite_anexos !== false : true);
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -104,30 +57,40 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
     if (novo === 'comunicados') setEnviaModo(ALGUNS);
   };
   const perfis = dadosUnidade?.perfis || [];
-  const porPerfil = dadosUnidade?.pessoas_por_perfil || {};
-  const veem = veModo === TODOS ? new Set(Object.keys(porPerfil)) : veQuem;
-  const enviam = enviaModo === TODOS ? veem : new Set([...enviaQuem].filter((p) => veem.has(p)));
+  const pessoasUnidade = dadosUnidade?.pessoas || [];
+  const equipesUnidade = dadosUnidade?.equipes || [];
+  // Quem pode ser escolhido para ENVIAR: só quem já vê o canal (cargos, equipes e pessoas dentro de "Quem vê").
+  const veemLista = veModo === TODOS ? pessoasUnidade : pessoasUnidade.filter((p) => alcanca(ve, p));
+  const opcoesEnvia = veModo === TODOS
+    ? { pessoas: pessoasUnidade, perfis, equipes: equipesUnidade }
+    : { pessoas: veemLista, perfis: perfis.filter((p) => ve.perfis.has(p.id)), equipes: equipesUnidade.filter((e) => ve.equipes.has(e.id)) };
+  const enviamLista = enviaModo === TODOS ? veemLista : veemLista.filter((p) => alcanca(envia, p));
   const resumo = useMemo(() => {
-    const n = soma(porPerfil, veem);
-    const m = soma(porPerfil, enviam);
+    const n = veemLista.length;
+    const m = enviamLista.length;
     const pessoas = (x) => (x === 1 ? '1 pessoa' : `${x} pessoas`);
     const envio = m >= n ? 'Todas enviam.' : `${m} ${m === 1 ? 'envia' : 'enviam'} e as outras só leem.`;
     return `${pessoas(n)} ${n === 1 ? 'vê' : 'veem'} o canal. ${envio} Anexos ${anexos ? 'permitidos' : 'não permitidos'}.`;
-  }, [porPerfil, veModo, veQuem, enviaModo, enviaQuem, anexos]);
+  }, [veemLista.length, enviamLista.length, anexos]);
 
+  const lista = (q) => ({ perfis: [...q.perfis], pessoas: [...q.pessoas], equipes: [...q.equipes] });
   const corpo = () => ({
     nome: nome.trim(),
     tipo,
-    quem_ve: veModo === TODOS ? null : [...veQuem],
-    quem_envia: enviaModo === TODOS ? null : [...enviaQuem],
+    quem_ve: veModo === TODOS ? null : lista(ve).perfis,
+    ve_pessoas: veModo === TODOS ? [] : lista(ve).pessoas,
+    ve_equipes: veModo === TODOS ? [] : lista(ve).equipes,
+    quem_envia: enviaModo === TODOS ? null : lista(envia).perfis,
+    envia_pessoas: enviaModo === TODOS ? [] : lista(envia).pessoas,
+    envia_equipes: enviaModo === TODOS ? [] : lista(envia).equipes,
     permite_anexos: anexos,
   });
   const salvar = async (evento) => {
     evento?.preventDefault();
     setErro('');
-    if (!geral && !nome.trim()) { setErro('Dê um nome ao canal.'); return; }
-    if (veModo === ALGUNS && !veQuem.size) { setErro('Escolha ao menos um perfil em "Quem vê o canal".'); return; }
-    if (enviaModo === ALGUNS && !enviaQuem.size) { setErro('Escolha ao menos um perfil em "Quem envia".'); return; }
+    if (!nome.trim()) { setErro('Dê um nome ao canal.'); return; }
+    if (veModo === ALGUNS && !total(ve)) { setErro('Escolha ao menos uma pessoa, um cargo ou uma equipe em "Quem vê o canal".'); return; }
+    if (enviaModo === ALGUNS && !total(envia)) { setErro('Escolha ao menos uma pessoa, um cargo ou uma equipe em "Quem envia".'); return; }
     setSalvando(true);
     try {
       const salvo = editando ? await editarCanalChat(canal.id, corpo()) : await criarCanalChat({ ...corpo(), unidade });
@@ -164,9 +127,9 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
       <div class="c-chat-cfg-linha">
         <label class="c-campo c-cheio">
           <span class="c-rotulo">Nome do canal</span>
-          <input class="c-entrada" value=${nome} maxLength="80" disabled=${geral || null} onInput=${(e) => setNome(e.target.value)}
+          <input class="c-entrada" value=${nome} maxLength="80" onInput=${(e) => setNome(e.target.value)}
             placeholder="Ex.: Avisos da escala" />
-          ${geral ? html`<span class="c-ajuda">O Geral é de todos da Unidade: não muda de nome.</span>` : null}
+          ${geral ? html`<span class="c-ajuda">Este é o canal geral da Unidade: pode ser editado, mas não arquivado.</span>` : null}
         </label>
         <label class="c-campo c-chat-cfg-unidade">
           <span class="c-rotulo">Unidade</span>
@@ -180,35 +143,28 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
 
       <div class="c-campo">
         <span class="c-rotulo">Tipo</span>
-        ${geral
-          ? html`<span class="c-ajuda">Conversa. O Geral não muda de tipo.</span>`
-          : html`<${Segmento} rotulo="Tipo do canal" valor=${tipo} aoMudar=${mudarTipo}
-              opcoes=${[['conversa', html`<${Ic} nome="chat-text" />Conversa`], ['comunicados', html`<${Ic} nome="megaphone" />Comunicados`]]} />`}
-        ${geral ? null : html`<span class="c-ajuda">Comunicados: cada mensagem pede confirmação de leitura (curtir).</span>`}
+        <${Segmento} rotulo="Tipo do canal" valor=${tipo} aoMudar=${mudarTipo}
+          opcoes=${[['conversa', html`<${Ic} nome="chat-text" />Conversa`], ['comunicados', html`<${Ic} nome="megaphone" />Comunicados`]]} />
+        <span class="c-ajuda">Comunicados: cada mensagem pede confirmação de leitura (curtir).</span>
       </div>
 
       <div class="c-campo">
         <span class="c-rotulo">Quem vê o canal</span>
-        ${geral
-          ? html`<span class="c-ajuda">Todos da Unidade.</span>`
-          : html`<${Opcoes} nome="chat-ve" valor=${veModo} aoMudar=${setVeModo} opcoes=${[[TODOS, 'Todos da Unidade'], [ALGUNS, 'Só estes perfis']]} />
-              ${veModo === ALGUNS ? html`<${SelecaoPerfis} perfis=${perfis} marcados=${veQuem} aoMudar=${setVeQuem} rotulo="Perfis que veem o canal" />` : null}`}
+        <${Opcoes} nome="chat-ve" valor=${veModo} aoMudar=${setVeModo} opcoes=${[[TODOS, 'Todos da operação'], [ALGUNS, 'Só quem eu escolher']]} />
+        ${veModo === ALGUNS ? html`<${SelecaoQuem} rotulo="Quem vê o canal" escolha=${ve} aoMudar=${setVe} pessoas=${pessoasUnidade} perfis=${perfis} equipes=${equipesUnidade} />` : null}
         <span class="c-ajuda">Quem não está aqui nem enxerga o canal na lista.</span>
       </div>
 
       <div class="c-campo">
-        <span class="c-rotulo">${tipo === 'comunicados' && !geral ? 'Quem envia · Só estes perfis' : 'Quem envia'}</span>
-        ${geral
-          ? html`<span class="c-ajuda">Todos que veem. O Geral não vira só-leitura.</span>`
-          : html`${tipo === 'comunicados'
-                ? null /* uma opção só: vira texto no rótulo, sem rádio sozinho */
-                : html`<${Opcoes} nome="chat-envia" valor=${enviaModo} aoMudar=${setEnviaModo}
-                    opcoes=${[[TODOS, 'Todos que veem'], [ALGUNS, 'Só estes perfis (os outros só leem)']]} />`}
-              ${enviaModo === ALGUNS
-                ? html`<${SelecaoPerfis} perfis=${veModo === ALGUNS ? perfis.filter((p) => veQuem.has(p.id)) : perfis} marcados=${enviaQuem}
-                    aoMudar=${setEnviaQuem} rotulo="Perfis que enviam" />`
-                : null}
-              ${tipo === 'comunicados' ? html`<span class="c-ajuda">Os outros só leem.</span>` : null}`}
+        <span class="c-rotulo">${tipo === 'comunicados' ? 'Quem envia · só quem eu escolher' : 'Quem envia'}</span>
+        ${tipo === 'comunicados'
+          ? null /* uma opção só: vira texto no rótulo, sem rádio sozinho */
+          : html`<${Opcoes} nome="chat-envia" valor=${enviaModo} aoMudar=${setEnviaModo}
+              opcoes=${[[TODOS, 'Todos que veem'], [ALGUNS, 'Só quem eu escolher (os outros só leem)']]} />`}
+        ${enviaModo === ALGUNS
+          ? html`<${SelecaoQuem} rotulo="Quem envia" escolha=${envia} aoMudar=${setEnvia} pessoas=${opcoesEnvia.pessoas} perfis=${opcoesEnvia.perfis} equipes=${opcoesEnvia.equipes} />`
+          : null}
+        ${tipo === 'comunicados' ? html`<span class="c-ajuda">Os outros só leem.</span>` : null}
       </div>
 
       <div class="c-campo">
@@ -217,6 +173,14 @@ export function ConfigurarCanal({ canal = null, unidadeInicial = '', aoFechar, a
         <span class="c-ajuda">Desligado: o botão Anexar some neste canal.</span>
       </div>
 
+      ${editando
+        ? html`<div class="c-campo">
+            <button type="button" class="c-botao c-botao--texto c-botao--compacto" aria-expanded=${verPessoas ? 'true' : 'false'} onClick=${() => setVerPessoas(!verPessoas)}>
+              <${Ic} nome="users" />${verPessoas ? 'Esconder pessoas do canal' : 'Ver pessoas do canal'}</button>
+            ${verPessoas
+              ? html`<${PessoasDoCanal} canal=${canal} aoMudou=${(id) => { setVe((q) => ({ ...q, pessoas: new Set([...q.pessoas].filter((x) => x !== id)) })); setEnvia((q) => ({ ...q, pessoas: new Set([...q.pessoas].filter((x) => x !== id)) })); }} />`
+              : null}</div>`
+        : null}
       ${dadosUnidade
         ? html`<div class="c-faixa c-faixa--informacao" role="status"><${Ic} nome="info" /><div class="c-faixa-txt"><p>${resumo}</p></div></div>`
         : html`<${Esqueleto} linhas=${2} />`}

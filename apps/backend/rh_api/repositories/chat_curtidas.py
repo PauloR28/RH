@@ -129,16 +129,17 @@ class ChatCurtidasRepositoryMixin:
                 raise _http(status.HTTP_403_FORBIDDEN, ACCESS_DENIED_MESSAGE)
             if canal.get("tipo") == "direta":
                 raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, "Conversa direta não tem relatório de leitura.")
-            quem_ve = r.perfis_que_veem(canal.get("quem_ve"))
+            self._chat_anexar_acesso(cursor, [canal])  # (re)carrega as pessoas e equipes escolhidas do canal
             cursor.execute(
-                "SELECT u.id_usuario, u.login, u.email, u.nome, u.sobrenome, u.cargo, u.perfil_id FROM dbo.usuarios_operacoes uo "
+                "SELECT u.id_usuario, u.login, u.email, u.nome, u.sobrenome, u.cargo, u.perfil_id, u.id_equipe FROM dbo.usuarios_operacoes uo "
                 "JOIN dbo.usuarios u ON u.id_usuario = uo.id_usuario WHERE uo.operacao = ? AND u.status = 'Ativo'",
                 (canal["unidade"],),
             )
             esperados = {}
-            for i, login, email, nome, sobrenome, cargo, perfil in cursor.fetchall():
+            for i, login, email, nome, sobrenome, cargo, perfil, id_equipe in cursor.fetchall():
                 login = normalize_text(login) or normalize_text(email)
-                if login == normalize_text(autor) or (quem_ve is not None and normalize_text(perfil) not in quem_ve):
+                quem = r.Quem(int(i), int(id_equipe) if id_equipe is not None else None)
+                if login == normalize_text(autor) or not r.ve_o_canal(normalize_text(perfil), canal, quem):
                     continue
                 esperados[login] = {"id": int(i), "nome": _nome(nome, sobrenome, login), "cargo": normalize_text(cargo)}
             cursor.execute(
