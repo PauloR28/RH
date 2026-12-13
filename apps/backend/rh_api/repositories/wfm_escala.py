@@ -87,7 +87,8 @@ def _parse_data(valor: Any) -> date:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Data inválida (AAAA-MM-DD).")
 
 
-def _contrato_de_linha(row: dict) -> ParametrosContrato:
+def _contrato_de_linha(row: dict, sem_pausa_obrigatoria: bool = False) -> ParametrosContrato:
+    """`sem_pausa_obrigatoria`: escalas do time de TI (quem não é operador) não exigem pausas programadas."""
     try:
         exig = json.loads(row.get("exigencias_pausa_json") or "[]")
     except ValueError:
@@ -97,7 +98,7 @@ def _contrato_de_linha(row: dict) -> ParametrosContrato:
         jornada_diaria_max_min=int(row["jornada_diaria_max_min"]),
         interjornada_min_min=int(row["interjornada_min_min"]),
         max_dias_consecutivos=int(row["max_dias_consecutivos"]),
-        exigencias_pausa=tuple(
+        exigencias_pausa=() if sem_pausa_obrigatoria else tuple(
             ExigenciaPausa(int(e["a_partir_de_min"]), e["tipo"], int(e["quantidade"]), int(e["duracao_min"])) for e in exig
         ),
         jornada_feriado_max_min=int(row["jornada_feriado_max_min"]) if row.get("jornada_feriado_max_min") is not None else None,
@@ -351,7 +352,7 @@ class WfmEscalaRepositoryMixin:
                 )
             except (ValueError, KeyError, TypeError):
                 pausas = ()
-            contrato = _contrato_de_linha(r) if r.get("codigo") is not None else None
+            contrato = _contrato_de_linha(r, wfm_scope.eh_tipo_escala(operacao)) if r.get("codigo") is not None else None
             out[int(r["id_turno"])] = TurnoModelo(
                 int(r["id_turno"]), normalize_text(r["codigo_turno"]), normalize_text(r["tipo"]), r["entrada"], r["saida"], pausas, contrato
             )
@@ -801,13 +802,13 @@ class WfmEscalaRepositoryMixin:
         vigencias: dict[int, list[VigenciaContrato]] = {}
         for row in rows_to_dicts(cursor, cursor.fetchall()):
             vigencias.setdefault(int(row["id_operador"]), []).append(
-                VigenciaContrato(_contrato_de_linha(row), row["vigencia_ini"], row["vigencia_fim"])
+                VigenciaContrato(_contrato_de_linha(row, wfm_scope.eh_tipo_escala(operacao)), row["vigencia_ini"], row["vigencia_fim"])
             )
         padrao = self._wfm_contrato_padrao_escala(cursor, operacao)
         if padrao:
             for id_operador in ids:
                 if not vigencias.get(int(id_operador)):
-                    vigencias[int(id_operador)] = [VigenciaContrato(_contrato_de_linha(padrao), date.min, None)]
+                    vigencias[int(id_operador)] = [VigenciaContrato(_contrato_de_linha(padrao, wfm_scope.eh_tipo_escala(operacao)), date.min, None)]
         nomes = {op["id_usuario"]: op["nome"] for op in operadores}
         saida: list[dict] = []
         for id_operador in ids:

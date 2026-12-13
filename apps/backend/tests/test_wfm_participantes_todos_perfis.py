@@ -41,3 +41,12 @@ def test_padrao_continua_so_operadores():
 def test_todos_perfis_nao_filtra_perfil_mas_mantem_vinculo_a_operacao():
     filtro, params = _Repo()._wfm_participantes_sql("TI::PLANTAO", _Cursor(1))
     assert filtro == "1 = 1" and params == ("TI",)
+
+
+def test_escala_do_time_de_ti_nao_exige_pausas():
+    from rh_api.repositories.wfm_escala import _contrato_de_linha
+
+    linha = {"codigo": "TI", "jornada_diaria_max_min": 480, "interjornada_min_min": 660, "max_dias_consecutivos": 6,
+             "exigencias_pausa_json": '[{"a_partir_de_min": 240, "tipo": "DESCANSO", "quantidade": 1, "duracao_min": 15}]'}
+    assert len(_contrato_de_linha(linha).exigencias_pausa) == 1  # operação comum: continua exigindo
+    assert _contrato_de_linha(linha, True).exigencias_pausa == ()  # escala do time de TI: sem pausa obrigatória
