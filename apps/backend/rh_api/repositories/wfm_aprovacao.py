@@ -136,6 +136,7 @@ class WfmAprovacaoRepositoryMixin:
             ativa, id_contrato = (bool(cfg[0]), cfg[1]) if cfg else (True, None)
             troca_dias = int(cfg[2]) if cfg and cfg[2] is not None else 3
             max_escalas = int(cfg[3]) if cfg and cfg[3] else 4
+            todos_perfis = self._wfm_todos_perfis(cursor, operacao)
             id_tipo = None
             if wfm_scope.eh_tipo_escala(operacao):
                 cursor.execute("SELECT id_tipo, ativo FROM dbo.wfm_tipos_escala WHERE chave = ?", (operacao,))
@@ -155,6 +156,7 @@ class WfmAprovacaoRepositoryMixin:
                 "id_contrato": int(id_contrato) if id_contrato else None,
                 "troca_antecedencia_dias": troca_dias,
                 "max_escalas_operador": max_escalas,
+                "participantes_todos_perfis": todos_perfis,
                 "contratos": contratos,
                 "principal": id_tipo is None,
                 "id_tipo": id_tipo,
@@ -168,6 +170,7 @@ class WfmAprovacaoRepositoryMixin:
         self, user, operacao: str, nome_escala: str, perfis: list[str], usuarios: list[int], *, ip: str = "",
         ativa: bool | None = None, id_contrato: int | None = None, alterar_contrato: bool = False,
         troca_antecedencia_dias: int | None = None, max_escalas_operador: int | None = None,
+        participantes_todos_perfis: bool | None = None,
     ) -> dict:
         if not (wfm_scope.pode_editar_cadastros(user.perfil) and user.has_permission("wfm.cadastros.editar")):
             raise _http(status.HTTP_403_FORBIDDEN, "Sem permissão para configurar a escala.")
@@ -204,6 +207,9 @@ class WfmAprovacaoRepositoryMixin:
                 linha = cursor.fetchone()
                 antes["max_escalas_operador"] = int(linha[0]) if linha and linha[0] else 4
                 cursor.execute("UPDATE dbo.wfm_operacao_config SET max_escalas_operador = ? WHERE operacao = ?", (int(max_escalas_operador), operacao))
+            if participantes_todos_perfis is not None:
+                antes["participantes_todos_perfis"] = self._wfm_todos_perfis(cursor, operacao)
+                cursor.execute("UPDATE dbo.wfm_operacao_config SET participantes_todos_perfis = ? WHERE operacao = ?", (1 if participantes_todos_perfis else 0, operacao))
             if alterar_contrato:
                 if id_contrato:
                     cursor.execute("SELECT 1 FROM dbo.wfm_contratos WHERE id_contrato = ? AND operacao = ? AND ativo = 1", (int(id_contrato), operacao))
@@ -232,7 +238,8 @@ class WfmAprovacaoRepositoryMixin:
                                                               **({"ativa": bool(ativa)} if ativa is not None else {}),
                                                               **({"id_contrato": id_contrato} if alterar_contrato else {}),
                                                               **({"troca_antecedencia_dias": troca_antecedencia_dias} if troca_antecedencia_dias is not None else {}),
-                                                              **({"max_escalas_operador": max_escalas_operador} if max_escalas_operador is not None else {})}, ip=ip)
+                                                              **({"max_escalas_operador": max_escalas_operador} if max_escalas_operador is not None else {}),
+                                                              **({"participantes_todos_perfis": bool(participantes_todos_perfis)} if participantes_todos_perfis is not None else {})}, ip=ip)
             conn.commit()
             return {"success": True}
         finally:

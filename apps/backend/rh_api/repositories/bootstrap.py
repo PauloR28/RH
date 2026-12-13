@@ -62,6 +62,7 @@ from .wfm_schema_v061 import ensure_wfm_v061
 from .wfm_schema_v064 import ensure_wfm_v064
 from .wfm_schema_v066 import ensure_wfm_v066
 from .wfm_schema_v078 import ensure_wfm_v078
+from .wfm_schema_v098 import ensure_wfm_v098
 
 logger = logging.getLogger(__name__)
 _SCHEMA_BOOTSTRAP_LOCK = threading.Lock()
@@ -3798,6 +3799,7 @@ def bootstrap_runtime_schema(settings: Settings, *, force: bool = False) -> bool
             ensure_wfm_v061(cursor)
             ensure_wfm_v064(cursor)
             ensure_wfm_v066(cursor)
+            ensure_wfm_v098(cursor)  # escala com participantes de todos os perfis (opcional)
             ensure_wfm_v078(cursor)  # status de presença personalizados por operação
             ensure_usuarios_desligamento_schema(cursor)  # V081: desligamento (Turnover) irreversível
             ensure_mfa_schema(cursor)  # V088: verificação em duas etapas

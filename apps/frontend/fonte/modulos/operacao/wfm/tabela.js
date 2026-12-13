@@ -17,10 +17,10 @@ import {
 import { SIGLA_PRESENCA, ROTULO_STATUS_PRESENCA, dataHora, falhaAo, minutosParaHoras, rotuloPresenca, siglaPresenca } from './comum.js?v=20261213-chat-icone';
 import { ModalTurno, TURNO_VAZIO } from './cadastros.js?v=20261213-chat-icone';
 import { MenuCompartilharEscala } from './compartilhar.js?v=20261213-chat-icone';
-import { ModalConfigEscala } from './configuracao.js?v=20261213-chat-icone';
+import { ModalConfigEscala } from './configuracao.js?v=20261213-escala-ti';
 import { GavetaAjusteDia } from './ajuste.js?v=20261213-chat-icone';
 import { faixaTurno, semAcento, useVisaoEquipes } from './escala-ui.js?v=20261213-chat-icone';
-import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261213-chat-icone';
+import { AcoesAprovacao, estadoEscala } from './escala.js?v=20261213-escala-ti';
 import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261213-chat-icone';
 
 // Escala do dia — a tela única do Control Desk. Um dia por vez, uma linha por colaborador, com tudo no lugar:

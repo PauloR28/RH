@@ -64,6 +64,7 @@ def _user(perfil, id_usuario, operacoes=()):
 
 # ---------------------------------------------------------------- item 1: migração não esconde o histórico da origem
 class _Wfm(WfmRepositoryMixin, WfmEscalaRepositoryMixin):
+    _wfm_v098_ok = True  # a V098 já está aplicada nestes testes (a leitura da opção responde "desligada")
     def _wfm_garantir_v066(self, cursor):
         pass
 

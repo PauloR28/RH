@@ -14,7 +14,7 @@ import {
 } from '../../../services/api/wfm.js?v=20261213-chat-icone';
 import { dataHora, falhaAo, infoDia, horasMin } from './comum.js?v=20261213-chat-icone';
 import { MenuCompartilharEscala } from './compartilhar.js?v=20261213-chat-icone';
-import { ModalConfigEscala } from './configuracao.js?v=20261213-chat-icone';
+import { ModalConfigEscala } from './configuracao.js?v=20261213-escala-ti';
 import { OutrasEscalas } from './outras.js?v=20261213-chat-icone';
 import { GavetaAjusteDia } from './ajuste.js?v=20261213-chat-icone';
 import { diaDoTurno, doIso, paraIso, semAcento, somarMes, useVisaoEquipes } from './escala-ui.js?v=20261213-chat-icone';

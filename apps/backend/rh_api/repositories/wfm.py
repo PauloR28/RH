@@ -28,6 +28,7 @@ from ..services.helpers import normalize_text, rows_to_dicts
 from .usuarios_status import SQL_USUARIO_ATIVO
 from .wfm_schema import schema_exclusao_escala_statements
 from .wfm_schema_v066 import ensure_wfm_v066
+from .wfm_schema_v098 import ensure_wfm_v098
 
 CATEGORIAS_SKILL = ("IDIOMA", "PRODUTO", "RETENCAO", "OUTRO")
 TIPOS_CONTRATO = ("ESTAGIARIO", "CLT", "TERCEIRO", "APRENDIZ")
@@ -283,8 +284,26 @@ class WfmRepositoryMixin:
         # Perfis criados pela tela entram como o perfil com que funcionam (Etapa 9).
         return perfis_com_papel(*(PERFIS_ESCALA_COMUM + PERFIS_ESCALA_TI if wfm_scope.eh_tipo_escala(operacao) else PERFIS_ESCALA_COMUM))
 
-    def _wfm_participantes_sql(self, operacao: str) -> tuple[str, tuple]:
-        """Filtro SQL (sobre `u`) dos participantes da escala + parâmetros (operação-base e perfis)."""
+    def _wfm_todos_perfis(self, cursor, operacao: str) -> bool:
+        """A escala aceita pessoas de qualquer perfil (Administrador, Supervisor, BKO...)? Opção por escala (V098); padrão não."""
+        if cursor is None:
+            return False
+        if not getattr(type(self), "_wfm_v098_ok", False):
+            cursor.execute("SELECT COL_LENGTH('dbo.wfm_operacao_config', 'participantes_todos_perfis')")
+            if cursor.fetchone()[0] is None:
+                ensure_wfm_v098(cursor)
+                cursor.connection.commit()
+            type(self)._wfm_v098_ok = True
+        cursor.execute("SELECT participantes_todos_perfis FROM dbo.wfm_operacao_config WHERE operacao = ?", (operacao,))
+        row = cursor.fetchone()
+        return bool(row and row[0])
+
+    def _wfm_participantes_sql(self, operacao: str, cursor=None) -> tuple[str, tuple]:
+        """Filtro SQL (sobre `u`) dos participantes da escala + parâmetros (operação-base e perfis).
+
+        Com `cursor`, respeita a opção "todos os perfis" da escala: sem filtro de perfil (vale o vínculo à operação)."""
+        if self._wfm_todos_perfis(cursor, operacao):
+            return "1 = 1", (wfm_scope.operacao_base(operacao),)
         perfis = self._wfm_perfis_participantes(operacao)
         return f"u.perfil_id IN ({','.join('?' for _ in perfis)})", (wfm_scope.operacao_base(operacao), *perfis)
 
@@ -1075,13 +1094,14 @@ class WfmRepositoryMixin:
         """`somente_ativo=True` nas ações que valem para a frente (contrato, skills, troca). Presença, hora extra e atestado
         de dias já vividos continuam aceitando quem foi desativado/excluído depois."""
         filtro_ativo = f" AND {SQL_USUARIO_ATIVO}" if somente_ativo else ""
+        filtro_part, params_part = self._wfm_participantes_sql(operacao, cursor)
         cursor.execute(
             """
             SELECT u.id_usuario, u.nome, u.sobrenome FROM dbo.usuarios u
             JOIN dbo.usuarios_operacoes uo ON uo.id_usuario = u.id_usuario AND uo.operacao = ?
-            WHERE u.id_usuario = ? AND u.perfil_id IN (%s)%s
-            """ % (",".join("?" for _ in self._wfm_perfis_participantes(operacao)), filtro_ativo),
-            (wfm_scope.operacao_base(operacao), int(id_operador), *self._wfm_perfis_participantes(operacao)),
+            WHERE u.id_usuario = ? AND %s%s
+            """ % (filtro_part, filtro_ativo),
+            (wfm_scope.operacao_base(operacao), int(id_operador), *params_part[1:]),
         )
         row = cursor.fetchone()
         if not row:

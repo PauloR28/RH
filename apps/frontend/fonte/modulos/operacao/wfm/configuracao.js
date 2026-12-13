@@ -21,6 +21,7 @@ export function ModalConfigEscala({ operacao, nomePadrao, onClose, onSalvo, onMu
   const [usuarioSel, setUsuarioSel] = useState('');
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
+  const [todosPerfis, setTodosPerfis] = useState(false);
   const [ativa, setAtiva] = useState(true);
   const [idContrato, setIdContrato] = useState('');
   const [trocaDias, setTrocaDias] = useState('3');
@@ -36,7 +37,7 @@ export function ModalConfigEscala({ operacao, nomePadrao, onClose, onSalvo, onMu
     lerConfigEscalaWfm(operacao).then((c) => {
       if (!ativo) return;
       setCfg(c); setNome(c.nome_escala || ''); setPerfis(c.aprovadores?.perfis || []); setUsuarios(c.aprovadores?.usuarios || []);
-      setAtiva(c.ativa !== false); setIdContrato(c.id_contrato ? String(c.id_contrato) : ''); setTrocaDias(String(c.troca_antecedencia_dias ?? 3)); setMaxEscalas(String(c.max_escalas_operador ?? 4)); setDestino((c.operacoes_destino || [])[0]?.chave || '');
+      setAtiva(c.ativa !== false); setIdContrato(c.id_contrato ? String(c.id_contrato) : ''); setTrocaDias(String(c.troca_antecedencia_dias ?? 3)); setMaxEscalas(String(c.max_escalas_operador ?? 4)); setTodosPerfis(!!c.participantes_todos_perfis); setDestino((c.operacoes_destino || [])[0]?.chave || '');
     }).catch((e) => ativo && setErro(e?.message || 'Não foi possível carregar as configurações.'));
     return () => { ativo = false; };
   }, [operacao]);
@@ -74,6 +75,7 @@ export function ModalConfigEscala({ operacao, nomePadrao, onClose, onSalvo, onMu
       await salvarConfigEscalaWfm({
         operacao, nome_escala: nome, perfis, usuarios,
         ...(trocaDias !== '' ? { troca_antecedencia_dias: Math.max(0, Math.min(30, Number(trocaDias))) } : {}),
+        participantes_todos_perfis: todosPerfis,
         ...(maxEscalas !== '' ? { max_escalas_operador: Math.max(1, Math.min(7, Number(maxEscalas))) } : {}),
         ...(cfg.pode_gerir ? { ativa, alterar_jornada: true, id_contrato: idContrato ? Number(idContrato) : null } : {}),
       });
@@ -125,6 +127,10 @@ export function ModalConfigEscala({ operacao, nomePadrao, onClose, onSalvo, onMu
                 <label class="c-interruptor"><input type="checkbox" role="switch" checked=${ativa} onChange=${(e) => setAtiva(e.target.checked)} />Escala ativa</label>
                 ${!ativa ? html`<span class="c-ajuda">Inativa: some das telas e não aceita alterações.</span>` : null}
               </div>` : null}
+              <div class="c-campo"><span class="c-rotulo">Participantes</span>
+                <label class="c-interruptor"><input type="checkbox" role="switch" disabled=${!podeEditar} checked=${todosPerfis} onChange=${(e) => setTodosPerfis(e.target.checked)} />Todos os perfis da operação</label>
+                <span class="c-ajuda">Ligado: qualquer pessoa ativa vinculada à operação entra na escala, sem distinção de perfil. Desligado: só operadores.</span>
+              </div>
               <${Campo} rotulo="Escalas por pessoa" ajuda="Máximo; Escala Especial não conta. Padrão 4.">
                 <input class="c-entrada" type="number" min="1" max="7" disabled=${!podeEditar} value=${maxEscalas} onInput=${(e) => setMaxEscalas(e.target.value)} />
               <//>
