@@ -50,3 +50,15 @@ def test_escala_do_time_de_ti_nao_exige_pausas():
              "exigencias_pausa_json": '[{"a_partir_de_min": 240, "tipo": "DESCANSO", "quantidade": 1, "duracao_min": 15}]'}
     assert len(_contrato_de_linha(linha).exigencias_pausa) == 1  # operação comum: continua exigindo
     assert _contrato_de_linha(linha, True).exigencias_pausa == ()  # escala do time de TI: sem pausa obrigatória
+
+
+def _aprovar(perfil, operacao):
+    from rh_api.services import wfm_scope
+
+    return wfm_scope.pode_aprovar_escala(perfil=perfil, id_usuario=7, operacoes_usuario=["TI", "OP1"], operacao=operacao, id_enviou=7, ids_na_escala=[7])[0]
+
+
+def test_admin_aprova_propria_escala_so_nas_escalas_do_ti():
+    assert _aprovar("administrador", "TI::PLANTAO") is True
+    assert _aprovar("administrador", "OP1") is False  # operação comum: regra de antes
+    assert _aprovar("supervisor", "TI::PLANTAO") is False  # outros perfis não mudam

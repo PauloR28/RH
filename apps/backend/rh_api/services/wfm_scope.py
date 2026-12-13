@@ -198,7 +198,11 @@ def pode_aprovar_escala(
     if aprovadores and (aprovadores.get("perfis") or aprovadores.get("usuarios")) and not alcance(perfil).aprova_propria_escala:
         if perfil not in set(aprovadores.get("perfis") or ()) and id_usuario not in set(aprovadores.get("usuarios") or ()):
             return False, "Você não está entre os aprovadores configurados para esta escala."
-    if not alcance(perfil).aprova_propria_escala:
+    # Escalas do setor de TI (tipos): o Administrador que consta na escala pode aprová-la (decisão do Paulo, 13/12/2026).
+    from ..rbac import ROLE_ADMIN
+
+    admin_em_escala_ti = eh_tipo_escala(operacao) and perfil == ROLE_ADMIN
+    if not alcance(perfil).aprova_propria_escala and not admin_em_escala_ti:
         if id_usuario is not None and id_usuario in set(ids_na_escala):
             return False, "Você consta nesta escala como operador e não pode aprová-la."
     return True, ""
