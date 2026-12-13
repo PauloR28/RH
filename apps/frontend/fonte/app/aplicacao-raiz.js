@@ -124,7 +124,7 @@ const TelaRelatoriosHub = carregarTela(() => import('../features/relatorios-hub/
 const TelaEquipesControle = carregarTela(() => import('../modulos/operacao/equipes/index.js?v=20261208-relatorios'), 'TelaEquipesControle');
 const TelaDiario = carregarTela(() => import('../modulos/operacao/diario/index.js?v=20261208-relatorios'), 'TelaDiario');
 const TelaPainel = carregarTela(() => import('../modulos/painel/index.js?v=20261208-relatorios'), 'TelaPainel');
-const TelaWfm = carregarTela(() => import('../modulos/operacao/wfm/index.js?v=20261208-relatorios'), 'TelaWfm');
+const TelaWfm = carregarTela(() => import('../modulos/operacao/wfm/index.js?v=20261213-escala-todos'), 'TelaWfm');
 const TelaChamados = carregarTela(() => import('../modulos/tecnologia/chamados/index.js?v=20261208-relatorios'), 'TelaChamados');
 const TelaTecnologia = carregarTela(() => import('../modulos/tecnologia/index.js?v=20261208-relatorios'), 'TelaTecnologia');
 const TelaCalendario = carregarTela(() => import('../features/calendario/index.js?v=20261208-relatorios'), 'TelaCalendario');

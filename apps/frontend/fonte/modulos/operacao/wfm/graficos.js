@@ -1,4 +1,4 @@
-import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-relatorios';
+import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-escala-todos';
 
 // Gráficos dos Relatórios do WFM, em SVG/CSS puro (sem biblioteca). Cores vêm de variáveis CSS (`--wfm-g-*`, em wfm.css),
 // nunca fixas aqui; cada gráfico traz rótulos e valores em texto (legenda/tabela), então nenhuma informação depende só da cor.

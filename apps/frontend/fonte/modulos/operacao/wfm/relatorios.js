@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261208-relatorios';
-import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261208-relatorios';
-import { IconeSvg } from '../../../ui/icone.js?v=20261208-relatorios';
-import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261208-relatorios';
-import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261208-relatorios';
-import { Icone } from './escala-ui.js?v=20261208-relatorios';
-import { horasDec } from './comum.js?v=20261208-relatorios';
-import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261208-relatorios';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261208-relatorios';
-import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261208-relatorios';
-import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261208-relatorios';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-escala-todos';
+import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261213-escala-todos';
+import { IconeSvg } from '../../../ui/icone.js?v=20261213-escala-todos';
+import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261213-escala-todos';
+import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261213-escala-todos';
+import { Icone } from './escala-ui.js?v=20261213-escala-todos';
+import { horasDec } from './comum.js?v=20261213-escala-todos';
+import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261213-escala-todos';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-escala-todos';
+import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261213-escala-todos';
+import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261213-escala-todos';
 
 // Relatórios do WFM (Supervisor, Control Desk, Gestor, Analista de TI). Seis visões sobre um período de UMA escala:
 // Painel (indicadores com comparação ao período anterior + gráficos), Resumo por operador, Escalas, Presenças, Trocas e Aprovações.

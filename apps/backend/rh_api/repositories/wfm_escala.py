@@ -196,7 +196,7 @@ class WfmEscalaRepositoryMixin:
         `todos_da_escala=True` ignora o escopo: só para indicadores agregados (comparação entre equipes), nunca para dados individuais.
         `historico=(ini, fim)`: leitura de um período; entra também quem foi desativado/excluído e tem escala ou presença nele
         (nome marcado e `situacao` != 'ativo'). Sem `historico` = só Ativo (listas para escalar/atribuir)."""
-        filtro, parametros = self._wfm_participantes_sql(operacao)
+        filtro, parametros = self._wfm_participantes_sql(operacao, cursor)
         cond_situacao, params_situacao = self._wfm_cond_situacao(operacao, historico)
         # Leitura de um período: quem migrou para outra operação (vínculo desfeito) continua nesta se tem escala, presença,
         # monitoria ou snapshot publicado NO período. Listas para escalar/atribuir (sem `historico`) seguem só com vínculo atual.
@@ -254,7 +254,7 @@ class WfmEscalaRepositoryMixin:
     def _wfm_todos_operadores(self, cursor, operacao: str, *, incluir_inativos: bool = False) -> list[dict]:
         """Participantes Ativos da escala (validação de quem pode ser escalado). `incluir_inativos=True` só para NOMES em
         históricos (trocas antigas): traz também desativados/excluídos, com o nome marcado."""
-        filtro, parametros = self._wfm_participantes_sql(operacao)
+        filtro, parametros = self._wfm_participantes_sql(operacao, cursor)
         cond_situacao, _ = self._wfm_cond_situacao(operacao, None, incluir_inativos)
         cursor.execute(
             f"""

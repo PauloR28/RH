@@ -167,6 +167,7 @@ class ConfigEscalaRequest(BaseSchema):
     id_contrato: int | None = None
     troca_antecedencia_dias: int | None = Field(default=None, ge=0, le=30)
     max_escalas_operador: int | None = Field(default=None, ge=1, le=7)  # quantas escalas (turnos em dias diferentes) cada operador pode ter
+    participantes_todos_perfis: bool | None = None  # V098: escala sem distinção de perfil dos participantes
 
 
 class CriarEscalaRequest(BaseSchema):

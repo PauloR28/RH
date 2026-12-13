@@ -525,7 +525,7 @@ def obter_config_escala(operacao: str, user: AuthenticatedUser = Depends(get_cur
 @router.put("/escala/config", dependencies=[Depends(require_permissions("wfm.cadastros.editar"))])
 def salvar_config_escala(payload: ConfigEscalaRequest, request: Request, user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
     return repository.wfm_save_config_escala(user, payload.operacao, payload.nome_escala, payload.perfis, payload.usuarios, ip=client_ip(request),
-                                                  ativa=payload.ativa, id_contrato=payload.id_contrato, alterar_contrato=payload.alterar_jornada, troca_antecedencia_dias=payload.troca_antecedencia_dias, max_escalas_operador=payload.max_escalas_operador)
+                                                  ativa=payload.ativa, id_contrato=payload.id_contrato, alterar_contrato=payload.alterar_jornada, troca_antecedencia_dias=payload.troca_antecedencia_dias, max_escalas_operador=payload.max_escalas_operador, participantes_todos_perfis=payload.participantes_todos_perfis)
 
 
 @router.get("/escalas/gestao", dependencies=[Depends(require_permissions("wfm.escala.visualizar"))])
