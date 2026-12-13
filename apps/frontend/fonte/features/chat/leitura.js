@@ -1,7 +1,7 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Estado, Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261213-chat-mencao';
-import { exportarLeituraChat, relatorioLeituraChat } from '../../services/api/chat.js?v=20261213-chat-mencao';
-import { aoEventoChat } from '../../shared/chat-tempo-real.js?v=20261213-chat-mencao';
+import { Esqueleto, Estado, Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261213-chat-avatar';
+import { exportarLeituraChat, relatorioLeituraChat } from '../../services/api/chat.js?v=20261213-chat-avatar';
+import { aoEventoChat } from '../../shared/chat-tempo-real.js?v=20261213-chat-avatar';
 
 // "Quem leu" (Quadro 5 da amostra v7, aprovado em 13/11/2026): relatório de leitura de um comunicado. Só aparece para o
 // autor e para quem tem chat.administrar; o servidor confere de novo. Abre na aba "Não leram".

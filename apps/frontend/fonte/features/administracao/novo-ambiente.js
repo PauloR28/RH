@@ -1,19 +1,19 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
 import {
   criarAmbienteSharePoint,
   excluirAmbienteSharePoint,
   listarAmbientesSharePoint,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261213-chat-mencao';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-mencao';
+} from '../../services/api/sistema.js?v=20261213-chat-avatar';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-avatar';
 
 const FORM_INICIAL = {
   operacao_id: '',

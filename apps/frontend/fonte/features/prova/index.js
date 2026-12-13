@@ -1,6 +1,6 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
 
-﻿import { html, useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261213-chat-mencao';
+﻿import { html, useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261213-chat-avatar';
 import {
   OPCOES_OPERACOES,
   OPCOES_TRILHAS_PROVA,
@@ -8,20 +8,20 @@ import {
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261213-chat-mencao';
+} from '../../perguntas.js?v=20261213-chat-avatar';
 import {
   atualizarEntrevista,
   lerEntrevistas,
   lerProcessos,
   navegarParaTela,
-} from '../../app/controlador-aplicacao.js?v=20261213-chat-mencao';
+} from '../../app/controlador-aplicacao.js?v=20261213-chat-avatar';
 import {
   formatarDataHora,
   formatarNotaVisual,
   formatarTempoRestante,
   montarDescricaoFluxo,
   obterClasseEtapaResultado,
-} from '../../shared/helpers-visuais.js?v=20261213-chat-mencao';
+} from '../../shared/helpers-visuais.js?v=20261213-chat-avatar';
 import {
   EditorTextoRich,
   EmptyState,
@@ -33,13 +33,13 @@ import {
   PerguntaGrupoCompacto,
   PerguntaMultipla,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
-import { CHAVE_REQUISITO_BUSCA } from '../../ui/busca-global.js?v=20261213-chat-mencao';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
+import { CHAVE_REQUISITO_BUSCA } from '../../ui/busca-global.js?v=20261213-chat-avatar';
 import {
   encontrarProcessoPorReferencia,
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261213-chat-mencao';
+} from '../../shared/process-reference.js?v=20261213-chat-avatar';
 import {
   NIVEIS_PERSONALIZACAO,
   PERFIS_OPERACAO,
@@ -48,8 +48,8 @@ import {
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
   registrarHistoricoPersonalizacao,
-} from './services/personalizacao-inteligente.js?v=20261213-chat-mencao';
-import { isProcessClosed } from '../../shared/process-flow.js?v=20261213-chat-mencao';
+} from './services/personalizacao-inteligente.js?v=20261213-chat-avatar';
+import { isProcessClosed } from '../../shared/process-flow.js?v=20261213-chat-avatar';
 
 const STATUS_CANDIDATOS_AGENDADOS = new Set(['Agendado', 'Confirmado']);
 const OPCAO_OUTRO = 'Outro';

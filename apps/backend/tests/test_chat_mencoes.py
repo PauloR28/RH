@@ -66,3 +66,16 @@ def test_rota_dos_marcaveis_esta_registrada():
     rotas = {(m, p.path) for p in router.routes if hasattr(p, "methods") for m in p.methods}
     assert ("GET", "/chat/canais/{id_canal}/marcaveis") in rotas
 
+
+
+def test_avatar_so_passa_o_codigo_valido_e_vai_nas_mensagens_e_na_lista_do_arroba(ops):  # noqa: F811
+    ops["avatares"] = {10: "avatar-03", 21: "../../etc/passwd", 22: ""}
+    ops["avatares_login"] = {"bia": "avatar-11", "ana": "http://x/y.png"}
+    repo = _Repo(ops)
+    lista = {p["id"]: p["avatar"] for p in repo.chat_pessoas_marcaveis(_op(20, "bia"), 1)["pessoas"]}
+    assert lista == {10: "avatar-03", 21: "", 22: ""}  # código fora do padrão avatar-01..40 nunca sai do servidor
+    msg = repo.chat_enviar(_op(20, "bia"), 1, "oi")
+    assert msg["autor_avatar"] == "avatar-11"
+    mensagens = [{"autor_login": "ana"}, {"autor_login": "bia"}]
+    _Repo._chat_anexar_avatares(_Cursor(ops), mensagens)
+    assert [m["autor_avatar"] for m in mensagens] == ["", "avatar-11"]

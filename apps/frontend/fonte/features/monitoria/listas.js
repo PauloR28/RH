@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
-import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
 import {
   compartilharMonitorias,
   criarPlano,
@@ -13,8 +13,8 @@ import {
   listarOperadoresMonitoria,
   listarPlanos,
   revisarPlano,
-} from '../../services/api/monitoria.js?v=20261213-chat-mencao';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+} from '../../services/api/monitoria.js?v=20261213-chat-avatar';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
 import {
   BadgeSla,
   BadgeStatus,
@@ -28,7 +28,7 @@ import {
   formatarDataHoraCurta,
   formatarNota,
   hoje,
-} from './comum.js?v=20261213-chat-mencao';
+} from './comum.js?v=20261213-chat-avatar';
 
 // ---------------------------------------------------------------------------
 // Lista de monitorias (histórico + busca; fila de feedback; contestações; minhas)

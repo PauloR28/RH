@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261213-chat-mencao';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261213-chat-avatar';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

@@ -1,7 +1,7 @@
 // Sessão sem uso (Configurações › Segurança, Etapa 7b): depois de N minutos parado, o Conecta sai sozinho.
 // Avisa X minutos antes, com botão para continuar. Os números vêm da tela Segurança (GET /settings/seguranca/sessao).
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
-import { requisitar } from '../../services/api/core.js?v=20261213-chat-mencao';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+import { requisitar } from '../../services/api/core.js?v=20261213-chat-avatar';
 
 const EVENTOS = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
 // Várias abas abertas: o uso numa aba vale para todas (senão a aba de fundo derrubaria quem está trabalhando na outra).

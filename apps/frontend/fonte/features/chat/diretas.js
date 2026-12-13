@@ -1,6 +1,7 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-mencao';
-import { abrirDmChat, definirRegraDmChat, listarPessoasDmChat, listarUnidadesRegraDmChat } from '../../services/api/chat.js?v=20261213-chat-mencao';
+import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-avatar';
+import { AvatarChat } from './avatar.js?v=20261213-chat-avatar';
+import { abrirDmChat, definirRegraDmChat, listarPessoasDmChat, listarUnidadesRegraDmChat } from '../../services/api/chat.js?v=20261213-chat-avatar';
 
 // Nova conversa direta (Etapa 4): lista simples das pessoas com quem a regra da Unidade permite conversar
 // (so_supervisor, livre). Só peças já aprovadas: janela do DS e itens da faixa do chat (avatar, nome, cargo).
@@ -46,7 +47,7 @@ export function NovaConversa({ aoFechar, aoAbrir }) {
         ? html`<div class="c-chat-pessoas" role="list">
             ${lista.map((p) => html`<button key=${p.id} type="button" class="c-chat-item" role="listitem" disabled=${abrindo !== null || null}
                 onClick=${() => abrir(p)} title=${`Conversar com ${p.nome}`}>
-                <span class="c-avatar" aria-hidden="true">${p.iniciais}</span>
+                <${AvatarChat} avatar=${p.avatar} iniciais=${p.iniciais} />
                 <span class="c-chat-item-nome">${p.nome}</span>
                 <span class="c-ajuda">${[p.cargo, p.unidade_nome].filter(Boolean).join(' · ')}</span>
               </button>`)}

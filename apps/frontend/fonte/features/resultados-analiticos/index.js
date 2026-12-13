@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
 import {
   atualizarStatusCandidato,
   compararResultadosAnaliticos,
@@ -9,12 +9,12 @@ import {
   salvarPerfilIdealResultadosAnaliticos,
   salvarMapeamentosResultadosAnaliticos,
   salvarPesosResultadosAnaliticos,
-} from '../../servico-api.js?v=20261213-chat-mencao';
-import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261213-chat-mencao';
+} from '../../servico-api.js?v=20261213-chat-avatar';
+import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261213-chat-avatar';
 import {
   obterProcessoResultadosAnaliticosPorRota,
   obterRotaAtual,
-} from '../../rotas.js?v=20261213-chat-mencao';
+} from '../../rotas.js?v=20261213-chat-avatar';
 import {
   EmptyState,
   GrupoPaginacao,
@@ -24,8 +24,8 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
 
 
 function numero(value, digits = 1) {

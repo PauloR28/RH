@@ -298,7 +298,7 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-msg > .c-avatar { grid-area: av; }
 .c-chat-msg > .c-chat-coluna { grid-area: col; width: 100%; max-width: none; }
 .c-chat-msg > .c-chat-coluna--imagem { width: fit-content; max-width: 100%; }
-.c-chat-msg:not(.c-chat-msg--minha) { grid-template-columns: max-content minmax(0, 80%); grid-template-areas: "cur col"; justify-content: end; }
+.c-chat-msg:not(.c-chat-msg--minha) { grid-template-columns: max-content minmax(0, 80%) 32px; grid-template-areas: "cur col av"; justify-content: end; }
 .c-chat-msg:not(.c-chat-msg--minha) > .c-chat-coluna { justify-self: end; }
 .c-chat-msg > .c-chat-curtir { grid-area: cur; align-self: start; justify-self: end; }
 /* Debaixo do balão: na minha, olho + quantos leram à esquerda e a hora à direita; nas outras, só a hora à direita. */
@@ -429,3 +429,7 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-mencao--eu { background: var(--cor-primaria, var(--cor-foco-anel)); color: var(--cor-texto-sobre-primaria, #fff); }
 .c-chat-te-marcou { margin-bottom: var(--espaco-1, 4px); }
 .c-chat-nao-lidas--mencao { display: inline-flex; gap: 2px; align-items: center; }
+
+/* Avatar ilustrado (Etapa 5d, opção B aprovada em 13/12/2026): a foto ocupa o círculo; sem avatar, as iniciais de sempre. */
+.c-avatar--foto { padding: 0; overflow: hidden; background: none; }
+.c-avatar--foto img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }

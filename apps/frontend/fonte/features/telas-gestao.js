@@ -6,4 +6,4 @@ export {
   TelaHistorico,
   TelaInicio,
   TelaLogin,
-} from './gestao/index.js?v=20261213-chat-mencao';
+} from './gestao/index.js?v=20261213-chat-avatar';

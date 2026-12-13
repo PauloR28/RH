@@ -1,6 +1,7 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { Ic } from '../../ui/components/ds.js?v=20261213-chat-mencao';
-import { listarMarcaveisChat } from '../../services/api/chat.js?v=20261213-chat-mencao';
+import { AvatarChat } from './avatar.js?v=20261213-chat-avatar';
+import { Ic } from '../../ui/components/ds.js?v=20261213-chat-avatar';
+import { listarMarcaveisChat } from '../../services/api/chat.js?v=20261213-chat-avatar';
 
 // Marcar pessoa com @ (Etapa 5c, amostra aprovada em 13/12/2026). O texto continua com "@NOME" escrito; quem foi marcado de
 // verdade vai em `mencoes` (ids) e o servidor confere se a pessoa vê o canal.
@@ -65,7 +66,7 @@ export function MenuMencao({ itens, ativo, aoEscolher }) {
   return html`<div class="c-menu c-chat-mencao-menu" role="listbox" aria-label="Marcar pessoa">
     ${itens.map((p, i) => html`<button key=${p.id} type="button" role="option" aria-selected=${i === ativo ? 'true' : 'false'}
       class=${`c-menu-item${i === ativo ? ' c-chat-mencao-menu--ativo' : ''}`} onMouseDown=${(e) => { e.preventDefault(); aoEscolher(p); }}>
-      <span class="c-avatar" aria-hidden="true">${String(p.nome).split(/\s+/).slice(0, 2).map((w) => w[0]).join('')}</span>
+      <${AvatarChat} avatar=${p.avatar} iniciais=${String(p.nome).split(/\s+/).slice(0, 2).map((w) => w[0]).join('')} />
       <b>${p.nome}</b>${p.cargo ? html` <span class="c-ajuda">${p.cargo}</span>` : null}</button>`)}
     <div class="c-ajuda c-chat-mencao-dica"><${Ic} nome="at" /> ↑ ↓ escolhem · Enter marca · Esc fecha</div>
   </div>`;

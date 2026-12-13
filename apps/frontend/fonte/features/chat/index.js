@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { createPortal } from '../../../vendor/react-dom@18.3.1.mjs';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-mencao';
+import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-avatar';
 import {
   curtirMensagemChat,
   descurtirMensagemChat,
@@ -12,16 +12,17 @@ import {
   buscarMensagensChat,
   listarMensagensEmVoltaChat,
   marcarLidoChat,
-} from '../../services/api/chat.js?v=20261213-chat-mencao';
-import { ResultadosBusca } from './busca.js?v=20261213-chat-mencao';
-import { NovaConversa } from './diretas.js?v=20261213-chat-mencao';
-import { ConfigurarCanal } from './configurar.js?v=20261213-chat-mencao';
-import { QuemLeu } from './leitura.js?v=20261213-chat-mencao';
-import { MenuMencao, arrobaNoCursor, comMarcacoes, filtrarMarcaveis, idsMarcados, useMarcaveis } from './mencoes.js?v=20261213-chat-mencao';
-import { SeletorEmoji } from './emojis.js?v=20261213-chat-mencao';
-import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-mencao';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-mencao';
-import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-mencao';
+} from '../../services/api/chat.js?v=20261213-chat-avatar';
+import { ResultadosBusca } from './busca.js?v=20261213-chat-avatar';
+import { NovaConversa } from './diretas.js?v=20261213-chat-avatar';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-avatar';
+import { QuemLeu } from './leitura.js?v=20261213-chat-avatar';
+import { AvatarChat } from './avatar.js?v=20261213-chat-avatar';
+import { MenuMencao, arrobaNoCursor, comMarcacoes, filtrarMarcaveis, idsMarcados, useMarcaveis } from './mencoes.js?v=20261213-chat-avatar';
+import { SeletorEmoji } from './emojis.js?v=20261213-chat-avatar';
+import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-avatar';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-avatar';
+import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-avatar';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -83,7 +84,7 @@ export function marcarTermo(texto, termo) {
 // Clique no balão abre a conversa inteira num modal (30/11/2026); botões, links, citação e miniatura dentro dele não abrem.
 const ALVO_INTERNO = 'button, a, input, textarea, select, label, [role="button"], .c-chat-miniatura';
 
-function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara, aoAbrirAnexo, pendente = false, aoCurtir, aoQuemLeu = null, destaque = false, termo = '', euId = null,
+export function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoEditar, aoIrPara, aoAbrirAnexo, pendente = false, aoCurtir, aoQuemLeu = null, destaque = false, termo = '', euId = null,
   aoAbrirConversa = null }) {
   const total = Number(mensagem.curtidas) || 0;
   // Visual aprovado em 30/11/2026: minhas mensagens à esquerda (com avatar), as dos outros à direita (sem avatar) com o
@@ -104,7 +105,7 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
     : null;
   const teMarcou = Boolean(euId) && !minha && !mensagem.apagada && (mensagem.mencoes || []).some((m) => m.id === euId);
   return html`<article class=${`c-chat-msg${minha ? ' c-chat-msg--minha' : ''}${pendente ? ' c-chat-msg--pendente' : ''}${destaque || teMarcou ? ' c-chat-msg--destaque' : ''}`} data-id=${mensagem.id} tabIndex="-1">
-    ${minha ? html`<span class="c-avatar" aria-hidden="true">${mensagem.autor_iniciais}</span>` : null}
+    ${minha ? html`<${AvatarChat} avatar=${mensagem.autor_avatar} iniciais=${mensagem.autor_iniciais} />` : null}
     <div class=${`c-chat-coluna${imagem ? ' c-chat-coluna--imagem' : ''}`}>
       <div class=${`c-chat-balao${abrirConversa ? ' c-chat-balao--abre' : ''}`} onClick=${abrirConversa}
         title=${abrirConversa ? 'Abrir a conversa inteira' : null}>
@@ -149,6 +150,7 @@ function Mensagem({ mensagem, minha, aoResponder, podeResponder, podeEditar, aoE
       </div>
     </div>
     ${curtir}
+    ${minha ? null : html`<${AvatarChat} avatar=${mensagem.autor_avatar} iniciais=${mensagem.autor_iniciais} />`}
   </article>`;
 }
 
@@ -196,7 +198,7 @@ function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, a
               ? html`<div key="c-dm" class="c-chat-grupo-caixa">
                   ${diretas.map((d) => html`<button key=${`dm-${d.id}`} type="button" class="c-chat-item" aria-current=${d.id === atual ? 'true' : null}
                       onClick=${() => aoEscolher(d.id)} title=${`${d.nome} · ${d.unidade_nome}`}>
-                      <span class="c-avatar" aria-hidden="true">${d.pessoa?.iniciais}</span>
+                      <${AvatarChat} avatar=${d.pessoa?.avatar} iniciais=${d.pessoa?.iniciais} />
                       <span class="c-chat-item-nome">${d.nome}</span>
                       ${d.nao_lidas ? html`<span class="c-chat-nao-lidas" aria-label=${`${d.nao_lidas} não lidas`}>${d.nao_lidas > 99 ? '99+' : d.nao_lidas}</span>` : null}
                     </button>`)}

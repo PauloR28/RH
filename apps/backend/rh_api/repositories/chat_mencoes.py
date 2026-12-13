@@ -31,10 +31,11 @@ class ChatMencoesRepositoryMixin:
             if canal.get("tipo") == "direta":
                 return {"id_canal": int(canal["id_canal"]), "pessoas": []}
             eu = int(getattr(user, "id_usuario", 0) or 0)
+            pessoas = [p for p in self._chat_quem_pode_ser_marcado(cursor, canal) if p["id"] != eu]
+            avatares = self._chat_avatares_por_id(cursor, [p["id"] for p in pessoas])
             return {
                 "id_canal": int(canal["id_canal"]),
-                "pessoas": [{"id": p["id"], "nome": p["nome"], "cargo": p["cargo"]}
-                            for p in self._chat_quem_pode_ser_marcado(cursor, canal) if p["id"] != eu],
+                "pessoas": [{"id": p["id"], "nome": p["nome"], "cargo": p["cargo"], "avatar": avatares.get(p["id"], "")} for p in pessoas],
             }
         finally:
             conn.close()

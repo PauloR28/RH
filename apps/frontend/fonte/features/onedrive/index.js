@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
 import {
   baixarArquivoOneDrive,
   criarPastaOneDrive,
@@ -6,8 +6,8 @@ import {
   excluirItemOneDrive,
   listarArquivosOneDrive,
   obterPreviewOneDrive,
-} from '../../servico-api.js?v=20261213-chat-mencao';
-import { baixarBlob } from '../../utilitarios.js?v=20261213-chat-mencao';
+} from '../../servico-api.js?v=20261213-chat-avatar';
+import { baixarBlob } from '../../utilitarios.js?v=20261213-chat-avatar';
 import {
   EmptyState,
   LoadingState,
@@ -18,9 +18,9 @@ import {
   SectionCard,
   Table,
   ToastAlert,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-mencao';
-import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261213-chat-mencao';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-mencao';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-avatar';
+import { ModalComporEmail } from '../../shared/components/compose-email-modal.js?v=20261213-chat-avatar';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-avatar';
 
 const CHAVE_MODO_VISUALIZACAO = 'rh_onedrive_modo_visualizacao_v1';
 

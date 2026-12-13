@@ -336,6 +336,10 @@ class _Cursor:
             self._linhas = list(conta.items())
         elif texto.startswith("SELECT uo.operacao, u.perfil_id, COUNT"):
             self._linhas = [(u, p, n) for (u, p), n in db["pessoas"].items() if u in params]
+        elif texto.startswith("SELECT login, avatar_ilustrado FROM dbo.usuarios"):
+            self._linhas = [(lg, db.get("avatares_login", {}).get(lg, "")) for lg in params]
+        elif texto.startswith("SELECT id_usuario, avatar_ilustrado FROM dbo.usuarios"):
+            self._linhas = [(i, db.get("avatares", {}).get(i, "")) for i in params]
         elif texto.startswith("SELECT mm.id_mensagem, u.id_usuario"):
             self._linhas = [x for x in db.get("mencoes", []) if x[0] in params]
         elif texto.startswith("SELECT m.id_canal, COUNT(*) FROM dbo.chat_mensagem_mencoes"):
@@ -446,7 +450,7 @@ def test_supervisor_ve_so_canais_da_sua_unidade_e_gestor_ve_todos(db):
     repo = _Repo(db)
     meus = repo.chat_listar_canais(_user("supervisor", uid=10))
     assert [(c["unidade"], c["nome"]) for c in meus["canais"]] == [("CRF", "Geral"), ("CRF", "Avisos")]
-    assert meus["eu"] == {"id": 10, "login": "ana", "nome": "Ana Lima", "cargo": "Supervisora", "iniciais": "AL"}
+    assert meus["eu"] == {"id": 10, "login": "ana", "nome": "Ana Lima", "cargo": "Supervisora", "iniciais": "AL", "avatar": ""}
     # Gestor tem escopo global, mas o chat mostra SÓ a operação ativa (07/12/2026): sem operação = nada; com ela, só os dela.
     assert repo.chat_listar_canais(_user("gestor", uid=99))["canais"] == []
     for operacao, esperados in (("CRF", {1, 3}), ("BRAVA", {2}), ("TI", {4})):

@@ -1,6 +1,7 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { Ic } from '../../ui/components/ds.js?v=20261213-chat-mencao';
-import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261213-chat-mencao';
+import { Ic } from '../../ui/components/ds.js?v=20261213-chat-avatar';
+import { AvatarChat } from './avatar.js?v=20261213-chat-avatar';
+import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261213-chat-avatar';
 import {
   abrirNaJanela,
   fecharJanela,
@@ -9,10 +10,10 @@ import {
   minimizarJanela,
   restaurarJanela,
   useJanelaChat,
-} from '../../shared/chat-janela.js?v=20261213-chat-mencao';
-import { Conversa } from './index.js?v=20261213-chat-mencao';
-import { NovaConversa } from './diretas.js?v=20261213-chat-mencao';
-import { ConfigurarCanal } from './configurar.js?v=20261213-chat-mencao';
+} from '../../shared/chat-janela.js?v=20261213-chat-avatar';
+import { Conversa } from './index.js?v=20261213-chat-avatar';
+import { NovaConversa } from './diretas.js?v=20261213-chat-avatar';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-avatar';
 
 // Chat fora da tela cheia (amostra aprovada pelo Paulo em 27/11/2026):
 // - lista lateral fixa de conversas à esquerda das telas (264 px aberta / 56 px recolhida, preferência de cada pessoa);
@@ -37,7 +38,7 @@ function ItemConversa({ conversa, atual, curto, aoEscolher }) {
   return html`<button type="button" class="c-chat-item" aria-current=${atual ? 'true' : null} title=${nome}
     aria-label=${naoLidas ? `${nome}, ${naoLidas} não lidas` : nome} onClick=${() => aoEscolher(conversa.id)}>
     ${direta
-      ? html`<span class="c-avatar" aria-hidden="true">${conversa.pessoa?.iniciais}</span>`
+      ? html`<${AvatarChat} avatar=${conversa.pessoa?.avatar} iniciais=${conversa.pessoa?.iniciais} />`
       : html`<${Ic} nome=${conversa.tipo === 'comunicados' ? 'megaphone' : 'chat-text'} />`}
     ${curto ? null : html`<span class="c-chat-item-nome">${conversa.nome}</span>`}
     ${naoLidas ? html`<span class="c-chat-nao-lidas" aria-hidden="true">${contador(naoLidas)}</span>` : null}

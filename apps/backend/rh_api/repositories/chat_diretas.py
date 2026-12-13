@@ -105,6 +105,9 @@ class ChatDiretasRepositoryMixin:
                         "id": i, "nome": p["nome_completo"], "cargo": p["cargo"], "iniciais": r.iniciais(p["nome_completo"]),
                         "unidade": unidade, "unidade_nome": nome_unidade,
                     })
+            avatares = self._chat_avatares_por_id(cursor, list(vistas))
+            for i, p in vistas.items():
+                p["avatar"] = avatares.get(i, "")
             return {"pessoas": sorted(vistas.values(), key=lambda p: p["nome"].casefold())}
         finally:
             conn.close()

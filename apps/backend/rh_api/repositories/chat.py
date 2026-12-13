@@ -22,6 +22,8 @@ from ..services import chat_regras as r
 from ..services.helpers import normalize_text, rows_to_dicts
 from .chat_acesso import ChatAcessoRepositoryMixin
 from .chat_acesso_schema import ensure_chat_acesso
+from .chat_avatares import ChatAvataresRepositoryMixin
+from .chat_avatares import _valido as _valido_avatar
 from .chat_canais_proprios_schema import ensure_chat_canais_proprios
 from .chat_mencoes import ChatMencoesRepositoryMixin
 from .chat_mencoes_schema import ensure_chat_mencoes
@@ -62,7 +64,7 @@ def _http(codigo: int, detalhe: str) -> HTTPException:
 _COLUNAS_CANAL = "id_canal, unidade, nome, tipo, quem_envia, quem_ve, permite_anexos, padrao, ativo, arquivado_em, criado_por_id, fechado_em"
 
 
-class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin):
+class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin, ChatAvataresRepositoryMixin):
     # ------------------------------------------------------------------ infraestrutura
     def _chat_garantir_schema(self, cursor) -> None:
         """Se a V072 ainda não rodou neste ambiente (servidor ligado antes do deploy), aplica na primeira necessidade."""
@@ -235,6 +237,11 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin)
             "envia_pessoas": sorted(r._escolhidos(c, "envia")[0]), "envia_equipes": sorted(r._escolhidos(c, "envia")[1]),
         }
 
+    def _chat_dm_com_avatar(self, d: dict, nao_lidas: dict, avatares: dict) -> dict:
+        saida = {**self._chat_dm_saida(d), "nao_lidas": nao_lidas.get(d["id_canal"], 0)}
+        saida["pessoa"] = {**saida["pessoa"], "avatar": avatares.get(int(d["outro"]["id"]), "")}
+        return saida
+
     @staticmethod
     def _chat_pessoas(c: dict, pessoas: dict[tuple[str, str], int], roster: list[dict] | None = None) -> int:
         """Pessoas ativas da Unidade que veem o canal (todas, ou só as dos perfis escolhidos). Com pessoas ou equipes
@@ -280,6 +287,7 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin)
                     (user.username, *ids, user.username),
                 )
                 nao_lidas = {int(c): int(n) for c, n in cursor.fetchall()}
+            avatares_dm = self._chat_avatares_por_id(cursor, [d["outro"]["id"] for d in dms])
             mencoes_nao_lidas = self._chat_mencoes_nao_lidas(cursor, user, [int(c["id_canal"]) for c in canais])
             comunicados = [int(c["id_canal"]) for c in canais if normalize_text(c["tipo"]) == "comunicados"]
             pendentes = self._chat_pendentes(cursor, user.username, comunicados) if hasattr(self, "_chat_pendentes") else {}
@@ -297,7 +305,8 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin)
             quem = self._chat_quem(cursor, user) if escolhidos else None
             roster = self._chat_roster(cursor, sorted({c["unidade"] for c in canais})) if escolhidos else {}
             return {
-                "eu": {"id": int(getattr(user, "id_usuario", 0) or 0) or None, "login": user.username, "nome": _nome(user), "cargo": _cargo(user), "iniciais": r.iniciais(_nome(user))},
+                "eu": {"id": int(getattr(user, "id_usuario", 0) or 0) or None, "login": user.username, "nome": _nome(user), "cargo": _cargo(user), "iniciais": r.iniciais(_nome(user)),
+                        "avatar": _valido_avatar(getattr(user, "avatar_ilustrado", ""))},
                 "prazo_edicao_minutos": r.PRAZO_EDICAO_MINUTOS,
                 "canais": [
                     {
@@ -313,7 +322,7 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin)
                 ],
                 # Conversas diretas (Etapa 4): a seção some quando nenhuma Unidade da pessoa permite DM.
                 "dm_disponivel": dm_disponivel,
-                "diretas": [{**self._chat_dm_saida(d), "nao_lidas": nao_lidas.get(d["id_canal"], 0)} for d in dms],
+                "diretas": [self._chat_dm_com_avatar(d, nao_lidas, avatares_dm) for d in dms],
             }
         finally:
             conn.close()
@@ -346,6 +355,7 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin)
             "autor_nome": nome,
             "autor_cargo": normalize_text(linha.get("autor_cargo")),
             "autor_iniciais": r.iniciais(nome),
+            "autor_avatar": "",
             "texto": "" if apagada else str(linha.get("texto") or ""),
             "apagada": apagada,
             "editada": linha.get("editado_em") is not None,
@@ -388,6 +398,7 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin)
             if hasattr(self, "_chat_com_curtidas"):
                 self._chat_com_curtidas(cursor, user, mensagens)  # curtidas (total) e se eu curti
             self._chat_anexar_mencoes(cursor, mensagens)
+            self._chat_anexar_avatares(cursor, mensagens)
             return {"id_canal": int(canal["id_canal"]), "mensagens": mensagens, "tem_mais": tem_mais}
         finally:
             conn.close()
@@ -442,6 +453,7 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin)
             cursor.execute(self._SQL_MENSAGEM + "WHERE m.id_mensagem = ?", (novo_id,))
             saida = self._chat_saida(rows_to_dicts(cursor, cursor.fetchall())[0])
             self._chat_anexar_mencoes(cursor, [saida])
+            self._chat_anexar_avatares(cursor, [saida])
             return saida
         except Exception:
             conn.rollback()
@@ -501,6 +513,7 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin)
             cursor.execute(self._SQL_MENSAGEM + "WHERE m.id_mensagem = ?", (int(id_mensagem),))
             saida = self._chat_saida(rows_to_dicts(cursor, cursor.fetchall())[0])
             self._chat_anexar_mencoes(cursor, [saida])
+            self._chat_anexar_avatares(cursor, [saida])
             return saida
         except Exception:
             conn.rollback()
@@ -615,6 +628,7 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin)
             if hasattr(self, "_chat_com_curtidas"):
                 self._chat_com_curtidas(cursor, user, [saida])
             self._chat_anexar_mencoes(cursor, [saida])
+            self._chat_anexar_avatares(cursor, [saida])
             return saida
         except Exception:
             conn.rollback()

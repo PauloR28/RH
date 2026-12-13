@@ -1,5 +1,5 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-mencao';
-import { marcarNotificacoesEntidadeLidas } from '../../services/api/notifications.js?v=20261213-chat-mencao';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-avatar';
+import { marcarNotificacoesEntidadeLidas } from '../../services/api/notifications.js?v=20261213-chat-avatar';
 import {
   excluirMonitoria,
   restaurarMonitoria,
@@ -13,12 +13,12 @@ import {
   listarDestinatarios,
   reanalisarContestacao,
   replicarContestacao,
-} from '../../services/api/monitoria.js?v=20261213-chat-mencao';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Segmento, Selo } from '../../ui/components/ds.js?v=20261213-chat-mencao';
-import { baixarArquivo, formatarData, formatarDataHoraCurta, formatarNota } from './comum.js?v=20261213-chat-mencao';
-import { Gabarito, JanelaContestar, SeloSituacao } from './redesign-listas.js?v=20261213-chat-mencao';
-import { JanelaPlano } from './redesign-feedback-planos.js?v=20261213-chat-mencao';
-import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261213-chat-mencao';
+} from '../../services/api/monitoria.js?v=20261213-chat-avatar';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Segmento, Selo } from '../../ui/components/ds.js?v=20261213-chat-avatar';
+import { baixarArquivo, formatarData, formatarDataHoraCurta, formatarNota } from './comum.js?v=20261213-chat-avatar';
+import { Gabarito, JanelaContestar, SeloSituacao } from './redesign-listas.js?v=20261213-chat-avatar';
+import { JanelaPlano } from './redesign-feedback-planos.js?v=20261213-chat-avatar';
+import { AvisoIntercorrencia } from '../../modulos/operacao/diario/ligacoes.js?v=20261213-chat-avatar';
 
 // Detalhe de UMA monitoria (redesign Fase 15, fatia 4, amostra Q1 do lote 2): painel lateral de 640 px (padrão c-diario da
 // Fase 14) em todas as listas. Cabeçalho com ID + situação, linha curta operador · operação · data · avaliador e ⋯ (Exportar,

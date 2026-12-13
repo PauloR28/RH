@@ -1,4 +1,4 @@
-import { criarLogger } from '../../logger.js?v=20261213-chat-mencao';
+import { criarLogger } from '../../logger.js?v=20261213-chat-avatar';
 
 const CONFIG_RUNTIME = window.RUNTIME_CONFIG || {};
 

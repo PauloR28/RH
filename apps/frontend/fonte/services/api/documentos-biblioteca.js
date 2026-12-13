@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-mencao';
+import { requisitar } from './core.js?v=20261213-chat-avatar';
 
 export async function listarDocumentosBiblioteca() {
   return requisitar('/documentos-biblioteca', { method: 'GET' });

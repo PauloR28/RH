@@ -1,6 +1,6 @@
-import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-mencao';
-import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-mencao';
-import { lerMetaChamados } from '../../../services/api/chamados.js?v=20261213-chat-mencao';
+import { html, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-avatar';
+import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-avatar';
+import { lerMetaChamados } from '../../../services/api/chamados.js?v=20261213-chat-avatar';
 
 // Chamados (Suporte TI) — peças comuns: ícone, pills, datas, SLA, navegação, compartilhamento.
 // Estados e cores usam os tokens do Conecta (success/warning/danger/info); sem tela de personalização de tags.

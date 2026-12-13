@@ -1,6 +1,6 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-mencao';
-import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261213-chat-mencao';
-import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261213-chat-mencao';
+import { requisitar, requisitarArquivo } from './core.js?v=20261213-chat-avatar';
+import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261213-chat-avatar';
+import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261213-chat-avatar';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
