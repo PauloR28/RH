@@ -110,7 +110,7 @@ class _CursorWfm:
 
 
 class _RepoWfm(WfmEscalaRepositoryMixin):
-    def _wfm_participantes_sql(self, operacao):
+    def _wfm_participantes_sql(self, operacao, cursor=None):
         return "u.perfil_id IN (?)", ("OPX", "operador")
 
 
