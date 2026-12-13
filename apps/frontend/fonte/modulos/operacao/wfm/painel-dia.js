@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-print';
 import {
   lancarPresencaWfm,
   lerEscalaWfm,
@@ -7,11 +7,11 @@ import {
   listarPresencasWfm,
   listarStatusPresencaWfm,
   listarTrocasWfm,
-} from '../../../services/api/wfm.js?v=20261213-chat-encerrar';
-import { catalogoPresenca } from './comum.js?v=20261213-chat-encerrar';
-import { Esqueleto, Estado, Ic, Selo } from '../../../ui/components/ds.js?v=20261213-chat-encerrar';
-import { pedirFocoPessoa, tomarFocoPessoa } from './foco-pessoa.js?v=20261213-chat-encerrar';
-import { FaixaDiarioPainel } from '../diario/ligacoes.js?v=20261213-chat-encerrar';
+} from '../../../services/api/wfm.js?v=20261213-chat-print';
+import { catalogoPresenca } from './comum.js?v=20261213-chat-print';
+import { Esqueleto, Estado, Ic, Selo } from '../../../ui/components/ds.js?v=20261213-chat-print';
+import { pedirFocoPessoa, tomarFocoPessoa } from './foco-pessoa.js?v=20261213-chat-print';
+import { FaixaDiarioPainel } from '../diario/ligacoes.js?v=20261213-chat-print';
 
 // Turnos e Plantões › Painel (amostra "Painel do dia", aprovada em 08/11/2026): o dia inteiro do Supervisor numa tela.
 // Escala, turno, pausas PREVISTAS, trocas e presença vêm das rotas que já existem. "Logado" e a hora de entrada vêm do

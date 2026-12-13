@@ -1,5 +1,5 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-encerrar';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-print';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
 
 export function TabelaVazia({ colunas, texto, icone = '' }) {
   const carregando = String(texto || '').toLowerCase().includes('carregando');

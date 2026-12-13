@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
-import { escolherDesignOperacao, lerContextoMonitoria, trocarSenhaInicial } from '../../services/api/monitoria.js?v=20261213-chat-encerrar';
-import { salvarSessaoAutenticacao } from '../../services/api/core.js?v=20261213-chat-encerrar';
-import { CrieSuaSenha } from '../acesso/senha.js?v=20261213-chat-encerrar';
-import { definirTemaOperacao, limparTemaOperacao } from '../../shared/tema-operacao.js?v=20261213-chat-encerrar';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
+import { escolherDesignOperacao, lerContextoMonitoria, trocarSenhaInicial } from '../../services/api/monitoria.js?v=20261213-chat-print';
+import { salvarSessaoAutenticacao } from '../../services/api/core.js?v=20261213-chat-print';
+import { CrieSuaSenha } from '../acesso/senha.js?v=20261213-chat-print';
+import { definirTemaOperacao, limparTemaOperacao } from '../../shared/tema-operacao.js?v=20261213-chat-print';
 
 // Peças GLOBAIS da vertente Monitoria (montadas uma vez na raiz do app):
 //  * tema/logo por operação;

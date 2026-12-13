@@ -5,7 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
+} from '../../infraestrutura-react.js?v=20261213-chat-print';
 import {
   atualizarPerfilCandidato,
   atualizarStatusCandidato,
@@ -23,8 +23,8 @@ import {
   removerBancoTalentos,
   uploadCvCandidato,
   usarCandidatoDoBancoTalentos,
-} from '../../servico-api.js?v=20261213-chat-encerrar';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-encerrar';
+} from '../../servico-api.js?v=20261213-chat-print';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-print';
 import {
   LoadingState,
   MetricGrid,
@@ -34,17 +34,17 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-encerrar';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-encerrar';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261213-chat-encerrar';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-encerrar';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-encerrar';
-import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261213-chat-encerrar';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261213-chat-encerrar';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261213-chat-encerrar';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261213-chat-encerrar';
-import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261213-chat-encerrar';
+} from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-print';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-print';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261213-chat-print';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-print';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-print';
+import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261213-chat-print';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261213-chat-print';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261213-chat-print';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261213-chat-print';
+import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261213-chat-print';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_APPROVED,
@@ -54,20 +54,20 @@ import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261213-chat-encerrar';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-encerrar';
+} from '../../shared/process-flow.js?v=20261213-chat-print';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261213-chat-print';
 import {
   formatarDataHora,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
   obterClasseStatusProcesso,
-} from '../../shared/helpers-visuais.js?v=20261213-chat-encerrar';
-import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261213-chat-encerrar';
-import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261213-chat-encerrar';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261213-chat-encerrar').then((modulo) => ({
+} from '../../shared/helpers-visuais.js?v=20261213-chat-print';
+import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261213-chat-print';
+import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261213-chat-print';
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261213-chat-print').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-encerrar';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
 
 function normalizarTexto(valor) {
   return String(valor || '')

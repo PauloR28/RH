@@ -404,3 +404,8 @@ button.c-chat-anexo { font-family: inherit; font-size: inherit; cursor: pointer;
 .c-chat-quem-tirar { height: 16px; width: 16px; min-width: 0; padding: 0; }
 .c-chat-quem-vazio { padding: var(--espaco-2); }
 .c-chat-quem-lista { max-height: 240px; overflow: auto; }
+
+/* Print colado (Ctrl+V) no campo de escrever: miniatura + nome + X (amostra aprovada em 13/12/2026). */
+.c-chat-print { display: flex; align-items: center; gap: var(--espaco-3, 12px); }
+.c-chat-print-previa { width: 96px; height: 60px; object-fit: cover; border-radius: var(--raio-2, 8px); border: 1px solid var(--painel-borda, var(--cor-borda, #ccd)); flex: none; }
+.c-chat-print-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }

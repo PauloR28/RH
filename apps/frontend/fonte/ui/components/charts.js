@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
+import { html } from '../../infraestrutura-react.js?v=20261213-chat-print';
 
 const SEQUENCIAL = [
   'var(--color-chart-sequential-1)',

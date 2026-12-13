@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
-import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-encerrar';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
+import { LoadingState } from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
+import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-print';
 import {
   enviarLogoOperacao,
   lerAmbienteOperacao,
@@ -13,9 +13,9 @@ import {
   salvarCorOperacao,
   salvarEquipeMonitoria,
   salvarModulosOperacao,
-} from '../../services/api/monitoria.js?v=20261213-chat-encerrar';
-import { SelectMultiplo } from '../monitoria/comum.js?v=20261213-chat-encerrar';
-import { CartaoLista } from './monitoria-config.js?v=20261213-chat-encerrar';
+} from '../../services/api/monitoria.js?v=20261213-chat-print';
+import { SelectMultiplo } from '../monitoria/comum.js?v=20261213-chat-print';
+import { CartaoLista } from './monitoria-config.js?v=20261213-chat-print';
 
 // Aba "Configurar ambiente" da operação (Configurações > Operações): quem trabalha nela
 // (supervisores, Qualidade), se ela tem Qualidade, turnos/equipes e as intranets (ambientes

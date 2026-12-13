@@ -1,16 +1,16 @@
-import { html } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
-import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-encerrar';
-import { useToast } from '../../../shared/hooks/use-toast.js?v=20261213-chat-encerrar';
+import { html } from '../../../infraestrutura-react.js?v=20261213-chat-print';
+import { PainelRh } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-print';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-print';
+import { useToast } from '../../../shared/hooks/use-toast.js?v=20261213-chat-print';
 import {
   ABAS_CHAMADOS, Icone, TELA_CONFIG, TELA_DASHBOARD, TELA_DETALHE, TELA_FILA, TELA_LISTA, TELA_NOVO,
-} from './comum.js?v=20261213-chat-encerrar';
-import { ListaChamados } from './lista.js?v=20261213-chat-encerrar';
-import { NovoChamado } from './novo.js?v=20261213-chat-encerrar';
-import { PaginaDetalheChamado } from './detalhe.js?v=20261213-chat-encerrar';
-import { FilaChamados } from './fila.js?v=20261213-chat-encerrar';
-import { DashboardChamados } from './dashboard.js?v=20261213-chat-encerrar';
-import { ConfiguracoesChamados } from './configuracoes.js?v=20261213-chat-encerrar';
+} from './comum.js?v=20261213-chat-print';
+import { ListaChamados } from './lista.js?v=20261213-chat-print';
+import { NovoChamado } from './novo.js?v=20261213-chat-print';
+import { PaginaDetalheChamado } from './detalhe.js?v=20261213-chat-print';
+import { FilaChamados } from './fila.js?v=20261213-chat-print';
+import { DashboardChamados } from './dashboard.js?v=20261213-chat-print';
+import { ConfiguracoesChamados } from './configuracoes.js?v=20261213-chat-print';
 
 // Suporte TI (Conecta Tecnologia): abertura e gestão de chamados. As abas visíveis dependem das permissões do usuário,
 // nunca do nome do perfil. Quem só abre/acompanha (ex.: Supervisor) vê apenas a página "Chamados", sem barra de abas.

@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
-import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
-import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-encerrar';
-import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261213-chat-encerrar';
-import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261213-chat-encerrar';
-import { Icone } from './escala-ui.js?v=20261213-chat-encerrar';
-import { horasDec } from './comum.js?v=20261213-chat-encerrar';
-import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261213-chat-encerrar';
-import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-encerrar';
-import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261213-chat-encerrar';
-import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261213-chat-encerrar';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-print';
+import { EmptyState, LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261213-chat-print';
+import { IconeSvg } from '../../../ui/icone.js?v=20261213-chat-print';
+import { AbasConsole, idAba, idPainel } from '../../../ui/components/console-primitivas.js?v=20261213-chat-print';
+import { ContextField, PainelFlutuante } from '../../../ui/components/modulo-primitivas.js?v=20261213-chat-print';
+import { Icone } from './escala-ui.js?v=20261213-chat-print';
+import { horasDec } from './comum.js?v=20261213-chat-print';
+import { exportarRelatorioWfm, lerRelatorioWfm } from '../../../services/api/wfm.js?v=20261213-chat-print';
+import { baixarArquivo } from '../../../features/monitoria/comum.js?v=20261213-chat-print';
+import { CabPagina, Esqueleto, Estado, Faixa, Ic, Janela, MenuAcoes } from '../../../ui/components/ds.js?v=20261213-chat-print';
+import { CartaoGrafico, GraficoBarrasH, GraficoBarrasSobrepostas, GraficoColunas, GraficoEmpilhada, GraficoRosca, GraficoSerieDiaria, GraficoSituacao, LegendaSerieDiaria, LegendaSimples, fmt } from './graficos.js?v=20261213-chat-print';
 
 // Relatórios do WFM (Supervisor, Control Desk, Gestor, Analista de TI). Seis visões sobre um período de UMA escala:
 // Painel (indicadores com comparação ao período anterior + gráficos), Resumo por operador, Escalas, Presenças, Trocas e Aprovações.

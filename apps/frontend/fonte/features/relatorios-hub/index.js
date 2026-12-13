@@ -1,14 +1,14 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-encerrar';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-encerrar';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-encerrar';
-import { telaEmAreaInativa } from '../../shared/areas.js?v=20261213-chat-encerrar';
-import { baixarArquivo } from '../monitoria/comum.js?v=20261213-chat-encerrar';
-import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261213-chat-encerrar';
-import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261213-chat-encerrar';
-import { useModulos } from '../../modulos/estado.js?v=20261213-chat-encerrar';
-import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261213-chat-encerrar';
-import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261213-chat-encerrar';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-print';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261213-chat-print';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-print';
+import { telaEmAreaInativa } from '../../shared/areas.js?v=20261213-chat-print';
+import { baixarArquivo } from '../monitoria/comum.js?v=20261213-chat-print';
+import { exportarRelatorioHub } from '../../services/api/relatorios-hub.js?v=20261213-chat-print';
+import { CHAVE_FILTROS_RELATORIO, CHAVE_SELECAO_RELATORIO } from '../../shared/relatorios-hub.js?v=20261213-chat-print';
+import { useModulos } from '../../modulos/estado.js?v=20261213-chat-print';
+import { MODULO_TECNOLOGIA } from '../../modulos/registro.js?v=20261213-chat-print';
+import { AREAS, PERIODOS, PERMISSAO_BASE, RELATORIOS, carregarOperacoes } from './adaptadores.js?v=20261213-chat-print';
 
 // Relatórios e Históricos (23/out/2026): todos os relatórios e históricos do Conecta num ambiente só. Cada relatório só
 // aparece se o perfil tem a chave `relhub.*` (Perfis e Permissões); o servidor continua aplicando escopo e permissão de
@@ -232,10 +232,10 @@ function TelaEmbutida({ relatorio, controlador, filtros, showToast }) {
   const [Comp, setComp] = useState(null);
   useEffect(() => {
     let ativo = true;
-    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261213-chat-encerrar').then((m) => ativo && setComp(() => m.PainelWfmHub));
-    if (relatorio.tela === 'conversas-chat') import('../chat/conversas.js?v=20261213-chat-encerrar').then((m) => ativo && setComp(() => m.ConversasNoRelatorio));
+    if (relatorio.tela === 'painel-wfm') import('../../modulos/operacao/wfm/relatorios.js?v=20261213-chat-print').then((m) => ativo && setComp(() => m.PainelWfmHub));
+    if (relatorio.tela === 'conversas-chat') import('../chat/conversas.js?v=20261213-chat-print').then((m) => ativo && setComp(() => m.ConversasNoRelatorio));
     if (relatorio.tela === 'dashboard-monitoria') {
-      Promise.all([import('../monitoria/painel.js?v=20261213-chat-encerrar'), import('../monitoria/comum.js?v=20261213-chat-encerrar')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
+      Promise.all([import('../monitoria/painel.js?v=20261213-chat-print'), import('../monitoria/comum.js?v=20261213-chat-print')]).then(([p, c]) => ativo && setComp(() => function Dashboard() {
         const { contexto, erro } = c.useContextoMonitoria();
         if (erro) return html`<${Estado} titulo=${erro} />`;
         if (!contexto) return html`<${Esqueleto} linhas=${6} />`;

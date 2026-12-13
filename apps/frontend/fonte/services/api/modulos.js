@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-encerrar';
+import { invalidarCacheApi, requisitar } from './core.js?v=20261213-chat-print';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

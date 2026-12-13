@@ -1,6 +1,6 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261213-chat-encerrar';
-import { IconeSvg } from '../icone.js?v=20261213-chat-encerrar';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-print';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261213-chat-print';
+import { IconeSvg } from '../icone.js?v=20261213-chat-print';
 
 function limparHtmlVazio(valor) {
   const conteudo = String(valor || '').trim();

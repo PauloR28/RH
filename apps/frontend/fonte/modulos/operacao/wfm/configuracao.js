@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-encerrar';
-import { duplicarEscalaWfm, excluirEscalaWfm, lerConfigEscalaWfm, salvarConfigEscalaWfm } from '../../../services/api/wfm.js?v=20261213-chat-encerrar';
-import { Campo, Esqueleto, Ic, Janela } from '../../../ui/components/ds.js?v=20261213-chat-encerrar';
+import { html, useEffect, useMemo, useState } from '../../../infraestrutura-react.js?v=20261213-chat-print';
+import { duplicarEscalaWfm, excluirEscalaWfm, lerConfigEscalaWfm, salvarConfigEscalaWfm } from '../../../services/api/wfm.js?v=20261213-chat-print';
+import { Campo, Esqueleto, Ic, Janela } from '../../../ui/components/ds.js?v=20261213-chat-print';
 
 // Configurações da escala (redesign Fase 15, amostra Q4 do lote 1): janela de 560 px com Nome · Jornada · Escala ativa ·
 // Escalas por pessoa · Antecedência para pedir troca; "Quem aprova" em fichas com × e a linha Perfil + Usuário + Adicionar;

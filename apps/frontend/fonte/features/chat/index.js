@@ -1,7 +1,7 @@
 import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js';
 import { createPortal } from '../../../vendor/react-dom@18.3.1.mjs';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-encerrar';
+import { Estado, Esqueleto, Faixa, Ic, Janela } from '../../ui/components/ds.js?v=20261213-chat-print';
 import {
   curtirMensagemChat,
   descurtirMensagemChat,
@@ -12,14 +12,14 @@ import {
   buscarMensagensChat,
   listarMensagensEmVoltaChat,
   marcarLidoChat,
-} from '../../services/api/chat.js?v=20261213-chat-encerrar';
-import { ResultadosBusca } from './busca.js?v=20261213-chat-encerrar';
-import { NovaConversa } from './diretas.js?v=20261213-chat-encerrar';
-import { ConfigurarCanal } from './configurar.js?v=20261213-chat-encerrar';
-import { QuemLeu } from './leitura.js?v=20261213-chat-encerrar';
-import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-encerrar';
-import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-encerrar';
-import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-encerrar';
+} from '../../services/api/chat.js?v=20261213-chat-print';
+import { ResultadosBusca } from './busca.js?v=20261213-chat-print';
+import { NovaConversa } from './diretas.js?v=20261213-chat-print';
+import { ConfigurarCanal } from './configurar.js?v=20261213-chat-print';
+import { QuemLeu } from './leitura.js?v=20261213-chat-print';
+import { ACEITA, AnexoNaMensagem, MiniaturaImagem, abrirAnexo, ehImagemLiberada, erroDoArquivo, tamanhoLegivel } from './anexos.js?v=20261213-chat-print';
+import { aoEventoChat, definirCanalAberto, iniciarChat, recarregarCanais, useChatEstado, zerarNaoLidas } from '../../shared/chat-tempo-real.js?v=20261213-chat-print';
+import { conversaDaJanela } from '../../shared/chat-janela.js?v=20261213-chat-print';
 
 // Chat interno (amostras aprovadas pelo Paulo em 13/11/2026): tela cheia com a faixa de canais à esquerda e a conversa à
 // direita. Etapa 2: canais configurados por Unidade (quem vê, quem envia, anexos), canal só-leitura, responder com
@@ -204,9 +204,12 @@ function Lado({ canais, diretas = [], dmDisponivel = false, atual, aoEscolher, a
   </aside>`;
 }
 
-function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando = null, aoCancelarEdicao }) {
+export function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando = null, aoCancelarEdicao }) {
   const [texto, setTexto] = useState('');
   const [arquivo, setArquivo] = useState(null);
+  const [print, setPrint] = useState(false); // o anexo atual veio do Ctrl+V
+  const previa = useMemo(() => (arquivo && print && String(arquivo.type).startsWith('image/') ? URL.createObjectURL(arquivo) : ''), [arquivo, print]);
+  useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
   const seletor = useRef(null);
   const podeAnexar = canal.permite_anexos !== false && !editando;
   const [enviando, setEnviando] = useState(false);
@@ -217,16 +220,31 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando =
     setTexto('');
     setErro('');
     setArquivo(null);
+    setPrint(false);
   }, [canal.id]);
 
   // Anexo: confere tipo e tamanho aqui (mensagem clara antes de enviar); o servidor confere de novo pelo conteúdo.
-  const escolher = (lista) => {
+  const escolher = (lista, colado = false) => {
     const escolhido = lista?.[0];
     if (!escolhido || !podeAnexar) return;
     const problema = erroDoArquivo(escolhido);
+    setPrint(!problema && colado);
     setErro(problema);
     setArquivo(problema ? null : escolhido);
     campo.current?.focus();
+  };
+  // Ctrl+V com imagem na área de transferência (print de tela): vira anexo com nome automático. Texto colado segue normal.
+  const aoColar = (evento) => {
+    if (!podeAnexar) return;
+    const item = [...(evento.clipboardData?.items || [])].find((i) => i.kind === 'file' && String(i.type).startsWith('image/'));
+    const imagem = item?.getAsFile();
+    if (!imagem) return;
+    evento.preventDefault();
+    const d = new Date();
+    const p2 = (n) => String(n).padStart(2, '0');
+    const ext = { 'image/jpeg': 'jpg', 'image/webp': 'webp' }[imagem.type] || 'png';
+    const nome = `print-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.${ext}`;
+    escolher([new File([imagem], nome, { type: imagem.type })], true);
   };
   const aoSoltar = (evento) => {
     if (!evento.dataTransfer?.files?.length) return;
@@ -289,14 +307,17 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando =
         </div>`
       : null}
     ${arquivo
-      ? html`<div class="c-chat-respondendo"><${Ic} nome="paperclip" /><b>${arquivo.name}</b> · ${tamanhoLegivel(arquivo.size)}
+      ? html`<div class="c-chat-respondendo ${previa ? 'c-chat-print' : ''}">${previa
+            ? html`<img class="c-chat-print-previa" src=${previa} alt="Prévia do print colado" />`
+            : html`<${Ic} nome="paperclip" />`}
+          <span class="c-chat-print-info"><b>${arquivo.name}</b> · ${tamanhoLegivel(arquivo.size)}${previa ? html`<br /><span class="c-ajuda">Print colado. Confira antes de enviar.</span>` : null}</span>
           <button type="button" class="c-botao c-botao--texto c-botao--icone c-botao--compacto" aria-label="Tirar o anexo" title="Tirar o anexo"
-            onClick=${() => setArquivo(null)}><${Ic} nome="x" /></button>
+            onClick=${() => { setArquivo(null); setPrint(false); }}><${Ic} nome="x" /></button>
         </div>`
       : null}
     ${erro ? html`<${Faixa} tom="perigo" icone="warning">${erro}</${Faixa}>` : null}
     <textarea ref=${campo} rows="2" placeholder=${`Escreva para ${canal.nome}`} aria-label=${`Mensagem para ${canal.nome}`}
-      value=${texto} maxLength=${LIMITE} onInput=${(e) => setTexto(e.target.value)} onKeyDown=${aoTeclar}></textarea>
+      value=${texto} maxLength=${LIMITE} onInput=${(e) => setTexto(e.target.value)} onKeyDown=${aoTeclar} onPaste=${aoColar}></textarea>
     <div class="c-chat-escrever-barra">
       ${podeAnexar
         ? html`<button type="button" class="c-botao c-botao--secundario c-botao--compacto" onClick=${() => seletor.current?.click()}>
@@ -304,7 +325,7 @@ function Escrever({ canal, respondendo, aoCancelarResposta, aoEnviar, editando =
             <input type="file" hidden accept=${ACEITA} ref=${seletor} aria-label="Escolher arquivo para anexar"
               onChange=${(e) => { escolher(e.target.files); e.target.value = ''; }} />`
         : null}
-      <span class="c-ajuda">${tamanho >= AVISO_LIMITE ? `${tamanho} de ${LIMITE} caracteres` : editando ? 'Enter salva · Esc desiste' : 'Enter envia · Shift+Enter quebra a linha'}</span>
+      <span class="c-ajuda">${tamanho >= AVISO_LIMITE ? `${tamanho} de ${LIMITE} caracteres` : editando ? 'Enter salva · Esc desiste' : `Enter envia · Shift+Enter quebra a linha${podeAnexar ? ' · Ctrl+V cola um print' : ''}`}</span>
       <button type="submit" class="c-botao c-botao--principal c-botao--compacto" disabled=${(!tamanho && !arquivo) || enviando || null}>
         ${editando
           ? html`<${Ic} nome="check" />${enviando ? 'Salvando…' : 'Salvar'}`

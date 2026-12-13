@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-encerrar';
+import { requisitar } from './core.js?v=20261213-chat-print';
 
 function queryString(params = {}) {
   const query = new URLSearchParams();

@@ -3,12 +3,12 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261213-chat-encerrar';
+} from '../../infraestrutura-react.js?v=20261213-chat-print';
 import {
   enviarCandidaturaPublica,
   lerPaginaPublicaCandidatura,
-} from '../../servico-api.js?v=20261213-chat-encerrar';
-import { obterSlugCandidaturaPorHash } from '../../rotas.js?v=20261213-chat-encerrar';
+} from '../../servico-api.js?v=20261213-chat-print';
+import { obterSlugCandidaturaPorHash } from '../../rotas.js?v=20261213-chat-print';
 
 function quebrarTextoEmLinhas(valor) {
   return String(valor || '')
