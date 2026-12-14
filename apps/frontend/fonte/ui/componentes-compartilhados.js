@@ -12,7 +12,7 @@ export {
   SectionCard,
   Tabs,
   TabPanel,
-} from './components/layout.js?v=20261213-chat-icone';
+} from './components/layout.js?v=20261214-abas-escalas';
 export {
   ModalConfirmacaoAcao,
   ModalDetalhesProva,
