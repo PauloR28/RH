@@ -1,8 +1,8 @@
 import { html, useEffect } from '../../infraestrutura-react.js';
 import { IconeSvg } from '../icone.js';
-import { iconeChatValido } from '../../features/chat/icones.js?v=20261213-chat-icone';
+import { iconeChatValido } from '../../features/chat/icones.js?v=20261214-abas-escalas';
 import { montarCaminhoDaTela } from '../../rotas.js';
-import { iniciarChat, pararChat, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261213-chat-icone';
+import { iniciarChat, pararChat, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261214-abas-escalas';
 
 // Ícone do Chat no topo (ao lado do menu do usuário, onde ficam os Avisos), em todas as telas da moldura.
 // Ponto vermelho quando há mensagem não lida em algum canal. Só aparece para quem tem `chat.usar` E tem algum canal ligado

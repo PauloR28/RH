@@ -1,14 +1,14 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
-import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261213-chat-icone';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-icone';
-import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261213-chat-icone';
-import { montarHashDaTela } from '../../rotas.js?v=20261213-chat-icone';
-import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261213-chat-icone';
-import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261213-chat-icone';
-import { requisitar } from '../../services/api/core.js?v=20261213-chat-icone';
-import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261213-chat-icone';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
+import { AbasConsole, AtalhoLinha, AvisoConsole, CabecalhoConsole, CardResumoLink, GrupoAtalhos, PaginaConsole, idAba, idPainel } from '../../ui/components/console-primitivas.js?v=20261214-abas-escalas';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261214-abas-escalas';
+import { lerResumoTecnologia } from '../../services/api/modulos.js?v=20261214-abas-escalas';
+import { montarHashDaTela } from '../../rotas.js?v=20261214-abas-escalas';
+import { TELA_CHAT_TECNOLOGIA, TELA_MODULOS_TECNOLOGIA, funcaoLigada, telaWfmParaTecnologia } from '../registro.js?v=20261214-abas-escalas';
+import { SecaoAtribuicao, SecaoFuncoes } from './modulos.js?v=20261214-abas-escalas';
+import { requisitar } from '../../services/api/core.js?v=20261214-abas-escalas';
+import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261214-abas-escalas';
 
 // Módulo Tecnologia: centro de administração do Conecta. Início = 2 números + atalhos agrupados por assunto; Módulos = funções por
 // módulo e atribuição. 100% administração: usuários, perfis, operações, módulos, parâmetros, auditoria e a tela "Escalas e Plantões" do WFM.

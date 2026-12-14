@@ -1,1 +1,1 @@
-export { Aplicacao } from './app/aplicacao-raiz.js?v=20261213-chat-icone';
+export { Aplicacao } from './app/aplicacao-raiz.js?v=20261214-abas-escalas';

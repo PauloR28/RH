@@ -4,4 +4,4 @@ export {
   TelaConclusao,
   TelaProva,
   TelaResultado,
-} from './prova/index.js?v=20261213-chat-icone';
+} from './prova/index.js?v=20261214-abas-escalas';

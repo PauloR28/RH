@@ -1,11 +1,11 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
 import {
   OPCOES_OPERACOES,
   OPCOES_VAGAS_PROVA,
   SUGESTOES_NIVEL_POR_VAGA,
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../../perguntas.js?v=20261213-chat-icone';
+} from '../../perguntas.js?v=20261214-abas-escalas';
 import {
   NIVEIS_PERSONALIZACAO,
   TIPOS_ATENDIMENTO_PERSONALIZACAO,
@@ -13,11 +13,11 @@ import {
   gerarPersonalizacaoProva,
   inferirPerfilAtendimentoPersonalizacao,
   registrarHistoricoPersonalizacao,
-} from '../prova/services/personalizacao-inteligente.js?v=20261213-chat-icone';
+} from '../prova/services/personalizacao-inteligente.js?v=20261214-abas-escalas';
 import {
   avaliarRespostaTexto,
   obterFormatacoesAplicadas,
-} from '../../regras-prova.js?v=20261213-chat-icone';
+} from '../../regras-prova.js?v=20261214-abas-escalas';
 import {
   atualizarProvaGerada,
   cancelarProvaGerada,
@@ -31,18 +31,18 @@ import {
   recalcularScoreProva,
   registrarDecisaoRhProva,
   salvarAvaliacaoManualProva,
-} from '../../servico-api.js?v=20261213-chat-icone';
-import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261213-chat-icone';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261213-chat-icone';
-import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261213-chat-icone';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261213-chat-icone';
-import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261213-chat-icone';
-import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261213-chat-icone';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261213-chat-icone';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261213-chat-icone';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261213-chat-icone';
-import { copiarTexto } from '../../shared/browser-utils.js?v=20261213-chat-icone';
-import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261213-chat-icone';
+} from '../../servico-api.js?v=20261214-abas-escalas';
+import { escaparHtml, obterItensPaginados } from '../../utilitarios.js?v=20261214-abas-escalas';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261214-abas-escalas';
+import { extrairContatoCvCandidato } from '../../services/api/cv-contato.js?v=20261214-abas-escalas';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261214-abas-escalas';
+import { abrirFichaCandidatoDaProva } from '../../app/controlador-aplicacao.js?v=20261214-abas-escalas';
+import { TelaConectaProvas } from '../conecta-provas/index.js?v=20261214-abas-escalas';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261214-abas-escalas';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261214-abas-escalas';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261214-abas-escalas';
+import { copiarTexto } from '../../shared/browser-utils.js?v=20261214-abas-escalas';
+import { formatarNotaVisual, formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261214-abas-escalas';
 import {
   EmptyState,
   IlustracaoEstadoVazio,
@@ -55,9 +55,9 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-icone';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261213-chat-icone';
+} from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
+import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261214-abas-escalas';
 
 const LINK_CONECTA_PROVAS = '/conecta-provas';
 const CHAVE_ABRIR_MODAL_GERAR_PROVA = 'rh_open_generated_exam_modal_v1';

@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261213-chat-icone';
+import { requisitar } from './core.js?v=20261214-abas-escalas';
 
 export async function lerPaginaPublicaCandidatura(slug) {
   return requisitar(

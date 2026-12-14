@@ -1,7 +1,7 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261213-chat-icone';
-import { lerDashboardChamados } from '../../../services/api/chamados.js?v=20261213-chat-icone';
-import { Section, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261213-chat-icone';
-import { EstadoErro, Indicador } from './comum.js?v=20261213-chat-icone';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { lerDashboardChamados } from '../../../services/api/chamados.js?v=20261214-abas-escalas';
+import { Section, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261214-abas-escalas';
+import { EstadoErro, Indicador } from './comum.js?v=20261214-abas-escalas';
 
 // Dashboard (`chamados.dashboard`): indicadores do momento e blocos do período. Cada bloco pode ser visto como tabela, pizza ou barras.
 // Gráficos em SVG/CSS com os tokens do Conecta (sem biblioteca).
