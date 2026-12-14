@@ -102,9 +102,16 @@ def pode_ver(user, operacao: str | None, donos: dict[str, str] | None = None) ->
     )
 
 
-def conflito_de_interesse(id_usuario: int | None, id_operador: int, perfil: str = "") -> bool:
-    """O Analista de TI (gestor único do setor) aprova/edita a própria escala por decisão do RH."""
-    if alcance(perfil).aprova_propria_escala:
+def admin_em_escala_ti(perfil: str, operacao: str | None) -> bool:
+    """Administrador se escala, edita, publica e aprova a própria escala nas escalas do setor de TI (decisão do Paulo, 13-14/12/2026)."""
+    from ..rbac import ROLE_ADMIN
+
+    return perfil == ROLE_ADMIN and eh_tipo_escala(operacao)
+
+
+def conflito_de_interesse(id_usuario: int | None, id_operador: int, perfil: str = "", operacao: str | None = None) -> bool:
+    """O Analista de TI (gestor único do setor) aprova/edita a própria escala por decisão do RH; o Administrador, nas escalas do TI."""
+    if alcance(perfil).aprova_propria_escala or admin_em_escala_ti(perfil, operacao):
         return False
     return id_usuario is not None and id_usuario == id_operador
 
@@ -140,7 +147,7 @@ def pode_editar_escala_de(
     """Edição da escala / lançamento de presença de UM operador (a chave wfm.* é conferida na rota)."""
     if alcance(perfil).wfm == PROPRIO:
         return False
-    if conflito_de_interesse(id_usuario, id_operador, perfil):
+    if conflito_de_interesse(id_usuario, id_operador, perfil, operacao):
         return False
     if not pode_ver_operacao(perfil, operacoes_usuario, operacao):
         return False

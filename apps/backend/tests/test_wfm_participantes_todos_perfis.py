@@ -62,3 +62,14 @@ def test_admin_aprova_propria_escala_so_nas_escalas_do_ti():
     assert _aprovar("administrador", "TI::PLANTAO") is True
     assert _aprovar("administrador", "OP1") is False  # operação comum: regra de antes
     assert _aprovar("supervisor", "TI::PLANTAO") is False  # outros perfis não mudam
+
+
+def test_admin_edita_a_propria_escala_so_nas_escalas_do_ti():
+    from rh_api.services import wfm_scope
+
+    def edita(perfil, operacao):
+        return wfm_scope.pode_editar_escala_de(perfil=perfil, id_usuario=7, operacoes_usuario=["TI", "OP1"], operacao=operacao, id_operador=7)
+
+    assert edita("administrador", "TI::PADRAO") is True
+    assert edita("administrador", "OP1") is False  # operação comum: conflito de interesse como antes
+    assert edita("supervisor", "TI::PADRAO") is False  # outros perfis não mudam

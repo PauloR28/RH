@@ -938,7 +938,7 @@ class WfmEscalaRepositoryMixin:
                     )
                     raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detalhe)
             # Conflito de interesse: quem está na escala como operador não a publica (o Analista de TI é exceção).
-            if not alcance(user.perfil).aprova_propria_escala and any(i["id_operador"] == user.id_usuario for i in snapshot["itens"]):
+            if not alcance(user.perfil).aprova_propria_escala and not wfm_scope.admin_em_escala_ti(user.perfil, operacao) and any(i["id_operador"] == user.id_usuario for i in snapshot["itens"]):
                 raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Você consta nesta escala como operador e não pode publicá-la.")
             todos = self._wfm_todos_operadores(cursor, operacao)
             resumo = self._wfm_resumo_violacoes(self._wfm_violacoes(cursor, operacao, ano_mes, todos))
