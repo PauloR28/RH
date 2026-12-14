@@ -1,6 +1,6 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
 import { EmptyState, LoadingState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
-import { AvatarUsuario } from '../../ui/components/layout.js?v=20261213-chat-icone';
+import { AvatarUsuario } from '../../ui/components/layout.js?v=20261214-abas-escalas';
 import { TelaInicioOperacao } from './inicio-operacao.js?v=20261213-chat-icone';
 import { TelaInicioOperador } from './inicio-operador.js?v=20261213-chat-icone';
 import { useAtalhosOcultos } from '../../shared/tela-inicial.js?v=20261213-chat-icone';

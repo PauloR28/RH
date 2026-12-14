@@ -2,7 +2,7 @@ import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261
 import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261213-chat-icone';
 import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261213-chat-icone';
 import { EmptyState } from './feedback.js?v=20261213-chat-icone';
-import { SectionCard } from './layout.js?v=20261213-chat-icone';
+import { SectionCard } from './layout.js?v=20261214-abas-escalas';
 import { IconeSvg } from '../icone.js?v=20261213-chat-icone';
 
 export function ModalPadrao({

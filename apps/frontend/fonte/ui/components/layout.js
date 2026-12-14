@@ -512,6 +512,10 @@ export function BarraLateral({
       .map((item, indice) => ({ tela: item.tela, label: ROTULO_ADM[item.tela] || item.label, ativo: ativaTec(item.tela), desativado: false, mais: indice >= 5 }));
     const ICONE_SOLTA = { relatorios: 'presentation-chart', escalas: 'calendar-dots', suporte: 'headset' };
     const inicioTec = menuTec.find((entrada) => entrada.id === 'inicio');
+    // Escalas e Plantões: abas da seção = telas WFM que o perfil pode abrir (Escalas, Presença, Cadastros etc.; sem Equipes, de Administração).
+    const abasEscalasTec = sublinksWfmVisiveis
+      .filter((subitem) => subitem.tela !== 'screen-equipes-controle')
+      .map((subitem) => ({ tela: subitem.tela, label: subitem.label, ativo: subitemWfmAtivo(subitem), desativado: false }));
     const secoesTec = [
       inicioTec ? { chave: 'inicio', label: 'Início', icone: 'house', tela: inicioTec.tela, abas: [], ativo: navAtiva === inicioTec.tela } : null,
       abasAdm.length ? { chave: 'administracao', label: 'Administração', icone: 'user-gear', tela: abasAdm[0].tela, abas: abasAdm, ativo: abasAdm.some((aba) => aba.ativo) } : null,
@@ -520,7 +524,7 @@ export function BarraLateral({
         label: entrada.label,
         icone: ICONE_SOLTA[entrada.id] || 'squares-four',
         tela: entrada.tela,
-        abas: [],
+        abas: entrada.id === 'escalas' || ehWfm(entrada.tela) ? abasEscalasTec : [],
         ativo: ativaTec(entrada.tela),
       })),
     ].filter(Boolean);

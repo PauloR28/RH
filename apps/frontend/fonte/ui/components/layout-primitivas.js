@@ -1,5 +1,5 @@
 import { html, useContext, useEffect, useRef } from '../../infraestrutura-react.js?v=20261213-chat-icone';
-import { AcoesPaginaContext } from './layout.js?v=20261213-chat-icone';
+import { AcoesPaginaContext } from './layout.js?v=20261214-abas-escalas';
 import { IconeSvg } from '../icone.js?v=20261213-chat-icone';
 
 // Primitivas de layout (Etapa 2 do redesign Tecnologia/WFM). Prefixo `lp-`, estilos em estilos/layout-primitivas.css.
