@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
 import {
   atualizarTrilhaOnboarding,
   criarTrilhaOnboarding,
@@ -6,16 +6,16 @@ import {
   lerProgressoOnboardingCandidato,
   listarTrilhasOnboarding,
   marcarItemOnboarding,
-} from '../../servico-api.js?v=20261213-chat-icone';
+} from '../../servico-api.js?v=20261214-abas-escalas';
 import {
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261213-chat-icone';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261213-chat-icone';
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-icone';
+} from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261214-abas-escalas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261214-abas-escalas';
+import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
 
 const ITEM_INICIAL = { titulo: '', descricao: '', obrigatorio: true };
 const FORM_INICIAL = { id_trilha: '', nome: '', descricao: '', ativo: true, itens: [] };

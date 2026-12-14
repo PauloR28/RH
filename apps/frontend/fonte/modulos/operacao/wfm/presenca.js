@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261213-chat-icone';
+import { html, useCallback, useEffect, useMemo, useRef, useState } from '../../../infraestrutura-react.js?v=20261214-abas-escalas';
 import {
   lancarPresencaLoteWfm,
   lancarPresencaWfm,
@@ -8,10 +8,10 @@ import {
   pendenciasPresencaWfm,
   registrarAtestadoWfm,
   registrarTurnoverWfm,
-} from '../../../services/api/wfm.js?v=20261213-chat-icone';
-import { useStatusPresenca } from './comum.js?v=20261213-chat-icone';
-import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261213-chat-icone';
-import { tomarFocoPessoa } from './foco-pessoa.js?v=20261213-chat-icone';
+} from '../../../services/api/wfm.js?v=20261214-abas-escalas';
+import { useStatusPresenca } from './comum.js?v=20261214-abas-escalas';
+import { Campo, Esqueleto, Estado, Faixa, Ic, Janela, Navegar } from '../../../ui/components/ds.js?v=20261214-abas-escalas';
+import { tomarFocoPessoa } from './foco-pessoa.js?v=20261214-abas-escalas';
 
 // Presença (redesign Fase 15, amostra "Presença" da Fase 12): Supervisor (própria equipe) e Control Desk (operações
 // vinculadas). Trabalha-se por SEMANA. Sem prazo para lançar ou corrigir (regra do RH); tudo fica em auditoria.

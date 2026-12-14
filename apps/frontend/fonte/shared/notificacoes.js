@@ -1,22 +1,22 @@
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261213-chat-icone';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261214-abas-escalas';
 import {
   lerProcessos,
   lerEntrevistas,
   lerCandidatosProcessos,
   listarSolicitacoesAlteracaoEmailApi,
-} from '../app/controlador-aplicacao.js?v=20261213-chat-icone';
+} from '../app/controlador-aplicacao.js?v=20261214-abas-escalas';
 import {
   excluirTodasNotificacoes,
   listarNotificacoes,
   marcarNotificacaoLida,
   obterEstadoNotificacoesUsuario,
   registrarEstadoNotificacoesUsuario,
-} from '../services/api/notifications.js?v=20261213-chat-icone';
-import { listarOperacoes } from '../services/api/operations.js?v=20261213-chat-icone';
-import { listarUsuarios } from '../services/api/settings.js?v=20261213-chat-icone';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261213-chat-icone';
+} from '../services/api/notifications.js?v=20261214-abas-escalas';
+import { listarOperacoes } from '../services/api/operations.js?v=20261214-abas-escalas';
+import { listarUsuarios } from '../services/api/settings.js?v=20261214-abas-escalas';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261214-abas-escalas';
 
-import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261213-chat-icone';
+import { AREA_SUPORTE_TI, AREA_TREINAMENTOS, areaAtiva } from './areas.js?v=20261214-abas-escalas';
 
 export const CATEGORIAS_NOTIFICACAO = [
   {

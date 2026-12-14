@@ -1,6 +1,6 @@
-import { IconeSvg } from '../../ui/icone.js?v=20261213-chat-icone';
+import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
 
-﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
+﻿import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
 import {
   acessarProvaPorCodigo,
   acessarProvaPorEmail,
@@ -14,15 +14,15 @@ import {
   lerSessaoConectaProvas,
   marcarRevisaoConectaProvas,
   salvarRespostasConectaProvas,
-} from '../../servico-api.js?v=20261213-chat-icone';
-import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261213-chat-icone';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261213-chat-icone';
+} from '../../servico-api.js?v=20261214-abas-escalas';
+import { formatarTempoRestante } from '../../shared/helpers-visuais.js?v=20261214-abas-escalas';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261214-abas-escalas';
 import {
   EditorTextoRich,
   PerguntaExcel,
   PerguntaGrupoCompacto,
   PerguntaMultipla,
-} from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
+} from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
 
 const CHAVE_TOKEN_PUBLICO = 'conecta_provas_token';
 const CHAVE_TIMER_PUBLICO = 'conecta_provas_timer';

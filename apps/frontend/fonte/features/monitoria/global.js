@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261213-chat-icone';
-import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261213-chat-icone';
-import { escolherDesignOperacao, lerContextoMonitoria, trocarSenhaInicial } from '../../services/api/monitoria.js?v=20261213-chat-icone';
-import { salvarSessaoAutenticacao } from '../../services/api/core.js?v=20261213-chat-icone';
-import { CrieSuaSenha } from '../acesso/senha.js?v=20261213-chat-icone';
-import { definirTemaOperacao, limparTemaOperacao } from '../../shared/tema-operacao.js?v=20261213-chat-icone';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
+import { escolherDesignOperacao, lerContextoMonitoria, trocarSenhaInicial } from '../../services/api/monitoria.js?v=20261214-abas-escalas';
+import { salvarSessaoAutenticacao } from '../../services/api/core.js?v=20261214-abas-escalas';
+import { CrieSuaSenha } from '../acesso/senha.js?v=20261214-abas-escalas';
+import { definirTemaOperacao, limparTemaOperacao } from '../../shared/tema-operacao.js?v=20261214-abas-escalas';
 
 // Peças GLOBAIS da vertente Monitoria (montadas uma vez na raiz do app):
 //  * tema/logo por operação;

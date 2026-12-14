@@ -1,5 +1,5 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { Ic } from '../../ui/components/ds.js?v=20261213-chat-icone';
+import { Ic } from '../../ui/components/ds.js?v=20261214-abas-escalas';
 import {
   OPCOES_SOM_CHAT,
   gravarAvisoChat,
@@ -9,8 +9,8 @@ import {
   ouvirSomChat,
   pedirPermissaoNotificacao,
   permissaoNotificacao,
-} from '../../shared/chat-notificacoes.js?v=20261213-chat-icone';
-import { useChatEstado } from '../../shared/chat-tempo-real.js?v=20261213-chat-icone';
+} from '../../shared/chat-notificacoes.js?v=20261214-abas-escalas';
+import { useChatEstado } from '../../shared/chat-tempo-real.js?v=20261214-abas-escalas';
 
 // Avisos de mensagem nova do Chat (visual aprovado pelo Paulo em 30/11/2026). Saíram do menu da conversa:
 // - Sem faixa na conversa (Paulo, 01/12): no primeiro clique/tecla o próprio navegador pergunta (chat-notificacoes.js).
