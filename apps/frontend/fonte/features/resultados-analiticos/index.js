@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
 import {
   atualizarStatusCandidato,
   compararResultadosAnaliticos,
@@ -9,12 +9,12 @@ import {
   salvarPerfilIdealResultadosAnaliticos,
   salvarMapeamentosResultadosAnaliticos,
   salvarPesosResultadosAnaliticos,
-} from '../../servico-api.js?v=20261214-abas-escalas';
-import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261214-abas-escalas';
+} from '../../servico-api.js?v=20261217-chat-ti';
+import { navegarParaTela } from '../../app/controlador-aplicacao.js?v=20261217-chat-ti';
 import {
   obterProcessoResultadosAnaliticosPorRota,
   obterRotaAtual,
-} from '../../rotas.js?v=20261214-abas-escalas';
+} from '../../rotas.js?v=20261217-chat-ti';
 import {
   EmptyState,
   GrupoPaginacao,
@@ -24,8 +24,8 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
+} from '../../ui/componentes-compartilhados.js?v=20261217-chat-ti';
+import { IconeSvg } from '../../ui/icone.js?v=20261217-chat-ti';
 
 
 function numero(value, digits = 1) {

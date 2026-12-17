@@ -1,6 +1,6 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Ic, Janela } from '../../ui/components/ds.js?v=20261214-abas-escalas';
-import { definirRetencaoChat, obterRetencaoChat, previaRetencaoChat } from '../../services/api/chat.js?v=20261214-abas-escalas';
+import { Esqueleto, Ic, Janela } from '../../ui/components/ds.js?v=20261217-chat-ti';
+import { definirRetencaoChat, obterRetencaoChat, previaRetencaoChat } from '../../services/api/chat.js?v=20261217-chat-ti';
 
 // Prazo de guarda das mensagens (Etapa 7, LGPD). Só o Administrador: o servidor confere perfil + chat.administrar,
 // grava na auditoria e pede confirmação (409) quando encurtar o prazo apaga mensagens. Só peças já aprovadas: janela do

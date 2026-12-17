@@ -1,16 +1,16 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
-import { Esqueleto, Estado, Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261214-abas-escalas';
-import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261214-abas-escalas';
-import { pedirDiaDiario, pendenciasDiario } from '../../modulos/operacao/diario/ligacoes.js?v=20261214-abas-escalas';
-import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261214-abas-escalas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
+import { PainelRh } from '../../ui/componentes-compartilhados.js?v=20261217-chat-ti';
+import { IconeSvg } from '../../ui/icone.js?v=20261217-chat-ti';
+import { Esqueleto, Estado, Ic, Segmento, Selo } from '../../ui/components/ds.js?v=20261217-chat-ti';
+import { lerResumoHojeDiario } from '../../services/api/diario.js?v=20261217-chat-ti';
+import { pedirDiaDiario, pendenciasDiario } from '../../modulos/operacao/diario/ligacoes.js?v=20261217-chat-ti';
+import { aprovacoesPendentesWfm, lerContextoWfm, listarTrocasWfm, pendenciasPresencaWfm } from '../../services/api/wfm.js?v=20261217-chat-ti';
 import {
   EixoHoras, agoraNoDia, agruparPorTurno, carregarDia, faixa, iniciais, montarLinhas, paraIso, pctEixo, resumoGrupo, rotuloDiaMes,
-} from '../../modulos/operacao/wfm/painel-dia.js?v=20261214-abas-escalas';
-import { pedirFocoPessoa } from '../../modulos/operacao/wfm/foco-pessoa.js?v=20261214-abas-escalas';
-import { funcaoLigada } from '../../modulos/registro.js?v=20261214-abas-escalas';
-import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261214-abas-escalas';
+} from '../../modulos/operacao/wfm/painel-dia.js?v=20261217-chat-ti';
+import { pedirFocoPessoa } from '../../modulos/operacao/wfm/foco-pessoa.js?v=20261217-chat-ti';
+import { funcaoLigada } from '../../modulos/registro.js?v=20261217-chat-ti';
+import { useInicioDoModulo } from '../../shared/tela-inicial.js?v=20261217-chat-ti';
 
 // Início da Operação (reestruturação, Etapa 8 — amostra aprovada em 17/11/2026). Vale para todos os perfis no módulo
 // Operação, menos o Operador (que tem o Início próprio, "Seu dia"). Mesmo desenho do Início do Supervisor (08/11/2026):

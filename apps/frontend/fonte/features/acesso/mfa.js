@@ -1,11 +1,11 @@
 // Verificação em duas etapas (MFA) — amostra aprovada: login com código, primeiro acesso, códigos de recuperação,
 // Configurações › Ambiente › Segurança e a seção do TI em Editar usuário.
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261214-abas-escalas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
+import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261217-chat-ti';
 import {
   ativarMfaApi, definirExigenciaMfaUsuario, gerarCodigosMfaApi, iniciarMfaApi, lerMeuMfa, lerMfaUsuario,
-} from '../../services/api/mfa.js?v=20261214-abas-escalas';
-import { redefinirMfaUsuario } from '../../services/api/settings.js?v=20261214-abas-escalas';
+} from '../../services/api/mfa.js?v=20261217-chat-ti';
+import { redefinirMfaUsuario } from '../../services/api/settings.js?v=20261217-chat-ti';
 
 export const semPrefixoMfa = (texto) => String(texto || '').replace(/^MFA_[A-Z_]+:\s*/, '');
 

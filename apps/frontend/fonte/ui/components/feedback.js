@@ -1,6 +1,6 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { construirModeloPaginacao } from '../../utilitarios.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../icone.js?v=20261214-abas-escalas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
+import { construirModeloPaginacao } from '../../utilitarios.js?v=20261217-chat-ti';
+import { IconeSvg } from '../icone.js?v=20261217-chat-ti';
 
 function BotaoPaginacao({ pagina, ativa, onClick }) {
   return html`

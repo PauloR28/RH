@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { lerFunilDashboard } from '../../servico-api.js?v=20261214-abas-escalas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
+import { lerFunilDashboard } from '../../servico-api.js?v=20261217-chat-ti';
 import {
   EmptyState,
   LoadingState,
@@ -7,8 +7,8 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
+} from '../../ui/componentes-compartilhados.js?v=20261217-chat-ti';
+import { IconeSvg } from '../../ui/icone.js?v=20261217-chat-ti';
 
 const FILTROS_INICIAIS = { dataInicial: '', dataFinal: '', processo: '' };
 

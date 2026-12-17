@@ -1,4 +1,4 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261214-abas-escalas';
+import { requisitar, requisitarArquivo } from './core.js?v=20261217-chat-ti';
 
 // Controle de Equipes e Turnos. Presença, escala e horários usam as rotas do WFM; aqui só a equipe, as monitorias e o Mural da operação.
 const JSON_HEADERS = { 'Content-Type': 'application/json' };

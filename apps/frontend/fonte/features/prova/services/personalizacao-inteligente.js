@@ -1,4 +1,4 @@
-import { obterQuestaoPersonalizadaDoBanco } from '../../../banco-questoes.js?v=20261214-abas-escalas';
+import { obterQuestaoPersonalizadaDoBanco } from '../../../banco-questoes.js?v=20261217-chat-ti';
 
 const CHAVE_HISTORICO_PERSONALIZACAO =
   'rh_exam_personalization_history_v1';
@@ -1676,4 +1676,4 @@ export function registrarHistoricoPersonalizacao(item) {
   }
 }
 
-export { corrigirRespostaDiscursivaInteligente } from './analise-resposta.js?v=20261214-abas-escalas';
+export { corrigirRespostaDiscursivaInteligente } from './analise-resposta.js?v=20261217-chat-ti';

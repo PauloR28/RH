@@ -1,1 +1,1 @@
-export { TelaPipelineCandidatos } from './pipeline/index.js?v=20261214-abas-escalas';
+export { TelaPipelineCandidatos } from './pipeline/index.js?v=20261217-chat-ti';

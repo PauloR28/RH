@@ -1,4 +1,4 @@
-import { verImagemAnexoChat } from '../services/api/chat.js?v=20261214-abas-escalas';
+import { verImagemAnexoChat } from '../services/api/chat.js?v=20261217-chat-ti';
 
 // Imagens do Chat já baixadas nesta sessão (30/11/2026): trocar de conversa e voltar não baixa de novo.
 // Guarda até LIMITE endereços locais (blob:); o mais antigo sai e é liberado. pararChat (sair/trocar de login) limpa tudo.

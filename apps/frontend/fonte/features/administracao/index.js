@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
 import {
   EmptyState,
   ModalConfirmacaoAcao,
@@ -8,10 +8,10 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261214-abas-escalas';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261214-abas-escalas';
+} from '../../ui/componentes-compartilhados.js?v=20261217-chat-ti';
+import { IconeSvg } from '../../ui/icone.js?v=20261217-chat-ti';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261217-chat-ti';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261217-chat-ti';
 import {
   atualizarAmbienteSharePoint,
   excluirAmbienteSharePoint,
@@ -22,9 +22,9 @@ import {
   resetarDadosConecta,
   salvarParametroSistema,
   testarAmbienteSharePoint,
-} from '../../services/api/sistema.js?v=20261214-abas-escalas';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261214-abas-escalas';
-import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261214-abas-escalas';
+} from '../../services/api/sistema.js?v=20261217-chat-ti';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261217-chat-ti';
+import { AbaTiposAtendimento } from './tipos-atendimento.js?v=20261217-chat-ti';
 
 // Redesign 10/set/2026 (achado transversal nº3): mesmo padrão contorno+
 // ponto (rh-status-pill) usado em administracao/novo-ambiente.js.

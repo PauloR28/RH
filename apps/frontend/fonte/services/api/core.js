@@ -1,4 +1,4 @@
-import { criarLogger } from '../../logger.js?v=20261214-abas-escalas';
+import { criarLogger } from '../../logger.js?v=20261217-chat-ti';
 
 const CONFIG_RUNTIME = window.RUNTIME_CONFIG || {};
 
@@ -330,7 +330,9 @@ async function executarRequisicao(caminho, opcoes = {}, configuracao = {}) {
     if (modulo && !headers.has('X-Conecta-Modulo')) headers.set('X-Conecta-Modulo', modulo);
     // Seletor de operação do topo (25/11/2026): na Operação, o servidor devolve só a operação escolhida.
     // O Chat (07/12/2026) segue a operação escolhida em qualquer módulo: mostra e aceita só ela (o servidor confere o escopo).
-    const operacao = modulo === 'operacao' || caminho.startsWith('/chat/') ? lerOperacaoAberta(sessao.token) : '';
+    // No módulo Tecnologia o Chat vale na Unidade da TI (e não na operação que ficou escolhida no seletor da Operação).
+    const doChat = caminho.startsWith('/chat/');
+    const operacao = doChat && modulo === 'tecnologia' ? 'TI' : modulo === 'operacao' || doChat ? lerOperacaoAberta(sessao.token) : '';
     if (operacao && !headers.has('X-Conecta-Operacao')) headers.set('X-Conecta-Operacao', operacao);
   }
 

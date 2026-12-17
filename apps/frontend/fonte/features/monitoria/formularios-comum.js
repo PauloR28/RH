@@ -1,6 +1,6 @@
-import { html } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261214-abas-escalas';
-import { formatarDataHoraCurta, formatarNota } from './comum.js?v=20261214-abas-escalas';
+import { html } from '../../infraestrutura-react.js?v=20261217-chat-ti';
+import { Ic, Janela, Selo } from '../../ui/components/ds.js?v=20261217-chat-ti';
+import { formatarDataHoraCurta, formatarNota } from './comum.js?v=20261217-chat-ti';
 
 // Peças compartilhadas pela lista de formulários e pela tela do formulário (redesign Fase 15, fatia 4, amostras Q2 e Q3
 // do lote 2): selo de situação, linha de versão (com caixinha para Comparar), comparação e confirmação.
