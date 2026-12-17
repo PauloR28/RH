@@ -136,3 +136,39 @@ function Enviar-AlertaBackup {
         Escrever-Log "Falha ao enviar alerta por e-mail: $($_.Exception.Message)" "AVISO"
     }
 }
+
+# ---------------------------------------------------------------------------
+# Configuracao ajustavel pelo arquivo de ambiente do servidor (somente chaves RH_BACKUP_*).
+#   RH_BACKUP_DIR              pasta dos backups locais (sobrepoe -BackupDir)
+#   RH_BACKUP_RETENTION_DAYS   dias de retencao local (minimo 3)
+#   RH_BACKUP_OFFSITE_DIR      copia externa (sobrepoe -OffsiteDir)
+#   RH_BACKUP_INTERVAL_DAYS    intervalo entre backups, em dias (1 = diario; a tarefa continua diaria e o script pula os outros dias)
+# Chave ausente ou invalida = vale o padrao do script; nada aqui interrompe o backup.
+function Ler-ConfigBackup {
+    $nomeArquivo = "." + "env"
+    $candidatos = @()
+    if ($env:CONECTA_APP_DIR) { $candidatos += (Join-Path $env:CONECTA_APP_DIR $nomeArquivo) }
+    $candidatos += (Join-Path "C:\Conecta" $nomeArquivo)
+    $candidatos += (Join-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent) $nomeArquivo)
+    $config = @{}
+    foreach ($arq in $candidatos) {
+        if (-not (Test-Path $arq)) { continue }
+        foreach ($linha in Get-Content -Path $arq -Encoding UTF8 -ErrorAction SilentlyContinue) {
+            if ($linha -match '^\s*(RH_BACKUP_(DIR|RETENTION_DAYS|OFFSITE_DIR|INTERVAL_DAYS))\s*=\s*(.*?)\s*$') {
+                $valor = $Matches[3].Trim('"', "'")
+                if ($valor) { $config[$Matches[1]] = $valor }
+            }
+        }
+        break
+    }
+    return $config
+}
+
+function Validar-PastaBackup {
+    # Aceita unidade (X:\...) ou rede (\\srv\...), sem "..", fora de C:\Conecta. Retorna $true/$false.
+    param([string]$Caminho)
+    if ($Caminho -notmatch '^([A-Za-z]:\\|\\\\[^\\]+\\[^\\]+)') { return $false }
+    if ($Caminho -match '(^|[\\/])\.\.([\\/]|$)') { return $false }
+    if ($Caminho -match '^(?i)C:\\Conecta(\\|$)') { return $false }
+    return $true
+}
