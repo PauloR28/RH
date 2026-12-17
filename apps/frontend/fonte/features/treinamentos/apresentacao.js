@@ -1,13 +1,13 @@
 // Apresentação por módulo e chamada (presença e liberação de prova gravadas no servidor).
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
+import { IconeSvg } from '../../ui/icone.js?v=20261217-chat-ti';
 import {
   baixarImagemSecaoModulo,
   baixarVideoModulo,
   lerChamadaModulo,
   lerTrilhaOnboarding,
   salvarChamadaModulo,
-} from '../../services/api/onboarding.js?v=20261214-abas-escalas';
+} from '../../services/api/onboarding.js?v=20261217-chat-ti';
 
 // Texto do editor: só as formatações da barra viram elementos; nada de HTML, atributo ou script é injetado.
 const TAGS_TEXTO = new Set(['b', 'strong', 'i', 'em', 'u', 's', 'strike', 'ul', 'ol', 'li', 'p', 'div', 'br', 'span', 'font']);

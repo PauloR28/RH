@@ -1,8 +1,8 @@
 import { useEffect, useState } from '../infraestrutura-react.js';
 import { lerSessaoAutenticacao, urlTempoReal } from '../services/api/core.js';
-import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261214-abas-escalas';
-import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261214-abas-escalas';
-import { limparImagensChat } from './chat-imagens.js?v=20261214-abas-escalas';
+import { listarCanaisChat, listarMensagensChat } from '../services/api/chat.js?v=20261217-chat-ti';
+import { avisarMensagemChat, cancelarAvisosChat, prepararSomChat } from './chat-notificacoes.js?v=20261217-chat-ti';
+import { limparImagensChat } from './chat-imagens.js?v=20261217-chat-ti';
 
 // Chat interno (Etapa 1): UMA conexão em tempo real por aba, compartilhada pelo ícone do topo e pela tela do chat.
 // O servidor decide tudo (quem vê cada canal, quem envia); aqui só guardamos a lista de canais e as não lidas.
@@ -246,6 +246,8 @@ function aoReceber(evento) {
 // Operação ativa do seletor (a mesma guardada por modulos/estado.js; o WebSocket não leva cabeçalho, vai na mensagem auth/sync).
 function operacaoAtiva(token) {
   try {
+    const modulo = JSON.parse(window.sessionStorage.getItem('conecta_modulo_atual') || 'null');
+    if (modulo && modulo.token === token && modulo.chave === 'tecnologia') return 'TI'; // Tecnologia: Chat da Unidade da TI
     const salvo = JSON.parse(window.sessionStorage.getItem('conecta_operacao_atual') || 'null');
     return salvo && salvo.token === token ? String(salvo.chave || '') : '';
   } catch {
@@ -303,6 +305,17 @@ function agendarReconexao() {
     timerReconectar = null;
     conectar();
   }, espera);
+}
+
+// Trocou de módulo (Tecnologia usa a Unidade da TI): relê os canais e pede ao servidor para recalcular os desta conexão.
+if (typeof window !== 'undefined') {
+  window.addEventListener('conecta:modulo-alterado', () => {
+    if (!iniciado) return;
+    recarregarCanais();
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ tipo: 'sync', operacao: operacaoAtiva(lerSessaoAutenticacao().token) }));
+    }
+  });
 }
 
 export function iniciarChat() {

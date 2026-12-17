@@ -1,5 +1,5 @@
-import { IconeSvg } from '../icone.js?v=20261214-abas-escalas';
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { IconeSvg } from '../icone.js?v=20261217-chat-ti';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
 
 // Extraído de features/processos/index.js (Correções.txt item 3) para ser
 // reaproveitado também em telas fora de Processos, como Provas e Resultados.

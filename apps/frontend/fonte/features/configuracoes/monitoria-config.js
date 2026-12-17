@@ -1,7 +1,7 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261214-abas-escalas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
+import { EmptyState, LoadingState, ModalPadrao } from '../../ui/componentes-compartilhados.js?v=20261217-chat-ti';
+import { IconeSvg } from '../../ui/icone.js?v=20261217-chat-ti';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261217-chat-ti';
 import {
   lerVinculosUsuarioMonitoria,
   listarCatalogoMonitoria,
@@ -12,9 +12,9 @@ import {
   salvarEquipeMonitoria,
   transferirOperacaoUsuario,
   transferirSupervisao,
-} from '../../services/api/monitoria.js?v=20261214-abas-escalas';
-import { SelectMultiplo, SelectOperacao, formatarDataHoraCurta, useContextoMonitoria } from '../monitoria/comum.js?v=20261214-abas-escalas';
-import { escalasParaOperadorWfm, lerContratoOperadorWfm, listarContratosWfm } from '../../services/api/wfm.js?v=20261214-abas-escalas';
+} from '../../services/api/monitoria.js?v=20261217-chat-ti';
+import { SelectMultiplo, SelectOperacao, formatarDataHoraCurta, useContextoMonitoria } from '../monitoria/comum.js?v=20261217-chat-ti';
+import { escalasParaOperadorWfm, lerContratoOperadorWfm, listarContratosWfm } from '../../services/api/wfm.js?v=20261217-chat-ti';
 
 // Administração da vertente Monitoria dentro de Configurações (função do Administrador):
 // equipes e catálogos, logs de auditoria, vínculos do usuário (operação, equipe, turno e

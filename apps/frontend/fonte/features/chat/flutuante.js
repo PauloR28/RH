@@ -1,7 +1,7 @@
 import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js';
-import { Ic } from '../../ui/components/ds.js?v=20261214-abas-escalas';
-import { AvatarChat } from './avatar.js?v=20261214-abas-escalas';
-import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261214-abas-escalas';
+import { Ic } from '../../ui/components/ds.js?v=20261217-chat-ti';
+import { AvatarChat } from './avatar.js?v=20261217-chat-ti';
+import { aoEventoChat, recarregarCanais, totalNaoLidas, useChatEstado } from '../../shared/chat-tempo-real.js?v=20261217-chat-ti';
 import {
   abrirNaJanela,
   fecharJanela,
@@ -10,10 +10,10 @@ import {
   minimizarJanela,
   restaurarJanela,
   useJanelaChat,
-} from '../../shared/chat-janela.js?v=20261214-abas-escalas';
-import { Conversa } from './index.js?v=20261214-abas-escalas';
-import { NovaConversa } from './diretas.js?v=20261214-abas-escalas';
-import { ConfigurarCanal } from './configurar.js?v=20261214-abas-escalas';
+} from '../../shared/chat-janela.js?v=20261217-chat-ti';
+import { Conversa } from './index.js?v=20261217-chat-ti';
+import { NovaConversa } from './diretas.js?v=20261217-chat-ti';
+import { ConfigurarCanal } from './configurar.js?v=20261217-chat-ti';
 
 // Chat fora da tela cheia (amostra aprovada pelo Paulo em 27/11/2026):
 // - lista lateral fixa de conversas à esquerda das telas (264 px aberta / 56 px recolhida, preferência de cada pessoa);

@@ -1,11 +1,11 @@
 // Estado dos módulos em tempo de execução: carrega GET /core/acesso uma vez por sessão e guarda o módulo atual.
 // Falha ao carregar = `carregado: false` e o menu se comporta como antes da modularização (nada some por engano).
 
-import { useEffect, useState } from '../infraestrutura-react.js?v=20261214-abas-escalas';
-import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261214-abas-escalas';
-import { lerAcessoCore } from '../services/api/modulos.js?v=20261214-abas-escalas';
-import { definirAreasInativas } from '../shared/areas.js?v=20261214-abas-escalas';
-import { MODULO_CORE, definirFuncoesModulos, escolherModuloAtual, operacaoBaseDoModulo } from './registro.js?v=20261214-abas-escalas';
+import { useEffect, useState } from '../infraestrutura-react.js?v=20261217-chat-ti';
+import { lerSessaoAutenticacao } from '../services/api/core.js?v=20261217-chat-ti';
+import { lerAcessoCore } from '../services/api/modulos.js?v=20261217-chat-ti';
+import { definirAreasInativas } from '../shared/areas.js?v=20261217-chat-ti';
+import { MODULO_CORE, definirFuncoesModulos, escolherModuloAtual, operacaoBaseDoModulo } from './registro.js?v=20261217-chat-ti';
 
 const CHAVE_MODULO_ATUAL = 'conecta_modulo_atual';
 // Seletor de operação do topo (25/11/2026). Mesma chave lida por services/api/core.js (cabeçalho X-Conecta-Operacao).
@@ -148,6 +148,7 @@ export function selecionarModulo(chave) {
   if (estado.token !== lerSessaoAutenticacao().token || !estado.visiveis.includes(chave)) return;
   salvarModulo(chave);
   publicar({ moduloAtual: chave });
+  window.dispatchEvent(new Event('conecta:modulo-alterado')); // o Chat relê os canais da Unidade do módulo
 }
 
 /** Filtro de operação do WFM no módulo atual ('TI' em Tecnologia, '' nos demais). Lido pela camada de API do WFM. */

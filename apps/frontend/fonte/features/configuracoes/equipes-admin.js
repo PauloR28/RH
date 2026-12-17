@@ -1,6 +1,6 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { Campo, Estado, Esqueleto, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261214-abas-escalas';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261214-abas-escalas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
+import { Campo, Estado, Esqueleto, Faixa, Ic, Janela, JanelaForm, MenuAcoes, Selo } from '../../ui/components/ds.js?v=20261217-chat-ti';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261217-chat-ti';
 import {
   excluirEquipeAdmin,
   exportarEquipesAdmin,
@@ -9,8 +9,8 @@ import {
   moverEquipe,
   previaMoverEquipe,
   salvarEquipeAdmin,
-} from '../../services/api/equipes-admin.js?v=20261214-abas-escalas';
-import { baixarBlob } from '../../utilitarios.js?v=20261214-abas-escalas';
+} from '../../services/api/equipes-admin.js?v=20261217-chat-ti';
+import { baixarBlob } from '../../utilitarios.js?v=20261217-chat-ti';
 
 // Tecnologia › Acessos › Equipes (24/11/2026, amostra 22_EQUIPES_TECNOLOGIA aprovada).
 // Cada operador fica em 1 equipe; o supervisor responsável recebe as pendências. Mover mostra antes o que migra.

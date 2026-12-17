@@ -1,4 +1,4 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
 import {
   atualizarDataComemorativa,
   buscarEnderecoEmpresaCalendario,
@@ -8,20 +8,20 @@ import {
   listarEventosCalendario,
   removerDataComemorativa,
   uploadImagemCalendario,
-} from '../../servico-api.js?v=20261214-abas-escalas';
+} from '../../servico-api.js?v=20261217-chat-ti';
 import {
   EmptyState,
   ModalPadrao,
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261214-abas-escalas';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261214-abas-escalas';
-import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261214-abas-escalas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261214-abas-escalas';
-import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
+} from '../../ui/componentes-compartilhados.js?v=20261217-chat-ti';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261217-chat-ti';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261217-chat-ti';
+import { obterClasseStatusEntrevista } from '../../shared/helpers-visuais.js?v=20261217-chat-ti';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261217-chat-ti';
+import { ToggleSwitch } from '../../ui/components/primitives.js?v=20261217-chat-ti';
+import { IconeSvg } from '../../ui/icone.js?v=20261217-chat-ti';
 
 const MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',

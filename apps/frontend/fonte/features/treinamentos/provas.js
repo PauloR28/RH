@@ -1,11 +1,11 @@
 // Prova do operador e resultados. Gabarito, prazo e correção ficam no servidor.
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261217-chat-ti';
+import { IconeSvg } from '../../ui/icone.js?v=20261217-chat-ti';
 import {
   enviarProva, iniciarProva, lerMinhaProva, lerResultadoProva, liberarSegundaProva,
   listarMinhasProvas, listarResultadosProvas, salvarRascunhoProva,
-} from '../../services/api/onboarding.js?v=20261214-abas-escalas';
-import { corTreinamento } from './apresentacao.js?v=20261214-abas-escalas';
+} from '../../services/api/onboarding.js?v=20261217-chat-ti';
+import { corTreinamento } from './apresentacao.js?v=20261217-chat-ti';
 
 // Mesma regra de saída do Conecta Provas.
 const AVISO_SAIDA = 'Se você sair agora, a prova será encerrada com o que está marcado e esta tentativa não poderá ser refeita. Deseja sair?';

@@ -1,5 +1,5 @@
 import { html } from '../../infraestrutura-react.js';
-import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261214-abas-escalas';
+import { resolverAvatarUrl } from '../../shared/avatares.js?v=20261217-chat-ti';
 
 // Avatar da pessoa no Chat (Etapa 5d, opção B aprovada em 13/12/2026): o avatar ilustrado que ela escolhe em Configurações.
 // Sem avatar escolhido (ou código desconhecido), mostra as iniciais como sempre. O servidor só manda o código (avatar-NN).

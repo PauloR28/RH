@@ -1,11 +1,11 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { assumirChamado, listarFilaChamados } from '../../../services/api/chamados.js?v=20261214-abas-escalas';
-import { listarOperacoes } from '../../../services/api/operations.js?v=20261214-abas-escalas';
-import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261214-abas-escalas';
-import { DetalheChamado } from './detalhe.js?v=20261214-abas-escalas';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261217-chat-ti';
+import { assumirChamado, listarFilaChamados } from '../../../services/api/chamados.js?v=20261217-chat-ti';
+import { listarOperacoes } from '../../../services/api/operations.js?v=20261217-chat-ti';
+import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261217-chat-ti';
+import { DetalheChamado } from './detalhe.js?v=20261217-chat-ti';
 import {
   ORDEM_URGENCIA, PillSla, PillStatus, PillUrgencia, RodapePaginacao, ROTULO_STATUS, ROTULO_URGENCIA, useDebounce, useMetaChamados,
-} from './comum.js?v=20261214-abas-escalas';
+} from './comum.js?v=20261217-chat-ti';
 
 // Fila do Suporte (`chamados.atender`): todos os chamados, SLA vencido primeiro, depois urgência e prazo mais próximo.
 

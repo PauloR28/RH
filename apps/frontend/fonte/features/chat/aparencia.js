@@ -1,7 +1,7 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261214-abas-escalas';
-import { definirIconeChat } from '../../services/api/chat.js?v=20261214-abas-escalas';
-import { ICONES_CHAT, iconeChatValido } from './icones.js?v=20261214-abas-escalas';
+import { Esqueleto, Estado, Ic } from '../../ui/components/ds.js?v=20261217-chat-ti';
+import { definirIconeChat } from '../../services/api/chat.js?v=20261217-chat-ti';
+import { ICONES_CHAT, iconeChatValido } from './icones.js?v=20261217-chat-ti';
 
 // Tecnologia > Chat > Aparência (amostra 5f aprovada em 13/12/2026, opção B): o Administrador escolhe o ícone do Chat no topo
 // para todas as pessoas de uma operação. O servidor guarda só o NOME do ícone (lista fixa) e avisa as telas abertas.

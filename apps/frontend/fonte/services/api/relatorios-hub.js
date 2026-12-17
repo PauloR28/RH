@@ -1,4 +1,4 @@
-import { requisitarArquivo } from './core.js?v=20261214-abas-escalas';
+import { requisitarArquivo } from './core.js?v=20261217-chat-ti';
 
 // Relatórios e Históricos: exportação unificada (XLSX, CSV, PDF). Os dados vêm das rotas de origem de cada relatório.
 export const exportarRelatorioHub = (corpo) =>

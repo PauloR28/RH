@@ -1,8 +1,8 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { listarChamados } from '../../../services/api/chamados.js?v=20261214-abas-escalas';
-import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261214-abas-escalas';
-import { DetalheChamado } from './detalhe.js?v=20261214-abas-escalas';
-import { Pill, PillStatus, RodapePaginacao, formatarDataHora, useDebounce, useMetaChamados } from './comum.js?v=20261214-abas-escalas';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261217-chat-ti';
+import { listarChamados } from '../../../services/api/chamados.js?v=20261217-chat-ti';
+import { DataTable, SplitView, Toolbar } from '../../../ui/components/layout-primitivas.js?v=20261217-chat-ti';
+import { DetalheChamado } from './detalhe.js?v=20261217-chat-ti';
+import { Pill, PillStatus, RodapePaginacao, formatarDataHora, useDebounce, useMetaChamados } from './comum.js?v=20261217-chat-ti';
 
 // Aba "Chamados": lista + detalhe lado a lado (abaixo de 1280px o detalhe abre em painel sobre a lista).
 // Duas dimensões, nunca misturadas: escopo (Meus / Da operação) e fase (Em aberto / Resolvidos / Histórico).

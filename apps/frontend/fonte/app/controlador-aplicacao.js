@@ -1,11 +1,11 @@
-﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261214-abas-escalas';
-import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261214-abas-escalas';
-import { useModulos } from '../modulos/estado.js?v=20261214-abas-escalas';
+﻿import { useEffect, useMemo, useState } from '../infraestrutura-react.js?v=20261217-chat-ti';
+import { montarHashDaTela, obterTelaPorHash, obterRotaAtual } from '../rotas.js?v=20261217-chat-ti';
+import { useModulos } from '../modulos/estado.js?v=20261217-chat-ti';
 import {
   baixarBlob,
   gerarIdResultado,
   sanitizarNomeArquivo,
-} from '../utilitarios.js?v=20261214-abas-escalas';
+} from '../utilitarios.js?v=20261217-chat-ti';
 import {
   EVENTO_AUTENTICACAO_EXPIRADA,
   agendarEntrevista,
@@ -127,13 +127,13 @@ import {
   retomarProcesso,
   cancelarProcesso,
   salvarSessaoAutenticacao,
-} from '../servico-api.js?v=20261214-abas-escalas';
-import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261214-abas-escalas';
-import { criarLogger } from '../logger.js?v=20261214-abas-escalas';
+} from '../servico-api.js?v=20261217-chat-ti';
+import { confirmarMfaMicrosoftApi } from '../services/api/mfa.js?v=20261217-chat-ti';
+import { criarLogger } from '../logger.js?v=20261217-chat-ti';
 import {
   montarProvaPorBlueprint,
   resolverBlueprintProva,
-} from '../perguntas.js?v=20261214-abas-escalas';
+} from '../perguntas.js?v=20261217-chat-ti';
 import {
   baixarPacoteDaProva,
   converterBase64ParaUint8Array,
@@ -142,7 +142,7 @@ import {
   montarPayloadGabarito,
   montarResumoRegrasDoCandidato,
   validarEntregaObrigatoriaDaProva,
-} from '../regras-prova.js?v=20261214-abas-escalas';
+} from '../regras-prova.js?v=20261217-chat-ti';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_ELIMINATED,
@@ -150,11 +150,11 @@ import {
   CANDIDATE_STATUS_WITHDREW,
   canonicalizeCandidateStatus,
   getCandidateVisibleStatus,
-} from '../shared/process-flow.js?v=20261214-abas-escalas';
-import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261214-abas-escalas';
-import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261214-abas-escalas';
-import { pararChat } from '../shared/chat-tempo-real.js?v=20261214-abas-escalas';
-import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261214-abas-escalas';
+} from '../shared/process-flow.js?v=20261217-chat-ti';
+import { encontrarProcessoPorReferencia } from '../shared/process-reference.js?v=20261217-chat-ti';
+import { permissaoEmAreaInativa, telaEmAreaInativa } from '../shared/areas.js?v=20261217-chat-ti';
+import { pararChat } from '../shared/chat-tempo-real.js?v=20261217-chat-ti';
+import { zerarJanelaChat } from '../shared/chat-janela.js?v=20261217-chat-ti';
 
 const CHAVE_ESTADO = 'rh_react_state_v1';
 const CHAVE_BARRA_LATERAL = 'rh_sidebar_collapsed_v1';

@@ -1,18 +1,18 @@
-import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { obterRotaAtual } from '../../../rotas.js?v=20261214-abas-escalas';
-import { marcarNotificacoesEntidadeLidas } from '../../../services/api/notifications.js?v=20261214-abas-escalas';
-import { atualizarChamadosNaoLidos } from '../../../shared/chamados-nao-lidos.js?v=20261214-abas-escalas';
-import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261214-abas-escalas';
+import { html, useCallback, useEffect, useRef, useState } from '../../../infraestrutura-react.js?v=20261217-chat-ti';
+import { LoadingState, ModalPadrao } from '../../../ui/componentes-compartilhados.js?v=20261217-chat-ti';
+import { obterRotaAtual } from '../../../rotas.js?v=20261217-chat-ti';
+import { marcarNotificacoesEntidadeLidas } from '../../../services/api/notifications.js?v=20261217-chat-ti';
+import { atualizarChamadosNaoLidos } from '../../../shared/chamados-nao-lidos.js?v=20261217-chat-ti';
+import { PageHeader, PageShell } from '../../../ui/components/layout-primitivas.js?v=20261217-chat-ti';
 import {
   assumirChamado, atribuirChamado, baixarAnexoChamado, buscarAtendentesChamado, cancelarChamado, confirmarEncerramentoChamado,
   enviarMensagemChamado, excluirAnexoChamado, lerChamado, lerHistoricoChamado, listarEventosChamado, mudarStatusChamado,
   mudarUrgenciaChamado, reabrirChamado,
-} from '../../../services/api/chamados.js?v=20261214-abas-escalas';
+} from '../../../services/api/chamados.js?v=20261217-chat-ti';
 import {
   AcessoRestrito, Avatar, EstadoErro, Icone, MenuCompartilhar, ORDEM_URGENCIA, Pill, PillSla, PillStatus, PillUrgencia, ROTULO_STATUS,
   ROTULO_URGENCIA, TELA_LISTA, formatarDataCompleta, formatarDataHora, tamanhoLegivel, useDebounce,
-} from './comum.js?v=20261214-abas-escalas';
+} from './comum.js?v=20261217-chat-ti';
 
 // Detalhe do chamado. Vive em dois lugares com o mesmo componente: painel ao lado da lista (`embutido`) e a rota própria
 // /suporte-ti/chamado/:id (links de notificação). Descrição sempre à vista; Conversa, Histórico e Anexos em abas; ações numa barra só.

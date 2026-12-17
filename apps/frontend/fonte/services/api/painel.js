@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261214-abas-escalas';
+import { requisitar } from './core.js?v=20261217-chat-ti';
 
 // Painel (14/11/2026): visão analítica por módulo e unidade. Acesso, escopo e métricas são decididos no servidor (/painel/*).
 const JSON_HEADERS = { 'Content-Type': 'application/json' };

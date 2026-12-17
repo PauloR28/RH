@@ -125,3 +125,12 @@ def test_regras_puras_do_registro_em_node():
     assert r["escolha"] == ["operacao", "rh", "core"]
     assert r["inicio"] == ["screen-tecnologia", "screen-menu"]
     assert r["areas"] == [False, False, False, False, True, True, True, True]
+
+
+def test_chat_no_modulo_tecnologia_usa_a_unidade_da_ti():
+    """Tecnologia: o Chat pede a Unidade da TI (e não a operação que ficou escolhida no seletor da Operação)."""
+    raiz = Path(__file__).resolve().parents[2] / "frontend" / "fonte"
+    core = (raiz / "services" / "api" / "core.js").read_text(encoding="utf-8")
+    tempo_real = (raiz / "shared" / "chat-tempo-real.js").read_text(encoding="utf-8")
+    assert "doChat && modulo === 'tecnologia' ? 'TI'" in core
+    assert "modulo.chave === 'tecnologia') return 'TI'" in tempo_real

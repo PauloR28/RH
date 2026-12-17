@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { html } from '../../infraestrutura-react.js?v=20261217-chat-ti';
 
 const LARGURAS_PADRAO = [80, 55, 70, 45, 90, 60, 40, 75, 50, 65];
 
