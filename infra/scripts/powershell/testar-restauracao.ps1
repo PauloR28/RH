@@ -29,6 +29,11 @@ $ErrorActionPreference = "Stop"
 if (-not $LogDir) { $LogDir = Join-Path $BackupDir "logs" }
 if ($RestoreDbName -ieq $SqlDatabase) { throw "RestoreDbName nao pode ser igual ao banco de producao." }
 
+$cfgBackup = Ler-ConfigBackup
+if ($cfgBackup.RH_BACKUP_DIR -and (Validar-PastaBackup $cfgBackup.RH_BACKUP_DIR)) {
+    $BackupDir = $cfgBackup.RH_BACKUP_DIR
+    if (-not $PSBoundParameters.ContainsKey("LogDir")) { $LogDir = Join-Path $BackupDir "logs" }
+}
 Iniciar-LogBackup -LogDir $LogDir -Prefixo "teste-restauracao"
 $inicio = Get-Date
 $resumo = New-Object System.Collections.Generic.List[string]

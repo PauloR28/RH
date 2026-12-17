@@ -46,6 +46,34 @@ elseif (-not $DataDir) {
         Escrever-Log "-DataDir nao informado: usando a pasta de uploads '$DataDir'." "INFO"
     }
 }
+# Ajustes pelo arquivo de ambiente do servidor (RH_BACKUP_*): pasta, retencao, copia externa e intervalo.
+$cfg = Ler-ConfigBackup
+if ($cfg.RH_BACKUP_DIR) {
+    if (Validar-PastaBackup $cfg.RH_BACKUP_DIR) { $BackupDir = $cfg.RH_BACKUP_DIR; if (-not $PSBoundParameters.ContainsKey("LogDir")) { $LogDir = Join-Path $BackupDir "logs" } }
+    else { Escrever-Log "RH_BACKUP_DIR invalido ('$($cfg.RH_BACKUP_DIR)'): usando '$BackupDir'." "AVISO" }
+}
+if ($cfg.RH_BACKUP_OFFSITE_DIR) {
+    if (Validar-PastaBackup $cfg.RH_BACKUP_OFFSITE_DIR) { $OffsiteDir = $cfg.RH_BACKUP_OFFSITE_DIR }
+    else { Escrever-Log "RH_BACKUP_OFFSITE_DIR invalido: usando o valor anterior." "AVISO" }
+}
+$dias = 0
+if ($cfg.RH_BACKUP_RETENTION_DAYS) {
+    if ([int]::TryParse($cfg.RH_BACKUP_RETENTION_DAYS, [ref]$dias) -and $dias -ge 3 -and $dias -le 3650) { $RetentionDays = $dias }
+    else { Escrever-Log "RH_BACKUP_RETENTION_DAYS invalido (minimo 3): usando $RetentionDays dias." "AVISO" }
+}
+$intervalo = 1
+if ($cfg.RH_BACKUP_INTERVAL_DAYS) {
+    if (-not ([int]::TryParse($cfg.RH_BACKUP_INTERVAL_DAYS, [ref]$intervalo) -and $intervalo -ge 1 -and $intervalo -le 30)) {
+        Escrever-Log "RH_BACKUP_INTERVAL_DAYS invalido: usando 1 (diario)." "AVISO"; $intervalo = 1
+    }
+}
+if ($intervalo -gt 1 -and (Test-Path $BackupDir)) {
+    $ultimo = Get-ChildItem -Path $BackupDir -Filter "$($SqlDatabase)_*.bak" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($ultimo -and ((Get-Date) - $ultimo.LastWriteTime).TotalHours -lt ($intervalo * 24 - 4)) {
+        Escrever-Log "Intervalo de $intervalo dias: ultimo backup em $($ultimo.LastWriteTime). Nada a fazer hoje." "INFO"
+        exit 0
+    }
+}
 $inicio = Get-Date
 $dataHora = Get-Date -Format "yyyy-MM-dd_HHmm"
 $resumo = New-Object System.Collections.Generic.List[string]
