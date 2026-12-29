@@ -1,10 +1,11 @@
 import { html, useEffect, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261214-abas-escalas';
-import { AvatarChat } from './avatar.js?v=20261214-abas-escalas';
-import { abrirDmChat, definirRegraDmChat, listarPessoasDmChat, listarUnidadesRegraDmChat } from '../../services/api/chat.js?v=20261214-abas-escalas';
+import { Esqueleto, Estado, Ic, Janela } from '../../ui/components/ds.js?v=20261229-chat-diretas';
+import { AvatarChat } from './avatar.js?v=20261229-chat-diretas';
+import { SelecaoQuem, vazio } from './quem.js?v=20261229-chat-diretas';
+import { abrirDmChat, definirRegraDmChat, listarCanaisAdminChat, listarPessoasDmChat, listarUnidadesRegraDmChat } from '../../services/api/chat.js?v=20261229-chat-diretas';
 
 // Nova conversa direta (Etapa 4): lista simples das pessoas com quem a regra da Unidade permite conversar
-// (so_supervisor, livre). Só peças já aprovadas: janela do DS e itens da faixa do chat (avatar, nome, cargo).
+// (especificas, livre). Só peças já aprovadas: janela do DS e itens da faixa do chat (avatar, nome, cargo).
 
 export function NovaConversa({ aoFechar, aoAbrir }) {
   const [pessoas, setPessoas] = useState(null);
@@ -61,15 +62,19 @@ export function NovaConversa({ aoFechar, aoAbrir }) {
 // Regra da conversa direta por Unidade (Quadro 4 da amostra v6, aprovado em 13/11/2026). Só para chat.administrar;
 // o servidor confere a permissão e o escopo da Unidade, grava na auditoria e avisa as telas abertas (evento "canais").
 export const REGRAS_DM = [
-  ['so_supervisor', 'Só com o supervisor', 'Operador fala só com o supervisor dele. Supervisor, Gestor e Control Desk falam com a equipe e entre si.'],
+  ['especificas', 'Pessoas específicas', 'Operador fala com o supervisor dele. Supervisor, Gestor e Control Desk falam com a equipe e entre si. As pessoas e os cargos escolhidos (ex.: BKO) falam com qualquer pessoa da Unidade.'],
   ['livre', 'Livre', 'Qualquer pessoa da Unidade fala com qualquer outra.'],
   ['desligada', 'Desligada', 'Ninguém conversa direto. A seção "Mensagens diretas" some.'],
 ];
 
+const daEscolha = (u) => ({ ...vazio(), pessoas: new Set(u?.dm_pessoas || []), perfis: new Set(u?.dm_perfis || []) });
+
 export function RegraConversaDireta({ unidadeInicial = '', aoFechar, aoSalvar }) {
   const [unidades, setUnidades] = useState(null);
   const [unidade, setUnidade] = useState(unidadeInicial);
-  const [regra, setRegra] = useState('so_supervisor');
+  const [regra, setRegra] = useState('especificas');
+  const [escolha, setEscolha] = useState(vazio());
+  const [dadosUnidade, setDadosUnidade] = useState(null);
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
@@ -81,7 +86,8 @@ export function RegraConversaDireta({ unidadeInicial = '', aoFechar, aoSalvar })
         const escolhida = ligadas.find((u) => u.chave === unidadeInicial) || ligadas[0];
         if (escolhida) {
           setUnidade(escolhida.chave);
-          setRegra(escolhida.regra_dm || 'so_supervisor');
+          setRegra(escolhida.regra_dm || 'especificas');
+          setEscolha(daEscolha(escolhida));
         }
       })
       .catch((e) => setErro(e?.message || 'Não foi possível carregar as Unidades.'));
@@ -90,15 +96,23 @@ export function RegraConversaDireta({ unidadeInicial = '', aoFechar, aoSalvar })
   // Trocou a Unidade: mostra a regra dela.
   const trocarUnidade = (chave) => {
     setUnidade(chave);
-    setRegra((unidades || []).find((u) => u.chave === chave)?.regra_dm || 'so_supervisor');
+    const u = (unidades || []).find((x) => x.chave === chave);
+    setRegra(u?.regra_dm || 'especificas');
+    setEscolha(daEscolha(u));
   };
+  // Pessoas e cargos que podem ser escolhidos vêm da própria Unidade (mesma lista da configuração de canais).
+  useEffect(() => {
+    if (!unidade) return;
+    setDadosUnidade(null);
+    listarCanaisAdminChat(unidade).then(setDadosUnidade).catch((e) => setErro(e?.message || 'Não foi possível carregar as pessoas.'));
+  }, [unidade]);
   const salvar = async (evento) => {
     evento?.preventDefault();
     if (!unidade) return;
     setSalvando(true);
     setErro('');
     try {
-      aoSalvar?.(await definirRegraDmChat(unidade, regra));
+      aoSalvar?.(await definirRegraDmChat(unidade, regra, [...escolha.pessoas], [...escolha.perfis]));
     } catch (e) {
       setErro(e?.message || 'Não foi possível salvar a regra.');
       setSalvando(false);
@@ -130,6 +144,12 @@ export function RegraConversaDireta({ unidadeInicial = '', aoFechar, aoSalvar })
                 </label>`)}
               </div>
             </div>
+            ${regra === 'especificas'
+              ? (dadosUnidade
+                ? html`<${SelecaoQuem} rotulo="Quem fala com qualquer pessoa da Unidade" escolha=${escolha} aoMudar=${setEscolha}
+                    pessoas=${dadosUnidade.pessoas || []} perfis=${dadosUnidade.perfis || []} equipes=${[]} semEquipes />`
+                : html`<${Esqueleto} linhas=${2} />`)
+              : null}
             <div class="c-faixa c-faixa--informacao" role="note"><${Ic} nome="lock" /><div class="c-faixa-txt"><p>Só as 2 pessoas leem a conversa direta. Nem o Administrador vê.</p></div></div>`}
       ${erro ? html`<div class="c-faixa c-faixa--perigo" role="alert"><${Ic} nome="warning" /><div class="c-faixa-txt"><p>${erro}</p></div></div>` : null}
     </form>

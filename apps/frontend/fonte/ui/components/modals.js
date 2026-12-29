@@ -1,9 +1,9 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261214-abas-escalas';
-import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261214-abas-escalas';
-import { EmptyState } from './feedback.js?v=20261214-abas-escalas';
-import { SectionCard } from './layout.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../icone.js?v=20261214-abas-escalas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261229-chat-diretas';
+import { formatarPontuacaoDetalhada } from '../../utilitarios.js?v=20261229-chat-diretas';
+import { obterClasseSituacaoAtual } from '../../app/controlador-aplicacao.js?v=20261229-chat-diretas';
+import { EmptyState } from './feedback.js?v=20261229-chat-diretas';
+import { SectionCard } from './layout.js?v=20261229-chat-diretas';
+import { IconeSvg } from '../icone.js?v=20261229-chat-diretas';
 
 export function ModalPadrao({
   aberto,

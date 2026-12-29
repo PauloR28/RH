@@ -1,4 +1,4 @@
-import { criarLogger } from '../../logger.js?v=20261214-abas-escalas';
+import { criarLogger } from '../../logger.js?v=20261229-chat-diretas';
 
 const CONFIG_RUNTIME = window.RUNTIME_CONFIG || {};
 

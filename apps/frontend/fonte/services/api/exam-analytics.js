@@ -1,4 +1,4 @@
-import { requisitar } from './core.js?v=20261214-abas-escalas';
+import { requisitar } from './core.js?v=20261229-chat-diretas';
 
 function queryString(params = {}) {
   const query = new URLSearchParams();

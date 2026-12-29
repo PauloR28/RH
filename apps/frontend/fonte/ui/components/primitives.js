@@ -1,7 +1,7 @@
-import { html } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { GrupoPaginacao } from './feedback.js?v=20261214-abas-escalas';
-import { ModalPadrao } from './modals.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../icone.js?v=20261214-abas-escalas';
+import { html } from '../../infraestrutura-react.js?v=20261229-chat-diretas';
+import { GrupoPaginacao } from './feedback.js?v=20261229-chat-diretas';
+import { ModalPadrao } from './modals.js?v=20261229-chat-diretas';
+import { IconeSvg } from '../icone.js?v=20261229-chat-diretas';
 
 
 export function Button({ label = '', icon = '', variant = 'primary', className = '', children, ...props }) {

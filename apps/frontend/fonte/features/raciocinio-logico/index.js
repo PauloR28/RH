@@ -1,4 +1,4 @@
-import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { html, useEffect, useState } from '../../infraestrutura-react.js?v=20261229-chat-diretas';
 import {
   atualizarPerguntaRaciocinio,
   avancarRaciocinioAdaptativoPublico,
@@ -8,12 +8,12 @@ import {
   lerAplicacaoRaciocinioPublica,
   lerResultadoRaciocinioCandidato,
   listarPerguntasRaciocinio,
-} from '../../servico-api.js?v=20261214-abas-escalas';
-import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261214-abas-escalas';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261214-abas-escalas';
-import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
+} from '../../servico-api.js?v=20261229-chat-diretas';
+import { ModalPadrao, PageIntro, PainelRh, SectionCard } from '../../ui/componentes-compartilhados.js?v=20261229-chat-diretas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261229-chat-diretas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261229-chat-diretas';
+import { obterIdAplicacaoRaciocinioPorHash } from '../../rotas.js?v=20261229-chat-diretas';
+import { IconeSvg } from '../../ui/icone.js?v=20261229-chat-diretas';
 
 const TIPOS = [
   { valor: 'sequencia_logica', label: 'Sequência lógica' },

@@ -1,6 +1,6 @@
-import { requisitar, requisitarArquivo } from './core.js?v=20261214-abas-escalas';
-import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261214-abas-escalas';
-import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261214-abas-escalas';
+import { requisitar, requisitarArquivo } from './core.js?v=20261229-chat-diretas';
+import { operacaoBaseAtiva } from '../../modulos/estado.js?v=20261229-chat-diretas';
+import { filtrarPorOperacaoBase } from '../../modulos/registro.js?v=20261229-chat-diretas';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

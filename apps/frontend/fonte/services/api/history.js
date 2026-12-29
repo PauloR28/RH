@@ -3,7 +3,7 @@ import {
   invalidarCacheApi,
   lerCache,
   requisitar,
-} from './core.js?v=20261214-abas-escalas';
+} from './core.js?v=20261229-chat-diretas';
 
 export async function lerHistorico() {
   return requisitar('/history', { method: 'GET' });

@@ -1,4 +1,4 @@
-import { html } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { html } from '../../infraestrutura-react.js?v=20261229-chat-diretas';
 
 const SEQUENCIAL = [
   'var(--color-chart-sequential-1)',

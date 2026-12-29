@@ -1,12 +1,12 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
 import { PainelRh } from '../../ui/componentes-compartilhados.js';
-import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261214-abas-escalas';
-import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261214-abas-escalas';
-import { ConfigurarCanal } from './configurar.js?v=20261214-abas-escalas';
-import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261214-abas-escalas';
-import { AbaAparencia } from './aparencia.js?v=20261214-abas-escalas';
-import { PrazoGuarda } from './retencao.js?v=20261214-abas-escalas';
-import { AbaConversas, JanelaEncerrarCanal, JanelasConversas, useConversas } from './conversas.js?v=20261214-abas-escalas';
+import { Esqueleto, Estado, Ic, Selo } from '../../ui/components/ds.js?v=20261229-chat-diretas';
+import { listarCanaisAdminChat, listarUnidadesAdminChat, obterRetencaoChat } from '../../services/api/chat.js?v=20261229-chat-diretas';
+import { ConfigurarCanal } from './configurar.js?v=20261229-chat-diretas';
+import { REGRAS_DM, RegraConversaDireta } from './diretas.js?v=20261229-chat-diretas';
+import { AbaAparencia } from './aparencia.js?v=20261229-chat-diretas';
+import { PrazoGuarda } from './retencao.js?v=20261229-chat-diretas';
+import { AbaConversas, JanelaEncerrarCanal, JanelasConversas, useConversas } from './conversas.js?v=20261229-chat-diretas';
 
 // Tecnologia > Chat (visual aprovado pelo Paulo em 30/11/2026): tudo o que configura o chat saiu das telas de conversa
 // e veio para cá. Abas: Canais (tabela + Editar/Novo canal, Janela de configurar.js), Conversa direta (regra por Unidade,
@@ -95,9 +95,10 @@ function AbaDiretas({ unidades, erro, aoEditar }) {
             <thead><tr><th>Unidade</th><th>Quem pode conversar direto</th><th class="c-acoes"></th></tr></thead>
             <tbody>${ligadas.map((u) => {
               const [, titulo, ajuda] = regra(u.regra_dm);
+              const escolhidos = u.regra_dm === 'especificas' ? (u.dm_pessoas?.length || 0) + (u.dm_perfis?.length || 0) : 0;
               return html`<tr key=${u.chave}>
                 <td data-papel="titulo"><b>${u.nome}</b></td>
-                <td><span title=${ajuda}>${titulo}</span></td>
+                <td><span title=${ajuda}>${titulo}</span>${escolhidos ? html` <span class="c-ajuda">· ${escolhidos} ${escolhidos === 1 ? 'escolhida' : 'escolhidas'}</span>` : null}</td>
                 <td class="c-acoes" data-papel="acoes"><button type="button" class="c-botao c-botao--texto c-botao--compacto" onClick=${() => aoEditar(u.chave)}
                   aria-label=${`Editar a conversa direta de ${u.nome}`}>Editar</button></td>
               </tr>`;

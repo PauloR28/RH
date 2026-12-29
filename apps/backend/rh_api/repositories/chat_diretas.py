@@ -13,6 +13,8 @@ Mensagens, leitura, edição, resposta e anexos são os mesmos dos canais (a DM 
 
 from __future__ import annotations
 
+import json
+
 from fastapi import HTTPException, status
 
 from ..services import chat_regras as r
@@ -37,6 +39,24 @@ class ChatDiretasRepositoryMixin:
         cursor.execute(f"SELECT unidade, regra_dm FROM dbo.chat_unidade_config WHERE unidade IN ({marcadores})", tuple(unidades))
         salvas = {normalize_text(u): normalize_text(g) for u, g in cursor.fetchall()}
         return {u: salvas.get(u, r.REGRA_DM_PADRAO) for u in unidades}
+
+    @staticmethod
+    def _chat_habilitados_dm(cursor, unidade: str) -> dict[str, set]:
+        """Pessoas e cargos escolhidos na regra "Pessoas específicas" da Unidade (vazio = ninguém além do vínculo com o supervisor)."""
+        cursor.execute("SELECT unidade, dm_pessoas, dm_perfis FROM dbo.chat_unidade_config WHERE unidade IN (?)", (unidade,))
+        linha = next(iter(cursor.fetchall()), None)
+        if not linha:
+            return {"pessoas": set(), "perfis": set()}
+
+        def lista(bruto) -> list:
+            try:
+                valor = json.loads(bruto) if bruto else []
+            except (TypeError, ValueError):
+                return []  # JSON quebrado falha fechado: ninguém a mais
+            return valor if isinstance(valor, list) else []
+
+        return {"pessoas": {int(i) for i in lista(linha[1]) if str(i).lstrip("-").isdigit()},
+                "perfis": {str(p) for p in lista(linha[2])}}
 
     def _chat_unidades_dm(self, cursor, user, operacao: str | None = None) -> dict[str, tuple[str, str]]:
         """{unidade: (nome, regra)} onde a pessoa pode ter DM: vinculada, Unidade ativa, Chat ligado e regra != desligada.
@@ -89,8 +109,9 @@ class ChatDiretasRepositoryMixin:
         eu = pessoas.get(int(user.id_usuario))
         if not eu:
             return {}
-        supervisores = self._chat_supervisores_de(cursor, list(pessoas)) if regra == "so_supervisor" else {}
-        return {i: p for i, p in pessoas.items() if r.dm_permitida(regra, eu, p, supervisores)}
+        supervisores = self._chat_supervisores_de(cursor, list(pessoas)) if regra != "livre" else {}
+        habilitados = self._chat_habilitados_dm(cursor, unidade) if regra == "especificas" else None
+        return {i: p for i, p in pessoas.items() if r.dm_permitida(regra, eu, p, supervisores, habilitados)}
 
     # ------------------------------------------------------------------ pessoas e abrir
     def chat_dm_pessoas(self, user, operacao: str | None = None) -> dict:
@@ -201,23 +222,30 @@ class ChatDiretasRepositoryMixin:
         }
 
     # ------------------------------------------------------------------ regra de DM por Unidade (admin; tela vem depois)
-    def chat_admin_definir_regra_dm(self, user, unidade: str, regra: str) -> dict:
+    def chat_admin_definir_regra_dm(self, user, unidade: str, regra: str, pessoas: list[int] | None = None, perfis: list[str] | None = None) -> dict:
         self._chat_exigir_admin(user)
         try:
             regra = r.regra_dm_valida(regra)
+            ids, chaves = r.dm_habilitados_validos(pessoas, perfis) if regra == "especificas" else ([], [])
         except r.ConfigInvalida as exc:
             raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
         conn, cursor = self._chat_abrir()
         try:
             chave, nome = self._chat_unidade_admin(cursor, user, unidade)
+            if ids and not set(ids) <= set(self._chat_pessoas_unidade(cursor, chave)):
+                raise _http(status.HTTP_422_UNPROCESSABLE_CONTENT, "Escolha só pessoas desta Unidade.")
             anterior = self._chat_regras_dm(cursor, [chave])[chave]
+            antes = self._chat_habilitados_dm(cursor, chave)
+            gravar_pessoas = json.dumps(ids) if ids else None
+            gravar_perfis = json.dumps(chaves, ensure_ascii=False) if chaves else None
             cursor.execute(
-                "UPDATE dbo.chat_unidade_config SET regra_dm = ?, atualizado_por = ?, atualizado_em = SYSUTCDATETIME() WHERE unidade = ?; "
-                "IF @@ROWCOUNT = 0 INSERT INTO dbo.chat_unidade_config (unidade, regra_dm, atualizado_por) VALUES (?, ?, ?);",
-                (regra, user.username[:180], chave, chave, regra, user.username[:180]),
+                "UPDATE dbo.chat_unidade_config SET regra_dm = ?, dm_pessoas = ?, dm_perfis = ?, atualizado_por = ?, atualizado_em = SYSUTCDATETIME() WHERE unidade = ?; "
+                "IF @@ROWCOUNT = 0 INSERT INTO dbo.chat_unidade_config (unidade, regra_dm, dm_pessoas, dm_perfis, atualizado_por) VALUES (?, ?, ?, ?, ?);",
+                (regra, gravar_pessoas, gravar_perfis, user.username[:180], chave, chave, regra, gravar_pessoas, gravar_perfis, user.username[:180]),
             )
             conn.commit()
-            return {"unidade": chave, "unidade_nome": nome, "regra_dm": regra, "regra_anterior": anterior}
+            return {"unidade": chave, "unidade_nome": nome, "regra_dm": regra, "regra_anterior": anterior,
+                    "pessoas": ids, "perfis": chaves, "pessoas_anteriores": sorted(antes["pessoas"]), "perfis_anteriores": sorted(antes["perfis"])}
         except Exception:
             conn.rollback()
             raise

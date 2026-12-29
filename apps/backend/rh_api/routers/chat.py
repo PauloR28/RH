@@ -260,7 +260,7 @@ def exportar_leitura(id_mensagem: int, request: Request, user: AuthenticatedUser
 @router.get("/diretas/pessoas", dependencies=[Depends(require_permissions(_USAR))])
 def dm_pessoas(user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository),
                operacao: str = Depends(operacao_ativa)):
-    """Com quem a pessoa pode abrir conversa direta (regra da Unidade: so_supervisor, livre ou desligada)."""
+    """Com quem a pessoa pode abrir conversa direta (regra da Unidade: especificas, livre ou desligada)."""
     return repository.chat_dm_pessoas(user, operacao)
 
 
@@ -277,9 +277,11 @@ async def dm_abrir(payload: ChatDmAbrirRequest, user: AuthenticatedUser = Depend
 @router.put("/admin/unidades/{unidade}/dm", dependencies=[Depends(require_permissions(_ADMIN))])
 async def admin_regra_dm(unidade: str, payload: ChatRegraDmRequest, request: Request,
                          user: AuthenticatedUser = Depends(get_current_user), repository: DatabaseRepository = Depends(get_repository)):
-    resultado = await run_in_threadpool(repository.chat_admin_definir_regra_dm, user, unidade, payload.regra)
+    resultado = await run_in_threadpool(repository.chat_admin_definir_regra_dm, user, unidade, payload.regra,
+                                          payload.pessoas, payload.perfis)
     audit_action(repository, user, modulo="Chat", acao="regra_dm_alterada", entidade="chat_unidade", entidade_id=resultado["unidade"],
-                 valor_anterior={"regra_dm": resultado["regra_anterior"]}, valor_novo={"regra_dm": resultado["regra_dm"]}, request=request)
+                 valor_anterior={"regra_dm": resultado["regra_anterior"], "pessoas": resultado["pessoas_anteriores"], "perfis": resultado["perfis_anteriores"]},
+                 valor_novo={"regra_dm": resultado["regra_dm"], "pessoas": resultado["pessoas"], "perfis": resultado["perfis"]}, request=request)
     await _avisar_canais_mudaram()
     return resultado
 

@@ -4,4 +4,4 @@ export {
   TelaProcessosDecisoesPendentes,
   TelaProcessosEncerrados,
   TelaProcessos,
-} from './processos/index.js?v=20261214-abas-escalas';
+} from './processos/index.js?v=20261229-chat-diretas';
