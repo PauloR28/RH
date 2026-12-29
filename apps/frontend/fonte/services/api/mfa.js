@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, salvarSessaoAutenticacao } from './core.js?v=20261214-abas-escalas';
+import { invalidarCacheApi, requisitar, salvarSessaoAutenticacao } from './core.js?v=20261229-chat-diretas';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

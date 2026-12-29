@@ -1,4 +1,4 @@
-import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261214-abas-escalas';
+import { html, useCallback, useEffect, useState } from '../../../infraestrutura-react.js?v=20261229-chat-diretas';
 import {
   definirSkillsOperadorWfm,
   lerEscalaWfm,
@@ -22,12 +22,12 @@ import {
   listarStatusPresencaWfm,
   salvarStatusPresencaWfm,
   excluirStatusPresencaWfm,
-} from '../../../services/api/wfm.js?v=20261214-abas-escalas';
-import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261214-abas-escalas';
-import { semAcento } from './escala-ui.js?v=20261214-abas-escalas';
-import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261214-abas-escalas';
-import { TabelaHistorico } from './historico.js?v=20261214-abas-escalas';
-import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261214-abas-escalas';
+} from '../../../services/api/wfm.js?v=20261229-chat-diretas';
+import { ROTULO_TIPO_EVENTO, falhaAo, minutosParaHoras } from './comum.js?v=20261229-chat-diretas';
+import { semAcento } from './escala-ui.js?v=20261229-chat-diretas';
+import { TIPOS_PAUSA, TabelaJornadas } from './jornadas.js?v=20261229-chat-diretas';
+import { TabelaHistorico } from './historico.js?v=20261229-chat-diretas';
+import { Campo, Esqueleto, Estado, Ic, Janela, JanelaForm, MenuAcoes, Navegar, Segmento, Selo } from '../../../ui/components/ds.js?v=20261229-chat-diretas';
 
 // Cadastros do WFM (redesign Fase 15, amostra Q3 do lote 1): lista lateral em caixa branca (como Relatórios) —
 // Escala › Turnos · Jornadas e limites · Calendário especial · Skills · Tipos de escala; Registro › Histórico de alterações.

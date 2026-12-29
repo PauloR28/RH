@@ -5,7 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+} from '../../infraestrutura-react.js?v=20261229-chat-diretas';
 import {
   atualizarPerfilCandidato,
   atualizarStatusCandidato,
@@ -23,8 +23,8 @@ import {
   removerBancoTalentos,
   uploadCvCandidato,
   usarCandidatoDoBancoTalentos,
-} from '../../servico-api.js?v=20261214-abas-escalas';
-import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261214-abas-escalas';
+} from '../../servico-api.js?v=20261229-chat-diretas';
+import { baixarBlob, obterItensPaginados } from '../../utilitarios.js?v=20261229-chat-diretas';
 import {
   LoadingState,
   MetricGrid,
@@ -34,17 +34,17 @@ import {
   SectionCard,
   Tabs,
   TabPanel,
-} from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261214-abas-escalas';
-import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261214-abas-escalas';
-import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261214-abas-escalas';
-import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261214-abas-escalas';
-import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261214-abas-escalas';
-import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261214-abas-escalas';
-import { PainelResultadoDisc } from '../disc/index.js?v=20261214-abas-escalas';
-import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261214-abas-escalas';
-import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261214-abas-escalas';
-import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261214-abas-escalas';
+} from '../../ui/componentes-compartilhados.js?v=20261229-chat-diretas';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261229-chat-diretas';
+import { MenuAcoesProcesso } from '../../ui/components/menu-acoes.js?v=20261229-chat-diretas';
+import { ModalAprovacaoCandidato } from '../../shared/components/approval-modal.js?v=20261229-chat-diretas';
+import { TabelaVazia } from '../../shared/components/empty-table-row.js?v=20261229-chat-diretas';
+import { SkeletonTableRows } from '../../shared/components/skeleton.js?v=20261229-chat-diretas';
+import { PainelOnboardingCandidato } from '../onboarding/index.js?v=20261229-chat-diretas';
+import { PainelResultadoDisc } from '../disc/index.js?v=20261229-chat-diretas';
+import { PainelResultadoFitCultural } from '../fit-cultural/index.js?v=20261229-chat-diretas';
+import { PainelResultadoRaciocinio } from '../raciocinio-logico/index.js?v=20261229-chat-diretas';
+import { ModalGerarDocumento } from '../documentos-template/index.js?v=20261229-chat-diretas';
 import {
   CANDIDATE_STATUS_ANALYSIS,
   CANDIDATE_STATUS_APPROVED,
@@ -54,20 +54,20 @@ import {
   getCandidateActionState,
   getCandidateVisibleStatus,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261214-abas-escalas';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261214-abas-escalas';
+} from '../../shared/process-flow.js?v=20261229-chat-diretas';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261229-chat-diretas';
 import {
   formatarDataHora,
   obterClasseFaixaNota,
   obterClasseStatusEntrevista,
   obterClasseStatusProcesso,
-} from '../../shared/helpers-visuais.js?v=20261214-abas-escalas';
-import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261214-abas-escalas';
-import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261214-abas-escalas';
-const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261214-abas-escalas').then((modulo) => ({
+} from '../../shared/helpers-visuais.js?v=20261229-chat-diretas';
+import { obterReferenciaProcesso } from '../../shared/process-reference.js?v=20261229-chat-diretas';
+import { PainelAnaliseCurriculoIa } from './analise-curriculo-ia.js?v=20261229-chat-diretas';
+const ModalGerarProva = lazy(() => import('../provas-geradas/index.js?v=20261229-chat-diretas').then((modulo) => ({
   default: modulo.ModalGerarProva,
 })));
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
+import { IconeSvg } from '../../ui/icone.js?v=20261229-chat-diretas';
 
 function normalizarTexto(valor) {
   return String(valor || '')

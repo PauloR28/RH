@@ -228,7 +228,7 @@ def validar_canal(dados: dict, *, perfis_validos: Iterable[str], padrao: bool = 
 
 # ------------------------------------------------------------------ Etapa 4: conversa direta (DM)
 REGRA_DM_PADRAO = "so_supervisor"
-REGRAS_DM = ("so_supervisor", "livre", "desligada")
+REGRAS_DM = ("so_supervisor", "especificas", "livre", "desligada")
 # "Supervisor e coordenação" da Unidade na regra so_supervisor: conversam entre si e com a própria equipe.
 PERFIS_LIDERANCA = frozenset({"supervisor", "gestor", "control_desk"})
 
@@ -248,26 +248,46 @@ def icone_chat_valido(icone: Any) -> str:
 def regra_dm_valida(regra: Any) -> str:
     valor = str(regra or "").strip()
     if valor not in REGRAS_DM:
-        raise ConfigInvalida("Regra de conversa direta inválida (so_supervisor, livre ou desligada).")
-    return valor
+        raise ConfigInvalida("Regra de conversa direta inválida (especificas, livre ou desligada).")
+    return "especificas" if valor == "so_supervisor" else valor
 
 
-def dm_permitida(regra: str, a: dict, b: dict, supervisores_de: dict[int, set[int]]) -> bool:
+def dm_habilitados_validos(pessoas: Any, perfis: Any) -> tuple[list[int], list[str]]:
+    """Pessoas (ids) e cargos (chaves) escolhidos na regra "Pessoas específicas": sem repetição, sem vazios."""
+    try:
+        ids = sorted({int(p) for p in (pessoas or [])})
+    except (TypeError, ValueError) as exc:
+        raise ConfigInvalida("Pessoa inválida na regra de conversa direta.") from exc
+    chaves = sorted({str(p).strip() for p in (perfis or []) if str(p or "").strip()})
+    return ids, chaves
+
+
+def dm_permitida(regra: str, a: dict, b: dict, supervisores_de: dict[int, set[int]],
+                 habilitados: dict[str, set] | None = None) -> bool:
     """A pessoa `a` pode conversar em DM com `b` nesta Unidade? `a`/`b` = {id, perfil}. `supervisores_de` = operador ->
     supervisores (dbo.usuarios_supervisores). A regra é simétrica: se `a` pode com `b`, `b` pode com `a`.
 
       * livre: quaisquer 2 pessoas da Unidade;
       * desligada: ninguém;
       * so_supervisor (padrão): operador (e demais perfis) só com o(s) supervisor(es) dele; supervisor/coordenação
-        (PERFIS_LIDERANCA) com a própria equipe e entre si."""
+        (PERFIS_LIDERANCA) com a própria equipe e entre si;
+      * especificas: a regra do supervisor (acima) e, a mais, as pessoas e os cargos escolhidos (`habilitados` =
+        {"pessoas": ids, "perfis": chaves}) conversam com qualquer pessoa da Unidade (ex.: BKO). Sem ninguém escolhido
+        é exatamente o so_supervisor."""
     if int(a["id"]) == int(b["id"]) or regra == "desligada":
         return False
     if regra == "livre":
+        return True
+    if habilitados and (_habilitado(a, habilitados) or _habilitado(b, habilitados)):
         return True
     if str(a.get("perfil") or "") in PERFIS_LIDERANCA and str(b.get("perfil") or "") in PERFIS_LIDERANCA:
         return True
     ia, ib = int(a["id"]), int(b["id"])
     return ib in supervisores_de.get(ia, set()) or ia in supervisores_de.get(ib, set())
+
+
+def _habilitado(p: dict, habilitados: dict[str, set]) -> bool:
+    return int(p["id"]) in habilitados.get("pessoas", ()) or str(p.get("perfil") or "") in habilitados.get("perfis", ())
 
 
 def nome_dm(id_a: int, id_b: int) -> str:

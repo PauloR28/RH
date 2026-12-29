@@ -189,8 +189,12 @@ class _Cursor:
             meus = {c for c, u, _l in db["membros"] if u == params[0]}
             canais = {c["id_canal"]: c for c in db["canais"] if c["tipo"] == "direta" and c["ativo"]}
             self._linhas = [(c, canais[c]["unidade"], canais[c]["nome"], u) for c, u, _l in db["membros"] if c in meus and c in canais and u != params[0]]
+        elif texto.startswith("SELECT unidade, dm_pessoas, dm_perfis FROM dbo.chat_unidade_config"):
+            h = db.setdefault("habilitados", {}).get(params[0])
+            self._linhas = [(params[0], h[0], h[1])] if h else []
         elif texto.startswith("UPDATE dbo.chat_unidade_config SET regra_dm"):
-            db["regras"][params[2]] = params[0]
+            db["regras"][params[4]] = params[0]
+            db.setdefault("habilitados", {})[params[4]] = (params[1], params[2])
         elif texto.startswith("UPDATE dbo.chat_canais SET padrao = 1"):
             pass
         elif texto.startswith("INSERT INTO dbo.chat_canais (unidade, nome, tipo, quem_envia, quem_ve, permite_anexos"):
@@ -1649,3 +1653,55 @@ def test_em_volta_de_com_permissao(db):
         with pytest.raises(HTTPException) as exc:
             repo.chat_mensagens_em_volta(_user(**SUP), canal, alvo)
         assert exc.value.status_code == 404
+
+
+# ------------------------------------------------------------------ "Pessoas específicas" (V100, 29/dez/2026)
+def test_migration_v100_e_gerada_do_mesmo_ddl():
+    from rh_api.repositories import chat_dm_especificas_schema as esquema
+
+    assert (MIGRATIONS / "V100__chat_dm_especificas.sql").read_text(encoding="utf-8") == esquema.render_migration_sql()
+    assert (MIGRATIONS / "V100__chat_dm_especificas.rollback.sql").read_text(encoding="utf-8") == esquema.render_rollback_sql()
+    sql = esquema.render_migration_sql()
+    assert all(ord(c) < 128 for c in sql) and "DELETE " not in sql.upper() and "DROP TABLE" not in sql.upper() and "UPDATE " not in sql.upper()
+    assert "'so_supervisor', 'especificas', 'livre', 'desligada'" in sql and "dm_pessoas" in sql and "dm_perfis" in sql
+
+
+def test_regra_especificas_pura():
+    ana, bia, caio, gui = ({"id": 10, "perfil": "supervisor"}, {"id": 30, "perfil": "operador"},
+                           {"id": 31, "perfil": "operador"}, {"id": 50, "perfil": "bko"})
+    sup = {30: {10}, 31: {10}}
+    assert r.regra_dm_valida("so_supervisor") == "especificas" and r.regra_dm_valida("especificas") == "especificas"
+    # sem ninguém escolhido: igual ao so_supervisor
+    assert not r.dm_permitida("especificas", gui, bia, sup, {"pessoas": set(), "perfis": set()})
+    # BKO escolhido por cargo: fala com qualquer um da Unidade (nos dois sentidos); os demais seguem a regra do supervisor
+    escolhidos = {"pessoas": set(), "perfis": {"bko"}}
+    assert r.dm_permitida("especificas", gui, bia, sup, escolhidos) and r.dm_permitida("especificas", bia, gui, sup, escolhidos)
+    assert not r.dm_permitida("especificas", bia, caio, sup, escolhidos) and r.dm_permitida("especificas", bia, ana, sup, escolhidos)
+    # escolhido por pessoa
+    assert r.dm_permitida("especificas", bia, caio, sup, {"pessoas": {31}, "perfis": set()})
+    assert not r.dm_permitida("especificas", gui, gui, sup, escolhidos)
+    assert r.dm_habilitados_validos([3, "3", 1], ["bko", " bko ", ""]) == ([1, 3], ["bko"])
+    with pytest.raises(r.ConfigInvalida):
+        r.dm_habilitados_validos(["x"], [])
+
+
+def test_admin_escolhe_pessoas_e_cargos_da_conversa_direta(db, equipe):
+    admin = _user("administrador", uid=99, login="adm", perms=("chat.usar", "chat.administrar"))
+    repo = _Repo(db)
+    assert _ids(repo.chat_dm_pessoas(equipe[30])) == [10]  # Bia só vê a Ana
+    resultado = repo.chat_admin_definir_regra_dm(admin, "CRF", "especificas", pessoas=[31], perfis=[])
+    assert resultado["regra_dm"] == "especificas" and resultado["pessoas"] == [31]
+    assert db["habilitados"]["CRF"][0] == "[31]" and db["habilitados"]["CRF"][1] is None
+    assert 31 in _ids(repo.chat_dm_pessoas(equipe[30]))  # Bia agora fala com o Caio
+    assert repo.chat_dm_abrir(equipe[30], 31)["tipo"] == "direta"
+    lista = {u["chave"]: u for u in repo.chat_admin_unidades(admin)["unidades"]}["CRF"]
+    assert lista["regra_dm"] == "especificas" and lista["dm_pessoas"] == [31] and lista["dm_perfis"] == []
+    with pytest.raises(HTTPException) as fora:
+        repo.chat_admin_definir_regra_dm(admin, "CRF", "especificas", pessoas=[9999])
+    assert fora.value.status_code == 422
+    # voltar a "livre" limpa a lista; regra antiga so_supervisor aparece como especificas na tela
+    assert repo.chat_admin_definir_regra_dm(admin, "CRF", "livre", pessoas=[31])["pessoas"] == []
+    db["regras"]["CRF"] = "so_supervisor"
+    db["habilitados"].pop("CRF", None)
+    assert {u["chave"]: u for u in repo.chat_admin_unidades(admin)["unidades"]}["CRF"]["regra_dm"] == "especificas"
+    assert _ids(repo.chat_dm_pessoas(equipe[30])) == [10]  # legado continua igual

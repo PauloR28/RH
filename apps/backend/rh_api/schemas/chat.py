@@ -46,6 +46,8 @@ class ChatDmAbrirRequest(BaseSchema):
 
 class ChatRegraDmRequest(BaseSchema):
     regra: str
+    pessoas: list[int] | None = None  # "Pessoas específicas": quem pode conversar direto com qualquer pessoa da Unidade
+    perfis: list[str] | None = None  # idem, por cargo (ex.: BKO)
 
 
 class ChatIconeRequest(BaseSchema):

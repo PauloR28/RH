@@ -43,10 +43,10 @@ export const verImagemAnexoChat = (idAnexo) => requisitarArquivo(`/chat/anexos/$
 export const listarPessoasDmChat = () => requisitar('/chat/diretas/pessoas', { method: 'GET' });
 export const abrirDmChat = (idUsuario, unidade = null) =>
   requisitar('/chat/diretas', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ id_usuario: idUsuario, unidade }) });
-// Regra da conversa direta por Unidade (só chat.administrar): so_supervisor | livre | desligada.
+// Regra da conversa direta por Unidade (só chat.administrar): especificas | livre | desligada. Em "especificas", `pessoas` (ids) e `perfis` (cargos) conversam direto com qualquer pessoa da Unidade.
 export const listarUnidadesRegraDmChat = () => requisitar('/chat/admin/unidades', { method: 'GET' });
-export const definirRegraDmChat = (unidade, regra) =>
-  requisitar(`/chat/admin/unidades/${q(unidade)}/dm`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ regra }) });
+export const definirRegraDmChat = (unidade, regra, pessoas = [], perfis = []) =>
+  requisitar(`/chat/admin/unidades/${q(unidade)}/dm`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ regra, pessoas, perfis }) });
 // Ícone do Chat no topo por Unidade (só chat.administrar).
 export const definirIconeChat = (unidade, icone) =>
   requisitar(`/chat/admin/unidades/${q(unidade)}/icone`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ icone }) });

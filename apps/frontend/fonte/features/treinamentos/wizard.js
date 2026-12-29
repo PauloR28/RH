@@ -1,5 +1,5 @@
-import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261214-abas-escalas';
+import { html, useEffect, useMemo, useRef, useState } from '../../infraestrutura-react.js?v=20261229-chat-diretas';
+import { formatarDocumentoRichText } from '../../regras-prova.js?v=20261229-chat-diretas';
 import {
   baixarModeloModulo,
   criarTreinamentoWizard,
@@ -8,18 +8,18 @@ import {
   uploadVideoModulo,
   validarModuloJson,
   alternarDownloadAnexo,
-} from '../../servico-api.js?v=20261214-abas-escalas';
-import { listarOperacoes } from '../../services/api/operations.js?v=20261214-abas-escalas';
+} from '../../servico-api.js?v=20261229-chat-diretas';
+import { listarOperacoes } from '../../services/api/operations.js?v=20261229-chat-diretas';
 import {
   atualizarTrilhaOnboarding,
   buscarParticipantesTreinamento,
   lerTrilhaOnboarding,
   listarOperacoesParaTreinamento,
   uploadImagemSecaoModulo,
-} from '../../services/api/onboarding.js?v=20261214-abas-escalas';
-import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
-import { corTreinamento } from './apresentacao.js?v=20261214-abas-escalas';
+} from '../../services/api/onboarding.js?v=20261229-chat-diretas';
+import { LoadingState, MinistrantePicker, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261229-chat-diretas';
+import { IconeSvg } from '../../ui/icone.js?v=20261229-chat-diretas';
+import { corTreinamento } from './apresentacao.js?v=20261229-chat-diretas';
 
 function limparHtmlVazioModulo(valor) {
   const conteudo = String(valor || '').trim();

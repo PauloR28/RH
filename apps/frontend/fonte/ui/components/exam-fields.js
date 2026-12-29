@@ -1,19 +1,19 @@
-import { IconeSvg } from '../icone.js?v=20261214-abas-escalas';
+import { IconeSvg } from '../icone.js?v=20261229-chat-diretas';
 
 ﻿import {
   html,
   useEffect,
   useRef,
   useState,
-} from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+} from '../../infraestrutura-react.js?v=20261229-chat-diretas';
 import {
   baixarModeloExcel,
   converterArrayBufferParaBase64,
   formatarDocumentoRichText,
   obterCapacidadesDaTarefa,
   validarArquivoExcel,
-} from '../../regras-prova.js?v=20261214-abas-escalas';
-import { useToast } from '../../shared/hooks/use-toast.js?v=20261214-abas-escalas';
+} from '../../regras-prova.js?v=20261229-chat-diretas';
+import { useToast } from '../../shared/hooks/use-toast.js?v=20261229-chat-diretas';
 
 function escaparHtml(valor) {
   return String(valor || '')

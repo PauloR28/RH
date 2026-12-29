@@ -3,9 +3,9 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../infraestrutura-react.js?v=20261214-abas-escalas';
-import { IconeSvg } from './icone.js?v=20261214-abas-escalas';
-import { requisitar } from '../services/api/core.js?v=20261214-abas-escalas';
+} from '../infraestrutura-react.js?v=20261229-chat-diretas';
+import { IconeSvg } from './icone.js?v=20261229-chat-diretas';
+import { requisitar } from '../services/api/core.js?v=20261229-chat-diretas';
 
 const CARD_WIDTH = 320;
 const CARD_HEIGHT_ESTIMATE = 220;

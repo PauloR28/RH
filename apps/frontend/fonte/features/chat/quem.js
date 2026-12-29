@@ -1,6 +1,6 @@
 import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js';
-import { Esqueleto, Ic, Janela } from '../../ui/components/ds.js?v=20261214-abas-escalas';
-import { listarPessoasDoCanalChat, tirarPessoaDoCanalChat } from '../../services/api/chat.js?v=20261214-abas-escalas';
+import { Esqueleto, Ic, Janela } from '../../ui/components/ds.js?v=20261229-chat-diretas';
+import { listarPessoasDoCanalChat, tirarPessoaDoCanalChat } from '../../services/api/chat.js?v=20261229-chat-diretas';
 
 // "Só quem eu escolher" (amostra aprovada pelo Paulo em 13/12/2026): 3 abas (Pessoas da operação, Cargos, Equipes) com
 // etiquetas embaixo. Vê/envia quem tem QUALQUER um dos três. O servidor confere tudo de novo (operação, escopo, quem envia ⊆ quem vê).
@@ -14,12 +14,12 @@ export const alcanca = (q, pessoa) => q.perfis.has(pessoa.perfil) || q.pessoas.h
 
 const alternar = (conjunto, valor, ligado) => { const novo = new Set(conjunto); if (ligado) novo.add(valor); else novo.delete(valor); return novo; };
 
-export function SelecaoQuem({ rotulo, escolha, aoMudar, pessoas, perfis, equipes }) {
+export function SelecaoQuem({ rotulo, escolha, aoMudar, pessoas, perfis, equipes, semEquipes = false }) {
   const [aba, setAba] = useState('p');
   const [busca, setBusca] = useState('');
   const termo = busca.trim().toLowerCase();
   const visiveis = useMemo(() => pessoas.filter((p) => !termo || p.nome.toLowerCase().includes(termo)), [pessoas, termo]);
-  const abas = [['p', 'Pessoas', escolha.pessoas.size], ['c', 'Cargos', escolha.perfis.size], ['e', 'Equipes', escolha.equipes.size]];
+  const abas = [['p', 'Pessoas', escolha.pessoas.size], ['c', 'Cargos', escolha.perfis.size], ...(semEquipes ? [] : [['e', 'Equipes', escolha.equipes.size]])];
   const mudar = (campo, valor, ligado) => aoMudar({ ...escolha, [campo]: alternar(escolha[campo], valor, ligado) });
   const nomePessoa = (id) => pessoas.find((p) => p.id === id)?.nome || `Pessoa ${id}`;
   const etiquetas = [

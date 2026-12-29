@@ -25,6 +25,7 @@ from .chat_acesso_schema import ensure_chat_acesso
 from .chat_avatares import ChatAvataresRepositoryMixin
 from .chat_avatares import _valido as _valido_avatar
 from .chat_canais_proprios_schema import ensure_chat_canais_proprios
+from .chat_dm_especificas_schema import ensure_chat_dm_especificas
 from .chat_icone_schema import ensure_chat_icone
 from .chat_mencoes import ChatMencoesRepositoryMixin
 from .chat_mencoes_schema import ensure_chat_mencoes
@@ -75,7 +76,7 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin,
             "SELECT OBJECT_ID('dbo.chat_canais', 'U'), OBJECT_ID('dbo.chat_mensagens', 'U'), OBJECT_ID('dbo.chat_leitura', 'U'), "
             "OBJECT_ID('dbo.chat_mensagens_historico', 'U'), COL_LENGTH('dbo.chat_canais', 'padrao'), OBJECT_ID('dbo.chat_anexos', 'U'), "
             "OBJECT_ID('dbo.chat_canal_membros', 'U'), OBJECT_ID('dbo.chat_curtidas', 'U'), OBJECT_ID('dbo.chat_config', 'U'), "
-            "COL_LENGTH('dbo.chat_canais', 'criado_por_id'), COL_LENGTH('dbo.chat_canais', 'fechado_em'), OBJECT_ID('dbo.chat_canal_acesso', 'U'), OBJECT_ID('dbo.chat_mensagem_mencoes', 'U'), COL_LENGTH('dbo.chat_unidade_config', 'icone')"
+            "COL_LENGTH('dbo.chat_canais', 'criado_por_id'), COL_LENGTH('dbo.chat_canais', 'fechado_em'), OBJECT_ID('dbo.chat_canal_acesso', 'U'), OBJECT_ID('dbo.chat_mensagem_mencoes', 'U'), COL_LENGTH('dbo.chat_unidade_config', 'icone'), COL_LENGTH('dbo.chat_unidade_config', 'dm_pessoas')"
         )
         linha = cursor.fetchone()
         if any(v is None for v in linha[:3]):
@@ -110,6 +111,9 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin,
             cursor.connection.commit()
         if linha[13] is None:  # V097 (ícone do topo por operação)
             ensure_chat_icone(cursor)
+            cursor.connection.commit()
+        if linha[14] is None:  # V100 (conversa direta "Pessoas específicas")
+            ensure_chat_dm_especificas(cursor)
             cursor.connection.commit()
         type(self)._chat_v072_ok = True
 
@@ -789,8 +793,13 @@ class ChatRepositoryMixin(ChatAcessoRepositoryMixin, ChatMencoesRepositoryMixin,
                                      if self._chat_pode_na_unidade(user, chave, u)]}
             regras = self._chat_regras_dm(cursor, list(unidades)) if hasattr(self, "_chat_regras_dm") else {}
             icones = self._chat_icones(cursor, list(unidades))
-            return {"unidades": [{"chave": u, "nome": n, "chat_ligado": self._chat_funcao_ligada(u), "regra_dm": regras.get(u, r.REGRA_DM_PADRAO),
-                                  "icone": icones.get(u, r.ICONE_CHAT_PADRAO)}
+            def habilitados(u: str) -> dict:
+                h = self._chat_habilitados_dm(cursor, u)
+                return {"dm_pessoas": sorted(h["pessoas"]), "dm_perfis": sorted(h["perfis"])}
+
+            return {"unidades": [{"chave": u, "nome": n, "chat_ligado": self._chat_funcao_ligada(u),
+                                  "regra_dm": r.regra_dm_valida(regras.get(u, r.REGRA_DM_PADRAO)), "icone": icones.get(u, r.ICONE_CHAT_PADRAO),
+                                  **habilitados(u)}
                                  for u, n in unidades.items()]}
         finally:
             conn.close()

@@ -1,4 +1,4 @@
-import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261214-abas-escalas';
+import { invalidarCacheApi, requisitar, requisitarArquivo } from './core.js?v=20261229-chat-diretas';
 
 function montarQuery(params = {}) {
   const query = new URLSearchParams();

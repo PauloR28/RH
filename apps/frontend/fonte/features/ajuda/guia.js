@@ -1,8 +1,8 @@
-import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
-import { listarGuia } from '../../services/api/monitoria.js?v=20261214-abas-escalas';
-import { GUIA_SESSOES } from './conteudo-guia.js?v=20261214-abas-escalas';
+import { html, useEffect, useMemo, useState } from '../../infraestrutura-react.js?v=20261229-chat-diretas';
+import { EmptyState, PageIntro, PainelRh } from '../../ui/componentes-compartilhados.js?v=20261229-chat-diretas';
+import { IconeSvg } from '../../ui/icone.js?v=20261229-chat-diretas';
+import { listarGuia } from '../../services/api/monitoria.js?v=20261229-chat-diretas';
+import { GUIA_SESSOES } from './conteudo-guia.js?v=20261229-chat-diretas';
 
 // Central de Ajuda — guia de processos do Conecta organizado por sessão.
 

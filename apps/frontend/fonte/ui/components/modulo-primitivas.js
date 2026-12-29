@@ -1,5 +1,5 @@
-import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../icone.js?v=20261214-abas-escalas';
+import { html, useEffect, useRef, useState } from '../../infraestrutura-react.js?v=20261229-chat-diretas';
+import { IconeSvg } from '../icone.js?v=20261229-chat-diretas';
 
 // Cabeçalho e abas do módulo Turnos e Plantões. Estilos: bloco `.mo-*` em estilos/console.css (só tokens do tema).
 

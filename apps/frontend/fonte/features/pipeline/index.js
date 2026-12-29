@@ -3,7 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from '../../infraestrutura-react.js?v=20261214-abas-escalas';
+} from '../../infraestrutura-react.js?v=20261229-chat-diretas';
 import {
   baixarCvCandidato,
   criarCardPipeline,
@@ -11,11 +11,11 @@ import {
   lerPipelineCandidatos,
   lerProcessos,
   moverCardPipeline,
-} from '../../app/controlador-aplicacao.js?v=20261214-abas-escalas';
+} from '../../app/controlador-aplicacao.js?v=20261229-chat-diretas';
 import {
   formatarDataHora,
   obterClasseStatusEntrevista,
-} from '../../shared/helpers-visuais.js?v=20261214-abas-escalas';
+} from '../../shared/helpers-visuais.js?v=20261229-chat-diretas';
 import {
   CANDIDATE_STATUS_SCHEDULED,
   canonicalizeCandidateStatus,
@@ -23,14 +23,14 @@ import {
   getCandidateVisibleStatus,
   getPipelineStageLabel,
   isProcessClosed,
-} from '../../shared/process-flow.js?v=20261214-abas-escalas';
-import { validarCardPipeline } from '../../shared/validacoes.js?v=20261214-abas-escalas';
-import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261214-abas-escalas';
-import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261214-abas-escalas';
+} from '../../shared/process-flow.js?v=20261229-chat-diretas';
+import { validarCardPipeline } from '../../shared/validacoes.js?v=20261229-chat-diretas';
+import { baixarBlob, formatarNotaAnalise } from '../../utilitarios.js?v=20261229-chat-diretas';
+import { abrirBlobEmNovaGuia } from '../../shared/browser-utils.js?v=20261229-chat-diretas';
 import {
   CHAVE_PIPELINE_CANDIDATO,
   CHAVE_PIPELINE_PROCESSO,
-} from '../processos/state.js?v=20261214-abas-escalas';
+} from '../processos/state.js?v=20261229-chat-diretas';
 import {
   EmptyState,
   LoadingState,
@@ -39,13 +39,13 @@ import {
   PageIntro,
   PainelRh,
   SectionCard,
-} from '../../ui/componentes-compartilhados.js?v=20261214-abas-escalas';
+} from '../../ui/componentes-compartilhados.js?v=20261229-chat-diretas';
 import {
   montarPayloadProcessoSelecionado,
   obterChaveProcesso,
   obterReferenciaProcesso,
-} from '../../shared/process-reference.js?v=20261214-abas-escalas';
-import { IconeSvg } from '../../ui/icone.js?v=20261214-abas-escalas';
+} from '../../shared/process-reference.js?v=20261229-chat-diretas';
+import { IconeSvg } from '../../ui/icone.js?v=20261229-chat-diretas';
 
 const ETAPAS_PIPELINE = [
   'Triagem',
